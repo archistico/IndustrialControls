@@ -1,5 +1,7 @@
 # Performance and memory
 
+> Nota di stato HANDOFF R1 (13/12/2026): le indicazioni di gate aperto o test non eseguiti nelle sezioni storiche si riferiscono alla rispettiva consegna. L’utente ha confermato il gate automatico cumulativo M11A5C positivo; non certifica retroattivamente gli ZIP archiviati. Evidenze finali non ricevute. Collaudi manuali e benchmark restano aperti. Vedi [M11_VALIDATION_RECORD.md](M11_VALIDATION_RECORD.md).
+
 ## Bounded buffers
 
 `TrendChart` and `StripChartRecorder` retain at most `MaxSamplesPerSeries` samples for each series.

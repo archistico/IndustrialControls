@@ -50,6 +50,8 @@ public sealed class DeviationGauge : GaugeBase
             (control, _) => control.RefreshDeviation());
         DecimalPlacesProperty.Changed.AddClassHandler<DeviationGauge>(
             (control, _) => control.RefreshDeviation());
+        IsAvailableProperty.Changed.AddClassHandler<DeviationGauge>(
+            (control, _) => control.RefreshDeviation());
     }
 
     public DeviationGauge()
@@ -127,7 +129,7 @@ public sealed class DeviationGauge : GaugeBase
             decimalPattern,
             ";0");
 
-        FormattedDeviation = double.IsFinite(EffectiveDeviation) && InstrumentScale.IsValid(Minimum, Maximum)
+        FormattedDeviation = IsAvailable && double.IsFinite(EffectiveDeviation) && InstrumentScale.IsValid(Minimum, Maximum)
             ? Deviation.ToString(format, CultureInfo.InvariantCulture)
             : "—";
 

@@ -1,5 +1,6 @@
 using System;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -198,12 +199,27 @@ public sealed class IndustrialLamp : TemplatedControl
             visibleOn &= _blinkPhase;
         }
 
+        // A fault/unavailable lens is dimmed independently of the last process bit.
+        // The template adds a permanent, shape-coded mark, not a blinking ON lens.
+        PseudoClasses.Set(":fault", State == IndustrialLampState.Fault);
+        PseudoClasses.Set(":unavailable", State == IndustrialLampState.Unavailable);
+
+        // Preserve the approved appearance at the nominal glow (0.85) and above.
+        // Below it, separate the ON and OFF luminances without clamping GlowIntensity.
+        const double nominalGlow = 0.85;
+        var lowGlowFraction = Math.Min(GlowIntensity / nominalGlow, 1.0);
+        var onOpacity = GlowIntensity < nominalGlow
+            ? 0.65 + (0.45 + nominalGlow * 0.55 - 0.65) * lowGlowFraction
+            : 0.45 + GlowIntensity * 0.55;
+        var offOpacity = GlowIntensity < nominalGlow
+            ? 0.05 + (0.28 - 0.05) * lowGlowFraction
+            : 0.28;
+
         EffectiveOpacity = State switch
         {
-            IndustrialLampState.Unavailable => 0.12,
-            IndustrialLampState.Fault => _blinkPhase ? 1.0 : 0.35,
-            _ when visibleOn => Math.Clamp(0.45 + (GlowIntensity * 0.55), 0.45, 1.0),
-            _ => 0.28
+            IndustrialLampState.Unavailable or IndustrialLampState.Fault => 0.12,
+            _ when visibleOn => onOpacity,
+            _ => offOpacity
         };
     }
 

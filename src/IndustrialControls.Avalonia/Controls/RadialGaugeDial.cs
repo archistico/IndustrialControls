@@ -17,6 +17,9 @@ public sealed class RadialGaugeDial : Control
     public static readonly StyledProperty<double> ValueProperty =
         AvaloniaProperty.Register<RadialGaugeDial, double>(nameof(Value));
 
+    public static readonly StyledProperty<bool> IsAvailableProperty =
+        AvaloniaProperty.Register<RadialGaugeDial, bool>(nameof(IsAvailable), true);
+
     public static readonly StyledProperty<double> StartAngleProperty =
         AvaloniaProperty.Register<RadialGaugeDial, double>(nameof(StartAngle), -135.0);
 
@@ -59,6 +62,7 @@ public sealed class RadialGaugeDial : Control
             MinimumProperty,
             MaximumProperty,
             ValueProperty,
+            IsAvailableProperty,
             StartAngleProperty,
             SweepAngleProperty,
             MajorTickCountProperty,
@@ -76,6 +80,9 @@ public sealed class RadialGaugeDial : Control
     public double Minimum { get => GetValue(MinimumProperty); set => SetValue(MinimumProperty, value); }
     public double Maximum { get => GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }
     public double Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
+    /// <summary>Controls whether the needle may represent a current reading.</summary>
+    public bool IsAvailable { get => GetValue(IsAvailableProperty); set => SetValue(IsAvailableProperty, value); }
+    internal bool HasNeedle => IsAvailable && double.IsFinite(Value) && InstrumentScale.IsValid(Minimum, Maximum);
     public double StartAngle { get => GetValue(StartAngleProperty); set => SetValue(StartAngleProperty, value); }
     public double SweepAngle { get => GetValue(SweepAngleProperty); set => SetValue(SweepAngleProperty, value); }
     public int MajorTickCount { get => GetValue(MajorTickCountProperty); set => SetValue(MajorTickCountProperty, value); }
@@ -142,7 +149,7 @@ public sealed class RadialGaugeDial : Control
             minorPen,
             textBrush);
 
-        if (double.IsFinite(Value))
+        if (HasNeedle)
         {
             DrawNeedle(context, center, needleRadius);
         }
@@ -156,25 +163,21 @@ public sealed class RadialGaugeDial : Control
         var yellow = new SolidColorBrush(Color.Parse("#E3C83B"));
         var red = new SolidColorBrush(Color.Parse("#D94A45"));
 
-        var warningLow = NormalizeThreshold(WarningLow, Minimum);
-        var cautionLow = NormalizeThreshold(CautionLow, warningLow);
-        var cautionHigh = NormalizeThreshold(CautionHigh, Maximum);
-        var warningHigh = NormalizeThreshold(WarningHigh, cautionHigh);
-
-        warningLow = Math.Clamp(warningLow, Minimum, Maximum);
-        cautionLow = Math.Clamp(cautionLow, warningLow, Maximum);
-        cautionHigh = Math.Clamp(cautionHigh, cautionLow, Maximum);
-        warningHigh = Math.Clamp(warningHigh, cautionHigh, Maximum);
-
-        DrawBand(context, center, radius, Minimum, warningLow, red);
-        DrawBand(context, center, radius, warningLow, cautionLow, yellow);
-        DrawBand(context, center, radius, cautionLow, cautionHigh, green);
-        DrawBand(context, center, radius, cautionHigh, warningHigh, yellow);
-        DrawBand(context, center, radius, warningHigh, Maximum, red);
+        foreach (var band in GetOperatingBands())
+        {
+            var brush = band.Status switch
+            {
+                GaugeStatus.Warning => red,
+                GaugeStatus.Caution => yellow,
+                _ => green
+            };
+            DrawBand(context, center, radius, band.From, band.To, brush);
+        }
     }
 
-    private double NormalizeThreshold(double threshold, double fallback) =>
-        double.IsNaN(threshold) ? fallback : threshold;
+    internal IReadOnlyList<GaugeOperatingBand> GetOperatingBands() =>
+        new GaugeThresholds(CautionLow, CautionHigh, WarningLow, WarningHigh)
+            .GetOperatingBands(Minimum, Maximum);
 
     private void DrawBand(
         DrawingContext context,

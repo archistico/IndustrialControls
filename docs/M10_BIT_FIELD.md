@@ -1,5 +1,7 @@
 # M10A — BitFieldIndicator (1.2.0-dev.1)
 
+> Nota di stato HANDOFF R1 (13/12/2026): le indicazioni di gate aperto o test non eseguiti nelle sezioni storiche si riferiscono alla rispettiva consegna. L’utente ha confermato il gate automatico cumulativo M11A5C positivo; non certifica retroattivamente gli ZIP archiviati. Evidenze finali non ricevute. Collaudi manuali e benchmark restano aperti. Vedi [M11_VALIDATION_RECORD.md](M11_VALIDATION_RECORD.md).
+
 Implemented, not runtime validated. RC2 M9J4A remains the independent M9J5 candidate.
 Approved Industrial90 5×7 LED alphabet preserved without any glyph or renderer changes.
 

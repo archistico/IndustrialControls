@@ -14,6 +14,11 @@
 - Le API pubbliche devono restare coerenti fra le famiglie di controlli.
 - I rendering ad alta densità useranno `DrawingContext`, non migliaia di elementi visuali.
 
+## Direttive M12 approvate (da implementare)
+
+Vedi [registro M12](M12_AUDIT_DECISIONS.md). Condividere internamente la macchina a stati degli allarmi mantenendo i due tipi pubblici, e il clock per dispatcher con ciclo di vita controllato. Separare proprietà host, richieste e feedback, preservare binding e contratti legacy; non introdurre logica PLC o safety. L'oscilloscopio richiede modello temporale esplicito, trigger effettivo e modalità legacy dichiarata. Palette/testi semantici inizialmente a parità grafica; cache vettoriali misurate. Queste direttive non descrivono funzionalità già implementate.
+
+
 ## Progetti
 
 ### IndustrialControls.Avalonia
@@ -29,7 +34,7 @@ Catalogo interattivo e progetto consumer reale.
 Contratti delle proprietà, logica e regressioni. La suite corrente aggiunge
 `Avalonia.Headless` 12.0.5: `OperatorAndLifecycleTests` e
 `PresentationRegressionTests` usano una sessione con dispatcher e finestre
-headless, in una collection non parallelizzata. `InvalidInstrumentReadingTests`
+headless. Da M11A5C l’intera assembly xUnit è non parallelizzata, evitando accessi concorrenti alla cache di metadata Avalonia anche dai test non Headless. Le fixture stabilizzano layout e rendering prima delle coordinate dei gesti; la serializzazione non riguarda la libreria produttiva. `InvalidInstrumentReadingTests`
 copre i casi numerici. Il riferimento Headless appartiene ai test, non alla libreria.
 
 ## Consolidamento trasversale M10G
@@ -228,3 +233,23 @@ template (SevenSegmentDial, LedMatrixDial, LedMatrixDisplay, IndustrialLamp).
 PidFaceplateBars projects the same source through the F1 model, with shared
 PV/SP scale and independent OUT scale. No algorithm, request dispatch or data
 mutation in F2.
+
+## M12A2 — Modello comune delle soglie gauge
+
+`GaugeThresholds` è un valore interno condiviso: `Evaluate` conserva il contratto di GaugeBase, `GetOperatingBands` partiziona il dominio in intervalli di stato uniforme. `RadialGaugeDial` traduce esclusivamente gli stati in colori e archi. Il modello non decide disponibilità o qualità né modifica il dato dell'host. Verifiche .NET e visive pendenti.
+
+## M12A3 — Separazione ottica degli annunciatori
+
+BacklitAlarmIndicator conserva la macchina a stati, ma aggiorna il colore della legenda insieme a EffectiveOpacity, anche durante il tick. Il template Industrial90 separa `PART_AlarmLens` e `PART_AlarmLegend`. Il calcolo del contrasto assume il backing opaco #262B2E; sincronizzare tale riferimento con le risorse quando si centralizzerà la palette M12F4. La scelta del colore è esclusivamente di presentazione.
+
+## M12A4 — Qualità dei permissivi
+
+La disponibilità esplicita dell’host e la coerenza dei conteggi precedono la valutazione del consenso. La presentazione (`StatusText`, `CountText`, `DisplayReason`, `LampState`) non muta gli input. La modalità legacy inferisce validità da due conteggi ricevuti e coerenti con Required positivo; l’host può invalidarli esplicitamente. Il controllo non rileva da sé comunicazione persa né garantisce aggiornamento atomico o sicurezza di processo.
+
+## M12A5 — Geometria della deviazione
+
+`DeviationGauge` mantiene il contratto numerico: deviazione grezza e deviazione effettiva (deadband), stato e normalizzazione ereditati. `DeviationBarLayout` è un modello interno puro che proietta zero, estremi della deadband e deviazione effettiva su [0,1] con `InstrumentScale`, senza scrivere proprietà host. Il renderer vettoriale passivo `DeviationGaugeDial` usa tale geometria e il pennello di stato del gauge; la cornice resta nel tema. Scale senza zero non generano una barra riferita a un estremo artificiale. Nessun refactoring di GaugeBase anticipato.
+
+## M12A6 — Disponibilità della misura
+
+GaugeBase separates numerical validity from availability (`HasReading = valid && IsAvailable`). Numerical projections remain backward compatible; all Industrial90 gauge templates consume presentation availability instead of interpreting stored measurements as live. DeviationGauge masks its own formatted value and retains raw deviation; RadialGaugeDial gates only the needle, preserving scale; LinearGauge swaps the live bar for a NO DATA legend. Availability transitions refresh automation metadata immediately. No timestamp inference or process safety logic.

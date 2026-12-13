@@ -1,5 +1,7 @@
 # M10B — StateTimeline
 
+> Nota di stato HANDOFF R1 (13/12/2026): le indicazioni di gate aperto o test non eseguiti nelle sezioni storiche si riferiscono alla rispettiva consegna. L’utente ha confermato il gate automatico cumulativo M11A5C positivo; non certifica retroattivamente gli ZIP archiviati. Evidenze finali non ricevute. Collaudi manuali e benchmark restano aperti. Vedi [M11_VALIDATION_RECORD.md](M11_VALIDATION_RECORD.md).
+
 Current increment B4: temporal model, renderer, axes, event rail, navigation/inspection and bounded dense presentation implemented; runtime validation remains pending. M10A1 requested by user: bit lamps show
 state only through the lens; remove changing 0/1/? digits under each lamp.
 Separate optional binary/hex readouts and automation metadata stay unchanged.

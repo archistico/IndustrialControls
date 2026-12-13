@@ -17,45 +17,34 @@ La libreria è pensata per:
 I controlli sono separati dalla demo e possono essere importati in qualunque
 applicazione Avalonia compatibile con `.NET 10`.
 
-## Stato sviluppo — M11A5C, 1.2.0-dev.1
+## Stato sviluppo — M12A7 R1 — Consolidamento M12A, 1.2.0-dev.1
 
-A5B corregge il blocco `Get-FileHash` non riconosciuto: cattura e gate usano SHA-256 .NET condiviso, senza cambiare i controlli del manifest o il requisito della cattura reale. Correzione storica.
+14/12/2026 — M12A7 R1: la compilazione cumulativa M12A7 (run `20261214-002623-cd00b503`, wrapper `20261214-002609-7fd65276`) si è interrotta con 2 errori xUnit2031 e 0 avvisi, secondo il log comunicato dall’utente. Nessun test cumulativo eseguito. Corrette esclusivamente le due chiamate `Assert.Single` in M12A6GaugeAvailabilityTests passando il predicato direttamente; stessi filtri e stessa cardinalità. Nessuna modifica produttiva, nessuna soppressione degli analyzer. Rieseguire `scripts\validate-m12a7.cmd` da una nuova estrazione R1; conservare le evidenze del run fallito. PNG reali del run non acquisiti; nessun nuovo PASS attribuito.
 
-A5B: esito riferito dall’utente il 13/12/2026, run `20261213-220454-7c9aa2de`: build Release 0 warning, 0 errori; 1.038 test, 1.033 superati, 5 falliti, 0 ignorati. Il gate è arrivato ai test (prerequisito catalogo e manifest superati); pack e consumer non eseguiti. PNG e log completi non ricevuti.
 
-A5C serializza tutte le collection xUnit a livello assembly; non modifica le proprietà Avalonia in produzione. Per i due test di gesto la causa ipotizzata è la geometria misurata prima del ridimensionamento asincrono Headless (Avalonia 12.0.5). Dimensioni prima di Show, drain dispatcher/render prima delle coordinate, verifica focus e cattura; conserva il rilascio senza MouseMove e verifica un vero movimento prima di PV/interlock. Nessun test rimosso, nessuna asserzione funzionale attenuata. Il nuovo gate deve confermare entrambe le correzioni.
-Ripetere cattura e gate su una nuova estrazione A5C.
+Il 13/12/2026 l’utente conferma per M11A5C: «Test passati e validato.» Gate automatico cumulativo M10/M11 superato secondo conferma utente; log finali, conteggio effettivo, hash del manifest locale post-cattura e PNG IndustrialKnob non trasmessi. Non attribuire al run finale numeri del run A5B. Collaudo visivo, benchmark e approvazione della release stabile restano aperti.
 
-IndustrialKnob: modello A1, tre finiture A2 e display centrato separato A2B.
-A3 aggiunge trascinamento rotativo, tastiera, rotella e richiesta con SET
-facoltativo. Value resta di proprietà dell’host; input disabilitato di default.
-Tre esempi operativi e tre diagnostici nella pagina Sliders & knob;
-RotaryKnob e catalogo fotografico precedente invariati. A4 aggiunge PV indipendente, qualità SP/PV, limiti operatore e interlock. A5 predispone il gate cumulativo e la cattura effettiva del catalogo. Prima del gate eseguire `scripts\capture-m11-catalog.cmd`, poi `scripts\validate.cmd`. Primo esito A5B riportato sopra; A5C da collaudare.
-Vedi [specifica M11A](docs/M11_INDUSTRIAL_KNOB.md).
-Il gate M10G resta aperto, sulla baseline M10G2/G3 conservata separatamente.
+Il presente ZIP deriva dalla baseline A5C **prima della cattura**, con diagnostica M12A0 e correzioni IndustrialLamp M12A1, bande RadialGauge M12A2 leggibilità BacklitAlarmIndicator M12A3 e disponibilità indicatori M12A4, geometria DeviationGauge M12A5 e disponibilità GaugeBase M12A6. I PNG sono ancora quelli delle baseline precedenti; nessuna nuova cattura reale inclusa. Conservare la cartella validata locale e le evidenze. Prima del gate cumulativo eseguire la cattura reale come descritto nei documenti canonici.
 
-### Baseline M10G
 
-Candidato di sviluppo basato sull'ultimo `IndustrialControls-main.zip` del
-13/12/2026, consolidato a livello documentale. Sono presenti tutti gli otto
-strumenti M9 e i sei strumenti M10: BitFieldIndicator, StateTimeline,
-PermissivePanel, CounterDisplay, AnalysisChart e PidFaceplate.
+IndustrialKnob è completo: tre finiture, scala configurabile, display separato
+20 DIP, trascinamento relativo, SET facoltativo, richieste senza scrittura del
+feedback, PV indipendente, qualità, limiti e interlock. RotaryKnob invariato.
+La demo ha nove famiglie e 31 pagine; 44 PNG correnti presenti nel presente ZIP,
+45 attesi dopo la cattura. M9 e M10 sono inclusi nel gate cumulativo M11;
+le vecchie RC archiviate non sono promosse retroattivamente.
 
-Gli ultimi aggiornamenti includono la validazione delle scale e delle letture
-non finite, la disponibilità effettiva dei comandi, il ciclo di vita delle
-animazioni, le notifiche dei cursori, il riconoscimento degli allarmi e la
-precedenza dei metadati di accessibilità forniti dall'host. La demo è organizzata
-in nove famiglie e 31 pagine; il catalogo include 44 PNG di esempio.
+Per riprendere: [RIPRESA_NUOVA_CHAT.md](docs/RIPRESA_NUOVA_CHAT.md),
+[PROJECT_HANDOFF.md](docs/PROJECT_HANDOFF.md), [ROADMAP.md](docs/ROADMAP.md)
+e [M11_VALIDATION_RECORD.md](docs/M11_VALIDATION_RECORD.md).
+La versione resta di sviluppo: nessuna pubblicazione NuGet o promozione a 1.2.0.
 
-**Collaudo corrente M11A5C:** esito parziale A5B riportato sopra; log completi non disponibili.
-Estrarre il pacchetto in una nuova cartella, eseguire prima
-`scripts\capture-m11-catalog.cmd`, poi `scripts\validate.cmd` dalla radice.
-Vedi [M11_INDUSTRIAL_KNOB.md](docs/M11_INDUSTRIAL_KNOB.md) per la procedura corrente
-ed [M10_VALIDATION.md](docs/M10_VALIDATION.md) per gli scenari M10. I test includono 28 nuovi casi di regressione, anche
-con Avalonia.Headless; il numero effettivamente eseguito va letto nel log.
-Gli screenshot documentano il catalogo, non certificano la validazione.
-La RC2 M9J4A (1.1.0-rc.2) resta un candidato storico separato; nessuna promozione
-stabile o pubblicazione è autorizzata.
+## Consolidamento M12 approvato
+
+M12A7 predisposto per il consolidamento; baseline applicativa invariata M12A6. M12A0: 13/13 automatici e W01–W04 4/4 PASS riferiti; A9/M2 non riprodotti nei casi verificati. A1–A3 R1: 49 casi previsti riferiti PASS dopo la correzione CS1061; A4–A6: 50 casi ancora pendenti (14+26+10). Totale mirato M12A: 112 casi previsti, 62 riferiti PASS. Log originali non acquisiti. Nessun nuovo PASS dedotto dal comando di continuare; gate cumulativo, catture e collaudo visivo A1–A6 pendenti.
+
+Il 13/12/2026 sono state approvate le otto decisioni sull’audit Claude. Il [registro M12](docs/M12_AUDIT_DECISIONS.md) conserva i 40 rilievi e la [roadmap](docs/ROADMAP.md) M12A–M12H. Eseguire `scripts\validate-m12a7.cmd`: cattura reale e gate cumulativo originale, senza ripetere separatamente i launcher A4–A6. Vedi [registro di collaudo M12A7](docs/M12A_VALIDATION.md). CommandConfirmButton, KeySwitch, StackLight ed EquipmentIndicator sono approvati esclusivamente per la tranche post-M12H. Default slider, controlli legacy e Industrial90 preservati. Le evidenze locali A5C restano da acquisire.
+
 
 ## Anteprima del catalogo
 
@@ -707,7 +696,7 @@ Mostra la differenza rispetto a un valore di riferimento.
 `Minimum`, `Maximum` e le soglie vengono applicati alla deviazione
 `Value - Setpoint`, non al valore di processo assoluto. `Deadband` centra
 l'indicatore quando lo scostamento è sufficientemente piccolo, mentre
-`Deviation` continua a conservare il valore fisico non filtrato.
+`Deviation` continua a conservare il valore fisico non filtrato. M12A5: la barra parte dallo zero reale della scala e si estende verso la deviazione effettiva; deadband visibile e freccia di fuori scala. Se lo zero non appartiene alla scala, il dial mostra ZERO OUTSIDE SCALE senza inventare un riferimento. Il PNG sopra precede M12A5; collaudo visivo pendente.
 
 ```xml
 <industrial:DeviationGauge
@@ -930,11 +919,12 @@ Con tastiera:
 
 ![Riepilogo dei consensi e simulazione del blocco](screenshot/controls/InterlockIndicator.png)
 
-Riepilogo dei permissivi.
+Riepilogo dei permissivi. M12A4: senza dati validi mostra UNKNOWN; i conteggi -1 indicano assenza del dato. Collegare IsAvailable alla disponibilità dell’host; false invalida i dati memorizzati. Per compatibilità null accetta due conteggi coerenti con Required > 0. 0/0 richiede IsAvailable=true.
 
 ```xml
 <industrial:InterlockIndicator
     Title="PERMISSIVI GENERATORE"
+    IsAvailable="{Binding GeneratorPermissivesAvailable}"
     IsInterlocked="{Binding IsGeneratorInterlocked}"
     SatisfiedPermissiveCount="{Binding SatisfiedPermissives}"
     RequiredPermissiveCount="{Binding RequiredPermissives}"
@@ -1138,7 +1128,7 @@ Scope.Quality = SignalQuality.Good;
     Quality="{Binding GridFrequencyQuality}" />
 ```
 
-Qualità disponibili:
+Default senza binding: `Unavailable` (non `Good`). Qualità disponibili:
 
 - `Good`
 - `Uncertain`

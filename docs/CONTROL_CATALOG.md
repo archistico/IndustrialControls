@@ -48,7 +48,7 @@ Pulsante industriale con:
 
 Le nove famiglie e le 31 pagine sono elencate in [DEMO_CATALOG.md](DEMO_CATALOG.md).
 Tutti i controlli descritti sotto sono presenti nella baseline sorgente; il
-collaudo cumulativo è aperto. Le proposte non ancora implementate sono in
+gate automatico cumulativo è superato secondo conferma utente M11A5C; collaudo visivo e benchmark restano aperti. Le proposte non ancora implementate sono in
 M10_RESEARCH.md (backlog).
 
 ## LedMatrixDisplay
@@ -99,7 +99,7 @@ Indicatore numerico ad alta leggibilità con unità e stato.
 
 ## DeviationGauge
 
-Indicatore centrato sul setpoint per mostrare scostamenti positivi e negativi.
+Indicatore bidirezionale riferito allo zero effettivo della scala di deviazione, anche asimmetrica; deadband visibile, indicazione di fuori scala. Il valore numerico conserva lo scostamento grezzo. M12A5 da collaudare.
 
 
 ## IndustrialSlider
@@ -114,7 +114,7 @@ arc/direction, optional segmented ring and separate SP/PV readouts. Relative
 mouse movement, keyboard and wheel requests are opt-in. SET can stage a local
 candidate. Host-owned Value and FeedbackValue never change automatically.
 SP quality, operator limits and interlock govern requests; PV is diagnostic.
-See [M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md). A5 capture and runtime gate pending.
+See [M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md). A5C cumulative gate reported passed by the user; actual new PNG and final logs not supplied. Manual acceptance pending.
 
 ## RotaryKnob
 
@@ -134,7 +134,7 @@ Comando momentaneo a tre posizioni sinistra-centro-destra. Al rilascio ritorna s
 
 ## InterlockIndicator
 
-Indicatore centralizzato di permissivi soddisfatti, stato consentito/interbloccato e motivo operativo.
+Indicatore centralizzato di permissivi soddisfatti, stato consentito/interbloccato e motivo operativo. M12A4: UNKNOWN senza conteggi coerenti/disponibili, mai consenso; IsAvailable consente invalidazione host, DisplayReason separato da Reason.
 
 
 ## IndustrialRockerSwitch
@@ -156,7 +156,7 @@ Registratore multicanale a carta continua. Accetta nuovi campioni solo quando `I
 
 ## SignalQualityIndicator
 
-Indicatore visuale per stati `Good`, `Uncertain`, `Bad` e `Unavailable`.
+Indicatore visuale per stati `Good`, `Uncertain`, `Bad` e `Unavailable` (default M12A4).
 
 ## IndustrialScreen
 

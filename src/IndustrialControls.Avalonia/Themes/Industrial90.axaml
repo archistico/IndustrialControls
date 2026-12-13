@@ -182,12 +182,29 @@
                     BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}"
                     BorderThickness="1"
                     CornerRadius="{TemplateBinding LampCornerRadius}">
-              <Border Margin="3"
-                      MinWidth="24"
-                      MinHeight="24"
-                      Background="{TemplateBinding ActiveBrush}"
-                      Opacity="{TemplateBinding EffectiveOpacity}"
-                      CornerRadius="{TemplateBinding LampCornerRadius}" />
+              <Grid Margin="3" MinWidth="24" MinHeight="24">
+                <Border Background="{TemplateBinding ActiveBrush}"
+                        Opacity="{TemplateBinding EffectiveOpacity}"
+                        CornerRadius="{TemplateBinding LampCornerRadius}" />
+                <Border x:Name="PART_FaultMarker" IsVisible="False" IsHitTestVisible="False"
+                        Width="18" Height="18" CornerRadius="2"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Background="{DynamicResource Industrial90.RecessBrush}">
+                  <Path Data="M 2,2 L 14,14 M 14,2 L 2,14" Width="12" Height="12"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Stretch="Uniform" StrokeThickness="2"
+                        Stroke="{DynamicResource Industrial90.TextBrush}" />
+                </Border>
+                <Border x:Name="PART_UnavailableMarker" IsVisible="False" IsHitTestVisible="False"
+                        Width="18" Height="18" CornerRadius="2"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Background="{DynamicResource Industrial90.RecessBrush}">
+                  <Path Data="M 2,14 L 14,2" Width="12" Height="12"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Stretch="Uniform" StrokeThickness="2"
+                        Stroke="{DynamicResource Industrial90.TextBrush}" />
+                </Border>
+              </Grid>
             </Border>
           </Border>
           <TextBlock Text="{TemplateBinding Label}"
@@ -199,6 +216,12 @@
         </StackPanel>
       </ControlTemplate>
     </Setter>
+    <Style Selector="^:fault /template/ Border#PART_FaultMarker">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:unavailable /template/ Border#PART_UnavailableMarker">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
   </ControlTheme>
 
 <ControlTheme x:Key="{x:Type controls:IlluminatedPushButton}" TargetType="controls:IlluminatedPushButton">
@@ -436,6 +459,7 @@
                                   Minimum="{TemplateBinding Minimum}"
                                   Maximum="{TemplateBinding Maximum}"
                                   Value="{TemplateBinding Value}"
+                                  IsAvailable="{TemplateBinding HasReading}"
                                   StartAngle="{TemplateBinding StartAngle}"
                                   SweepAngle="{TemplateBinding SweepAngle}"
                                   MajorTickCount="{TemplateBinding MajorTickCount}"
@@ -601,9 +625,16 @@
         </Grid>
         <Border Background="#111415" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
                 BorderThickness="3" Padding="4">
-          <ProgressBar Minimum="0" Maximum="100" Value="{TemplateBinding Percentage}"
-                       Height="22" Foreground="{TemplateBinding StatusBrush}"
-                       Background="#252A2C" />
+          <Grid Height="22" Background="#252A2C">
+            <ProgressBar x:Name="PART_ReadingBar" Minimum="0" Maximum="100" Value="{TemplateBinding Percentage}"
+                         IsVisible="{TemplateBinding HasReading}"
+                         Height="22" Foreground="{TemplateBinding StatusBrush}"
+                         Background="#252A2C" />
+            <TextBlock x:Name="PART_NoReading" Text="NO DATA"
+                       IsVisible="{Binding !HasReading, RelativeSource={RelativeSource TemplatedParent}}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="10"
+                       Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+          </Grid>
         </Border>
         <Grid ColumnDefinitions="Auto,*,Auto">
           <TextBlock Text="{TemplateBinding Minimum}" FontSize="9"
@@ -654,20 +685,13 @@
                      FontFamily="Cascadia Mono,Consolas,monospace"
                      FontWeight="Bold" Foreground="{TemplateBinding StatusBrush}" />
         </Grid>
-        <Border Background="#111415" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
-                BorderThickness="3" Padding="4">
-          <Grid>
-            <ProgressBar Minimum="0" Maximum="100" Value="{TemplateBinding Percentage}"
-                         Height="24" Foreground="{TemplateBinding StatusBrush}"
-                         Background="#252A2C" />
-            <Border Width="2" Background="#F1F1DF" HorizontalAlignment="Center" />
-          </Grid>
-        </Border>
-        <Grid ColumnDefinitions="Auto,*,Auto">
-          <TextBlock Text="NEG" FontSize="9" Foreground="#A8ADA8" />
-          <TextBlock Grid.Column="1" Text="SETPOINT" HorizontalAlignment="Center"
-                     FontSize="9" Foreground="#A8ADA8" />
-          <TextBlock Grid.Column="2" Text="POS" FontSize="9" Foreground="#A8ADA8" />
+        <Grid RowDefinitions="38,18">
+          <Border Background="#111415" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
+                  BorderThickness="3" />
+          <controls:DeviationGaugeDial Grid.RowSpan="2" Height="56" IsHitTestVisible="False"
+              Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+              EffectiveDeviation="{TemplateBinding EffectiveDeviation}" Deadband="{TemplateBinding Deadband}"
+              Status="{TemplateBinding Status}" StatusBrush="{TemplateBinding StatusBrush}" />
         </Grid>
       </StackPanel>
     </ControlTemplate>
@@ -1325,6 +1349,7 @@
                                      ShowLabel="False"
                                      Shape="Round"
                                      IsOn="True"
+                                     State="{TemplateBinding LampState}"
                                      LampColor="{TemplateBinding LampColor}" />
 
             <TextBlock Grid.Column="1" Text="{TemplateBinding Title}"
@@ -1342,7 +1367,7 @@
                        Foreground="{TemplateBinding StatusBrush}" />
 
             <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
-                       Text="{TemplateBinding Reason}"
+                       Text="{TemplateBinding DisplayReason}"
                        TextWrapping="Wrap" FontSize="9"
                        Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
           </Grid>
@@ -1516,11 +1541,13 @@
                 BorderThickness="1"
                 CornerRadius="2"
                 Padding="4">
-          <Border Background="{TemplateBinding DisplayBrush}"
-                  Opacity="{TemplateBinding EffectiveOpacity}"
-                  CornerRadius="2"
-                  Padding="10,7">
-            <Grid RowDefinitions="*,Auto">
+          <Grid>
+            <Border Name="PART_AlarmLens"
+                    Background="{TemplateBinding DisplayBrush}"
+                    Opacity="{TemplateBinding EffectiveOpacity}"
+                    CornerRadius="2"
+                    IsHitTestVisible="False" />
+            <Grid Name="PART_AlarmLegend" Margin="10,7" RowDefinitions="*,Auto">
               <StackPanel VerticalAlignment="Center"
                           Spacing="2">
                 <TextBlock Text="{TemplateBinding Text}"
@@ -1542,7 +1569,7 @@
                          FontWeight="Bold"
                          Foreground="{TemplateBinding DisplayForegroundBrush}" />
             </Grid>
-          </Border>
+          </Grid>
         </Border>
       </Border>
     </ControlTemplate>

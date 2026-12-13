@@ -19,7 +19,7 @@ public sealed class SignalQualityIndicator : TemplatedControl
 
     public static readonly StyledProperty<SignalQuality> QualityProperty =
         AvaloniaProperty.Register<SignalQualityIndicator, SignalQuality>(
-            nameof(Quality), SignalQuality.Good);
+            nameof(Quality), SignalQuality.Unavailable);
 
     public static readonly DirectProperty<SignalQualityIndicator, string> QualityTextProperty =
         AvaloniaProperty.RegisterDirect<SignalQualityIndicator, string>(
@@ -33,11 +33,11 @@ public sealed class SignalQualityIndicator : TemplatedControl
         AvaloniaProperty.RegisterDirect<SignalQualityIndicator, IndustrialLampColor>(
             nameof(LampColor), control => control.LampColor);
 
-    private string _qualityText = "GOOD";
+    private string _qualityText = "UNAVAILABLE";
     private IBrush _qualityBrush =
-        new SolidColorBrush(Color.Parse("#58D46C"));
+        new SolidColorBrush(Color.Parse("#7B7F80"));
     private IndustrialLampColor _lampColor =
-        IndustrialLampColor.Green;
+        IndustrialLampColor.Blue;
 
     static SignalQualityIndicator()
     {
@@ -108,14 +108,14 @@ public sealed class SignalQualityIndicator : TemplatedControl
                 "BAD",
                 new SolidColorBrush(Color.Parse("#F14C4C")),
                 IndustrialLampColor.Red),
-            SignalQuality.Unavailable => (
-                "UNAVAILABLE",
-                new SolidColorBrush(Color.Parse("#7B7F80")),
-                IndustrialLampColor.Blue),
-            _ => (
+            SignalQuality.Good => (
                 "GOOD",
                 new SolidColorBrush(Color.Parse("#58D46C")),
-                IndustrialLampColor.Green)
+                IndustrialLampColor.Green),
+            _ => (
+                "UNAVAILABLE",
+                new SolidColorBrush(Color.Parse("#7B7F80")),
+                IndustrialLampColor.Blue)
         };
 
         IndustrialAutomationMetadata.Apply(

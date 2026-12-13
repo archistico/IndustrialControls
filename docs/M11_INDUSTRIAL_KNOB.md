@@ -1,5 +1,7 @@
 # M11A — IndustrialKnob
 
+**Stato corrente M11A5C:** Il 13/12/2026 l’utente conferma per M11A5C: «Test passati e validato.» Gate automatico cumulativo M10/M11 superato secondo conferma utente; log finali, conteggio effettivo, hash del manifest locale post-cattura e PNG IndustrialKnob non trasmessi. Non attribuire al run finale numeri del run A5B. Collaudo visivo, benchmark e approvazione della release stabile restano aperti. Vedi [registro](M11_VALIDATION_RECORD.md). I risultati non eseguiti citati nelle sezioni A1–A5 sono storici.
+
 Proposta approvata per prosecuzione il 13/12/2026. Nuovo controllo indipendente,
 ispirato funzionalmente a [QtIndustrialWidgets IndustrialKnob](https://github.com/paolosereno/QtIndustrialWidgets/blob/main/docs/widgets.md#industrialknob),
 con implementazione originale C#/Avalonia e stile Industrial90. Il controllo
@@ -44,7 +46,7 @@ rimanere stabile durante il gesto. Il controllo non deve scrivere feedback PV.
 | A2 | Tre finiture: zigrinata (default), metallica, a presa; scala, tacche, display e corona facoltativi | Implementato; 16 casi xUnit predisposti |
 | A3 | Mouse, rotella, tastiera, fine/grosso, anteprima, richieste e SET opzionale | Implementato; test predisposti |
 | A4 | SP/PV distinti, qualità, limiti operatore, interlock, accessibilità | Implementato; 24 casi xUnit predisposti |
-| A5 | Headless, consumer, catalogo, demo, screenshot effettivi e gate | Preparazione completata; esecuzione aperta |
+| A5 | Headless, consumer, catalogo, demo, screenshot effettivi e gate | Gate superato secondo conferma utente; manuale aperto |
 
 A1 non aggiungeva ancora il controllo; A2 lo rende disponibile in XAML con
 tema e sei anteprime passive. Il catalogo fotografico resta quello M10 fino ad A5.
@@ -157,7 +159,7 @@ asserzioni precedenti sul comportamento passivo di default e layout A2B.
 `python scripts/check-knob-model-reference.py`: confronto indipendente di 10.000
 delta angolari, 10.000 agganci discreti e 2.000 casi di fine corsa/inversione.
 Non esegue il codice C#. I 41 casi xUnit sono predisposti, non eseguiti in assenza
-SDK .NET. M10G4–G6 rimangono aperti: conservare il pacchetto documentale M10G2/G3
+SDK .NET. Al momento di A1 M10G4–G6 rimanevano aperti: conservare il pacchetto documentale M10G2/G3
 come baseline separata, non promuovere o pubblicare una release.
 
 
@@ -224,15 +226,17 @@ viene simulato. Il catalogo ha 44 target + Catalog.png (45 PNG attesi); 44 PNG
 precedenti conservati. Quattro casi aggiuntivi predisposti: copertura del Tag,
 layout PV senza SP, feedback durante gesto con/senza interlock.
 
-**A5B — correzione del blocco di cattura del 13/12/2026:** `Get-FileHash` non disponibile sul sistema utente. Cattura e gate condividono ora `scripts/file-sha256.ps1`, che calcola SHA-256 mediante API .NET su stream. Nessun controllo di integrità rimosso; il secondo errore (PNG mancante) era conseguente al primo. La compatibilità completa con la versione PowerShell installata resta da verificare.
+**A5B — correzione del blocco di cattura del 13/12/2026:** `Get-FileHash` non disponibile sul sistema utente. Cattura e gate condividono ora `scripts/file-sha256.ps1`, che calcola SHA-256 mediante API .NET su stream. Nessun controllo di integrità rimosso; il secondo errore (PNG mancante) era conseguente al primo. Il successivo raggiungimento dei test A5B ha superato quel blocco; A5C è riferito positivo.
 
-**A5C — esito e correzione:** A5B: esito riferito dall’utente il 13/12/2026, run `20261213-220454-7c9aa2de`: build Release 0 warning, 0 errori; 1.038 test, 1.033 superati, 5 falliti, 0 ignorati. Il gate è arrivato ai test (prerequisito catalogo e manifest superati); pack e consumer non eseguiti. PNG e log completi non ricevuti.
+**A5B — esito precedente:** esito riferito dall’utente il 13/12/2026, run `20261213-220454-7c9aa2de`: build Release 0 warning, 0 errori; 1.038 test, 1.033 superati, 5 falliti, 0 ignorati. Il gate è arrivato ai test (prerequisito catalogo e manifest superati); pack e consumer non eseguiti. PNG e log completi non ricevuti.
 
-A5C serializza tutte le collection xUnit a livello assembly; non modifica le proprietà Avalonia in produzione. Per i due test di gesto la causa ipotizzata è la geometria misurata prima del ridimensionamento asincrono Headless (Avalonia 12.0.5). Dimensioni prima di Show, drain dispatcher/render prima delle coordinate, verifica focus e cattura; conserva il rilascio senza MouseMove e verifica un vero movimento prima di PV/interlock. Nessun test rimosso, nessuna asserzione funzionale attenuata. Il nuovo gate deve confermare entrambe le correzioni.
+A5C serializza tutte le collection xUnit a livello assembly; non modifica le proprietà Avalonia in produzione. Per i due test di gesto la causa ipotizzata è la geometria misurata prima del ridimensionamento asincrono Headless (Avalonia 12.0.5). Dimensioni prima di Show, drain dispatcher/render prima delle coordinate, verifica focus e cattura; conserva il rilascio senza MouseMove e verifica un vero movimento prima di PV/interlock. Nessun test rimosso, nessuna asserzione funzionale attenuata. Il gate A5C successivo è riferito positivo dall’utente.
 
-Riferimenti tecnici verificati: [HeadlessWindowImpl, Avalonia 12.0.5](https://github.com/AvaloniaUI/Avalonia/blob/12.0.5/src/Headless/Avalonia.Headless/HeadlessWindowImpl.cs) e [HeadlessWindowExtensions](https://github.com/AvaloniaUI/Avalonia/blob/12.0.5/src/Headless/Avalonia.Headless/HeadlessWindowExtensions.cs): il resize non-popup è postato al dispatcher e i metodi input drenano i job prima dell’iniezione. La correlazione con i due fallimenti è un’ipotesi da collaudare.
+Riferimenti tecnici verificati: [HeadlessWindowImpl, Avalonia 12.0.5](https://github.com/AvaloniaUI/Avalonia/blob/12.0.5/src/Headless/Avalonia.Headless/HeadlessWindowImpl.cs) e [HeadlessWindowExtensions](https://github.com/AvaloniaUI/Avalonia/blob/12.0.5/src/Headless/Avalonia.Headless/HeadlessWindowExtensions.cs): il resize non-popup è postato al dispatcher e i metodi input drenano i job prima dell’iniezione. La correlazione con i due fallimenti era un’ipotesi diagnostica, non una dimostrazione causale.
 
-1. Estrarre lo ZIP A5C in una directory nuova. SDK .NET 10, Windows desktop e accesso NuGet.
+**Procedura di riproduzione, non richiesta per il solo handoff:**
+
+1. Estrarre lo ZIP A5C/HANDOFF in una directory nuova. SDK .NET 10, Windows desktop e accesso NuGet.
 2. Eseguire `./scripts/capture-m11-catalog.cmd`. Il comando verifica il manifest,
    esegue il vero exporter Avalonia a 96 DPI, controlla il set dei 45 PNG e i loro
    header, conserva tutti i PNG e log in `artifacts/m11-catalog-capture/<run>/`.
@@ -263,4 +267,4 @@ Riferimenti tecnici verificati: [HeadlessWindowImpl, Avalonia 12.0.5](https://gi
 | K11 | Scala invalida, fuori scala, dati non finiti | Stato esplicito, nessuna posizione inventata |
 | K12 | RotaryKnob storico, altri strumenti M9/M10, consumer | Nessuna regressione; catalogo e pacchetto completi |
 
-**Stato:** esito parziale A5B riportato dall’utente; SDK .NET e PowerShell indisponibili nell’ambiente di preparazione. A5C non compilato né testato qui. La cattura reale della nuova estrazione e il gate restano prerequisiti di chiusura A5.
+**Stato:** gate A5C riferito positivo dall’utente. Restano da acquisire evidenze originali, verificare K01–K12 e completare benchmark e decisione release. SDK .NET e PowerShell indisponibili nell’ambiente di preparazione.

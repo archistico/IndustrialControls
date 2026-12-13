@@ -1,13 +1,8 @@
 # M10G — collaudo cumulativo della linea 1.2.0-dev.1
 
-Stato: **candidato sorgente da validare**, nuova baseline utente del 13/12/2026
-(M10G2/G3 documentazione e manifest consolidati). M10A–F4 presenti, oltre alle
-correzioni trasversali successive e ai 28 casi di regressione aggiuntivi.
-Non sono disponibili log di esecuzione per la baseline corrente. Il pacchetto
-RC2 1.1.0-rc.2 resta separato; la validazione M10 non promuove automaticamente
-né la RC2 né la 1.2.0.
+Il 13/12/2026 l’utente conferma per M11A5C: «Test passati e validato.» Gate automatico cumulativo M10/M11 superato secondo conferma utente; log finali, conteggio effettivo, hash del manifest locale post-cattura e PNG IndustrialKnob non trasmessi. Non attribuire al run finale numeri del run A5B. Collaudo visivo, benchmark e approvazione della release stabile restano aperti.
 
-Per la baseline corrente M11A5 seguire prima la procedura di cattura e gate cumulativo in [M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md). La procedura sottostante descrive lo ZIP M10G2/G3 archiviato.
+La procedura automatica sottostante è storica per M10G2/G3. Per riprodurre il gate nella linea corrente seguire [M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md). Non ripetere il gate per il solo cambio chat. Le matrici manuali e i benchmark restano applicabili.
 
 ## 1. Gate automatico prioritario (Windows)
 

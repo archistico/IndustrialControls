@@ -448,23 +448,6 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
             new SolidColorBrush(
                 activeColor);
 
-        var foregroundColor = VisualState switch
-        {
-            AlarmIndicatorVisualState.Clear =>
-                Color.Parse("#D9D2BC"),
-            AlarmIndicatorVisualState.Disabled =>
-                Color.Parse("#8C908A"),
-            _ when Priority ==
-                AlarmPriority.Critical =>
-                    Color.Parse("#F7F7ED"),
-            _ =>
-                Color.Parse("#111315")
-        };
-
-        DisplayForegroundBrush =
-            new SolidColorBrush(
-                foregroundColor);
-
         RefreshAppearance();
     }
 
@@ -487,12 +470,61 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
                 1.0
         };
 
+        RefreshForeground();
+
         IsIlluminated =
             VisualState is not
                 AlarmIndicatorVisualState.Clear and not
                 AlarmIndicatorVisualState.Disabled &&
             (!ShouldFlash ||
              _blinkPhase);
+    }
+
+    // Industrial90 lens is composited over the opaque #262B2E backing.
+    // Keep the preferred existing ink where readable; otherwise use contrasting ink.
+    // Only the lens flashes: no text opacity or alarm state is changed here.
+    private void RefreshForeground()
+    {
+        var lens = ((SolidColorBrush)DisplayBrush).Color;
+        var backing = Color.Parse("#262B2E");
+        var opacity = EffectiveOpacity;
+        double Blend(byte lit, byte dark) => (lit * opacity + dark * (1 - opacity)) / 255.0;
+        var background = Luminance(Blend(lens.R, backing.R),
+            Blend(lens.G, backing.G), Blend(lens.B, backing.B));
+
+        var preferred = VisualState switch
+        {
+            AlarmIndicatorVisualState.Clear or AlarmIndicatorVisualState.Disabled => Color.Parse("#D9D2BC"),
+            _ when ShouldFlash && !_blinkPhase => Color.Parse("#D9D2BC"),
+            _ when Priority == AlarmPriority.Critical => Color.Parse("#F7F7ED"),
+            _ => Color.Parse("#111315")
+        };
+        double Contrast(Color color)
+        {
+            var ink = Luminance(color.R / 255.0, color.G / 255.0, color.B / 255.0);
+            return (Math.Max(ink, background) + 0.05) / (Math.Min(ink, background) + 0.05);
+        }
+
+        var foreground = preferred;
+        if (Contrast(foreground) < 4.5)
+        {
+            var dark = Color.Parse("#111315");
+            var light = Color.Parse("#F7F7ED");
+            foreground = Contrast(dark) >= Contrast(light) ? dark : light;
+            if (Contrast(foreground) < 4.5)
+                foreground = Contrast(Colors.Black) >= Contrast(Colors.White) ? Colors.Black : Colors.White;
+        }
+
+        if (DisplayForegroundBrush is not SolidColorBrush current || current.Color != foreground)
+            DisplayForegroundBrush = new SolidColorBrush(foreground);
+    }
+
+    private static double Luminance(double red, double green, double blue)
+    {
+        static double Linear(double channel) => channel <= 0.04045
+            ? channel / 12.92
+            : Math.Pow((channel + 0.055) / 1.055, 2.4);
+        return 0.2126 * Linear(red) + 0.7152 * Linear(green) + 0.0722 * Linear(blue);
     }
 
     private void RefreshAutomationMetadata()

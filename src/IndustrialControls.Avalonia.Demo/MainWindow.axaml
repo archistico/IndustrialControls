@@ -237,6 +237,14 @@
                                                LampColor="White"
                                                Shape="Round"
                                                Margin="14" />
+                    <industrial:IndustrialLamp Label="FAULT"
+                                               IsOn="False" LampColor="Green" State="Fault" Margin="14" />
+                    <industrial:IndustrialLamp Label="NO DATA"
+                                               IsOn="True" LampColor="Green" State="Unavailable" Margin="14" />
+                    <industrial:IndustrialLamp Label="LOW GLOW ON"
+                                               IsOn="True" LampColor="Red" GlowIntensity="0" Margin="14" />
+                    <industrial:IndustrialLamp Label="LOW GLOW OFF"
+                                               IsOn="False" LampColor="Red" GlowIntensity="0" Margin="14" />
                   </WrapPanel>
                 </industrial:IndustrialPanel>
 
@@ -536,6 +544,21 @@
                                             MinorTicksPerInterval="4" />
                   </Grid>
                 </industrial:IndustrialPanel>
+                <industrial:IndustrialPanel Header="OPTIONAL OPERATING THRESHOLDS"
+                                            Subtitle="M12A2 - SINGLE HIGH AND LOW LIMITS">
+                  <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="14">
+                    <industrial:RadialGauge Title="WARNING HIGH ONLY" Value="95" WarningHigh="90" Unit="%" />
+                    <industrial:RadialGauge Grid.Column="1" Title="CAUTION HIGH ONLY" Value="95" CautionHigh="80" Unit="%" />
+                    <industrial:RadialGauge Grid.Column="2" Title="WARNING LOW ONLY" Value="5" WarningLow="10" Unit="%" />
+                    <industrial:RadialGauge Grid.Column="3" Title="CAUTION LOW ONLY" Value="5" CautionLow="20" Unit="%" />
+                  </Grid>
+                </industrial:IndustrialPanel>
+                <industrial:IndustrialPanel Header="READING AVAILABILITY" Subtitle="VALID ZERO VS RETAINED BUT UNAVAILABLE VALUE">
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                    <industrial:RadialGauge Title="VALID ZERO" Value="0" Unit="bar" />
+                    <industrial:RadialGauge Grid.Column="1" Title="UNAVAILABLE" Value="42" Unit="bar" IsAvailable="False" />
+                  </Grid>
+                </industrial:IndustrialPanel>
               </StackPanel>
             </ScrollViewer>
           </TabItem>
@@ -594,6 +617,26 @@
                                                DecimalPlaces="2" />
                   </industrial:IndustrialPanel>
                 </Grid>
+                <industrial:IndustrialPanel Header="SIGNED DEVIATION / ZERO REFERENCE" Subtitle="ASYMMETRIC SCALE · DEADBAND · OVERFLOW">
+                  <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="18" RowSpacing="10">
+                    <industrial:DeviationGauge Title="ASYMMETRIC +40" Minimum="-20" Maximum="100" Value="40" Deadband="5" />
+                    <industrial:DeviationGauge Grid.Column="1" Title="ASYMMETRIC -10" Minimum="-20" Maximum="100" Value="-10" Deadband="5" />
+                    <industrial:DeviationGauge Grid.Row="1" Title="WITHIN DEADBAND +3" Minimum="-20" Maximum="100" Value="3" Deadband="5" />
+                    <industrial:DeviationGauge Grid.Row="1" Grid.Column="1" Title="HIGH OVERFLOW +120" Minimum="-20" Maximum="100" Value="120" Deadband="5" />
+                    <industrial:DeviationGauge Grid.Row="2" Title="ZERO OUTSIDE SCALE" Minimum="10" Maximum="100" Value="40" />
+                    <industrial:DeviationGauge Grid.Row="2" Grid.Column="1" Title="ZERO AT LOWER END" Minimum="0" Maximum="100" Value="40" Deadband="5" />
+                  </Grid>
+                </industrial:IndustrialPanel>
+                <industrial:IndustrialPanel Header="READING AVAILABILITY" Subtitle="VALID ZERO VS RETAINED BUT UNAVAILABLE VALUE">
+                  <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="10">
+                    <industrial:LinearGauge Title="VALID ZERO" Value="0" Unit="bar" />
+                    <industrial:LinearGauge Grid.Column="1" Title="UNAVAILABLE" Value="42" Unit="bar" IsAvailable="False" />
+                    <industrial:DigitalGauge Grid.Row="1" Title="VALID ZERO" Value="0" Unit="bar" />
+                    <industrial:DigitalGauge Grid.Row="1" Grid.Column="1" Title="UNAVAILABLE" Value="42" Unit="bar" IsAvailable="False" />
+                    <industrial:DeviationGauge Grid.Row="2" Title="VALID ZERO" Value="42" Setpoint="42" />
+                    <industrial:DeviationGauge Grid.Row="2" Grid.Column="1" Title="UNAVAILABLE" Value="42" Setpoint="20" IsAvailable="False" />
+                  </Grid>
+                </industrial:IndustrialPanel>
               </StackPanel>
             </ScrollViewer>
           </TabItem>
@@ -903,6 +946,7 @@
                                               Subtitle="PERMISSIVE SUMMARY">
                     <industrial:InterlockIndicator x:Name="ControlInterlock"
                                                    Title="GENERATOR CONTROL PERMISSIVES"
+                                                   IsAvailable="True"
                                                    IsInterlocked="False"
                                                    SatisfiedPermissiveCount="4"
                                                    RequiredPermissiveCount="4"
@@ -927,6 +971,19 @@
                     </StackPanel>
                   </industrial:IndustrialPanel>
                 </Grid>
+
+                <industrial:IndustrialPanel Header="PERMISSIVE DATA QUALITY"
+                                            Subtitle="NO DATA / INVALID / EXPLICIT ZERO">
+                  <WrapPanel Orientation="Horizontal">
+                    <industrial:InterlockIndicator Title="NO DATA" Margin="0,0,10,10" />
+                    <industrial:InterlockIndicator Title="INVALID COUNTS" Margin="0,0,10,10"
+                                                   SatisfiedPermissiveCount="5" RequiredPermissiveCount="3" />
+                    <industrial:InterlockIndicator Title="ZERO REQUIREMENTS" Margin="0,0,10,10"
+                                                   IsAvailable="True" SatisfiedPermissiveCount="0" RequiredPermissiveCount="0" />
+                    <industrial:InterlockIndicator Title="LOST DATA" Margin="0,0,10,10"
+                                                   IsAvailable="False" SatisfiedPermissiveCount="4" RequiredPermissiveCount="4" />
+                  </WrapPanel>
+                </industrial:IndustrialPanel>
               </StackPanel>
             </ScrollViewer>
           </TabItem>
@@ -1021,6 +1078,7 @@
                                                          SignalName="GRID FREQUENCY"
                                                          Source="FT-GRID-01"
                                                          Quality="Good" />
+                      <industrial:SignalQualityIndicator SignalName="UNBOUND SIGNAL" />
                     </StackPanel>
                   </industrial:IndustrialPanel>
                 </Grid>
@@ -1306,6 +1364,16 @@
                                                  LedColor="Green"
                                                  VerticalAlignment="Center" />
                   </Grid>
+                </industrial:IndustrialPanel>
+
+                <industrial:IndustrialPanel Header="UNAVAILABLE ALARM WINDOWS"
+                                            Subtitle="LEGENDS REMAIN READABLE WITHOUT BACKLIGHT">
+                  <WrapPanel Orientation="Horizontal">
+                    <industrial:BacklitAlarmIndicator Text="COMMUNICATION" SecondaryText="NO DATA"
+                                                      Priority="Advisory" IsEnabled="False" Margin="0,0,8,8" />
+                    <industrial:BacklitAlarmIndicator Text="CHANNEL DISABLED" SecondaryText="NO DATA"
+                                                      Priority="Critical" IsEnabled="False" Margin="0,0,8,8" />
+                  </WrapPanel>
                 </industrial:IndustrialPanel>
               </StackPanel>
             </ScrollViewer>

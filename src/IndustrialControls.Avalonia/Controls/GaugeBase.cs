@@ -97,6 +97,9 @@ public abstract class GaugeBase : TemplatedControl
             nameof(FormattedValue),
             control => control.FormattedValue);
 
+    public static readonly DirectProperty<GaugeBase, bool> HasReadingProperty =
+        AvaloniaProperty.RegisterDirect<GaugeBase, bool>(nameof(HasReading), control => control.HasReading);
+
     public static readonly DirectProperty<GaugeBase, GaugeStatus> StatusProperty =
         AvaloniaProperty.RegisterDirect<GaugeBase, GaugeStatus>(
             nameof(Status),
@@ -110,6 +113,7 @@ public abstract class GaugeBase : TemplatedControl
     private readonly SynchronizationContext? _automationContext;
     private readonly SendOrPostCallback _flushAutomationMetadataCallback;
 
+    private bool _hasReading;
     private double _normalizedValue;
     private double _percentage;
     private string _formattedValue = "0.0";
@@ -252,6 +256,14 @@ public abstract class GaugeBase : TemplatedControl
             value);
     }
 
+    /// <summary>True when the host marks the reading available and the value and scale are valid.
+    /// A finite out-of-range reading is still a reading.</summary>
+    public bool HasReading
+    {
+        get => _hasReading;
+        private set => SetAndRaise(HasReadingProperty, ref _hasReading, value);
+    }
+
     public GaugeStatus Status
     {
         get => _status;
@@ -310,14 +322,17 @@ public abstract class GaugeBase : TemplatedControl
 
         NormalizedValue = valid ? fraction : 0;
         Percentage = NormalizedValue * 100.0;
-        FormattedValue = valid
+        HasReading = valid && IsAvailable;
+        FormattedValue = HasReading
             ? string.Concat(Value.ToString(_numericFormat, CultureInfo.InvariantCulture), _unitSuffix)
             : "—";
 
-        Status = valid ? CalculateStatus(evaluatedValue) : GaugeStatus.Unavailable;
+        var previousStatus = Status;
+        Status = HasReading ? CalculateStatus(evaluatedValue) : GaugeStatus.Unavailable;
         StatusBrush = GetStatusBrush(Status);
 
-        if (refreshAutomationImmediately)
+        if (refreshAutomationImmediately ||
+            (previousStatus == GaugeStatus.Unavailable) != (Status == GaugeStatus.Unavailable))
         {
             RefreshAutomationMetadata();
         }
@@ -340,23 +355,8 @@ public abstract class GaugeBase : TemplatedControl
             return GaugeStatus.OutOfRange;
         }
 
-        if ((!double.IsNaN(WarningLow) &&
-             evaluatedValue <= WarningLow) ||
-            (!double.IsNaN(WarningHigh) &&
-             evaluatedValue >= WarningHigh))
-        {
-            return GaugeStatus.Warning;
-        }
-
-        if ((!double.IsNaN(CautionLow) &&
-             evaluatedValue <= CautionLow) ||
-            (!double.IsNaN(CautionHigh) &&
-             evaluatedValue >= CautionHigh))
-        {
-            return GaugeStatus.Caution;
-        }
-
-        return GaugeStatus.Normal;
+        return new GaugeThresholds(CautionLow, CautionHigh, WarningLow, WarningHigh)
+            .Evaluate(evaluatedValue);
     }
 
     private void RequestAutomationMetadataRefresh()

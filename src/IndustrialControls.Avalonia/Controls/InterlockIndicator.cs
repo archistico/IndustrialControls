@@ -18,15 +18,27 @@ public sealed class InterlockIndicator : TemplatedControl
 
     public static readonly StyledProperty<string> ReasonProperty =
         AvaloniaProperty.Register<InterlockIndicator, string>(
-            nameof(Reason), "ALL PERMISSIVES SATISFIED");
+            nameof(Reason), string.Empty);
 
     public static readonly StyledProperty<int> SatisfiedPermissiveCountProperty =
         AvaloniaProperty.Register<InterlockIndicator, int>(
-            nameof(SatisfiedPermissiveCount), 3, validate: value => value >= 0);
+            nameof(SatisfiedPermissiveCount), -1, validate: value => value >= -1);
 
     public static readonly StyledProperty<int> RequiredPermissiveCountProperty =
         AvaloniaProperty.Register<InterlockIndicator, int>(
-            nameof(RequiredPermissiveCount), 3, validate: value => value >= 0);
+            nameof(RequiredPermissiveCount), -1, validate: value => value >= -1);
+
+    /// <summary>Disponibilità esplicita dell'host; null usa i conteggi ricevuti (legacy).</summary>
+    public static readonly StyledProperty<bool?> IsAvailableProperty =
+        AvaloniaProperty.Register<InterlockIndicator, bool?>(nameof(IsAvailable));
+
+    public static readonly DirectProperty<InterlockIndicator, string> DisplayReasonProperty =
+        AvaloniaProperty.RegisterDirect<InterlockIndicator, string>(
+            nameof(DisplayReason), control => control.DisplayReason);
+
+    public static readonly DirectProperty<InterlockIndicator, IndustrialLampState> LampStateProperty =
+        AvaloniaProperty.RegisterDirect<InterlockIndicator, IndustrialLampState>(
+            nameof(LampState), control => control.LampState);
 
     public static readonly DirectProperty<InterlockIndicator, bool> IsPermittedProperty =
         AvaloniaProperty.RegisterDirect<InterlockIndicator, bool>(
@@ -48,17 +60,21 @@ public sealed class InterlockIndicator : TemplatedControl
         AvaloniaProperty.RegisterDirect<InterlockIndicator, IndustrialLampColor>(
             nameof(LampColor), control => control.LampColor);
 
-    private bool _isPermitted = true;
-    private string _statusText = "PERMITTED";
-    private string _countText = "3 / 3";
-    private IBrush _statusBrush = new SolidColorBrush(Color.Parse("#58D46C"));
-    private IndustrialLampColor _lampColor = IndustrialLampColor.Green;
+    private bool _isPermitted;
+    private string _statusText = "UNKNOWN";
+    private string _countText = "— / —";
+    private IBrush _statusBrush = new SolidColorBrush(Color.Parse("#7B7F80"));
+    private IndustrialLampColor _lampColor = IndustrialLampColor.White;
+    private IndustrialLampState _lampState = IndustrialLampState.Unavailable;
+    private string _displayReason = "DATA UNAVAILABLE";
 
     static InterlockIndicator()
     {
         TitleProperty.Changed.AddClassHandler<InterlockIndicator>(
             (control, _) => control.RefreshState());
         IsInterlockedProperty.Changed.AddClassHandler<InterlockIndicator>(
+            (control, _) => control.RefreshState());
+        IsAvailableProperty.Changed.AddClassHandler<InterlockIndicator>(
             (control, _) => control.RefreshState());
         ReasonProperty.Changed.AddClassHandler<InterlockIndicator>(
             (control, _) => control.RefreshState());
@@ -100,6 +116,30 @@ public sealed class InterlockIndicator : TemplatedControl
         set => SetValue(RequiredPermissiveCountProperty, value);
     }
 
+    /// <summary>
+    /// False invalidates cached data; true confirms availability (counts must still be valid).
+    /// Null preserves legacy inference from two supplied counts; zero required needs explicit true.
+    /// </summary>
+    public bool? IsAvailable
+    {
+        get => GetValue(IsAvailableProperty);
+        set => SetValue(IsAvailableProperty, value);
+    }
+
+    /// <summary>Reason shown to the operator; never overwrites the host's Reason.</summary>
+    public string DisplayReason
+    {
+        get => _displayReason;
+        private set => SetAndRaise(DisplayReasonProperty, ref _displayReason, value);
+    }
+
+    /// <summary>Optical state of the status lamp.</summary>
+    public IndustrialLampState LampState
+    {
+        get => _lampState;
+        private set => SetAndRaise(LampStateProperty, ref _lampState, value);
+    }
+
     public bool IsPermitted
     {
         get => _isPermitted;
@@ -132,27 +172,29 @@ public sealed class InterlockIndicator : TemplatedControl
 
     private void RefreshState()
     {
-        IsPermitted =
-            !IsInterlocked &&
-            SatisfiedPermissiveCount >= RequiredPermissiveCount;
+        var satisfied = SatisfiedPermissiveCount;
+        var required = RequiredPermissiveCount;
+        var missing = satisfied < 0 || required < 0;
+        var invalid = !missing && satisfied > required;
+        var available = IsAvailable != false && !missing && !invalid &&
+                        (required > 0 || IsAvailable == true);
 
-        StatusText = IsPermitted ? "PERMITTED" : "INTERLOCKED";
-        CountText = string.Concat(
-            SatisfiedPermissiveCount,
-            " / ",
-            RequiredPermissiveCount);
-
-        StatusBrush = new SolidColorBrush(
-            Color.Parse(IsPermitted ? "#58D46C" : "#F14C4C"));
-
-        LampColor = IsPermitted
-            ? IndustrialLampColor.Green
-            : IndustrialLampColor.Red;
+        IsPermitted = available && !IsInterlocked && satisfied == required;
+        StatusText = !available ? "UNKNOWN" : IsPermitted ? "PERMITTED" : "INTERLOCKED";
+        CountText = available ? string.Concat(satisfied, " / ", required) : "— / —";
+        DisplayReason = !available
+            ? (IsAvailable != false && invalid ? "INVALID PERMISSIVE COUNTS" : "DATA UNAVAILABLE")
+            : IsPermitted ? "ALL PERMISSIVES SATISFIED" : Reason ?? string.Empty;
+        StatusBrush = new SolidColorBrush(Color.Parse(
+            !available ? "#7B7F80" : IsPermitted ? "#58D46C" : "#F14C4C"));
+        LampColor = !available ? IndustrialLampColor.White :
+            IsPermitted ? IndustrialLampColor.Green : IndustrialLampColor.Red;
+        LampState = available ? IndustrialLampState.Normal : IndustrialLampState.Unavailable;
 
         IndustrialAutomationMetadata.Apply(
             this,
             Title,
-            string.Concat(StatusText, "; ", CountText, "; ", Reason),
+            string.Concat(StatusText, "; ", CountText, "; ", DisplayReason),
             "InterlockIndicator");
     }
 }

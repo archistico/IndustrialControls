@@ -2,7 +2,7 @@
 
 ## Release candidate
 
-Version: `1.2.0-dev.1` (M11A5; cumulative validation result not supplied)
+Version: `1.2.0-dev.1` (M12A6; A1–A3 targeted PASS reported, A4–A6 pending; historical M11A5C gate reported passed by user)
 
 The following control families are release-gated:
 
@@ -18,6 +18,15 @@ The following control families are release-gated:
 
 The [process-diagram guide](PROCESS_DIAGRAM.md) documents the scene model,
 external alarm state, viewport APIs, custom symbols and versioned persistence.
+
+## M12 approved consolidation constraints (planned, not implemented)
+
+Preserve legacy control types and slider `DeferOperatorCommit=false`. AlarmAnnunciator and BacklitAlarmIndicator retain distinct public identities while sharing internal behavior. OscilloscopeDisplay requires real timebase and trigger with an explicitly documented legacy path. Do not silently remove public properties, change command semantics or replace bindings. Record observable corrections, compatible extensions and incompatible changes separately; explicit approval for incompatibilities. See [M12 audit decisions](M12_AUDIT_DECISIONS.md).
+
+
+## IndustrialLamp M12A1 (validation pending)
+
+`Fault` and `Unavailable` override lens opacity and add permanent distinct vector marks independently of `IsOn`, without writing process inputs. `Fault` is deliberately not a blinking ON lamp. `BlinkingSlow`/`BlinkingFast` keep their existing cadences and attachment behavior. `GlowIntensity` retains [0,1] and default 0.85; only the mapping below nominal glow changes. `EffectiveOpacity` is an observable visual output and may differ at low glow and Fault. Existing public names, defaults, types and colors unchanged.
 
 ## Compatibility policy
 
@@ -83,9 +92,8 @@ Use `PriorityColor` in tests and non-rendering logic.
 `GaugeBase` keeps the supplied `Value`. A non-finite reading or evaluated
 deviation, or a scale without a finite positive span, yields
 `GaugeStatus.Unavailable` and a dash (—) instead of a numeric readout.
-`NormalizedValue` and `Percentage` fall back to zero for drawing. Check
-`Status` before using them as measurements. Finite readings outside a valid
-scale still produce `OutOfRange`.
+`NormalizedValue` and `Percentage` fall back to zero for invalid numerical inputs or scale.
+M12A6: `HasReading` is a read-only direct property, true only when the host marks `IsAvailable` true and the value/evaluated quantity and scale are valid. Finite out-of-range readings remain available. When `IsAvailable=false`, the raw value, deviation and valid numerical projections remain intact, but `FormattedValue` and `FormattedDeviation` return —, and Industrial90 hides live needle/fill. Check `HasReading` in custom templates; no implicit last-known display. `RadialGaugeDial.IsAvailable` (default true) allows standalone dial consumers to hide the needle. GaugeBase `IsAvailable` default stays true; the host must set availability explicitly. Finite readings outside a valid scale still produce `OutOfRange`.
 
 `RotaryKnob.TrySetValue` rejects non-finite requests and invalid scales
 without changing the current value. Finite requests on a valid scale retain
@@ -112,6 +120,7 @@ according to the current running, blinking or alarm state.
 
 - `Deviation`: raw `Value - Setpoint`;
 - `EffectiveDeviation`: deadband-adjusted value used by scale and thresholds.
+- M12A5: signed bar fills between normalized zero and effective deviation; `FormattedDeviation` remains raw. The deadband is clipped to the scale; a chevron marks effective overflow. A valid scale excluding zero retains its numeric contract but displays ZERO OUTSIDE SCALE instead of a misleading bar. Invalid scale / unavailable data have no fill. `DeviationGaugeDial` is a passive template renderer, not a catalog instrument; the existing gauge API is unchanged. M12A6 masks the raw formatted deviation when unavailable; raw numeric data are retained.
 
 ### AlarmAnnunciator
 
@@ -457,10 +466,22 @@ Cursor bindings are refreshed following sample, series and time-window changes;
 invalid slider limits cancel preview and block visible and automation commands.
 See ACCESSIBILITY.md and M10_VALIDATION.md for the headless and desktop gates.
 
-### IndustrialKnob (M11A5, sviluppo)
+### IndustrialKnob (M11A5C, sviluppo validato secondo conferma utente)
 
 Controllo passivo di default con `Value`, `Minimum`, `Maximum`, `StartAngle`, `Sweep`,
 `Clockwise`, `DetentCount`, `KnobStyle`, `MajorDivisions`, `MinorDivisions`,
 `ShowScaleLabels`, `ShowRing`, `ShowDisplay`, `Digits`, `DecimalPlaces`, `Title`
 e `Unit`. Le proprietà di presentazione sono di sola lettura. A3: `IsCommandEnabled` (false), `RequireSet` (false), `SmallChange` (1), `LargeChange` (10); `PreviewValue`, `DialPresentation`, `CanConfirm`, `OperatorStatusText` di sola lettura. `ValueRequested` emette una richiesta, non modifica Value. `TryRequestValue(double)`, `TryConfirm()`, `CancelOperatorEdit()`; tutto sul thread UI. A4: `ShowFeedback` (false), `FeedbackValue` (null), `FeedbackQuality` e `ValueQuality` (Good), `OperatorMinimum` / `OperatorMaximum` (null = limite scala), `IsInterlocked` (false), `InterlockReason`. PV è diagnostico e non autorizza comandi; `FeedbackPresentation`, `FeedbackNumber`, `FeedbackDiagnostic`, `HasFeedbackDiagnostic`, `FeedbackStatusText`, `LimitsText` sono di sola lettura. Vedi
 [M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md).
+
+## M12A2 — Gauge thresholds
+
+No public API changes. RadialGauge operating bands now follow GaugeBase threshold comparisons, including a single upper warning or caution threshold. NaN disables a threshold; warning takes precedence over caution. Inclusive boundary status is retained, even for an endpoint-only state without angular extent. Invalid engineering scales produce no bands. Runtime validation pending.
+
+## M12A3 — Backlit alarm presentation
+
+`EffectiveOpacity` applies to the illuminated lens only in Industrial90. `DisplayForegroundBrush` is derived from priority, visual state and blink phase; opaque contrasting ink preserves readability. No new or removed public members, no change to alarm transitions, timer intervals, ACK or reset. Custom templates must separate the lens from the legend and account for their own backing color.
+
+## M12A4 — Indicator availability
+
+InterlockIndicator retains its existing public members. Both count defaults change from 3 to -1 (missing), with -1 now accepted as a reset-to-missing sentinel. Values below -1 remain invalid. `IsAvailable` (`bool?`, styled, default null): false forces UNKNOWN; true confirms availability only when both counts are coherent; null allows legacy inference with positive Required. Zero required/zero satisfied requires true. `DisplayReason` and `LampState` are read-only presentation properties. UNKNOWN always yields IsPermitted=false. `Reason` is not overwritten. Host must supply coherent inputs and invalidate on loss of data; separate property changes are not atomic, and IsPermitted is not a safety authorization. SignalQualityIndicator default changes from Good to Unavailable, unrecognized enum values present as Unavailable; prior explicit quality mappings preserved.

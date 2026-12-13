@@ -1,6 +1,20 @@
 # IndustrialControls.Avalonia release checklist
 
-The original 1.0.0 checklist below is historical; M9J4A (1.1.0-rc.2) remains archived for M9J5. Current development identity: 1.2.0-dev.1. See the current M10G gate below.
+14/12/2026 — M12A7 R1: la compilazione cumulativa M12A7 (run `20261214-002623-cd00b503`, wrapper `20261214-002609-7fd65276`) si è interrotta con 2 errori xUnit2031 e 0 avvisi, secondo il log comunicato dall’utente. Nessun test cumulativo eseguito. Corrette esclusivamente le due chiamate `Assert.Single` in M12A6GaugeAvailabilityTests passando il predicato direttamente; stessi filtri e stessa cardinalità. Nessuna modifica produttiva, nessuna soppressione degli analyzer. Rieseguire `scripts\validate-m12a7.cmd` da una nuova estrazione R1; conservare le evidenze del run fallito. PNG reali del run non acquisiti; nessun nuovo PASS attribuito.
+
+
+M12A1–A3 R1: user reports all three targeted suites passed (49 expected cases); raw logs and visual acceptance pending. M12A4: 14 new targeted cases pending. M12A5: 26 new deviation geometry cases pending. M12A6: 10 gauge availability cases pending; no new PASS inferred.
+
+The original 1.0.0 checklist below is historical; M9J4A (1.1.0-rc.2) remains archived for M9J5. Current development identity: 1.2.0-dev.1. Current M11A5C automated gate reported passed by the user on 13 December 2026; final raw evidence not supplied. See M11_VALIDATION_RECORD.md.
+
+## M12A7 consolidation gate
+
+Run `scripts\validate-m12a7.cmd` (genuine catalog capture followed by the unchanged full package gate). See [M12A validation record](M12A_VALIDATION.md) for all 112 expected targeted cases, the full-suite result and visual matrix V01–V18. A4–A6 remain pending; no automatic or manual PASS is inferred. M12B1 is blocked until M12A acceptance.
+
+## M12 release prerequisites
+
+M12A–M12H approved; M12A0 user-reported 13/13 automatic and 4/4 manual PASS; A9/M2 not reproduced in the tested scenarios. M12A1 IndustrialLamp, M12A2 radial bands and M12A3 backlit alarm legends implemented; 11, 33 and 5 targeted tests respectively reported passed; visual acceptance pending; A4 availability indicators, A5 deviation geometry and A6 gauge availability implemented with 14, 26 and 10 cases pending. Historical PNGs are not A1–A6 evidence. Post-M12H only: CommandConfirmButton, KeySwitch, StackLight and EquipmentIndicator approved for later development, not part of M12 release criteria. Close or explicitly disposition all 40 audit findings with evidence, run cumulative tests after changes, validate affected visual states and DPI, measure performance, audit public API and documentation. H1 original A5C evidence when available; H2 manual and H3 comparative benchmarks; H4 stable release requires explicit approval after M12. No prior PASS implies M12 PASS. See [ROADMAP](ROADMAP.md) and [M12 audit decisions](M12_AUDIT_DECISIONS.md).
+
 
 ## Automated stable-release gate
 
@@ -220,12 +234,12 @@ M10B2: verify StateTimeline consumer smoke, both deterministic demos, 15 added t
 
 M10B3: verify navigation, exact event groups, duration totals, 13 additional test cases and demo/consumer. No successful gate is claimed; archived RC2 remains M9J5 source.
 
-## Current M10G2/G3 baseline — gate result not available
+## Historical M10G2/G3 archive — no separate gate result
 
 Run `scripts\validate.cmd` from a fresh extraction of the consolidated user baseline. Expected candidate `IndustrialControls.Avalonia.1.2.0-dev.1.nupkg`; `PACKAGE CONSUMER PASSED: 1.2.0-dev.1` and `1.2.0-dev.1 VALIDATION PASSED` only after successful execution. Full instructions and separate 21-scenario manual matrix: [M10_VALIDATION.md](M10_VALIDATION.md). M9J5 RC2 archive remains separate. No promotion or publication.
 
 The three added regression classes (28 cases including Headless scenarios) and the 44 catalog PNGs must be included in the cumulative gate; see M10_VALIDATION.md. No successful log was supplied. Keep source manifest, run evidence and package hashes distinct.
 
-## M11A5 — current cumulative candidate (not executed)
+## M11A5C — current cumulative candidate (user-reported PASS)
 
-Run `scripts\capture-m11-catalog.cmd` then `scripts\validate.cmd` in the same fresh extraction. The first command must produce the new real PNG, insert its README link and update the manifest. The second keeps the existing strict catalog tests and records source-manifest.sha256. Follow [M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md) for the manual matrix, then M10/M9 matrices and benchmarks. No promotion or publication.
+For a fresh pre-capture extraction requiring a new gate, run `scripts\capture-m11-catalog.cmd` then `scripts\validate.cmd` in the same extraction. Do not repeat the confirmed gate solely for handoff. The first command must produce the new real PNG, insert its README link and update the manifest. The second keeps the existing strict catalog tests and records source-manifest.sha256. Follow [M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md) for the manual matrix, then M10/M9 matrices and benchmarks. No promotion or publication.

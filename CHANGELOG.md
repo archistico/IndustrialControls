@@ -1,8 +1,59 @@
 # Changelog
 
+## Unreleased — M12A7 R1 (1.2.0-dev.1)
+
+- Fix two xUnit2031 build errors in M12A6GaugeAvailabilityTests by using the predicate overload of Assert.Single. Same assertions, no analyzer suppression, no production or gate changes. User reported 2 errors and 0 warnings on the M12A7 cumulative build; no cumulative tests executed. Rerun M12A7 gate from fresh R1 extraction.
+
+## Unreleased — M12A7 (1.2.0-dev.1)
+
+- Prepare cumulative consolidation only: one launcher reuses actual Avalonia catalog capture and the unchanged full package gate, preserving child logs, manifest identities and exit codes. Add M12A validation record (112 expected targeted cases; 62 reported passed, 50 pending; V01–V18 visual acceptance pending). Production, demo, theme and tests identical to M12A6. No new runtime result, new instrument, screenshot or release promotion.
+
+## Unreleased — M12A6 (1.2.0-dev.1)
+
+- M11: distinguish a current reading from retained data. Add read-only GaugeBase.HasReading and RadialGaugeDial.IsAvailable; mask unavailable formatted values/deviation, hide radial needle and linear fill, show NO DATA in linear track, preserve numeric projections and existing IsAvailable default. Immediate automation refresh at availability transitions. Add eight demo examples and 10 targeted tests. A4–A6 tests pending, A1–A6 visual acceptance pending.
+
+## Unreleased — M12A5 (1.2.0-dev.1)
+
+- A7: signed deviation bar starts at actual normalized zero, shows clipped deadband and overflow chevron; scale without zero has explicit warning and no bar. Preserve numerical gauge contract and legacy raw formatting; add passive template renderer, six demo examples and 26 targeted tests. A4 remains pending (user asked to continue without reporting test results). A4/A5 runtime and A1–A5 visual acceptance pending.
+
+## Unreleased — M12A4 (1.2.0-dev.1)
+
+- A5/B8: missing permissive counts default to -1, UNKNOWN never permits; optional nullable IsAvailable can invalidate retained data; 0/0 requires explicit true. Preserve valid positive-count legacy integrations. DisplayReason hides stale reasons without writing host data. SignalQualityIndicator defaults to Unavailable and unknown enum values render unavailable. Observable default changes, no removed API. Add 14 targeted tests and demo examples. A1–A3 R1 targeted suites reported passed by user; raw logs and visual acceptance pending. A4 runtime pending.
+
+## Unreleased — M12A3 R1 (1.2.0-dev.1)
+
+- Fix missing `using Avalonia.Controls;` in IndustrialLamp for the boolean `PseudoClasses.Set` extension. All three targeted builds reported CS1061 (two errors each, no warnings) on Windows SDK 10.0.404; no A1–A3 tests executed. Keep all test cases, rendering, theme and dependencies unchanged. Subsequent R1 run reported all three targeted suites passed by user.
+
+## Unreleased — M12A3 (1.2.0-dev.1)
+
+- A3: isolate backlight opacity from the three alarm legends. Choose opaque contrasting ink for each phase, preserving lens colors, opacities, geometry, timer and alarm state transitions. Add two disabled demo examples and five targeted regression cases. A1–A3 validation and real screenshots pending; no public member changes.
+
+## Unreleased — M12A2 (1.2.0-dev.1)
+
+- A2: share gauge threshold evaluation and radial band partitioning; preserve Warning > Caution > Normal, inclusive status boundaries, NaN optional thresholds and existing availability/out-of-range rules. Fix lone upper thresholds, handle overlaps and preserve the original palette and public API. Add four single-threshold demo examples and 33 targeted test cases. M12A1 validation still pending; M12A2 implementation continued at user request. No .NET execution or new PNGs in this package.
+
+## Unreleased — M12A1 (1.2.0-dev.1)
+
+- M12A0 user-reported PASS: 13 targeted automated cases and four native Windows scenarios; A9/M2 not reproduced within the tested scope, no speculative fixes. Original logs not supplied.
+- A1/B5: IndustrialLamp Fault/Unavailable dim the process lens and show distinct permanent vector markers; low-glow opacity mapping improves theoretical contrast, preserving defaults, normal nominal appearance, input range and blinking cadences. Observable presentation change; no public type/property removal. Add four demo examples and 11 targeted regression cases; compile/runtime/visual acceptance pending. Existing PNGs unchanged and pre-A1.
+
+## Unreleased — M12A0 diagnostic preparation (1.2.0-dev.1)
+
+- Approve CommandConfirmButton, KeySwitch, StackLight and EquipmentIndicator for the post-M12H tranche only. No new control implementation or version promotion.
+- Add 13 targeted regression cases for audit M2 (ten one-way observable binding scenarios across both alarm types) and A9 (three Headless lifecycle scenarios). Add filtered Windows launcher with manifest check and original logs, and manual desktop deactivation procedure. Static evidence recorded; compilation and runtime results pending. Existing production, theme, demo, tests and screenshots unchanged. M2 assertions may intentionally expose failures on A5C; do not treat this as a release gate or weaken them.
+
+## Unreleased — M12 PLAN R1 (1.2.0-dev.1)
+
+- Record eight user-approved audit decisions, preserve the original external audit and map all 40 findings to M12A–M12H with verification criteria. Next: targeted A9/M2 reproductions (M12A0). Keep legacy controls, slider default, Industrial90 and host-owned process semantics. Plan only: no production, theme, demo, script, test or image changes; no new runtime result or release promotion. Original A5C local evidence remains outstanding.
+
+
+## Unreleased — M11A5C HANDOFF R1 (1.2.0-dev.1)
+
+- User confirms tests and cumulative validation passed on 13 December 2026. Final logs, exact counts and post-capture PNG not supplied; preserve the distinction between the locally validated checkout and this pre-capture documentation archive. Documentation and manifest only; visual acceptance, benchmarks and stable release decision remain open.
+
 ## Unreleased — M11A5C (1.2.0-dev.1)
 
-- User-reported A5B Release build: zero warnings/errors; tests 1033/1038 passed, 5 failed, zero skipped. Disable test assembly parallelization to avoid shared Avalonia property metadata races. Stabilize Headless window geometry before pointer coordinates, assert capture and focus, strengthen PV/interlock gesture regression with real movement. No production code, theme, test case removal or assertion weakening. Repeat capture and full gate; fixes not yet executed in .NET.
+- User-reported A5B Release build: zero warnings/errors; tests 1033/1038 passed, 5 failed, zero skipped. Disable test assembly parallelization to avoid shared Avalonia property metadata races. Stabilize Headless window geometry before pointer coordinates, assert capture and focus, strengthen PV/interlock gesture regression with real movement. No production code, theme, test case removal or assertion weakening. At this historical delivery the fixes had not been executed in .NET; subsequent user confirmation is recorded above.
 
 ## Unreleased — M11A5B (1.2.0-dev.1)
 

@@ -1,5 +1,7 @@
 # M10 — Ricognizione del catalogo strumentale (selezione prioritaria approvata)
 
+> Nota di stato HANDOFF R1 (13/12/2026): le indicazioni di gate aperto o test non eseguiti nelle sezioni storiche si riferiscono alla rispettiva consegna. L’utente ha confermato il gate automatico cumulativo M11A5C positivo; non certifica retroattivamente gli ZIP archiviati. Evidenze finali non ricevute. Collaudi manuali e benchmark restano aperti. Vedi [M11_VALIDATION_RECORD.md](M11_VALIDATION_RECORD.md).
+
 Data: 13/12/2026. Baseline: M9J1, 189 file, manifest 188/188 verificato.
 Stato: sei controlli prioritari selezionati dall’utente; specifiche da approfondire. Nessuna
 modifica al runtime. M9J2–J5 restano la priorità e il gate di M9 rimane aperto.
@@ -76,7 +78,7 @@ seguente ordine di pianificazione (ordine adottato dalla lista utente):
 I sei nomi e la loro precedenza rispetto al resto della shortlist sono approvati.
 Le sottofasi, le API, i dettagli grafici e i criteri numerici sono proposte da
 approfondire, non decisioni già approvate. CircularBargraph, CompassDisplay,
-StackLight ed EquipmentIndicator restano nel backlog, non cancellati.
+StackLight ed EquipmentIndicator restano nel backlog, non cancellati. Aggiornamento 13/12/2026: approvati esplicitamente insieme a CommandConfirmButton e KeySwitch, ma solo dopo la chiusura M12H. La roadmap corrente prevale; gli altri candidati restano non approvati.
 Gli ID della shortlist originale sono storici e non sono gli ID della roadmap.
 
 **Prerequisito:** M9J2–J5 e accettazione cumulativa M9. La selezione non avvia

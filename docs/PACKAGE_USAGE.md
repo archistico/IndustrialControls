@@ -88,8 +88,7 @@ its existing gauge, switch and diagram checks. Exact package source mapping
 selects IndustrialControls.Avalonia from the local source and other packages
 from NuGet.org; the isolated package cache is recreated. These are public-API
 checks, not a window/rendering test. M9J4 aligns the version to 1.1.0-rc.1, pins the consumer to the exact package
-version and checks assembly, file and informational versions. The M10 consumer now covers all six M10 instruments as well. Run the full
-gate locally; no package gate log or approval for the current snapshot was supplied. AssemblyVersion
+version and checks assembly, file and informational versions. The M10 consumer now covers all six M10 instruments as well. The cumulative M11A5C gate is reported passed by the user; final package logs and hashes were not supplied. Do not publish or mix same-version packages. AssemblyVersion
 remains 1.0.0.0 for identity continuity, not a proof of binary compatibility.
 
 ## M10D — CounterDisplay

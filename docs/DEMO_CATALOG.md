@@ -1,6 +1,6 @@
 # Demo catalog
 
-The demo is the visual acceptance catalog for the library. Current source: M11A5, 1.2.0-dev.1; 9 families, 31 pages (including the direct Diagram page), 44 current catalog PNGs and 8 historical overview PNGs. Runtime acceptance is not established by the presence of the images.
+The demo is the visual acceptance catalog for the library. Current source: M11A5C / HANDOFF R1, 1.2.0-dev.1; 9 families, 31 pages (including the direct Diagram page), 44 current catalog PNGs and 8 historical overview PNGs. The user reports the cumulative automated gate passed; the actual locally generated IndustrialKnob PNG and final logs were not supplied. The handoff retains the 44 pre-capture PNGs, not the 45-image post-capture tree. Visual acceptance remains open.
 
 ## Catalog navigation
 
@@ -25,7 +25,7 @@ share **Live signals**.
 
 ## README screenshots
 
-For M11A5 use `scripts\capture-m11-catalog.cmd` before validation. The raw exporter below is for a deliberate full refresh; it does not update the manifest. Run from the repository root on Windows.
+For a fresh pre-capture M11A5C/HANDOFF extraction requiring validation use `scripts\capture-m11-catalog.cmd` before validation. The raw exporter below is for a deliberate full refresh; it does not update the manifest. Run from the repository root on Windows.
 
 ```powershell
 dotnet run --project src/IndustrialControls.Avalonia.Demo -c Release -- --render-controls screenshot/controls
@@ -245,4 +245,4 @@ TIC-102 has three recorded lanes and a diagnostic-only conditions panel; host bu
 La pagina esistente **Operator Controls / Sliders & knob** include sei
 IndustrialKnob: tre operativi (SPEED SETPOINT con SET, VOLTAGE REFERENCE con rilascio diretto, DISCRETE SELECTOR a scatti) e tre diagnostici passivi. La checkbox HOST SIMULATOR consente di applicare o ignorare le richieste, con log testuale. In A2B il display è separato dalla scala e SPEED SETPOINT usa un arco di 330° per la verifica visiva. Il pannello dei sei esempi ha Tag="IndustrialKnob". Restano 31 pagine; 44 immagini M10 presenti, 45 attese dopo la cattura A5.
 
-A4: SPEED SETPOINT mostra PV indipendente e limiti 10–90%; UPDATE PV, CYCLE PV QUALITY, CYCLE SP QUALITY e TOGGLE INTERLOCK simulano input host. DISCRETE SELECTOR limita gli scatti a 1–3. Cattura reale ancora da eseguire. Per A5 usare `scripts\capture-m11-catalog.cmd` prima del gate: esporta tutte le immagini in evidenze, importa soltanto IndustrialKnob.png, aggiorna README e manifest. Non sovrascrivere le immagini M10 durante questa fase.
+A4: SPEED SETPOINT mostra PV indipendente e limiti 10–90%; UPDATE PV, CYCLE PV QUALITY, CYCLE SP QUALITY e TOGGLE INTERLOCK simulano input host. DISCRETE SELECTOR limita gli scatti a 1–3. Cattura locale implicata dal gate positivo riferito; PNG non ricevuto nel presente handoff. Per A5 usare `scripts\capture-m11-catalog.cmd` prima del gate: esporta tutte le immagini in evidenze, importa soltanto IndustrialKnob.png, aggiorna README e manifest. Non sovrascrivere le immagini M10 durante questa fase.

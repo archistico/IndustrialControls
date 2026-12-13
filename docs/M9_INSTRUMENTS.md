@@ -1,5 +1,7 @@
 # M9 — Estensione del catalogo strumentale
 
+> Nota di stato HANDOFF R1 (13/12/2026): le indicazioni di gate aperto o test non eseguiti nelle sezioni storiche si riferiscono alla rispettiva consegna. L’utente ha confermato il gate automatico cumulativo M11A5C positivo; non certifica retroattivamente gli ZIP archiviati. Evidenze finali non ricevute. Collaudi manuali e benchmark restano aperti. Vedi [M11_VALIDATION_RECORD.md](M11_VALIDATION_RECORD.md).
+
 Stato: M9B1–B3 implementato e accettato dall’utente il 13/12/2026: tutti i test passati e stile approvato. Conteggio e log non forniti. M9B4 estende il piano; M9C implementato, da collaudare; M9D implementato, da collaudare insieme a M9C su richiesta dell’utente; M9E implementato, da collaudare; M9F implementato, da collaudare; M9G implementato, da collaudare; M9H1–H3 implementati, da collaudare; M9I1 implementato, da collaudare; M9I2 implementato, da collaudare; M9I3 implementato, da collaudare; M9I4 implementato, benchmark e collaudo da eseguire; M9J prossimo.
 Baseline: ZIP IndustrialControls-main.zip, metadati runtime e NuGet 1.0.0.
 La documentazione riporta 167 test per la release stabile; la copia allegata

@@ -178,3 +178,7 @@ of host local automation values and bindings. It also checks reactive cursor
 notifications without polling. Results are not included in the supplied source
 snapshot; real screen-reader, focus visuals and DPI checks remain separate.
 See M10_VALIDATION.md (G16–G21).
+
+## M12A6 — Gauge availability
+
+Unavailable gauges expose a dash and Unavailable in generated automation help text, not the retained engineering reading. Transitions into/out of Unavailable refresh metadata immediately; explicit host metadata continues to take precedence. Actual screen-reader and DPI tests remain pending.

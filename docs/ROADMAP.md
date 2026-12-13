@@ -1,6 +1,41 @@
 # Roadmap
 
-**Stato corrente (13/12/2026): M11A5C, 1.2.0-dev.1.** A5B: esito riferito dall’utente il 13/12/2026, run `20261213-220454-7c9aa2de`: build Release 0 warning, 0 errori; 1.038 test, 1.033 superati, 5 falliti, 0 ignorati. Il gate è arrivato ai test (prerequisito catalogo e manifest superati); pack e consumer non eseguiti. PNG e log completi non ricevuti. Correzioni suite e fixture Headless predisposte; ripetere cattura e gate. Le sezioni M0–M9 sono storiche.
+14/12/2026 — M12A7 R1: la compilazione cumulativa M12A7 (run `20261214-002623-cd00b503`, wrapper `20261214-002609-7fd65276`) si è interrotta con 2 errori xUnit2031 e 0 avvisi, secondo il log comunicato dall’utente. Nessun test cumulativo eseguito. Corrette esclusivamente le due chiamate `Assert.Single` in M12A6GaugeAvailabilityTests passando il predicato direttamente; stessi filtri e stessa cardinalità. Nessuna modifica produttiva, nessuna soppressione degli analyzer. Rieseguire `scripts\validate-m12a7.cmd` da una nuova estrazione R1; conservare le evidenze del run fallito. PNG reali del run non acquisiti; nessun nuovo PASS attribuito.
+
+
+**Stato corrente: M12A7 R1 — build precedente fallita, gate da rieseguire e collaudo visivo pendente; baseline applicativa M12A6, 1.2.0-dev.1.**
+
+Il 13/12/2026 l’utente conferma per M11A5C: «Test passati e validato.» Gate automatico cumulativo M10/M11 superato secondo conferma utente; log finali, conteggio effettivo, hash del manifest locale post-cattura e PNG IndustrialKnob non trasmessi. Non attribuire al run finale numeri del run A5B. Collaudo visivo, benchmark e approvazione della release stabile restano aperti.
+
+Le fasi M0–M9 sono storiche. Le tabelle M10/M11 sotto distinguono l'implementazione dal gate cumulativo della linea corrente, che non valida retroattivamente i singoli ZIP archiviati.
+
+## M12 — Consolidamento approvato (13/12/2026)
+
+M12A7 predisposto per il consolidamento; baseline applicativa invariata M12A6. M12A0: 13/13 automatici e W01–W04 4/4 PASS riferiti; A9/M2 non riprodotti nei casi verificati. A1–A3 R1: 49 casi previsti riferiti PASS dopo la correzione CS1061; A4–A6: 50 casi ancora pendenti (14+26+10). Totale mirato M12A: 112 casi previsti, 62 riferiti PASS. Log originali non acquisiti. Nessun nuovo PASS dedotto dal comando di continuare; gate cumulativo, catture e collaudo visivo A1–A6 pendenti.
+
+Riferimenti canonici: [registro M12](M12_AUDIT_DECISIONS.md), [audit originale Claude](M12_AUDIT_CLAUDE_ORIGINAL.md), [registro di collaudo M12A7](M12A_VALIDATION.md).
+
+| Fase | Obiettivo | Incrementi / perimetro |
+|---|---|---|
+| M12A | Correttezza rappresentazione | A0: prove mirate A9/M2; A1 lampada; A2 soglie radiali; A3 finestra allarme; A4 qualità/interlock; A5 deviazione; A6 disponibilità GaugeBase; A7 gate e controllo grafico |
+| M12B | Affidabilità comandi | B1 rotella; B2 lifecycle spring return; B3 normalizzazione/default; B4 binding e panel allarmi; B5 latched/toggle/automazione; B6 pending PID e parsing |
+| M12C | Contratti grafici | C1 proprietà senza effetto e layout; C2 dial radiale e formati; C3 marquee; C4 sette segmenti; C5 glifi tecnici; C6 placard; C7 soglie Tank; C8 screen |
+| M12D | TrendChart | D1 decimazione, gap e qualità; D2 autoscale; D3 legenda, clipping e cursore |
+| M12E | OscilloscopeDisplay | E1 specifica campionamento e modalità legacy; E2 modello temporale e buffer; E3 trigger; E4 renderer; E5 demo, regressioni e misure |
+| M12F | Infrastruttura comune | F1 clock; F2 macchina allarmi condivisa; F3 metadata; F4 palette e testi (parità iniziale); F5 pulizia mirata |
+| M12G | Coerenza e accessibilità | G1 diagramma; G2 interazione e incrementi; G3 revisione mirata Industrial90, testi, focus, accessibilità e DPI |
+| M12H | Prestazioni e consolidamento | H1 misure comparabili e ottimizzazioni dimostrate; H2 audit API/documentazione e gate cumulativo; H3 collaudo grafico e preparazione H4 storico (decisione release) |
+
+I sottolotti oltre M12A7 sono una scomposizione operativa della roadmap approvata. Eseguire `scripts\validate-m12a7.cmd`: cattura reale e gate cumulativo originale, senza ripetere separatamente i launcher A4–A6. Registrare esiti e PNG reali secondo M12A_VALIDATION.md. M12B1 resta sospeso fino alla chiusura M12A.
+
+### Regole di avanzamento
+
+- Per ogni lotto: caratterizzare il contratto attuale, definire test di regressione, implementare solo il perimetro, eseguire verifiche disponibili e distinguere test preparati da test realmente passati; consegnare ZIP integrale con unica radice e manifest.
+- Per modifiche visive, catture effettive prima/dopo e approvazione utente; non rigenerare evidenze fittizie. Preservare tutte le varianti Industrial90, i 20 DIP di IndustrialKnob e gli alfabeti approvati.
+- Non eliminare API legacy o cambiare il default dello slider; eventuali incompatibilità motivate richiedono decisione esplicita. Non indebolire i test. Non aggiungere logica PLC/safety implicita.
+- Conservare H1–H4 di consolidamento originario come attività di evidenza e release, non confonderle con i sottolotti M12H: H1 acquisizione originali quando disponibili (non blocca M12); H2 collaudi manuali M9–M11 e regressioni M12; H3 misure prima delle ottimizzazioni e confronto a fine lavori; H4 decisione stabile solo dopo M12, gate ed esplicita approvazione.
+- Nessun nuovo controllo durante M12. Solo i quattro strumenti della tranche post-M12H sono approvati per sviluppo successivo; gli altri candidati e le estensioni opzionali rimangono non approvati. Nessuna pubblicazione NuGet o promozione di versione.
+
 
 ## M0 — Foundation
 
@@ -252,38 +287,36 @@ Selezione utente 13/12/2026. Specifiche e bozzetti da approfondire.
 
 | Fase | Controllo | Stato |
 |---|---|---|
-| M10A–A1 | BitFieldIndicator | Implementato; correzione grafica utente; collaudo aperto |
-| M10B1 | StateTimeline: modello temporale | Implementato; test predisposti |
-| M10B2 | StateTimeline: renderer, assi e marcatori | Implementato; collaudo aperto |
-| M10B3 | StateTimeline: cursore/zoom e durata | Implementato; collaudo aperto |
+| M10A–A1 | BitFieldIndicator | Implementato; correzione grafica utente; collaudo manuale aperto |
+| M10B1 | StateTimeline: modello temporale | Implementato; test inclusi nel gate cumulativo riferito positivo |
+| M10B2 | StateTimeline: renderer, assi e marcatori | Implementato; collaudo manuale aperto |
+| M10B3 | StateTimeline: cursore/zoom e durata | Implementato; collaudo manuale aperto |
 | M10B4 | StateTimeline: benchmark e demo | Implementato; benchmark e collaudo aperti |
-| M10C | PermissivePanel | C1–C3 implementati; collaudo aperto |
-| M10D | CounterDisplay | D1–D4 implementati; collaudo aperto |
-| M10E1–E2 | AnalysisChart: dataset e indice | Implementati; collaudo aperto |
-| M10E3 | AnalysisChart: renderer e navigazione | Implementato; collaudo aperto |
-| M10E4 | AnalysisChart: cursori A/B e misure | Implementato; collaudo aperto |
+| M10C | PermissivePanel | C1–C3 implementati; collaudo manuale aperto |
+| M10D | CounterDisplay | D1–D4 implementati; collaudo manuale aperto |
+| M10E1–E2 | AnalysisChart: dataset e indice | Implementati; collaudo manuale aperto |
+| M10E3 | AnalysisChart: renderer e navigazione | Implementato; collaudo manuale aperto |
+| M10E4 | AnalysisChart: cursori A/B e misure | Implementato; collaudo manuale aperto |
 | M10E5 | AnalysisChart: benchmark e regressioni | Implementato; benchmark e collaudo aperti |
-| M10F1 | PidFaceplate: feedback, scale e autorizzazioni | Modello implementato; collaudo aperto |
-| M10F2 | PidFaceplate: composizione Industrial90 | Implementato; collaudo aperto |
-| M10F3 | PidFaceplate: richieste, pending e feedback | Implementato; collaudo aperto |
-| M10F4 | PidFaceplate: mini trend, permissivi, demo e regressioni | Implementato; collaudo aperto |
+| M10F1 | PidFaceplate: feedback, scale e autorizzazioni | Modello implementato; collaudo manuale aperto |
+| M10F2 | PidFaceplate: composizione Industrial90 | Implementato; collaudo manuale aperto |
+| M10F3 | PidFaceplate: richieste, pending e feedback | Implementato; collaudo manuale aperto |
+| M10F4 | PidFaceplate: mini trend, permissivi, demo e regressioni | Implementato; collaudo manuale aperto |
 | M10G | Consolidamento cumulativo | Nuova baseline utente acquisita; dettagli G1–G6 sotto |
 
 ### M10G — consolidamento della baseline utente
 
 | Fase | Attività | Stato |
 |---|---|---|
-| M10G1 | Confronto con M10F4/M10G e audit delle correzioni | Confronto statico effettuato; audit funzionale da completare con regressioni e gate |
+| M10G1 | Confronto con M10F4/M10G e audit delle correzioni | Confronto statico effettuato; regressioni incluse nel gate riferito positivo; audit manuale aperto |
 | M10G2 | Allineamento documentazione e cataloghi | Completato (solo documentazione) |
 | M10G3 | Manifest e ZIP integrale | Completato per questa consegna documentale |
-| M10G4 | Gate cumulativo automatico e eventuali correzioni | Prossimo; log non disponibili |
-| M10G5 | Collaudo grafico, accessibilità e prestazioni | Aperto, dopo gate automatico positivo |
+| M10G4 | Gate cumulativo automatico e eventuali correzioni | Superato sulla linea M11A5C (conferma utente; log finali non ricevuti) |
+| M10G5 | Collaudo grafico, accessibilità e prestazioni | Aperto, coordinato con M12 e H2–H3 |
 | M10G6 | Audit conclusivo e decisione release 1.2.0 | Aperto; richiede approvazione e gate della versione promossa |
 
 I tre nuovi gruppi di regressioni coprono letture/scale, comandi/ciclo di vita e
-presentazione/allarmi/accessibilità. La demo ora ha 9 famiglie, 31 pagine e 44
-PNG di catalogo. Non sono presenti log di compilazione/test/pack per questa
-baseline. La versione rimane `1.2.0-dev.1`.
+presentazione/allarmi/accessibilità. La demo ha 9 famiglie, 31 pagine e 44 PNG nel presente ZIP pre-cattura; 45 attesi nella cartella locale post-cattura. Non sono stati ricevuti i log finali A5C. La versione rimane `1.2.0-dev.1`.
 
 Gate operativo: [M10_VALIDATION.md](M10_VALIDATION.md). Contesto di ripresa:
 [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). M9J5 si esegue esclusivamente dalla
@@ -291,10 +324,16 @@ RC2 1.1.0-rc.2 archiviata, se richiesta; il gate M10 non la promuove.
 
 ## Backlog dopo il consolidamento
 
-CircularBargraph, CompassDisplay, StackLight ed EquipmentIndicator e i candidati
-secondari in [M10_RESEARCH.md](M10_RESEARCH.md) restano proposte, non implementazioni
-approvate. Il gate M10 rimane aperto; per richiesta successiva dell'utente
-si avvia solo M11A in una nuova baseline di sviluppo, preservando M10G2/G3.
+### Tranche post-M12H — approvata dall’utente il 13/12/2026
+
+| Controllo | Perimetro preliminare (da specificare) | Stato |
+|---|---|---|
+| CommandConfirmButton | Richiesta operatore con conferma deliberata; autorizzazione e feedback dell'host | Approvato, differito |
+| KeySwitch | Selettore a chiave con posizioni e autorizzazioni fornite dall'host | Approvato, differito |
+| StackLight | Torretta luminosa modulare e stati forniti dall'host | Approvato, differito |
+| EquipmentIndicator | Indicatore passivo per motori, pompe e ventilatori; stato/qualità host | Approvato, differito |
+
+Prerequisito comune: completamento e accettazione del consolidamento finale M12H. Nessun avvio anticipato durante M12; la sequenza qui riportata segue la lista utente, non costituisce un ordine di implementazione vincolante. Identificativi, specifiche, API, bozzetti Industrial90 e test saranno definiti dopo M12H. H4 storico (decisione release) resta distinto: nessuna promozione automatica. CircularBargraph, CompassDisplay e tutti gli altri candidati in [M10_RESEARCH.md](M10_RESEARCH.md) o nel registro audit rimangono proposte non approvate.
 
 ## M11 — IndustrialKnob
 
@@ -302,11 +341,11 @@ Vedi [M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md).
 
 | Fase | Attività | Stato |
 |---|---|---|
-| M11A1 | Contratto e geometria rotativa, scala e anteprima | Implementato; xUnit da eseguire |
-| M11A2 | Varianti grafiche Industrial90 | Implementato; xUnit e grafica da verificare |
-| M11A2B | Display numerico separato dalla scala | Implementato; verifica visiva e Headless aperte |
-| M11A3 | Interazione e conferma | Implementato; Headless e runtime da verificare |
-| M11A4 | Feedback e autorizzazioni | Implementato; xUnit e grafica da verificare |
-| M11A5 | Test, demo, catalogo e gate | A5B build OK, test 1.033/1.038; A5C correzioni da validare |
+| M11A1 | Contratto e geometria rotativa, scala e anteprima | Implementato; incluso nel gate riferito positivo |
+| M11A2 | Varianti grafiche Industrial90 | Implementato; gate riferito positivo, grafica manuale aperta |
+| M11A2B | Display numerico separato dalla scala | Implementato; gate riferito positivo, verifica visiva aperta |
+| M11A3 | Interazione e conferma | Implementato; gate riferito positivo, verifica manuale aperta |
+| M11A4 | Feedback e autorizzazioni | Implementato; gate riferito positivo, grafica manuale aperta |
+| M11A5 | Test, demo, catalogo e gate | A5C gate superato secondo conferma utente; evidenze finali non ricevute |
 
-Ordine operativo: `scripts\capture-m11-catalog.cmd`, `scripts\validate.cmd`, collaudo M11 e M10/M9, benchmark, approvazione. Vedi M11_INDUSTRIAL_KNOB.md. Il gate sulla linea M11 include M10, ma non certifica retroattivamente gli ZIP archiviati. Nessuna promozione della versione.
+Ordine operativo corrente: M12 secondo la sezione iniziale; acquisire in parallelo le evidenze originali quando disponibili; collaudi manuali M9–M12, benchmark comparativi e approvazione finale. Cattura e gate solo per una nuova estrazione da collaudare o per successive modifiche. Vedi M11_INDUSTRIAL_KNOB.md. Il gate sulla linea M11 include M10, ma non certifica retroattivamente gli ZIP archiviati. Nessuna promozione della versione.
