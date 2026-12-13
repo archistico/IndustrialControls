@@ -63,3 +63,15 @@ Per confrontare le quattro varianti grafiche:
 ```powershell
 dotnet run --project src/IndustrialControls.Avalonia.Demo -- --render-toggle toggle-preview.png
 ```
+
+M9B SevenSegmentDisplay: vettori e segmenti smussati accettati dall'utente,
+riferimento per i nuovi strumenti M9. M9E mantiene cornici Industrial90,
+fondo incassato, zone funzionali e stato testuale; collaudo visivo aperto.
+
+## M9J4A — LED dot alphabet
+
+Circular diodes with uniform pitch, dark unlit lenses, solid functional colors,
+no glow or decorative gradients. Text is a physical raster of dots, never a
+system font overlay. The original 5×7 alphabet is canonical in LedMatrixFont.cs;
+see LED_MATRIX_FONT.md for specimen and contracts. Red and green status lines
+include explicit wording; color is not the only signal. Not a certified HMI.

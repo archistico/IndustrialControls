@@ -4,13 +4,14 @@ using IndustrialControls.Avalonia.Controls;
 
 namespace IndustrialControls.Avalonia.Benchmarks;
 
-internal static class Program
+internal static partial class Program
 {
     private const int Iterations = 100_000;
     private const int WarmupIterations = 2_000;
 
-    public static int Main()
+    public static int Main(string[] args)
     {
+        if (args.Length != 0) return RunAnalysisCommand(args);
         Console.WriteLine(
             "IndustrialControls.Avalonia benchmark smoke suite");
         Console.WriteLine(
@@ -25,8 +26,31 @@ internal static class Program
         RunSelectorBenchmark();
         RunMarqueeAdvanceBenchmark();
         RunStripChartRenderPlanBenchmark();
+        RunLevelMeterBenchmark();
+        RunStripChartM9Benchmarks();
+        RunStateTimelineBenchmarks();
 
         return 0;
+    }
+
+    private static void RunLevelMeterBenchmark()
+    {
+        var channel = new LevelMeterChannel { Label = "A", Value = 50 };
+        var meter = new LevelMeter { Channels = new() { channel, new() { Label = "B", Value = 70 } },
+            WarningThreshold = 75, ErrorThreshold = 90, PeakHoldSeconds = .2 };
+        void Update(int count)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                channel.Value = 50 + 45 * Math.Sin(i * .05);
+                meter.AdvanceTime(TimeSpan.FromMilliseconds(20));
+            }
+        }
+        Update(WarmupIterations);
+        Measure("Level meter / two channels, sample + peak advancement (no rendering)", Iterations,
+            () => Update(Iterations));
+        if (meter.Readings.Count != 2 || !meter.Readings[0].Fraction.HasValue)
+            throw new InvalidOperationException("Level meter benchmark lost a reading.");
     }
 
     private static void RunTrendBufferBenchmark()

@@ -1,0 +1,13 @@
+M10F3 — static source checks
+Baseline ZIP CRC and SHA-256: 268/268 verified; single root IndustrialControls-main.
+253 prior files unchanged excluding manifest; no previous file removed.
+All previous production control sources except PidFaceplate.cs unchanged, including F1 model, F2 bars and all LED renderers.
+All other control themes byte-identical. 10 XML documents parsed (not AXAML compiler).
+35 unique TemplateBinding names resolve to registered properties (static only).
+7 named button/editor template parts checked, 5 buttons and 2 editors confined to opt-in section.
+3 fixed feedback lamps, 3 numeric and 3 diagnostic renderers retained. No Data assignment in request implementation.
+15 new xUnit cases prepared, not executed. One F2 theme assertion adapted for opt-in command section; other prior tests unchanged.
+PASS 10000/10000 randomized integer range/permission scenarios (seed 20261213)
+PASS 40/40 exhaustive numeric mode/grant combinations
+Reference Python only; no C# compilation, xUnit, Avalonia or PLC execution.
+SDK dotnet and PowerShell not available. No build, xUnit, package consumer, actual input routing or raster validation performed.

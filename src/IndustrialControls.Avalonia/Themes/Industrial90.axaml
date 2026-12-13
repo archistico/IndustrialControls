@@ -269,16 +269,19 @@
 <ControlTheme x:Key="{x:Type controls:LedMatrixDisplay}" TargetType="controls:LedMatrixDisplay">
   <Setter Property="MinHeight" Value="54" />
   <Setter Property="Padding" Value="12,9" />
+  <Setter Property="AutomationProperties.Name" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
   <Setter Property="Template">
     <ControlTemplate>
       <Border Background="#080B09" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
               BorderThickness="4" CornerRadius="3" Padding="{TemplateBinding Padding}">
         <Border BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}" BorderThickness="1"
-                Background="#101713" Padding="8,5">
-          <TextBlock Text="{TemplateBinding Text}" FontFamily="Cascadia Mono,Consolas,monospace"
-                     FontSize="22" FontWeight="Bold" LetterSpacing="2"
-                     Foreground="{TemplateBinding LedBrush}" Opacity="{TemplateBinding EffectiveOpacity}"
-                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                Background="#101713" Padding="8,5" ClipToBounds="True">
+          <controls:LedMatrixDial Text="{TemplateBinding Text}"
+                                  MatrixSize="{TemplateBinding MatrixSize}"
+                                  CharacterSpacing="{TemplateBinding CharacterSpacing}"
+                                  LedBrush="{TemplateBinding LedBrush}"
+                                  Brightness="{TemplateBinding EffectiveOpacity}"
+                                  IsHitTestVisible="False" />
         </Border>
       </Border>
     </ControlTemplate>
@@ -299,17 +302,12 @@
                 Background="#101713"
                 Padding="8,5"
                 ClipToBounds="True">
-          <TextBlock Text="{TemplateBinding DisplayText}"
-                     FontFamily="Cascadia Mono,Consolas,monospace"
-                     FontSize="22"
-                     FontWeight="Bold"
-                     LetterSpacing="2"
-                     Foreground="{TemplateBinding LedBrush}"
-                     Opacity="{TemplateBinding EffectiveOpacity}"
-                     HorizontalAlignment="Stretch"
-                     VerticalAlignment="Center"
-                     TextWrapping="NoWrap"
-                     TextTrimming="None" />
+          <controls:LedMatrixDial Text="{TemplateBinding DisplayText}"
+                                  MatrixSize="{TemplateBinding MatrixSize}"
+                                  CharacterSpacing="{TemplateBinding CharacterSpacing}"
+                                  LedBrush="{TemplateBinding LedBrush}"
+                                  Brightness="{TemplateBinding EffectiveOpacity}"
+                                  IsHitTestVisible="False" />
         </Border>
       </Border>
     </ControlTemplate>
@@ -319,14 +317,23 @@
 <ControlTheme x:Key="{x:Type controls:SevenSegmentDisplay}" TargetType="controls:SevenSegmentDisplay"
               BasedOn="{StaticResource {x:Type controls:LedMatrixDisplay}}">
   <Setter Property="MinHeight" Value="68" />
+  <Setter Property="AutomationProperties.Name" Value="Seven segment display" />
+  <Setter Property="AutomationProperties.HelpText" Value="{Binding AccessibleReadout, RelativeSource={RelativeSource Self}}" />
   <Setter Property="Template">
     <ControlTemplate>
       <Border Background="#060806" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
               BorderThickness="5" CornerRadius="3" Padding="14,8">
-        <TextBlock Text="{TemplateBinding Text}" FontFamily="Cascadia Mono,Consolas,monospace"
-                   FontSize="32" FontWeight="Bold" LetterSpacing="3"
-                   Foreground="{TemplateBinding LedBrush}" Opacity="{TemplateBinding EffectiveOpacity}"
-                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+        <controls:SevenSegmentDial Text="{TemplateBinding Text}"
+                                   Unit="{TemplateBinding Unit}"
+                                   Digits="{TemplateBinding Digits}"
+                                   LimitToDigits="{TemplateBinding LimitToDigits}"
+                                   LedBrush="{TemplateBinding LedBrush}"
+                                   Brightness="{TemplateBinding EffectiveOpacity}"
+                                   CharacterSpacing="{TemplateBinding CharacterSpacing}"
+                                   ShowInactiveSegments="{TemplateBinding ShowInactiveSegments}"
+                                   SegmentThickness="{TemplateBinding SegmentThickness}"
+                                   SegmentSlant="{TemplateBinding SegmentSlant}"
+                                   IsHitTestVisible="False" />
       </Border>
     </ControlTemplate>
   </Setter>
@@ -455,6 +462,131 @@
   </Setter>
 </ControlTheme>
 
+<ControlTheme x:Key="{x:Type controls:TankDisplay}" TargetType="controls:TankDisplay">
+  <Setter Property="MinWidth" Value="160" />
+  <Setter Property="MinHeight" Value="205" />
+  <Setter Property="Template">
+    <ControlTemplate>
+      <Border Background="{DynamicResource Industrial90.PanelDarkBrush}" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
+              BorderThickness="4" CornerRadius="3" Padding="7">
+        <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="4">
+          <TextBlock Text="{TemplateBinding Title}" FontSize="11" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                     Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" />
+          <controls:TankDial Grid.Row="1" Reading="{TemplateBinding Reading}" Shape="{TemplateBinding Shape}"
+                             Material="{TemplateBinding Material}" AspectRatio="{TemplateBinding AspectRatio}"
+                             CornerFraction="{TemplateBinding CornerFraction}" FillBrush="{TemplateBinding FillBrush}"
+                             DecimalPlaces="{TemplateBinding DecimalPlaces}" IsHitTestVisible="False" />
+          <Border Grid.Row="2" Background="{DynamicResource Industrial90.RecessBrush}" BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}" BorderThickness="1" Padding="5,3">
+            <TextBlock Text="{TemplateBinding FormattedValue}" FontFamily="Cascadia Mono,Consolas,monospace" FontSize="17" FontWeight="Bold"
+                       Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          </Border>
+          <TextBlock Grid.Row="3" Text="{TemplateBinding StatusText}" Foreground="{TemplateBinding StatusBrush}" FontSize="10"
+                     FontWeight="Bold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+        </Grid>
+      </Border>
+    </ControlTemplate>
+  </Setter>
+</ControlTheme>
+
+<ControlTheme x:Key="{x:Type controls:ValveIndicator}" TargetType="controls:ValveIndicator">
+  <Setter Property="MinWidth" Value="140" />
+  <Setter Property="MinHeight" Value="145" />
+  <Setter Property="Focusable" Value="False" />
+  <Setter Property="Template">
+    <ControlTemplate>
+      <Border Background="{DynamicResource Industrial90.PanelDarkBrush}" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
+              BorderThickness="4" CornerRadius="3" Padding="7">
+        <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="4">
+          <TextBlock Text="{TemplateBinding Title}" FontSize="11" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                     Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" />
+          <controls:ValveDial Grid.Row="1" Reading="{TemplateBinding Reading}" Kind="{TemplateBinding Kind}"
+                              Orientation="{TemplateBinding Orientation}" ShowPipes="{TemplateBinding ShowPipes}"
+                              ShowActuator="{TemplateBinding ShowActuator}" ShowPosition="{TemplateBinding ShowPosition}"
+                              StatusBrush="{TemplateBinding StatusBrush}" IsHitTestVisible="False" />
+          <TextBlock Grid.Row="2" Text="{TemplateBinding StatusText}" Foreground="{TemplateBinding StatusBrush}" FontSize="11"
+                     FontWeight="Bold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+          <StackPanel Grid.Row="3" IsVisible="{TemplateBinding ShowPosition}" Spacing="3">
+            <Border Background="{DynamicResource Industrial90.RecessBrush}" BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}" BorderThickness="1" Padding="5,3">
+              <TextBlock Text="{TemplateBinding PositionText}" FontFamily="Cascadia Mono,Consolas,monospace" FontSize="17" FontWeight="Bold"
+                         Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" />
+            </Border>
+            <TextBlock Text="{TemplateBinding PositionStatusText}" Foreground="{DynamicResource Industrial90.TextBrush}" FontSize="10"
+                       HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </ControlTemplate>
+  </Setter>
+</ControlTheme>
+
+<ControlTheme x:Key="{x:Type controls:BitFieldIndicator}" TargetType="controls:BitFieldIndicator">
+  <Setter Property="MinWidth" Value="240" />
+  <Setter Property="Focusable" Value="False" />
+  <Setter Property="Template">
+    <ControlTemplate>
+      <Border Background="{DynamicResource Industrial90.PanelDarkBrush}" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
+              BorderThickness="4" CornerRadius="3" Padding="7">
+        <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="4">
+          <TextBlock Text="{TemplateBinding Title}" FontSize="11" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                     Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" />
+          <controls:BitFieldDial Grid.Row="1" Readings="{TemplateBinding Readings}" Columns="{TemplateBinding Columns}"
+                                 LedColor="{TemplateBinding LedColor}" IsHitTestVisible="False" />
+          <controls:LedMatrixDisplay Grid.Row="2" Text="{TemplateBinding HexText}" LedColor="{TemplateBinding LedColor}"
+                                     IsVisible="{TemplateBinding ShowHex}" IsHitTestVisible="False" />
+          <TextBlock Grid.Row="3" Text="{TemplateBinding BinaryText}" IsVisible="{TemplateBinding ShowBinary}"
+                     FontFamily="Cascadia Mono,Consolas,monospace" TextWrapping="Wrap" FontSize="11"
+                     Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" />
+        </Grid>
+      </Border>
+    </ControlTemplate>
+  </Setter>
+</ControlTheme>
+
+<ControlTheme x:Key="{x:Type controls:PermissivePanel}" TargetType="controls:PermissivePanel">
+  <Setter Property="MinWidth" Value="240" />
+  <Setter Property="Focusable" Value="False" />
+  <Setter Property="Template">
+    <ControlTemplate>
+      <Border Background="{DynamicResource Industrial90.PanelDarkBrush}" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
+              BorderThickness="4" CornerRadius="3" Padding="7">
+        <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="4">
+          <TextBlock Text="{TemplateBinding Title}" FontSize="11" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                     Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" />
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <controls:PermissivePanelDial Rows="{TemplateBinding Rows}" IsHitTestVisible="False" />
+          </ScrollViewer>
+          <controls:LedMatrixDisplay Grid.Row="2" Text="{TemplateBinding SummaryText}" LedColor="{TemplateBinding SummaryColor}"
+                                     IsHitTestVisible="False" Brightness="1" />
+          <TextBlock Grid.Row="3" Text="{TemplateBinding DetailText}" TextWrapping="Wrap" FontSize="10"
+                     Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" />
+        </Grid>
+      </Border>
+    </ControlTemplate>
+  </Setter>
+</ControlTheme>
+
+<ControlTheme x:Key="{x:Type controls:LevelMeter}" TargetType="controls:LevelMeter">
+  <Setter Property="MinWidth" Value="140" />
+  <Setter Property="MinHeight" Value="125" />
+  <Setter Property="Focusable" Value="False" />
+  <Setter Property="Template">
+    <ControlTemplate>
+      <Border Background="{DynamicResource Industrial90.PanelDarkBrush}" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
+              BorderThickness="4" CornerRadius="3" Padding="7">
+        <Grid RowDefinitions="Auto,*" RowSpacing="4">
+          <TextBlock Text="{TemplateBinding Title}" FontSize="11" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                     Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" />
+          <controls:LevelMeterDial Grid.Row="1" Readings="{TemplateBinding Readings}" Minimum="{TemplateBinding Minimum}"
+              Maximum="{TemplateBinding Maximum}" WarningThreshold="{TemplateBinding WarningThreshold}" ErrorThreshold="{TemplateBinding ErrorThreshold}"
+              Unit="{TemplateBinding Unit}" DecimalPlaces="{TemplateBinding DecimalPlaces}" Orientation="{TemplateBinding Orientation}"
+              MeterStyle="{TemplateBinding MeterStyle}" SegmentCount="{TemplateBinding SegmentCount}" ShowInactiveSegments="{TemplateBinding ShowInactiveSegments}"
+              ShowPeak="{TemplateBinding ShowPeak}" IsHitTestVisible="False" />
+        </Grid>
+      </Border>
+    </ControlTemplate>
+  </Setter>
+</ControlTheme>
+
 <ControlTheme x:Key="{x:Type controls:LinearGauge}" TargetType="controls:LinearGauge">
   <Setter Property="MinWidth" Value="220" />
   <Setter Property="MinHeight" Value="84" />
@@ -564,23 +696,25 @@
         <Grid ColumnDefinitions="*,Auto">
           <TextBlock Text="{TemplateBinding Title}" FontSize="11" FontWeight="Bold"
                      Foreground="{DynamicResource Industrial90.TextBrush}" />
-          <TextBlock Grid.Column="1" Text="{TemplateBinding FormattedValue}"
-                     FontFamily="Cascadia Mono,Consolas,monospace"
-                     FontSize="15" FontWeight="Bold" Foreground="#58D46C" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
+            <TextBlock Text="SP" IsVisible="{TemplateBinding ShowFeedback}" FontSize="10" VerticalAlignment="Center"
+                       Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+            <TextBlock Text="{TemplateBinding FormattedValue}" FontFamily="Cascadia Mono,Consolas,monospace"
+                       FontSize="15" FontWeight="Bold" Foreground="#58D46C" />
+          </StackPanel>
         </Grid>
 
-        <Border Grid.Row="1" Background="#111415"
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+        <Border x:Name="SliderTrackFrame" Background="#111415"
                 BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
                 BorderThickness="4" Padding="5" CornerRadius="3">
-          <Grid Height="34">
-            <Border x:Name="TrackBackground" Height="12"
-                    Margin="12,0" VerticalAlignment="Center"
+          <Grid x:Name="SliderTrackArea">
+            <Border x:Name="TrackBackground"
                     Background="#252A2C"
                     BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}"
                     BorderThickness="1" CornerRadius="2" />
             <Track x:Name="PART_Track"
-                   Margin="12,0"
-                   Orientation="Horizontal"
+                   Orientation="{TemplateBinding Orientation}"
                    IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
               <Track.DecreaseButton>
                 <RepeatButton x:Name="PART_DecreaseButton"
@@ -593,7 +727,7 @@
                               Theme="{StaticResource IndustrialSliderRepeatTrackTheme}" />
               </Track.IncreaseButton>
               <Track.Thumb>
-                <Thumb x:Name="thumb" Width="24" Height="34">
+                <Thumb x:Name="thumb">
                   <Thumb.Template>
                     <ControlTemplate>
                       <Border Background="#B8BDC0"
@@ -611,21 +745,36 @@
             </Track>
           </Grid>
         </Border>
+        <controls:IndustrialSliderScale x:Name="SliderScale" IsHitTestVisible="False" IsVisible="{TemplateBinding ShowInstrumentScale}"
+            Reading="{TemplateBinding FeedbackReading}" Minimum="{TemplateBinding Minimum}"
+            Maximum="{TemplateBinding Maximum}" Divisions="{TemplateBinding ScaleDivisions}"
+            Orientation="{TemplateBinding Orientation}" IsDirectionReversed="{TemplateBinding IsDirectionReversed}" />
+        </Grid>
 
-        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Row="2">
+        <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{TemplateBinding ShowLegacyEndpoints}">
           <TextBlock Text="{TemplateBinding Minimum}" FontSize="9"
                      Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
           <TextBlock Grid.Column="2" Text="{TemplateBinding Maximum}" FontSize="9"
                      Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
         </Grid>
 
-        <TextBlock x:Name="InterlockStatusText"
-                   Grid.Row="3"
-                   Text="{TemplateBinding InterlockText}"
-                   HorizontalAlignment="Center"
-                   TextAlignment="Center"
-                   FontSize="9"
-                   Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+        <StackPanel IsVisible="{TemplateBinding ShowFeedback}" Spacing="3">
+          <TextBlock Text="{TemplateBinding FeedbackText}" FontFamily="Cascadia Mono,Consolas,monospace"
+                     FontSize="15" FontWeight="Bold" Foreground="#81B3D2" />
+          <TextBlock Text="{TemplateBinding FeedbackStatusText}" FontSize="10" TextWrapping="Wrap"
+                     Foreground="{DynamicResource Industrial90.TextBrush}" />
+        </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Row="3" Spacing="3">
+          <TextBlock x:Name="InterlockStatusText"
+                     Text="{TemplateBinding InterlockText}"
+                     HorizontalAlignment="Center" TextAlignment="Center" FontSize="9"
+                     Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+          <TextBlock Text="{TemplateBinding OperatorStatusText}" IsVisible="{TemplateBinding HasManagedInput}"
+                     HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" FontSize="10"
+                     Foreground="{DynamicResource Industrial90.TextBrush}" />
+        </StackPanel>
       </Grid>
     </ControlTemplate>
   </Setter>
@@ -634,6 +783,67 @@
     <Setter Property="Minimum" Value="{TemplateBinding Minimum}" />
     <Setter Property="Maximum" Value="{TemplateBinding Maximum}" />
     <Setter Property="Value" Value="{TemplateBinding Value, Mode=TwoWay}" />
+  </Style>
+
+  <Style Selector="^:managed-input /template/ Track#PART_Track">
+    <Setter Property="Value" Value="{TemplateBinding PreviewValue, Mode=OneWay}" />
+  </Style>
+
+  <Style Selector="^ /template/ Border#SliderTrackFrame">
+    <Setter Property="Grid.ColumnSpan" Value="2" />
+  </Style>
+  <Style Selector="^ /template/ Grid#SliderTrackArea">
+    <Setter Property="Height" Value="34" />
+  </Style>
+  <Style Selector="^ /template/ Border#TrackBackground">
+    <Setter Property="Height" Value="12" />
+    <Setter Property="Margin" Value="12,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="^ /template/ Track#PART_Track">
+    <Setter Property="Margin" Value="12,0" />
+  </Style>
+  <Style Selector="^ /template/ Thumb#thumb">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="34" />
+  </Style>
+  <Style Selector="^ /template/ controls|IndustrialSliderScale#SliderScale">
+    <Setter Property="Grid.Row" Value="1" />
+    <Setter Property="Grid.ColumnSpan" Value="2" />
+    <Setter Property="Margin" Value="9,0" />
+  </Style>
+
+  <Style Selector="^:vertical">
+    <Setter Property="MinWidth" Value="160" />
+  </Style>
+  <Style Selector="^:vertical /template/ Border#SliderTrackFrame">
+    <Setter Property="Grid.ColumnSpan" Value="1" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="^:vertical /template/ Grid#SliderTrackArea">
+    <Setter Property="Width" Value="34" />
+    <Setter Property="Height" Value="220" />
+  </Style>
+  <Style Selector="^:vertical /template/ Border#TrackBackground">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="Margin" Value="0,12" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="^:vertical /template/ Track#PART_Track">
+    <Setter Property="Margin" Value="0,12" />
+  </Style>
+  <Style Selector="^:vertical /template/ Thumb#thumb">
+    <Setter Property="Width" Value="34" />
+    <Setter Property="Height" Value="24" />
+  </Style>
+  <Style Selector="^:vertical /template/ controls|IndustrialSliderScale#SliderScale">
+    <Setter Property="Grid.Row" Value="0" />
+    <Setter Property="Grid.Column" Value="1" />
+    <Setter Property="Grid.ColumnSpan" Value="1" />
+    <Setter Property="Margin" Value="0,9" />
+    <Setter Property="Width" Value="88" />
   </Style>
 
   <Style Selector="^:disabled /template/ Grid#SliderRoot">
@@ -725,6 +935,216 @@
     <Setter Property="FontWeight" Value="Bold" />
   </Style>
 </ControlTheme>
+
+  <ControlTheme x:Key="Industrial90.SwitchPositionButton" TargetType="Button">
+    <Setter Property="Background" Value="#454A4E" />
+    <Setter Property="Foreground" Value="#E5E7DE" />
+    <Setter Property="BorderBrush" Value="#969DA1" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="8,6" />
+    <Setter Property="MinWidth" Value="62" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusAdorner" Value="{StaticResource Industrial90.FocusAdorner}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="2" Padding="{TemplateBinding Padding}">
+          <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover"><Setter Property="Background" Value="#686E72" /></Style>
+    <Style Selector="^:pressed"><Setter Property="Background" Value="#292C2F" /></Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type controls:IndustrialSwitch}" TargetType="controls:IndustrialSwitch">
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="FocusAdorner" Value="{StaticResource Industrial90.FocusAdorner}" />
+    <Setter Property="MinWidth" Value="236" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="Transparent" Padding="6">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{TemplateBinding Title}" HorizontalAlignment="Center" TextWrapping="Wrap"
+                       FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Industrial90.TextBrush}" />
+            <controls:IndustrialSwitchDial Width="180" Height="180" HorizontalAlignment="Center" IsHitTestVisible="False"
+                   Kind="{TemplateBinding Kind}" Position="{TemplateBinding Position}" PositionCount="{TemplateBinding PositionCount}"
+                   Orientation="{TemplateBinding Orientation}" HasGuard="{TemplateBinding HasGuard}" IsGuardOpen="{TemplateBinding IsGuardOpen}"
+                   CanSelectPosition="{TemplateBinding CanSelectPosition}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6">
+              <Button x:Name="PART_Off" Theme="{StaticResource Industrial90.SwitchPositionButton}" Content="{TemplateBinding OffCaption}" IsEnabled="{TemplateBinding CanSelectPosition}" />
+              <Button x:Name="PART_Center" Theme="{StaticResource Industrial90.SwitchPositionButton}" Content="{TemplateBinding CenterCaption}" IsVisible="{TemplateBinding HasCenterPosition}" IsEnabled="{TemplateBinding CanSelectPosition}" />
+              <Button x:Name="PART_On" Theme="{StaticResource Industrial90.SwitchPositionButton}" Content="{TemplateBinding OnCaption}" IsEnabled="{TemplateBinding CanSelectPosition}" />
+            </StackPanel>
+            <Button x:Name="PART_Guard" Theme="{StaticResource Industrial90.SwitchPositionButton}" HorizontalAlignment="Center"
+                    Content="{TemplateBinding GuardText}" IsVisible="{TemplateBinding HasGuard}" IsEnabled="{TemplateBinding CanMoveGuard}" />
+            <TextBlock Text="{TemplateBinding StateText}" HorizontalAlignment="Center" TextWrapping="Wrap" FontSize="17" FontWeight="Bold" Foreground="#F1F1DF" />
+            <TextBlock Text="{TemplateBinding StatusText}" HorizontalAlignment="Center" TextWrapping="Wrap" FontSize="10" Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6" IsVisible="{TemplateBinding ShowLamp}">
+              <controls:IndustrialLamp Width="40" Height="40" ShowLabel="False" IsOn="{TemplateBinding IsLampOn}" LampColor="{TemplateBinding LampColor}" />
+              <TextBlock Text="{TemplateBinding LampText}" VerticalAlignment="Center" FontSize="10" Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+<ControlTheme x:Key="{x:Type controls:PidFaceplate}" TargetType="controls:PidFaceplate">
+  <Setter Property="MinWidth" Value="300" />
+  <Setter Property="Focusable" Value="False" />
+  <Setter Property="Template">
+    <ControlTemplate>
+      <Border Background="{DynamicResource Industrial90.PanelDarkBrush}" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
+              BorderThickness="4" CornerRadius="3" Padding="8">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{TemplateBinding Title}" FontSize="11" FontWeight="Bold" TextWrapping="Wrap" HorizontalAlignment="Center"
+                     Foreground="{DynamicResource Industrial90.TextBrush}" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="5">
+            <StackPanel Spacing="4">
+              <Grid ColumnDefinitions="31,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="4">
+                <TextBlock Text="PV" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Foreground="{DynamicResource Industrial90.TextBrush}" />
+                <Border Grid.Column="1" Background="#080B09" BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}" BorderThickness="1" Height="42" Padding="4" ClipToBounds="True">
+                  <Grid>
+                    <controls:SevenSegmentDial Text="{TemplateBinding ProcessNumber}" LedBrush="#58D46C" Brightness="1" IsHitTestVisible="False" />
+                    <controls:LedMatrixDial IsVisible="{TemplateBinding ProcessHasDiagnostic}" Text="{TemplateBinding ProcessDiagnostic}" LedBrush="#F14C4C" Brightness="1" IsHitTestVisible="False" />
+                  </Grid>
+                </Border>
+                <TextBlock Grid.Column="2" Text="{TemplateBinding ProcessUnit}" VerticalAlignment="Center" FontSize="10" MaxWidth="40" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Industrial90.TextBrush}" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{TemplateBinding ProcessStatus}" FontSize="9" TextWrapping="Wrap" Foreground="{DynamicResource Industrial90.TextBrush}" />
+              </Grid>
+              <Grid ColumnDefinitions="31,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="4">
+                <TextBlock Text="SP" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Foreground="{DynamicResource Industrial90.TextBrush}" />
+                <Border Grid.Column="1" Background="#080B09" BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}" BorderThickness="1" Height="42" Padding="4" ClipToBounds="True">
+                  <Grid>
+                    <controls:SevenSegmentDial Text="{TemplateBinding SetpointNumber}" LedBrush="#F14C4C" Brightness="1" IsHitTestVisible="False" />
+                    <controls:LedMatrixDial IsVisible="{TemplateBinding SetpointHasDiagnostic}" Text="{TemplateBinding SetpointDiagnostic}" LedBrush="#F14C4C" Brightness="1" IsHitTestVisible="False" />
+                  </Grid>
+                </Border>
+                <TextBlock Grid.Column="2" Text="{TemplateBinding ProcessUnit}" VerticalAlignment="Center" FontSize="10" MaxWidth="40" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Industrial90.TextBrush}" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{TemplateBinding SetpointStatus}" FontSize="9" TextWrapping="Wrap" Foreground="{DynamicResource Industrial90.TextBrush}" />
+              </Grid>
+              <Grid ColumnDefinitions="31,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="4">
+                <TextBlock Text="OUT" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Foreground="{DynamicResource Industrial90.TextBrush}" />
+                <Border Grid.Column="1" Background="#080B09" BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}" BorderThickness="1" Height="42" Padding="4" ClipToBounds="True">
+                  <Grid>
+                    <controls:SevenSegmentDial Text="{TemplateBinding OutputNumber}" LedBrush="#58D46C" Brightness="1" IsHitTestVisible="False" />
+                    <controls:LedMatrixDial IsVisible="{TemplateBinding OutputHasDiagnostic}" Text="{TemplateBinding OutputDiagnostic}" LedBrush="#F14C4C" Brightness="1" IsHitTestVisible="False" />
+                  </Grid>
+                </Border>
+                <TextBlock Grid.Column="2" Text="{TemplateBinding OutputUnit}" VerticalAlignment="Center" FontSize="10" MaxWidth="40" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Industrial90.TextBrush}" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{TemplateBinding OutputStatus}" FontSize="9" TextWrapping="Wrap" Foreground="{DynamicResource Industrial90.TextBrush}" />
+              </Grid>
+            </StackPanel>
+            <controls:PidFaceplateBars Grid.Column="1" Width="118" Data="{TemplateBinding Data}" Configuration="{TemplateBinding Configuration}"
+                                      IsVisible="{TemplateBinding ShowBars}" IsHitTestVisible="False" />
+          </Grid>
+          <UniformGrid Columns="3">
+            <controls:IndustrialLamp Width="48" LampColor="Green" Label="MAN" IsOn="{TemplateBinding ManualOn}" IsHitTestVisible="False" />
+            <controls:IndustrialLamp Width="48" LampColor="Green" Label="AUTO" IsOn="{TemplateBinding AutomaticOn}" IsHitTestVisible="False" />
+            <controls:IndustrialLamp Width="48" LampColor="Green" Label="CAS" IsOn="{TemplateBinding CascadeOn}" IsHitTestVisible="False" />
+          </UniformGrid>
+          <controls:LedMatrixDisplay Text="{TemplateBinding SummaryText}" LedColor="{TemplateBinding SummaryColor}" Brightness="1" MinHeight="40" Padding="5" IsHitTestVisible="False" />
+          <TextBlock Text="{TemplateBinding LocationText}" FontSize="10" HorizontalAlignment="Center" Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+          <StackPanel x:Name="PART_Commands" IsVisible="{TemplateBinding IsCommandEnabled}" Spacing="5">
+            <TextBlock Text="OPERATOR REQUESTS / HOST ACK" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Industrial90.TextBrush}" />
+            <UniformGrid Columns="3">
+              <Button x:Name="PART_RequestManual" Content="REQ MAN" Theme="{StaticResource Industrial90.SwitchPositionButton}" IsEnabled="{TemplateBinding CanRequestManual}" />
+              <Button x:Name="PART_RequestAutomatic" Content="REQ AUTO" Theme="{StaticResource Industrial90.SwitchPositionButton}" IsEnabled="{TemplateBinding CanRequestAutomatic}" />
+              <Button x:Name="PART_RequestCascade" Content="REQ CAS" Theme="{StaticResource Industrial90.SwitchPositionButton}" IsEnabled="{TemplateBinding CanRequestCascade}" />
+            </UniformGrid>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+              <TextBox x:Name="PART_SetpointEntry" PlaceholderText="SP target (.)" IsEnabled="{TemplateBinding CanRequestSetpoint}" AutomationProperties.Name="Requested setpoint, decimal point" />
+              <Button Grid.Column="1" x:Name="PART_RequestSetpoint" Content="REQ SP" Theme="{StaticResource Industrial90.SwitchPositionButton}" IsEnabled="{TemplateBinding CanRequestSetpoint}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+              <TextBox x:Name="PART_OutputEntry" PlaceholderText="OUT target (.)" IsEnabled="{TemplateBinding CanRequestOutput}" AutomationProperties.Name="Requested output, decimal point" />
+              <Button Grid.Column="1" x:Name="PART_RequestOutput" Content="REQ OUT" Theme="{StaticResource Industrial90.SwitchPositionButton}" IsEnabled="{TemplateBinding CanRequestOutput}" />
+            </Grid>
+          </StackPanel>
+          <StackPanel IsVisible="{TemplateBinding ShowRequestStatus}" Spacing="3">
+            <controls:LedMatrixDisplay Text="{TemplateBinding RequestText}" LedColor="{TemplateBinding RequestColor}" MinHeight="34" Padding="4" IsHitTestVisible="False" />
+            <TextBlock Text="{TemplateBinding RequestDetail}" TextWrapping="Wrap" FontSize="10" Foreground="{DynamicResource Industrial90.TextBrush}" />
+            <TextBlock Text="{TemplateBinding AttemptText}" TextWrapping="Wrap" FontSize="10" Foreground="{DynamicResource Industrial90.TextBrush}" />
+          </StackPanel>
+          <controls:AnalysisChart Title="{TemplateBinding HistoryTitle}" Height="300"
+                                  IsVisible="{TemplateBinding ShowHistory}" Data="{TemplateBinding HistoryData}"
+                                  Window="{TemplateBinding HistoryWindow}" ShowOverview="False" IsNavigationEnabled="False" />
+          <controls:PermissivePanel Title="{TemplateBinding PermissivesTitle}" Height="220"
+                                    IsVisible="{TemplateBinding ShowPermissives}" Data="{TemplateBinding PermissiveData}"
+                                    Phase="{TemplateBinding PermissivePhase}" Filter="{TemplateBinding PermissiveFilter}" />
+        </StackPanel>
+      </Border>
+    </ControlTemplate>
+  </Setter>
+</ControlTheme>
+
+<ControlTheme x:Key="{x:Type controls:CounterDisplay}" TargetType="controls:CounterDisplay">
+  <Setter Property="MinWidth" Value="170" />
+  <Setter Property="Focusable" Value="False" />
+  <Setter Property="Template">
+    <ControlTemplate>
+      <Border Background="{DynamicResource Industrial90.PanelDarkBrush}" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
+              BorderThickness="4" CornerRadius="3" Padding="7">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{TemplateBinding Title}" HorizontalAlignment="Center" FontWeight="Bold" FontSize="11"
+                     TextWrapping="Wrap" Foreground="{DynamicResource Industrial90.TextBrush}" />
+          <Border Background="#060806" BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}" BorderThickness="1" Padding="5" Height="63">
+            <Grid>
+              <controls:CounterDrumDial Text="{TemplateBinding DisplayText}" Digits="{TemplateBinding Digits}"
+                                         DecimalPlaces="{TemplateBinding DecimalPlaces}" IsVisible="{TemplateBinding ShowDrums}" IsHitTestVisible="False" />
+              <controls:SevenSegmentDial Text="{TemplateBinding DisplayText}" LedBrush="{TemplateBinding LedBrush}"
+                                           LimitToDigits="False" Brightness="1" IsVisible="{TemplateBinding ShowSegments}" IsHitTestVisible="False" />
+              <controls:LedMatrixDisplay Text="{TemplateBinding DisplayText}" LedColor="Red" Brightness="1"
+                                         MinHeight="0" IsVisible="{TemplateBinding ShowStatus}" IsHitTestVisible="False" />
+            </Grid>
+          </Border>
+          <TextBlock Text="{TemplateBinding Unit}" HorizontalAlignment="Center" Foreground="{DynamicResource Industrial90.TextBrush}" FontWeight="Bold" />
+          <TextBlock Text="{TemplateBinding StatusText}" HorizontalAlignment="Center" Foreground="{DynamicResource Industrial90.MutedTextBrush}" FontSize="10" />
+          <Button x:Name="PART_Reset" Content="REQUEST PARTIAL RESET" Theme="{StaticResource Industrial90.SwitchPositionButton}"
+                  HorizontalAlignment="Center" IsVisible="{TemplateBinding ShowReset}" IsEnabled="{TemplateBinding CanRequestReset}" />
+        </StackPanel>
+      </Border>
+    </ControlTemplate>
+  </Setter>
+</ControlTheme>
+
+  <ControlTheme x:Key="{x:Type controls:ThumbwheelSwitch}" TargetType="controls:ThumbwheelSwitch">
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="FocusAdorner" Value="{StaticResource Industrial90.FocusAdorner}" />
+    <Setter Property="MinWidth" Value="190" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{DynamicResource Industrial90.PanelDarkBrush}" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
+                BorderThickness="2" CornerRadius="3" Padding="10">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{TemplateBinding Title}" HorizontalAlignment="Center" TextWrapping="Wrap" FontSize="12" FontWeight="Bold"
+                       Foreground="{DynamicResource Industrial90.TextBrush}" />
+            <Border Background="{DynamicResource Industrial90.RecessBrush}" BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}"
+                    BorderThickness="1" Padding="6" CornerRadius="2" HorizontalAlignment="Center">
+              <StackPanel x:Name="PART_Wheels" Orientation="Horizontal" Spacing="3" />
+            </Border>
+            <TextBlock Text="{TemplateBinding Unit}" HorizontalAlignment="Center" FontWeight="Bold" Foreground="{DynamicResource Industrial90.TextBrush}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="5">
+              <TextBlock Text="LOCAL VALUE" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+              <TextBlock Text="{TemplateBinding CommittedText}" FontFamily="Cascadia Mono,Consolas,monospace" FontSize="12"
+                         Foreground="{DynamicResource Industrial90.TextBrush}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6" IsVisible="{TemplateBinding IsExplicit}">
+              <Button x:Name="PART_Apply" Theme="{StaticResource Industrial90.SwitchPositionButton}" Content="APPLY" IsEnabled="{TemplateBinding CanCommit}" />
+              <Button x:Name="PART_Cancel" Theme="{StaticResource Industrial90.SwitchPositionButton}" Content="CANCEL" IsEnabled="{TemplateBinding CanCancel}" />
+            </StackPanel>
+            <TextBlock Text="{TemplateBinding StatusText}" HorizontalAlignment="Center" TextWrapping="Wrap" FontSize="10" Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
 
 <ControlTheme x:Key="{x:Type controls:IndustrialToggleSwitch}"
               TargetType="controls:IndustrialToggleSwitch">

@@ -29,7 +29,7 @@ public abstract class TimeSeriesControlBase : Control
 
     public static readonly StyledProperty<double> TimeWindowSecondsProperty =
         AvaloniaProperty.Register<TimeSeriesControlBase, double>(
-            nameof(TimeWindowSeconds), 60.0, validate: value => value > 0);
+            nameof(TimeWindowSeconds), 60.0, validate: value => double.IsFinite(value) && value > 0);
 
     public static readonly StyledProperty<int> MaxSamplesPerSeriesProperty =
         AvaloniaProperty.Register<TimeSeriesControlBase, int>(
@@ -254,7 +254,7 @@ public abstract class TimeSeriesControlBase : Control
         InvalidateVisual();
     }
 
-    public (double Minimum, double Maximum) GetEffectiveRange()
+    public virtual (double Minimum, double Maximum) GetEffectiveRange()
     {
         if (!AutoScale)
         {
@@ -355,6 +355,20 @@ public abstract class TimeSeriesControlBase : Control
         OnSamplesChanged();
         InvalidateVisual();
         return true;
+    }
+
+    // Called only after recorder-side validation of the whole nonempty block.
+    // Publish the window and invalidate once, not once per sample.
+    internal void AppendValidatedSamples(SignalTraceSeries series, ReadOnlySpan<SignalSample> samples)
+    {
+        if (samples.IsEmpty) return;
+        series.AddRange(samples, MaxSamplesPerSeries);
+        var latest = samples[^1].TimestampSeconds;
+        var updateTime = !_hasSamples || latest > LatestTimeSeconds;
+        _hasSamples = true;
+        if (updateTime) LatestTimeSeconds = latest;
+        OnSamplesChanged();
+        InvalidateVisual();
     }
 
     private void RefreshAutomationMetadata()

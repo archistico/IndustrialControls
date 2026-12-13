@@ -143,3 +143,61 @@ Il controllo non possiede memoria degli allarmi né logica di impianto.
 
 La [guida del diagramma](PROCESS_DIAGRAM.md) descrive route, simboli,
 estensione del renderer, interazione e formato JSON versione 1.
+
+
+## M9F maintained-position switch
+
+`IndustrialSwitchModel` defines detents and permission policy;
+`IndustrialSwitch` owns styled properties, local selection/guard API,
+metadata and native template-part input. `IndustrialSwitchDial` draws only.
+Existing bistable and spring-return controls are unchanged. No animation timer
+or plant command transport is included; the application owns feedback and safety.
+
+## M9I2 acquisition contract
+
+StripChartRecorder exposes atomic validated batch APIs. StripChartAcquisition
+validates timestamps, ordering and quality. The existing TimeSeriesControlBase
+internal append path publishes LatestTimeSeconds once and invalidates once.
+BoundedSampleCollection supports a bulk tail copy when a block fills capacity;
+SignalTraceSeries forwards the validated span. Other controls keep their legacy
+acquisition path. StripChartDecimator splits temporal gaps before bucketing,
+sharing diagnostics with drawing. Acquisition time and arrival time are not
+interchangeable; origin and scheduling remain host responsibilities.
+
+## M9I3 axes and range
+
+StripChartAxes calculates window-only shared ranges, bounded numeric ticks and
+finite normalized coordinates. StripChartRangeHold keeps optional contraction
+state driven by observed acquisition time. StripChartRecorder calculates one
+effective range per render, shared by grid/labels and traces; its override of
+GetEffectiveRange is visible through the base API. The base implementation is
+unchanged except for virtual dispatch. No changes to acquisition or M4.
+Paper clipping, independent visibility flags, density-aware labels and
+single-row legend preserve useful drawing area. UI rendering is not validated.
+
+## M10C — Permissive diagnostics
+
+PermissiveSnapshot → PermissivePanelModel (resolve → summarize → filter) → PermissivePanel → PermissivePanelDial / shared LedMatrixDisplay. Aggregate precedes visual filter. No control-system logic, no new dependencies.
+
+## M10D — CounterDisplay
+
+CounterSnapshot → CounterDisplayModel (decimal validation and formatting) → CounterDisplay → CounterDrumDial / SevenSegmentDial / original LedMatrixDisplay diagnostics. Native reset request → host (no local mutation). TimeSpan conversion is explicit integer arithmetic, no autonomous clock.
+
+## M10E1–E2 — offline signal analysis
+
+AnalysisChannelSource → AnalysisChartData (preflight and copies) →
+AnalysisChannelSnapshot → AnalysisRangeIndex (256-sample leaves and pairwise
+levels). Original timestamps and samples remain authoritative; summary indices
+reference originals, preserving extrema and quality/break information. Renderer
+and navigation belong to E3; cursor measurements to E4. See M10_ANALYSIS_CHART.md.
+
+M10E4: AnalysisCursorPair → AnalysisMeasurements (binary lookup on original channels, gap checks) → immutable AnalysisMeasurementSnapshot → read-only property / raw-sample markers / host table. Cursor changes do not invalidate main or overview projections.
+
+## M10F2 — PidFaceplate
+
+PidSnapshot + PidFaceplateConfiguration → PidFaceplateModel.Read →
+PidReadoutFrame → PidFaceplate direct presentation properties → Industrial90
+template (SevenSegmentDial, LedMatrixDial, LedMatrixDisplay, IndustrialLamp).
+PidFaceplateBars projects the same source through the F1 model, with shared
+PV/SP scale and independent OUT scale. No algorithm, request dispatch or data
+mutation in F2.

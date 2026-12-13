@@ -7,16 +7,16 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <IsPackable>true</IsPackable>
     <PackageId>IndustrialControls.Avalonia</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.2.0-dev.1</Version>
     <Authors>Emilie Rollandin</Authors>
     <Title>IndustrialControls.Avalonia</Title>
     <Description>Reusable Avalonia controls inspired by 1990s industrial control panels.</Description>
-    <PackageReleaseNotes>IndustrialControls.Avalonia 1.0.0: stable reusable Avalonia industrial-control library with Industrial90 theme, lamps and LED displays, gauges, operator controls, trends and screens, alarm indicators, static panel elements, accessibility metadata, bounded time-series buffers, performance diagnostics, and validated NuGet package consumption.</PackageReleaseNotes>
+    <PackageReleaseNotes>IndustrialControls.Avalonia 1.2.0-dev.1: M9 instrumentation and 5x7 LED alphabet, plus six M10 controls: BitFieldIndicator, StateTimeline, PermissivePanel, CounterDisplay, AnalysisChart and PidFaceplate. Development candidate; cumulative runtime, performance and visual acceptance pending. Not a stable release.</PackageReleaseNotes>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <FileVersion>1.2.0.0</FileVersion>
     <PackageTags>avalonia;controls;industrial;hmi;gauge;led;operator;switch;slider;trend;oscilloscope;recorder;alarm;annunciator;placard;nameplate</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryType>git</RepositoryType>
@@ -38,6 +38,17 @@
     <None Include="..\..\docs\PERFORMANCE.md" Pack="true" PackagePath="docs\" Link="PERFORMANCE.md" />
     <None Include="..\..\docs\PROCESS_DIAGRAM.md" Pack="true" PackagePath="docs\" Link="PROCESS_DIAGRAM.md" />
     <None Include="..\..\docs\RELEASE_CHECKLIST.md" Pack="true" PackagePath="docs\" Link="RELEASE_CHECKLIST.md" />
+    <None Include="..\..\docs\LED_MATRIX_FONT.md" Pack="true" PackagePath="docs\" Link="LED_MATRIX_FONT.md" />
+    <None Include="..\..\docs\LED_MATRIX_FONT.png" Pack="true" PackagePath="docs\" Link="LED_MATRIX_FONT.png" />
+    <None Include="..\..\docs\M9_INSTRUMENTS.md" Pack="true" PackagePath="docs\" Link="M9_INSTRUMENTS.md" />
+    <None Include="..\..\docs\M9_VALIDATION.md" Pack="true" PackagePath="docs\" Link="M9_VALIDATION.md" />
+    <None Include="..\..\docs\M10_BIT_FIELD.md" Pack="true" PackagePath="docs\" Link="M10_BIT_FIELD.md" />
+    <None Include="..\..\docs\M10_STATE_TIMELINE.md" Pack="true" PackagePath="docs\" Link="M10_STATE_TIMELINE.md" />
+    <None Include="..\..\docs\M10_PERMISSIVE_PANEL.md" Pack="true" PackagePath="docs\" Link="M10_PERMISSIVE_PANEL.md" />
+    <None Include="..\..\docs\M10_COUNTER_DISPLAY.md" Pack="true" PackagePath="docs\" Link="M10_COUNTER_DISPLAY.md" />
+    <None Include="..\..\docs\M10_ANALYSIS_CHART.md" Pack="true" PackagePath="docs\" Link="M10_ANALYSIS_CHART.md" />
+    <None Include="..\..\docs\M10_PID_FACEPLATE.md" Pack="true" PackagePath="docs\" Link="M10_PID_FACEPLATE.md" />
+    <None Include="..\..\docs\M10_VALIDATION.md" Pack="true" PackagePath="docs\" Link="M10_VALIDATION.md" />
     <None Include="..\..\screenshot\01-foundation.png" Pack="true" PackagePath="screenshot\" Link="01-foundation.png" />
     <None Include="..\..\screenshot\02-lamps-and-led.png" Pack="true" PackagePath="screenshot\" Link="02-lamps-and-led.png" />
     <None Include="..\..\screenshot\03-gauges.png" Pack="true" PackagePath="screenshot\" Link="03-gauges.png" />

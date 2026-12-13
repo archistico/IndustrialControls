@@ -37,3 +37,129 @@ Applications should:
 - preserve visible state text;
 - test with Narrator, NVDA or the platform-equivalent assistive technology;
 - verify tab order in the final application layout.
+
+
+## M9B — SevenSegmentDisplay
+
+M9B exposes `AccessibleReadout`: full formatted value or an
+explicit invalid/overflow message with the original Text. The Industrial90
+control theme supplies a default automation name and binds HelpText to this
+readout. Hosts can supply a specific automation name. Screen-reader and
+live-binding verification remain pending.
+
+## M9C TankDisplay
+
+Automation name from Title; help text contains numeric readout and explicit
+quality/state. Unknown and zero are distinct. Threshold labels and status
+text supplement color. Passive control, no operator keyboard command.
+
+## M9D ValveIndicator
+
+Passive non-focusable display by default. Automation name derives from Title; help text describes state, state quality and visible position/position diagnostics. Text and symbol markings supplement color. No automatic live announcements or operator commands.
+
+## M9E LevelMeter
+
+Passive, non-focusable. Automation name comes from Title; help text lists
+all channel labels, available formatted values, and scale/quality status.
+Missing signals have a textual status and cross mark. Overload is indicated
+by both text and color. No live region or operator command.
+
+
+## M9F IndustrialSwitch
+
+Native position and guard buttons with keyboard focus; shared focus adorner.
+Tab and Space/Enter operate each button. With switch itself focused, arrows
+step without wrap; Home/End select extremes. Disabled/read-only/interlocked/
+guard-closed restrictions are enforced by the command gate. Automation help
+contains position, status, guard and visible lamp state; feedback also has
+ON/OFF text. Runtime automation and keyboard verification pending.
+
+## M9G ThumbwheelSwitch
+
+Focusable selector and native per-digit buttons named Increase/Decrease digit
+N (left-to-right), optional Change sign, APPLY and CANCEL. With selector itself
+focused: Left/Right selects, Home/End goes to first/last, Up/Down steps,
+0–9 enters a digit, Enter commits, Escape cancels. Tab navigates native buttons
+and Space/Enter activates them. No mouse-wheel changes. Focus outline and
+selected digit border are distinct; text gives state and local applied value.
+Automation help includes actual Value, selector readout and selected digit.
+Runtime focus order, screen-reader, inherited disabled and template tests pending.
+
+
+M9H1–H2 candidate: IndustrialSlider keeps native Slider input and automation,
+with SP/PV/status added to accessible metadata. IsReadOnly blocks native input
+through effective disabled state; the passive scale is not a separate input.
+Screen reader, focus, template and UI automation behavior still require runtime
+validation. M9H3 adds opt-in staged pointer/keyboard input and a range automation peer that checks authorization and limits. Keyboard repeat commits on key-up; Escape cancels. The platform automation path and focus/capture behavior require runtime validation.
+
+## M9I3 recorder presentation
+
+Numeric axes and legend supplement trace color; hidden series are omitted.
+These are drawn text, not individual accessibility-tree elements. Host retains
+responsibility for exposing accessible data alternatives and units. Compact
+layouts may omit axis/legend text. Validate actual DPI and contrast in M9J.
+
+## M9J3 — accessibility gate
+
+New metadata tests cover six distinct titles/help/automation IDs, passive
+ValveIndicator/LevelMeter and three focusable operator controls. SevenSegment
+readout and template metadata retain their previous contract; recorder
+requires host-accessible data alternatives. Test UI-21 in M9_VALIDATION.md
+for focus order, named native buttons, automation range requests, cancellation,
+text alternatives and real screen reader. No accessibility certification
+or actual screen-reader result is claimed.
+
+## M9J4A — dot matrix
+
+The Industrial90 base theme binds AutomationProperties.Name to the complete
+Text (not the scrolling DisplayText or visually truncated message). Hosts can
+override the default name. LedMatrixDial is passive and has no pointer action.
+Check actual UIA/Narrator name updates, including marquee, and use an explicit
+name where the message alone is insufficient. No automatic live-region alert.
+SevenSegmentDisplay retains its independent accessible readout.
+
+## M10A — BitFieldIndicator
+
+Passive nonfocusable, metadata exposes title, bit indices, labels and logical states; each LED uses a fixed index/label and a crossed amber lens for unknown. Logical states are exposed in metadata, not repeated as changing digits below the lamp. No live region. Screen reader/DPI verification pending.
+
+## M10B2 — StateTimeline
+
+Passive, no focus stop. Automation name is Title, help includes channel count/IDs and acquisition window. Quality has pattern and text when space allows; event rail marks multiple events distinctly. Individual intervals are not yet exposed as accessible children; exact inspection and keyboard navigation deferred to B3/B4.
+
+## M10B3 — StateTimeline navigation
+
+Opt-in focus and keyboard navigation. Automation help includes cursor inspection and input instructions. Bind InspectionText and InspectedEvents to accessible host controls for event detail; no per-band automation peer. Runtime keyboard/focus/Narrator verification pending.
+
+## M10B4 — StateTimeline dense view
+
+Blue crosshatch, MIXED labels where they fit and dense title distinguish mixed data from GAP, BAD and UNCERTAIN. Automation help explains the distinction; exact inspection readout and external raw event list remain authoritative. Actual screen-reader and DPI tests pending.
+
+## M10C — PermissivePanel
+
+Passive panel; fixed labels, state words, crossed unknown and barred bypass. Automation Name/HelpText include the entire selected-phase diagnostic set (including filtered observations), raw quality, bypass flag, required/advisory role and description. No control command; scrolling and screen-reader behavior require runtime acceptance.
+
+## M10D — CounterDisplay
+
+Automation Name/HelpText include channel, exact value or diagnostic, unit, quality and request availability. Native reset button is optional and available only for authorized partial requests; keyboard activation must be validated in the runtime. No numeric rendering for unusable data. Color is redundant with explicit text, and the total has no reset control.
+
+## M10E3 — AnalysisChart
+
+Metadata describes channel labels/units, sample count and exact viewport. Navigation opt-in; keyboard Ctrl+Up/Down zoom, Shift+Left/Right pan, Home fit. Quality rail and distinct no-data labels; visual trace inspection via A/B deferred to E4. Actual assistive technology and input tests remain pending.
+
+M10E4: opt-in A/B selection via click/Shift+click, A/B keys, arrows and Escape; textual snapshot and per-channel display text expose exact timestamps, offsets, quality and differences independently of color. Routed input and screen-reader behavior remain to be tested.
+
+## M10F2 — PidFaceplate
+
+Passive and non-focusable; fixed mode labels, explicit status text per signal
+and AutomationProperties Name, HelpText and AutomationId. Help includes
+formatted PV/SP/OUT, units, status, confirmed mode and location. No reliance
+on color alone and no command controls yet. Actual accessibility/DPI test open.
+
+
+## M10F3 — PidFaceplate requests
+
+Optional native buttons and text entries with explicit names and fixed command labels; target/status words supplement LED color. Parent remains non-focusable; default hides command section. Automation help includes request state and target. Keyboard traversal, disabled controls and actual screen-reader announcement require runtime tests.
+
+## M10F4
+
+Optional child diagnostic controls retain their existing semantic metadata; unique parent titles produce distinct child titles. Neither section enables commands. The history is passive and no overview/cursor interaction is enabled. Actual screen-reader, focus and DPI checks remain open. See M10_VALIDATION.md.

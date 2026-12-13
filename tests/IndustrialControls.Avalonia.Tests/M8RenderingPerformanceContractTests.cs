@@ -144,8 +144,8 @@ public sealed class M8RenderingPerformanceContractTests
 
         Assert.InRange(
             diagnostics.SelectedPointCount,
-            890,
-            920);
+            1_800,
+            3_600); // M4: two endpoints and up to two extrema per column.
 
         Assert.Equal(
             diagnostics.SelectedPointCount - 1,
@@ -191,12 +191,8 @@ public sealed class M8RenderingPerformanceContractTests
             recorder.GetRenderDiagnostics(
                 500);
 
-        Assert.Equal(
-            499,
-            diagnostics.SelectedPointCount);
-
-        Assert.Equal(
-            496,
+        Assert.InRange(diagnostics.SelectedPointCount, 990, 1_012);
+        Assert.Equal(diagnostics.SelectedPointCount - 3,
             diagnostics.EstimatedSegmentCount);
 
         Assert.Equal(

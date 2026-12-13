@@ -44,6 +44,29 @@ internal sealed class BoundedSampleCollection : IReadOnlyList<SignalSample>
         _start = (_start + 1) % _buffer.Length;
     }
 
+    // Validation is completed by the caller before mutating this buffer.
+    internal void AddRange(ReadOnlySpan<SignalSample> samples, int capacity)
+    {
+        if (samples.IsEmpty) return;
+        EnsureCapacity(capacity);
+        // If a block alone fills the buffer, none of the older data survive.
+        if (samples.Length >= _buffer.Length)
+        {
+            samples.Slice(samples.Length - _buffer.Length).CopyTo(_buffer.AsSpan());
+            _start = 0;
+            _count = _buffer.Length;
+            return;
+        }
+        // Append at the logical tail; at most two contiguous copies are needed.
+        var tail = (_start + _count) % _buffer.Length;
+        var firstLength = Math.Min(samples.Length, _buffer.Length - tail);
+        samples[..firstLength].CopyTo(_buffer.AsSpan(tail, firstLength));
+        samples[firstLength..].CopyTo(_buffer.AsSpan(0, samples.Length - firstLength));
+        var overflow = Math.Max(0, _count + samples.Length - _buffer.Length);
+        _start = (_start + overflow) % _buffer.Length;
+        _count = Math.Min(_count + samples.Length, _buffer.Length);
+    }
+
     public void TrimToCapacity(int capacity) =>
         EnsureCapacity(capacity);
 

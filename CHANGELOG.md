@@ -1,5 +1,201 @@
 # Changelog
 
+## Unreleased — M10F4 / M10G gate preparation (1.2.0-dev.1)
+
+- Compose opt-in passive AnalysisChart history and PermissivePanel diagnostics in PidFaceplate; independent immutable host data, explicit viewport, no automatic sampling or command authority. Add demo condition/history toggles, consumer smoke and seven prepared F4 xUnit cases.
+- Add seven prepared M10 catalog/accessibility cases, include M9/M10 user contracts in the NuGet documentation, align package release notes and provide cumulative acceptance matrix. Runtime, benchmarks and acceptance not executed.
+
+## Unreleased — M10F3 (1.2.0-dev.1)
+
+- Add opt-in PID command section, one correlated pending request, explicit host acknowledgement, commit revalidation, reentrancy guards and separate target/status; never write feedback. Demo host controls, consumer smoke and 15 prepared xUnit cases; runtime gate open. F4 next.
+
+## Unreleased — M10F2 (1.2.0-dev.1)
+
+- Add passive PidFaceplate, three shared seven-segment readouts, LED diagnostics, independent PV/SP and OUT scales, SP reference, confirmed mode lamps, compact view, five demo examples and consumer smoke. 15 xUnit cases prepared; runtime gate open. F3 request workflow next.
+
+## Unreleased — M10F1 (1.2.0-dev.1)
+
+- Add immutable PID faceplate feedback model, independent scales and quality, explicit host grants and pure request assessment for confirmed modes. No controller, commands or UI yet. 34 xUnit cases prepared; runtime validation pending. F2 passive composition next.
+
+## Unreleased — M10E5 (1.2.0-dev.1)
+
+- Reuse contiguous AnalysisChart bucket bounds; preserve exact summaries and closed endpoints. Add five xUnit regression cases and independent partition comparison.
+- Prepare opt-in console and detached raster benchmarks with unique output directories, memory preflight and CSV timing/allocation data. No .NET execution or timing certification; M10F next.
+
+## Unreleased — M10E4 (1.2.0-dev.1)
+
+- Add atomic A/B cursor pair, immutable per-channel raw measurements, exact signed time differences, nearest-sample offsets, explicit gap/quality/overflow states, keyboard and pointer navigation, actual-sample markers, demo measurement tables and consumer smoke. Eleven xUnit cases prepared; runtime validation pending. E5 benchmark next.
+
+## Unreleased — M10E3 (1.2.0-dev.1)
+
+- Add AnalysisChart vector renderer with independent lane scales, closed integer viewport, exact sparse and dense extrema projections, quality rail, cached overview and optional navigation. Two demo examples, consumer smoke and ten prepared xUnit cases. Runtime validation pending; E4 cursors next.
+
+## Unreleased — M10E2 (1.2.0-dev.1)
+
+- Add AnalysisChart E1–E2 offline immutable channel data, integer microsecond lookup, preflight payload budget, cancellation and exact hierarchical first/min/max/last index with quality and discontinuity flags. 13 xUnit cases prepared; Python reference checks separate from .NET. No renderer or demo yet; E3 next.
+
+## Unreleased — M10D (1.2.0-dev.1)
+
+- Add CounterDisplay D1–D4: exact decimal total/partial snapshot, host elapsed-hours helper, mechanical drums and shared SevenSegmentDial, explicit matrix diagnostics and authorized partial reset requests without local mutation. Seven demo instances, consumer smoke and 25 prepared regression cases; runtime acceptance pending. Next M10E.
+
+## Unreleased — M10C (1.2.0-dev.1)
+
+- Add PermissivePanel C1–C3, immutable host observations, independent startup/running diagnostics, required/advisory distinction, explicit unknown and host-reported bypass, visual-only filtering and original LED matrix summary. Three demo panels and consumer smoke; runtime acceptance pending. Next M10D.
+
+## Unreleased — M10B4 (1.2.0-dev.1)
+
+- Bound StateTimeline presentation by render columns; preserve exact sparse geometry and mark mixed dense columns explicitly. Cache bands/markers; stream exact durations and count dense event groups via binary searches.
+- Add 100k-event demo, 14 regression cases, model and raster benchmarks. Runtime validation pending; M10C next.
+
+## Unreleased — M10B3 (1.2.0-dev.1)
+
+- Add opt-in StateTimeline navigation: exact integer cursor, anchored zoom, pan, raw event group inspection and visible durations. Extend demo, consumer and navigation tests; runtime validation pending.
+
+## Unreleased — M10B2 (1.2.0-dev.1)
+
+- Add passive StateTimeline renderer, immutable multichannel data and palette, atomic integer window, adaptive time axis, quality patterns and separate raw event rail.
+- Two deterministic demo examples, 15 test cases and consumer smoke prepared. No compilation or runtime acceptance; next B3.
+
+## Unreleased — M10A1 / M10B1 (1.2.0-dev.1)
+
+- Remove per-lamp changing 0/1/? captions; enlarge the lens, retain fixed index and label, crossed amber unknown and separate optional register readouts.
+- Add immutable StateTimeline channel snapshot, integer microseconds, half-open intervals, quality and exact durations; preserve simultaneous events in raw history.
+- Model and structural tests prepared; renderer B2 next. No .NET execution or promotion.
+
+## 1.2.0-dev.1 — M10A BitFieldIndicator (validation pending)
+
+- Passive unsigned 1–64 bit readout, independent validity, MSB/LSB layout, labels, masked hexadecimal in the original LED font and optional binary.
+- Six deterministic demo examples, regression and consumer tests prepared; no runtime validation. M9 RC2 remains frozen.
+
+## 1.1.0-rc.2 — M9J4A dot matrix (validation pending)
+
+- Replace ordinary TextBlock rendering in LedMatrixDisplay and LedMarqueeDisplay with original vector dot alphabet, red/green and existing palette, unlit diodes, brightness, and actual character spacing.
+- Green product/version and red pending status in the release panel; glyph specimen in the LED tab. Seven-segment renderer unchanged.
+- Preserve RC1 archive; new candidate identity, 17 additional test cases prepared, not executed. M9J5 remains pending; M10A next.
+
+## 1.1.0-rc.1 — M9J4 source candidate (validation pending)
+
+- Align package/runtime metadata and demo release label; keep assembly identity 1.0.0.0, file version 1.1.0.0.
+- Full gate uses one PowerShell implementation with per-run logs, symbol inspection and package hashes; exact isolated consumer.
+- Update version-specific tests and add four consistency cases. No control/theme changes.
+- No compilation, test execution, packaging or publication. M9J5 deferred; M10 development on a separate candidate may continue.
+
+## Unreleased — M9J3 catalog and validation gate
+
+- Add no-pack development validation with per-run logs, M9 public API consumer and local source mapping.
+- Add 12 catalog/metadata/gate test cases and manual evidence matrix; 84 demo instances retained.
+- Mark historic screenshots; no runtime/theme/demo changes, no tests executed. M9J4 next.
+
+## Unreleased — M9J2 consolidation
+
+- Recheck switch and thumbwheel authorization/domain after synchronous property callbacks; prevent recursive operator commits.
+- Cancel managed slider gesture on observable tick changes, compare snapshot before commit.
+- Reject undefined signal quality and non-finite chart time windows; step-aware recorder labels and bounded dynamic gutter.
+- Add consolidation regression cases; LevelMeter allocation strategy unchanged.
+- No .NET execution or release promotion; M9J3 next.
+
+## Unreleased — M10 priority selection (documentation)
+
+- User selected BitFieldIndicator, StateTimeline, PermissivePanel, CounterDisplay, AnalysisChart and PidFaceplate as first tranche.
+- Recorded proposed sequence and acceptance gates; other candidates retained in backlog.
+- No runtime, tests, theme or release metadata changes; M9J2 remains next.
+
+## Unreleased — M9J1 audit
+
+- Static cross-control audit against M9I4 and original 1.0.0 source.
+- Eight findings and closure plan in docs/M9J_AUDIT.md.
+- Documentation only; runtime, tests, theme and metadata unchanged.
+- No .NET validation or release promotion.
+
+## Unreleased — M9I4 StripChartRecorder
+
+- contiguous ring batch copies and stack/pooled microsecond conversion scratch;
+- expanded acquisition, M4, range and separate desktop raster benchmarks;
+- 11 xUnit cases prepared; 10,000 independent arithmetic ring transitions checked;
+- no measured .NET performance or visual acceptance yet; M9J next.
+
+## Unreleased — M9I3 StripChartRecorder
+
+- numeric axes, shared window-only autoscale and opt-in acquisition-clock contraction hold;
+- manual/adaptive bounded grid, independent grid/axes/legend, relative or acquisition-origin labels;
+- two deterministic demos and 25 xUnit cases prepared; build, visual and benchmark gates pending.
+
+## Unreleased — M9I2 StripChartRecorder
+
+- atomic ordered single-series batch append, bounded ring eviction and retained time coverage;
+- explicit relative microsecond API (bounded conversion to existing seconds storage);
+- optional strict legacy ordering, configurable temporal gaps, opt-in invalid-quality nonfinite dropout markers;
+- shared rendering diagnostics, bounded grid guard, deterministic batch demo and 29 xUnit cases prepared;
+- build, UI and performance gates pending. Window autoscale and axes remain M9I3.
+
+## Unreleased — M9I1 StripChartRecorder
+
+- streaming M4 first/min/max/last per physical-width column and quality run;
+- shared renderer/diagnostics traversal, explicit dropout and backwards-time breaks;
+- static 10k sample spike/gap demo, migrated M8 budget and new deterministic tests;
+- no public API or buffer changes; build, visual and benchmark gates pending.
+
+## Unreleased — M9H3 IndustrialSlider
+
+- opt-in staged pointer/keyboard input with separate operator limits and local ValueCommitted;
+- preview does not write Value; cancellation, recovery and guarded automation requests;
+- three additional demo examples and 47 xUnit model/API/automation peer cases prepared; runtime and cumulative gate pending.
+
+## Unreleased — M9H1–H2 IndustrialSlider
+
+- optional independent SP/PV feedback, quality and absolute deviation diagnostic;
+- vector scale with distinct marks, native Track with vertical and reversed layouts;
+- binding-preserving enabled-state coercion and read-only;
+- ten demo examples and 37 xUnit cases prepared, not executed;
+- operator limits and gesture commit added in subsequent M9H3; cumulative gate pending.
+
+## Unreleased — M9G ThumbwheelSwitch
+
+- added independent mechanical digit selectors, signed exact fixed-point decimal model;
+- explicit or immediate local commit, operator limits, cancellation and interlock;
+- eight demo examples and 40 xUnit cases prepared; M9C–M9G validation pending.
+
+## Unreleased — M9F IndustrialSwitch
+
+- added maintained lever/rocker, two or three stable detents, guard and independent feedback lamp;
+- added gated operator selection, native position buttons and local commit event;
+- eight demo examples and 49 xUnit cases prepared; M9C–M9F validation pending.
+
+## Unreleased — M9E LevelMeter
+
+- added passive vector multichannel bars, continuous/segmented and both orientations;
+- independent quality, scale status, optional warning/overload and peak hold/decay;
+- added four demo meters, xUnit cases and model/update benchmark; M9C–M9E validation pending.
+
+## Unreleased — M9D ValveIndicator
+
+- added passive vector valve symbols (gate, ball, butterfly, control);
+- independent discrete state, position and quality, optional endpoint diagnostic;
+- added demo matrix and contract tests; M9C/M9D cumulative validation pending.
+
+## Unreleased — M9C TankDisplay
+
+- added circular and rounded-rectangle level indicators, clipped vector fill,
+  configurable aspect ratio and corner fraction, liquid/granular material;
+- added atomic thresholds, independent hysteresis, signal quality and
+  raw/normalized measurement separation;
+- added Gauges demo and xUnit contracts; build and visual acceptance pending.
+
+## Unreleased — M9B4 roadmap extension
+
+- M9B tests and visual style accepted by user on 2026-12-13 (no log/count supplied);
+- planned extensions to existing IndustrialSlider and StripChartRecorder;
+- documentation only; consolidation moved to M9J.
+
+## Unreleased — M9B SevenSegmentDisplay vector rendering
+
+- added seven beveled vector bars, decimal point, signed numbers and separate units;
+- added optional capacity enforcement (OF), invalid numeric status (Err),
+  configurable bar thickness, slant and inactive segments;
+- preserved the inherited API and formatted Text, with textual fallback and
+  accessible readout; added demo samples and contract tests;
+- accepted by user; not a published release.
+
 ## Unreleased — toggle switch visual refinement
 
 - replaced the colored pin with a flat-color lever and hexagonal mounting nut;

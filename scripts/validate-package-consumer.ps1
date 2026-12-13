@@ -61,7 +61,7 @@ $projectSource = @"
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="IndustrialControls.Avalonia"
-                      Version="$expectedVersion" />
+                      Version="[$expectedVersion]" />
   </ItemGroup>
 </Project>
 "@
@@ -77,13 +77,29 @@ $configSource = @"
          value="https://api.nuget.org/v3/index.json"
          protocolVersion="3" />
   </packageSources>
+  <packageSourceMapping>
+    <packageSource key="IndustrialControls.Local">
+      <package pattern="IndustrialControls.Avalonia" />
+    </packageSource>
+    <packageSource key="NuGet.org">
+      <package pattern="*" />
+    </packageSource>
+  </packageSourceMapping>
 </configuration>
 "@
 
 $programSource = @"
+using System.Reflection;
 using IndustrialControls.Avalonia;
 using IndustrialControls.Avalonia.Controls;
 using IndustrialControls.Avalonia.Diagrams;
+using Avalonia.Media;
+
+var assembly = typeof(IndustrialControlsRelease).Assembly;
+if (assembly.GetName().Version != new Version(1, 0, 0, 0)) return 22;
+if (assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version != "1.2.0.0") return 23;
+var infoVersion = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+if (infoVersion is null || infoVersion.Split('+')[0] != "$expectedVersion") return 24;
 
 var gauge = new DigitalGauge
 {
@@ -133,6 +149,140 @@ if (!diagram.SelectElement("pump") || diagram.GetConnectionRoute("flow").Count !
 {
     return 5;
 }
+
+// M9: exercise every new or extended instrument through the packaged public API.
+var digits = new SevenSegmentDisplay { Value = 12.5, Unit = "V" };
+if (!digits.AccessibleReadout.Contains("12.5", StringComparison.Ordinal)) return 10;
+var tank = new TankDisplay { Minimum = 0, Maximum = 100, Value = 50 };
+if (tank.NormalizedLevel != .5) return 11;
+var valve = new ValveIndicator { State = ValveState.Open, Position = 100 };
+if (valve.Reading.DisplayState != ValveState.Open) return 12;
+valve.StateQuality = SignalQuality.Unavailable;
+if (valve.Reading.DisplayState != ValveState.Unknown) return 13;
+var channel = new LevelMeterChannel { Value = 50 };
+var meter = new LevelMeter { Minimum = 0, Maximum = 100, Channels = new() { channel } };
+if (meter.Readings.Count != 1 || meter.Readings[0].Fraction != .5) return 14;
+var maintained = new IndustrialSwitch { IsInterlocked = true };
+if (maintained.TrySelect(IndustrialSwitchPosition.On)) return 15;
+maintained.IsInterlocked = false;
+if (!maintained.TrySelect(IndustrialSwitchPosition.On)) return 16;
+var thumbwheel = new ThumbwheelSwitch { Value = 12.5m, Digits = 4, DecimalPlaces = 1 };
+if (!thumbwheel.TryStepDigit(3, 1) || thumbwheel.Value != 12.5m ||
+    !thumbwheel.TryCommit() || thumbwheel.Value != 12.6m) return 17;
+var slider = new IndustrialSlider { Minimum = 0, Maximum = 100, Value = 54,
+    ShowFeedback = true, FeedbackValue = 43, DeferOperatorCommit = true,
+    OperatorMinimum = 20, OperatorMaximum = 80 };
+var commits = 0;
+slider.ValueCommitted += (_, _) => commits++;
+if (!slider.TryCommitOperatorValue(60) || slider.Value != 60 || commits != 1 ||
+    slider.FeedbackValue != 43) return 18;
+slider.IsInterlocked = true;
+if (slider.TryCommitOperatorValue(65) || commits != 1) return 19;
+var recorder = new StripChartRecorder { MaximumGapSeconds = .5, AdaptiveGrid = true };
+var trace = recorder.AddSeries("PRESSURE", "bar", Colors.Green);
+var batch = recorder.AddSamplesMicroseconds(trace,
+    new MicrosecondSignalSample[] { new(0, 40), new(100_000, 42) });
+if (!batch.IsAccepted || batch.RetainedCount != 2 || trace.Samples.Count != 2) return 20;
+if (recorder.AddSamplesMicroseconds(trace, new MicrosecondSignalSample[] { new(0, 99) }).IsAccepted ||
+    trace.Samples.Count != 2) return 21;
+Console.WriteLine("M9 PUBLIC API SMOKE PASSED: 8 instruments");
+var bits = new BitFieldIndicator { BitCount = 64, Value = (1UL << 63) | 1UL, ValidMask = ulong.MaxValue };
+if (bits.HexText != "0x8000000000000001" || bits.Readings[0].State != BitFieldState.On) return 25;
+bits.ValidMask &= ~(1UL << 63);
+if (bits.HexText != "0x?000000000000001" || bits.Readings[0].State != BitFieldState.Unknown) return 26;
+Console.WriteLine("M10A PUBLIC API SMOKE PASSED: BitFieldIndicator");
+var timeline = new StateTimeline
+{
+    Data = new StateTimelineData(new StateTimelineChannelSnapshot[]
+    {
+        new("PUMP", new StateTimelineEvent[] { new(0, "RUN"), new(10, "STOP") }, 20)
+    }, new StateTimelineStateDefinition[] { new("RUN", "RUN", StateTimelineTone.Green) })
+};
+timeline.SetWindow(5, 25);
+var intervals = timeline.Data.Channels[0].GetIntervals(timeline.Window.StartMicroseconds, timeline.Window.EndMicroseconds);
+if (intervals.Count != 3 || intervals[0].StateId != "RUN" || intervals[2].Quality != SignalQuality.Unavailable || timeline.Focusable) return 27;
+timeline.IsNavigationEnabled = true;
+timeline.InspectionCursor = new StateTimelineCursor("PUMP", 10);
+if (!timeline.Focusable || timeline.GetInspection(new StateTimelineCursor("PUMP", 10))?.Interval.StateId != "STOP" || timeline.InspectedEvents.Count != 1) return 28;
+timeline.Zoom(.5, 0);
+timeline.Pan(2);
+if (timeline.Window != new StateTimelineWindow(7, 17) || timeline.GetVisibleDurations("PUMP").Sum(d => d.DurationMicroseconds) != 10m) return 29;
+Console.WriteLine("M10B3 PUBLIC API SMOKE PASSED: StateTimeline");
+var permissives = new PermissivePanel
+{
+    Data = new PermissiveSnapshot(new PermissiveCondition[]
+    {
+        new("OIL", "OIL PRESSURE", PermissivePhase.Startup, true),
+        new("VALVE", "VALVE OPEN", PermissivePhase.Startup, false),
+        new("RUN", "RUN CONDITION", PermissivePhase.Running, true)
+    })
+};
+permissives.Filter = PermissiveFilter.Attention;
+if (permissives.Summary.State != PermissiveSummaryState.Blocked || permissives.Summary.RequiredCount != 2 || permissives.Rows.Count != 1) return 30;
+permissives.Phase = PermissivePhase.Running;
+if (permissives.Summary.State != PermissiveSummaryState.Satisfied || permissives.Rows.Count != 0) return 31;
+Console.WriteLine("M10C PUBLIC API SMOKE PASSED: PermissivePanel");
+var counterData = new CounterSnapshot(new CounterReading(9007199254740993m), new CounterReading(123m));
+var counter = new CounterDisplay { Data = counterData, Digits = 16, Presentation = CounterPresentation.SevenSegment };
+if (counter.DisplayText != "9007199254740993" || counter.State != CounterDisplayState.Numeric) return 32;
+counter.Channel = CounterChannel.Partial;
+counter.IsResetEnabled = true;
+counter.IsResetAuthorized = true;
+var resetRequests = 0;
+counter.ResetRequested += (_, _) => resetRequests++;
+if (!counter.TryRequestReset() || resetRequests != 1 || !ReferenceEquals(counterData, counter.Data)) return 33;
+counter.Data = counterData with { Partial = new CounterReading(0m) };
+if (counter.DisplayText != "0000000000000000") return 34;
+Console.WriteLine("M10D PUBLIC API SMOKE PASSED: CounterDisplay");
+
+var analysis = new AnalysisChart
+{
+    Data = new AnalysisChartData(new AnalysisChannelSource[]
+    {
+        new("PV", "PRESSURE", "bar", new MicrosecondSignalSample[] { new(0, 2), new(100, 9) })
+    }),
+    IsNavigationEnabled = true
+};
+analysis.FitData();
+if (!analysis.Focusable || analysis.Window != new AnalysisChartWindow(0, 100)) return 35;
+analysis.Zoom(.5);
+if (analysis.Window != new AnalysisChartWindow(25, 75)) return 36;
+analysis.Pan(100);
+if (analysis.Window != new AnalysisChartWindow(50, 100)) return 37;
+Console.WriteLine("M10E3 PUBLIC API SMOKE PASSED: AnalysisChart");
+analysis.FitData();
+analysis.SetCursors(0, 100);
+var measurement = analysis.Measurements.Channels[0];
+if (measurement.DeltaValue != 7 || measurement.SampleDeltaMicroseconds != 100m || analysis.Measurements.Cursors.DeltaMicroseconds != 100m) return 38;
+analysis.SetCursors(50, 100);
+if (analysis.Measurements.Channels[0].A.SampleMicroseconds != 0) return 39;
+Console.WriteLine("M10E4 PUBLIC API SMOKE PASSED: AnalysisChart A/B");
+
+var pid = new PidFaceplate
+{
+    Configuration = new PidFaceplateConfiguration(new(-50, 150), new(0, 100), "°C", "%"),
+    Data = new PidSnapshot(new(65.2), new(70), new(42.8), new(PidOperatingMode.Automatic))
+};
+if (!pid.AutomaticOn || pid.ManualOn || pid.CascadeOn || pid.ProcessNumber != "65.2" || pid.SummaryColor != LedDisplayColor.Green) return 40;
+pid.Data = pid.Data with { Mode = new(PidOperatingMode.Manual, SignalQuality.Uncertain), Output = new(null) };
+if (pid.ManualOn || pid.AutomaticOn || pid.CascadeOn || !pid.OutputHasDiagnostic || pid.SummaryText != "MODE UNKNOWN") return 41;
+Console.WriteLine("M10F2 PUBLIC API SMOKE PASSED: PidFaceplate");
+pid.Data = new PidSnapshot(new(65.2), new(70), new(42.8), new(PidOperatingMode.Automatic), new(true, true, PidAllowedModes.All));
+pid.IsCommandEnabled = true;
+pid.CommandRequested += (_, _) => { };
+if (!pid.TryRequestMode(PidOperatingMode.Manual) || !pid.AutomaticOn || pid.ManualOn || pid.CommandProgress.Outcome != PidCommandOutcome.Pending) return 42;
+if (!pid.ResolveRequest(pid.CommandProgress.Request!.Id, true) || !pid.AutomaticOn || pid.CommandProgress.Outcome != PidCommandOutcome.Accepted) return 43;
+Console.WriteLine("M10F3 PUBLIC API SMOKE PASSED: PID request/feedback separation");
+var pidFeedback = pid.Data;
+var pidProgress = pid.CommandProgress;
+pid.HistoryData = analysis.Data; // PV channel, immutable source; no copy or sampling.
+pid.HistoryWindow = new(0, 100);
+pid.PermissiveData = permissives.Data;
+pid.PermissivePhase = PermissivePhase.Startup;
+pid.ShowHistory = pid.ShowPermissives = true;
+if (!ReferenceEquals(pid.HistoryData, analysis.Data) || !ReferenceEquals(pid.PermissiveData, permissives.Data) ||
+    !ReferenceEquals(pidFeedback, pid.Data) || pidProgress != pid.CommandProgress || !pid.AutomaticOn) return 44;
+Console.WriteLine("M10F4 PUBLIC API SMOKE PASSED: PID history and diagnostic separation");
 
 Console.WriteLine(
     "PACKAGE CONSUMER PASSED: " +

@@ -17,10 +17,21 @@ La libreria è pensata per:
 I controlli sono separati dalla demo e possono essere importati in qualunque
 applicazione Avalonia compatibile con `.NET 10`.
 
+## Stato sviluppo M10F4 / M10G — 1.2.0-dev.1
+
+BitFieldIndicator implementato e corretto (nessuna cifra dinamica sotto il LED), non collaudato. StateTimeline B1–B4: modello, renderer, navigazione, ispezione, durate e proiezione densa implementati; benchmark predisposti e collaudo aperto. PermissivePanel C1–C3 implementato (snapshot, lampade, riepilogo LED e filtri); collaudo aperto. CounterDisplay D1–D4 implementato (decimal esatto, tamburi/segmenti, richiesta reset parziale, demo), collaudo aperto. AnalysisChart E1–E5: dataset, indice, renderer a corsie indipendenti, overview e navigazione implementati; E4 cursori e misure implementati; E5 ottimizzazione e benchmark predisposti, collaudo aperto; M10F1–F4 modello, composizione, richieste correlate, storico e permissivi PidFaceplate implementati, non collaudati; M10G gate predisposto, esecuzione aperta. Vedi docs/M10_PID_FACEPLATE.md. Vedi docs/M10_ANALYSIS_CHART.md. L'alfabeto Industrial90 LED 5×7
+è approvato esteticamente. M9J4A (1.1.0-rc.2) resta il candidato M9 congelato;
+M9J5 è aperto e si esegue dalla sua estrazione separata. M10 non è una release
+stabile. Gate di sviluppo senza pack: `scripts\validate-m9.cmd` (nome storico,
+evidenze M10 separate). Vedi [M10A](docs/M10_BIT_FIELD.md) e [M10B](docs/M10_STATE_TIMELINE.md) e [M10C](docs/M10_PERMISSIVE_PANEL.md).
+
+**Collaudo corrente:** estrarre il pacchetto M10F4/M10G in una nuova cartella, quindi eseguire `scripts\validate.cmd` dalla radice. Vedi [M10_VALIDATION.md](docs/M10_VALIDATION.md) per gate, log e checklist.
+
 ## Anteprima del catalogo
 
 La demo inclusa nel repository raccoglie l'intero catalogo dei controlli in
-otto sezioni.
+otto sezioni. Le immagini seguenti sono evidenze della baseline storica,
+non screenshot del candidato M9J4A.
 
 ### Architecture diagram
 
@@ -88,7 +99,7 @@ il file generato.
 Esempio con una sorgente locale configurata:
 
 ```powershell
-dotnet add package IndustrialControls.Avalonia --version 1.0.0
+dotnet add package IndustrialControls.Avalonia --version 1.2.0-dev.1
 ```
 
 ### Da riferimento al progetto
@@ -346,13 +357,13 @@ il cursore a mano.
 
 #### LedMatrixDisplay
 
-Display testuale statico.
+Display testuale statico con vero alfabeto matriciale 5×7: ogni LED è un cerchio vettoriale acceso o spento. Maiuscole, cifre, simboli ASCII e tecnici; `Font7x9` aggiunge una cornice di diodi spenti alla stessa matrice 5×7. Vedi [alfabeto Industrial90](docs/LED_MATRIX_FONT.md).
 
 ```xml
 <industrial:LedMatrixDisplay
     Text="SISTEMA PRONTO"
     LedColor="Green"
-    MatrixSize="Font7x9" />
+    MatrixSize="Font5x7" />
 ```
 
 #### LedMarqueeDisplay
@@ -388,7 +399,9 @@ Proprietà utili:
 
 #### SevenSegmentDisplay
 
-Display numerico.
+Display numerico a sette barre vettoriali (M9B: test e stile approvati dall’utente il 13/12/2026, non release).
+Il formato `Text` e le proprietà ereditate restano disponibili. Le cifre,
+il segno e il punto sono geometrici; l'unità è testuale.
 
 ```xml
 <industrial:SevenSegmentDisplay
@@ -396,8 +409,17 @@ Display numerico.
     Digits="5"
     DecimalPlaces="0"
     ShowLeadingZeros="False"
-    Unit="rpm" />
+    Unit="rpm"
+    ShowInactiveSegments="True"
+    SegmentThickness="0.18"
+    SegmentSlant="0.10"
+    LimitToDigits="False" />
 ```
+
+`LimitToDigits` attiva la capienza del testo numerico formattato (segno e
+punto inclusi); se superata, il display mostra `OF` senza cambiare `Value` o
+`Text`. `Err` identifica NaN e infinito. `AccessibleReadout` espone lo stato
+in chiaro. Gli screenshot precedenti a M9B non raffigurano il nuovo renderer.
 
 ### Annunciatori di allarme
 
@@ -629,6 +651,28 @@ gauge.EffectiveDeviation; // scostamento usato da scala e soglie
     InterlockReason="CONTROLLO NON IN MANUALE" />
 ```
 
+M9H1–H2 candidate (not released): opt in to independent process feedback:
+
+```xml
+<industrial:IndustrialSlider Title="VALVE DEMAND" Minimum="0" Maximum="100"
+    Value="72" Unit="%" ShowFeedback="True" FeedbackValue="43"
+    DeviationThreshold="10" ShowScale="True" Orientation="Horizontal" />
+```
+
+`Value` is still the setpoint. `FeedbackValue` is not a command, and `ValueChanged`
+is not an operator-confirmed event. M9H3 optionally stages the operator gesture:
+
+```xml
+<industrial:IndustrialSlider Title="VALVE COMMAND" Value="54" Unit="%"
+    ShowFeedback="True" FeedbackValue="43" DeferOperatorCommit="True"
+    OperatorMinimum="20" OperatorMaximum="80" />
+```
+
+In managed mode use `ValueCommitted` for local confirmed requests, not
+`ValueChanged`. `PreviewValue` is read-only and `Value` stays unchanged until
+release; application updates never raise the event. Limits do not clamp host
+updates. Runtime input, build, tests and visual acceptance are pending.
+
 #### RotaryKnob
 
 ```xml
@@ -787,13 +831,44 @@ I campioni vengono conservati in un buffer circolare limitato da
 
 Il registratore applica una decimazione legata alla larghezza del plot: una
 serie molto densa non genera un segmento per ogni campione, ma mantiene un
-budget prossimo a un punto per pixel, preservando campioni incerti e
-interruzioni dovute a qualità `Bad` o `Unavailable`.
+budget M4 di massimo quattro campioni per colonna fisica e tratto omogeneo
+(primo, minimo, massimo, ultimo in ordine di acquisizione). Le transizioni
+di qualità e le interruzioni `Bad`/`Unavailable` hanno precedenza sul budget
+globale: nessuna linea attraversa un dropout esplicito. La storia non viene
+modificata. M9I1–I2 sono candidati da collaudare.
 
-`TimeWindowSeconds` determina la porzione di storia visibile e
-`MajorGridSeconds` la spaziatura della griglia temporale. L'intestazione mostra
-direttamente questi due valori, evitando parametri nominali che non influenzano
-la geometria del controllo.
+M9I2 aggiunge acquisizione batch e gap temporali configurabili:
+
+```csharp
+Recorder.MaximumGapSeconds = 0.5;
+Recorder.RejectOutOfOrderSamples = true;
+var result = Recorder.AddSamplesMicroseconds(_levelSeries,
+    new MicrosecondSignalSample[] { new(0, 40), new(100_000, 42) });
+```
+
+I timestamp in microsecondi hanno origine comune definita dall'applicazione,
+sono convertiti in secondi nel buffer esistente e accettati entro ±2^51.
+Un blocco non ordinato è rifiutato integralmente; il risultato espone
+conteggio accettato, espulsioni per capacità e campioni conservati. Eseguire
+sul thread UI. I gap non sono interpolati. Il vecchio AddSample rimane
+compatibile per default.
+
+M9I3 aggiunge assi numerici, legenda e autoscale limitato alla finestra visibile:
+
+```xml
+<industrial:StripChartRecorder Title="PRESSURE RECORDER"
+    TimeWindowSeconds="60" AutoScale="True" AutoScaleHoldSeconds="2"
+    ShowAxes="True" ShowGrid="True" ShowLegend="True"
+    AdaptiveGrid="True" TimeLabelMode="Relative" />
+```
+
+`MajorGridSeconds` è il passo richiesto in modalità manuale, aumentato
+per evitare una griglia troppo densa; `AdaptiveGrid` seleziona invece passi
+1–2–5. Il passo effettivo appare nell'intestazione quando c'è spazio.
+`TimeLabelMode="AcquisitionSeconds"` usa i secondi dall'origine definita
+ dall'applicazione, non l'ora civile. L'autoscale usa solo misure valide di
+serie visibili entro la finestra; il hold opzionale è in secondi di acquisizione.
+Le unità in legenda non implicano conversioni automatiche. M9I3 da collaudare.
 
 #### OscilloscopeDisplay
 
@@ -1058,3 +1133,97 @@ Consulta il file `LICENSE` incluso nel progetto.
 
 
 
+
+### TankDisplay (M9C candidate, not released)
+
+```xml
+<industrial:TankDisplay Title="DRUM LEVEL" Shape="Circle"
+    Minimum="0" Maximum="100" Value="62" Unit="%" />
+<industrial:TankDisplay Title="FEEDWATER" Shape="RoundedRectangle"
+    AspectRatio="0.7" CornerFraction="0.14" Value="62" />
+```
+
+Optional immutable threshold configuration (engineering units):
+
+```csharp
+tank.Thresholds = new TankThresholds(10, 20, 80, 90, 2);
+```
+
+The filled height is not a volumetric conversion. Bad/unavailable readings
+are distinct from empty. See `docs/M9_INSTRUMENTS.md`. Build and visual
+acceptance pending; old screenshots are historical baseline evidence.
+
+### ValveIndicator (M9D candidate, not released)
+
+```xml
+<industrial:ValveIndicator Title="FEEDWATER VALVE" Kind="Control"
+    State="{Binding ValveState}" Position="{Binding ValvePosition}"
+    StateQuality="{Binding ValveStateQuality}"
+    PositionQuality="{Binding ValvePositionQuality}" />
+```
+
+Discrete state and analog position are independent. `Open` at 42% is valid by default. Enable `CheckEndPositions` only when Open and Closed mean full-travel endpoints. Out-of-range positions retain their numeric value; invalid or missing feedback is shown as unavailable. M9C/M9D build, tests and visual validation pending.
+
+### LevelMeter (M9E candidate, not released)
+
+```xml
+<industrial:LevelMeter x:Name="AudioLevel" Title="STEREO" Unit="dB"
+    Minimum="-60" Maximum="0" WarningThreshold="-12" ErrorThreshold="-3"
+    SegmentCount="24" PeakHoldSeconds="1" PeakDecayPerSecond="15" />
+```
+
+```csharp
+var left = new LevelMeterChannel { Label = "LEFT", Value = -18 };
+var right = new LevelMeterChannel { Label = "RIGHT", Value = -8 };
+AudioLevel.Channels = new LevelMeterChannelCollection { left, right };
+left.Value = -5; // UI thread; peak is independent of right
+```
+
+Use Orientation=Horizontal or MeterStyle=Continuous for other layouts.
+Scale is linear in the supplied engineering units, including already-computed
+dB. Warning/error thresholds are optional; quality and raw value are retained
+separately. No command output. M9C–M9E cumulative validation pending.
+
+
+### IndustrialSwitch (M9F candidate, not released)
+
+```xml
+<industrial:IndustrialSwitch Title="MODE SELECT" Kind="Lever"
+    PositionCount="3" Position="{Binding Mode}"
+    OffCaption="OFF" CenterCaption="AUTO" OnCaption="MANUAL"
+    HasGuard="True" IsGuardOpen="False"
+    IsInterlocked="{Binding IsLocked}" ShowLamp="True"
+    IsLampOn="{Binding Feedback}" LampColor="Green" />
+```
+
+Mode is of type `IndustrialSwitchPosition`. Guard motion never changes the
+position. Native position buttons and focused arrow/Home/End keys share the
+same permission gate; Tab and Space/Enter operate the guard button. The
+vector dial is passive. `SelectionCommitted` reports effective changed local
+operator selections only, not hardware acknowledgement. Use either binding
+or commit handling as command authority, not both. Existing switches are
+unchanged. Host/PLC safety remains external. M9C–M9F validation pending.
+
+### ThumbwheelSwitch (M9G candidate, not released)
+
+```xml
+<industrial:ThumbwheelSwitch Title="TEMPERATURE OFFSET"
+    Digits="4" DecimalPlaces="2" AllowNegative="True"
+    Minimum="-10" Maximum="10" Unit="°C"
+    Value="{Binding TemperatureOffset}" CommitMode="Explicit" />
+```
+
+Bind `TemperatureOffset` as decimal. Digits are independently editable, with
+no carry/wrap and mandatory leading zeroes. `Value` is the locally applied
+value, `PendingValue` the edited value. APPLY confirms valid edits; CANCEL
+discards them. `Immediate` applies each permitted edit. `ValueCommitted` is
+an operator notification, not plant feedback. A host value or gate change
+invalidates pending edits. Out-of-representation values are never rounded.
+The HMI interlock is not a safety-rated PLC function. M9C–M9G validation pending.
+
+M9I4 ottimizza l'acquisizione batch senza modificare l'API o l'estetica.
+Benchmark core: `.\scripts\benchmark.cmd`; diagnostica raster desktop:
+`.\scripts\benchmark-strip-chart-raster.cmd`. CSV e PNG vengono generati
+in `artifacts/strip-chart-raster` al momento dell'esecuzione. Vedi
+[PERFORMANCE](docs/PERFORMANCE.md) per scenari e limiti. Misure e collaudo
+cumulativo ancora da eseguire.

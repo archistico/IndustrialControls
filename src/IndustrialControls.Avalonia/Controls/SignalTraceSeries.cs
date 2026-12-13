@@ -48,6 +48,9 @@ public sealed class SignalTraceSeries
         int capacity) =>
         _samples.Add(sample, capacity);
 
+    internal void AddRange(ReadOnlySpan<SignalSample> samples, int capacity) =>
+        _samples.AddRange(samples, capacity);
+
     internal void TrimToCapacity(int capacity) =>
         _samples.TrimToCapacity(capacity);
 

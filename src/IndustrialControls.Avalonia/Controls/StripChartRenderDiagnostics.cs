@@ -6,4 +6,7 @@ internal readonly record struct StripChartRenderDiagnostics(
     int SelectedPointCount,
     int EstimatedSegmentCount,
     int QualityBreakCount,
-    int UncertainPointCount);
+    int UncertainPointCount)
+{
+    internal int TemporalBreakCount { get; init; }
+}

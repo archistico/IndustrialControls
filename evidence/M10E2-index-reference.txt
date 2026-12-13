@@ -1,0 +1,2 @@
+PASS 10000/10000 range queries against direct scan; 10 dataset lengths, seed 4129.
+Python reference only; C# build, xUnit, memory and latency benchmarks not executed.

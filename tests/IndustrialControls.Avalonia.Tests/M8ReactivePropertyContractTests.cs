@@ -300,7 +300,7 @@ public sealed class M8ReactivePropertyContractTests
             "$LASTEXITCODE -ne 0",
             powerShell);
         Assert.Contains(
-            "dotnet test --project",
+            "validate.ps1",
             command);
         Assert.DoesNotContain(
             "dotnet test tests\\",

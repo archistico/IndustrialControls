@@ -7,10 +7,10 @@ namespace IndustrialControls.Avalonia.Tests;
 public sealed class M8FinalApiReleaseGateContractTests
 {
     [Fact]
-    public void StableVersionIsConsistent()
+    public void CandidateVersionIsConsistent()
     {
         Assert.Equal(
-            "1.0.0",
+            "1.2.0-dev.1",
             IndustrialControlsRelease.Version);
     }
 
@@ -168,7 +168,7 @@ public sealed class M8FinalApiReleaseGateContractTests
     }
 
     [Fact]
-    public void ReleaseGateUsesStableLabelAndPackageConsumer()
+    public void ReleaseGateUsesCandidateLabelAndPackageConsumer()
     {
         var powerShell =
             ReadAsset(
@@ -183,11 +183,11 @@ public sealed class M8FinalApiReleaseGateContractTests
                 "validate-package-consumer.ps1");
 
         Assert.Contains(
-            "1.0.0 VALIDATION PASSED",
+            "1.2.0-dev.1 VALIDATION PASSED",
             powerShell);
 
         Assert.Contains(
-            "1.0.0 VALIDATION PASSED",
+            "validate.ps1",
             command);
 
         Assert.DoesNotContain(
@@ -203,7 +203,7 @@ public sealed class M8FinalApiReleaseGateContractTests
             powerShell);
 
         Assert.Contains(
-            "validate-package-consumer.ps1",
+            "exit /b %ERRORLEVEL%",
             command);
 
         Assert.Contains(

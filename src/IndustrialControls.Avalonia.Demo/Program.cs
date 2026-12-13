@@ -12,6 +12,24 @@ internal static class Program
     {
         try
         {
+            if (args.Length == 2 && args[0] == "--benchmark-analysis-chart")
+            {
+                BuildAvaloniaApp().SetupWithoutStarting();
+                AnalysisChartRasterBenchmark.Run(args[1]);
+                return;
+            }
+            if (args.Length == 2 && args[0] == "--benchmark-state-timeline")
+            {
+                BuildAvaloniaApp().SetupWithoutStarting();
+                StateTimelineRasterBenchmark.Run(args[1]);
+                return;
+            }
+            if (args.Length == 2 && args[0] == "--benchmark-strip-chart")
+            {
+                BuildAvaloniaApp().SetupWithoutStarting();
+                StripChartRasterBenchmark.Run(args[1]);
+                return;
+            }
             if (args.Length == 2 && args[0] is "--render-diagram" or "--render-catalog" or "--render-toggle")
             {
                 BuildAvaloniaApp().SetupWithoutStarting();

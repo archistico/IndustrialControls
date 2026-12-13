@@ -204,3 +204,75 @@ Stato: **VALIDATED — 167 TESTS, PACKAGE AND CONSUMER GATES PASSED**
 - immagini incluse e verificate nel pacchetto NuGet.
 
 Stato: **DOCUMENTATION CANDIDATE — PACKAGE REVALIDATION REQUIRED**
+
+
+## M9 — Estensione del catalogo strumentale
+
+**M9B1–B3 — test e stile approvati dall’utente (13/12/2026). M9B4 — piano esteso, solo documentazione.**
+
+Otto strumenti: SevenSegmentDisplay, TankDisplay, ValveIndicator, LevelMeter,
+IndustrialSwitch, ThumbwheelSwitch, IndustrialSlider e StripChartRecorder. Vedi [piano M9](M9_INSTRUMENTS.md) per
+contratti, sequenza, criteri di accettazione e limiti della verifica corrente.
+
+| Fase | Attività | Stato |
+|---|---|---|
+| M9A | Piano iniziale | Completato |
+| M9B | SevenSegmentDisplay | Accettato dall’utente |
+| M9B4 | Estensione del piano | Completato (documentazione) |
+| M9C | TankDisplay (cerchio/rettangolo raccordato) | Implementato, da collaudare |
+| M9D | ValveIndicator | Implementato, da collaudare |
+| M9E | LevelMeter | Implementato, da collaudare |
+| M9F | IndustrialSwitch | Implementato, da collaudare |
+| M9G | ThumbwheelSwitch | Implementato, da collaudare |
+| M9H1–H2 | IndustrialSlider: SP/PV, scala, verticale, interlock | Implementato, da collaudare |
+| M9H3 | IndustrialSlider: limiti operatore e commit del gesto | Implementato, da collaudare |
+| M9I1 | StripChartRecorder: M4, picchi e continuità | Implementato, da collaudare |
+| M9I2 | StripChartRecorder: tempo, qualità, gap e batch | Implementato, da collaudare |
+| M9I3 | StripChartRecorder: scala, legenda e autoscale | Implementato, da collaudare |
+| M9I4 | StripChartRecorder: benchmark e consolidamento | Implementato, misure .NET da eseguire |
+| M9J1 | Audit trasversale | Audit statico documentato; rilievi aperti |
+| M9J2 | Correzioni mirate e uniformità | Implementate; gate runtime aperto |
+| M9J3 | Demo, documentazione e gate cumulativo | Predisposto; gate runtime aperto |
+| M9J4 | Candidato di release 1.1.0-rc.1 | Sorgenti e gate predisposti; pack non eseguito |
+| M9J4A | Alfabeto LED e pannello informativo, 1.1.0-rc.2 | Implementato; da collaudare |
+| M9J5 | Collaudo e promozione | Differito; nessuna promozione stabile |
+
+Il consolidamento precedentemente M9H slitta a M9J. Nessuna modifica runtime
+in M9B4; non pubblicare package M9 con metadati storici 1.0.0.
+
+Collaudo M9C rinviato dall’utente il 13/12/2026; eseguire il gate cumulativo M9C–M9I prima della release.
+
+Audit e criteri di chiusura: [M9J_AUDIT.md](M9J_AUDIT.md).
+
+## M10 — Prima tranche prioritaria approvata
+
+Selezione utente 13/12/2026. Specifiche e bozzetti da approfondire.
+
+| Fase | Controllo | Stato |
+|---|---|---|
+| M10A–A1 | BitFieldIndicator | Implementato; correzione grafica utente; collaudo aperto |
+| M10B1 | StateTimeline: modello temporale | Implementato; test predisposti |
+| M10B2 | StateTimeline: renderer, assi e marcatori | Implementato; collaudo aperto |
+| M10B3 | StateTimeline: cursore/zoom e durata | Implementato; collaudo aperto |
+| M10B4 | StateTimeline: benchmark e demo | Implementato; benchmark e collaudo aperti |
+| M10C | PermissivePanel | C1–C3 implementati; collaudo aperto |
+| M10D | CounterDisplay | D1–D4 implementati; collaudo aperto |
+| M10E1–E2 | AnalysisChart: dataset e indice | Implementati; collaudo aperto |
+| M10E3 | AnalysisChart: renderer e navigazione | Implementato; collaudo aperto |
+| M10E4 | AnalysisChart: cursori A/B e misure | Implementato; collaudo aperto |
+| M10E5 | AnalysisChart: benchmark e regressioni | Implementato; benchmark e collaudo aperti |
+| M10F1 | PidFaceplate: feedback, scale e autorizzazioni | Modello implementato; collaudo aperto |
+| M10F2 | PidFaceplate: composizione Industrial90 | Implementato; collaudo aperto |
+| M10F3 | PidFaceplate: richieste, pending e feedback | Implementato; collaudo aperto |
+| M10F4 | PidFaceplate: mini trend, permissivi, demo e regressioni | Implementato; collaudo aperto |
+| M10G | Consolidamento cumulativo | Catalogo e gate predisposti; audit runtime e accettazione aperti |
+
+CircularBargraph, CompassDisplay, StackLight ed EquipmentIndicator restano nel
+backlog insieme ai candidati secondari. Vedi [M10_RESEARCH.md](M10_RESEARCH.md)
+per contratti, fonti, sottofasi proposte e gate. RC1 M9J4 archiviato, RC2 M9J4A è il candidato corrente;
+M9J5 rimane aperto. Per richiesta utente di continuare senza poter testare,
+M10A può iniziare come sviluppo separato, non come promozione di M9.
+Identità 1.2.0-dev.1 adottata in M10A; M10B1–B4 implementati; collaudo aperto; M10C C1–C3 implementati, collaudo aperto; M10D D1–D4 implementati; collaudo aperto; M10E1–E5 implementati; benchmark e collaudo aperti; M10F1–F4 modello, composizione, richieste correlate, storico e permissivi PidFaceplate implementati, non collaudati; M10G gate predisposto, esecuzione aperta. Vedi docs/M10_PID_FACEPLATE.md. Vedi [M10_ANALYSIS_CHART.md](M10_ANALYSIS_CHART.md). Vedi [M10_COUNTER_DISPLAY.md](M10_COUNTER_DISPLAY.md). Vedi [M10_PERMISSIVE_PANEL.md](M10_PERMISSIVE_PANEL.md). Vedi [M10_STATE_TIMELINE.md](M10_STATE_TIMELINE.md).
+M9J5 si esegue esclusivamente dalla RC2 archiviata. Vedi [M9_VALIDATION.md](M9_VALIDATION.md).
+
+Gate operativo corrente: [M10_VALIDATION.md](M10_VALIDATION.md). M10G predisposizione effettuata, chiusura solo a seguito di collaudo, correzioni ed approvazione.

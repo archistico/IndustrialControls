@@ -44,3 +44,182 @@ terminating.
 - verify that legacy annunciator lenses remain circular;
 - verify the neutral grey/black annunciator palette;
 - move the pointer over buttons, knobs and switches and verify the hand cursor.
+
+
+## M9B — vector seven-segment (visual style accepted by user; no new runtime screenshots)
+
+In Lamps & LED, VECTOR SEVEN-SEGMENT shows 888.8, signed zero padding,
+upright thin bars, OF, dimmed white, Err, legacy text and a narrow layout.
+Check resize, DPI 100/125/150/200%, segment geometry, unit spacing, brightness,
+status legibility, live binding and the unchanged matrix/marquee. Older
+screenshots are baseline evidence, not M9B rendering evidence.
+
+## M9C — TankDisplay (visual acceptance pending)
+
+Gauges / TANK DISPLAYS: circle, vertical rounded rectangle, horizontal granular
+rounded rectangle, shared level slider; empty, full, uncertain and unavailable.
+Move level through threshold entry/exit in both directions. Check circularity,
+rounded clipping at 0/1/99/100%, scale/marker readability and DPI/resizing.
+Historical screenshots do not include M9C.
+
+## M9D — ValveIndicator (visual acceptance pending)
+
+Gauges / VALVE INDICATORS: 20 examples (4 kinds × 5 states), seven special cases for partial opening, vertical orientation, endpoint mismatch, invalid position, lost state, hidden position and uncertainty/bad feedback. Historical screenshots do not include M9C/M9D.
+
+## M9E — LevelMeter (visual acceptance pending)
+
+Gauges / LEVEL METERS: four meters, nine channels total. Single channel with
+interactive slider and peak hold, stereo dB, continuous flow, horizontal
+five-channel bank including over-range, uncertain, bad and unavailable.
+Historical screenshots do not include M9C–M9E.
+
+
+## M9F — IndustrialSwitch (visual acceptance pending)
+
+Operator Controls / MAINTAINED INDUSTRIAL SWITCHES: eight examples, including
+2/3 stable detents, horizontal rocker, closed guard with independent lamp,
+open guard under interlock, read-only, disabled, invalid center/recovery.
+Check native buttons with pointer, Tab/Space/Enter, arrows/Home/End when
+parent focused, guard closure without state changes, parent disabled, binding
+updates and template replacement. Verify DPI/resize and screen reader.
+Historical screenshots do not include M9C–M9F.
+
+## M9G — ThumbwheelSwitch (visual acceptance pending)
+
+Operator Controls / THUMBWHEEL SELECTORS: flow setpoint, signed temperature
+offset, immediate calibrator, outside-limit recovery, interlocked, read-only,
+unrepresentable value and host-disabled examples. Try native digit buttons,
+keyboard entry, APPLY/CANCEL and explicit recovery of 999 to <=250. Historical
+screenshots do not include M9C–M9G.
+
+
+## M9H1–H2 — IndustrialSlider (visual acceptance pending)
+
+Operator Controls / SETPOINT / PROCESS VALUE: independent simulated PV slider,
+normal, missing, out-of-range, uncertain, read-only, host-disabled, vertical,
+reversed vertical and scale-only (10 instruments). Check PV changes do not
+change SP; check both orientations, endpoint alignment, resize, DPI, interlock,
+host-disabled and keyboard input. Legacy examples unchanged in markup.
+Historical screenshots do not include M9C–M9H.
+
+
+## M9H3 — IndustrialSlider operator commit (runtime acceptance pending)
+
+Operator Controls / OPERATOR COMMIT: SP 54, PV 43, limits 20–80; reversed
+vertical and invalid limits. Command counter, host update to 95, interlock
+button and explicit PV copy. Runtime acceptance matrix (not executed):
+
+| Action | Expected |
+|---|---|
+| Drag or track press and hold | Thumb preview and PENDING; Value/SP unchanged; no event |
+| Release after effective change | Value changes once; one Pointer commit |
+| Press and release stationary thumb | No change, no event |
+| Hold arrow/Page key | Preview accumulates; one Keyboard commit on key-up |
+| Escape while editing | Preview reset; no event; held command key suppressed until release |
+| Capture loss/focus loss/detach/retemplate | Cancel; no event |
+| Host Value update during drag or key hold | Preview resets to new Value; no stale commit |
+| Enable interlock/read-only or disable parent | Cancel; no event; app updates allowed |
+| Change range, limits or tick settings during gesture | Cancel |
+| Move past operator limits | Preview stays inside effective interval |
+| Host update to 95; gesture downwards | 95 visible before edit; recovery commit <=80 |
+| Invalid limits | Status INVALID OPERATOR LIMITS; no command |
+| Automation request within limits / locked / outside | one Automation commit / rejected / rejected |
+| Wheel and native legacy input | No new wheel command; legacy live behavior retained |
+| Reverse direction, resize, DPI, touch and keyboard | Correct thumb geometry, no unexpected commits |
+| TwoWay binding and disabled host | No lost binding; host disabled survives interlock release |
+
+Use a debugger or a dedicated host test to change Value/permissions while
+pointer is captured; demo buttons may first cause focus loss. UI automation,
+keyboard routing and platform gesture tests remain manual pending runtime.
+
+## M9I1 — M4 peak preservation
+
+In Trends & screens, the static M4 PEAK PRESERVATION recorder contains
+10,000 samples at 1 ms spacing with baseline 50%, single-sample extrema
+95% at 2.517 s and 5% at 7.523 s, uncertain quality from 4.000 to 4.499 s
+and Bad quality from 6.000 to 6.399 s. It is paused after initialization
+and separate from the live recorder. Verify both spikes, amber section,
+blank dropout, resize and DPI 100/125/150/200%. No runtime screenshot yet.
+
+## M9I2 — Batch acquisition
+
+New static BATCH ACQUISITION recorder: two blocks of 40 samples, retained
+capacity 70, 10 evictions, retained acquisition time 1.0–9.9 s.
+Gap from 3.9 to 6.0 s exceeds MaximumGapSeconds=0.5; second block contains
+Unavailable/NaN at 7.5 s, explicitly accepted as dropout. Verify both
+interruptions, no bridging even at reduced width, and pause after initialization.
+M4 demo now uses a single microsecond batch. No runtime screenshots yet.
+
+## M9I3 — Axes and window scale
+
+Trends & screens: live thermal recorder enables adaptive grid. WINDOW AUTOSCALE
+contains FEED and RETURN in bar, an old 1000 bar spike outside the visible 10 s
+and a hidden 2000 bar series; both must be excluded from the scale. An uncertain
+interval remains amber. ACQUISITION AXIS displays 100–110 elapsed seconds from
+an application-defined origin; numeric axes remain visible while grid and
+legend are disabled. Both examples pause after deterministic acquisition.
+For hold verification, set AutoScaleHoldSeconds=2 on a running autoscaled
+recorder and observe expansion on an entering spike and delayed contraction
+once the spike leaves. Stop acquisition; hold must not expire in wall time.
+
+## M9J3 — catalog coverage
+
+84 instances: SevenSegmentDisplay 10 (1 Foundation, 9 Lamps & LED),
+TankDisplay 7, ValveIndicator 27, LevelMeter 4, IndustrialSwitch 8,
+ThumbwheelSwitch 8, IndustrialSlider 15, StripChartRecorder 5. All eight
+tabs retained; no redundant visual examples added. `M9CatalogGateTests`
+checks public types, XML tab placement and seven ControlThemes (recorder
+is custom-rendered). See [M9_VALIDATION.md](M9_VALIDATION.md) for UI evidence.
+
+## M9J4A — dot matrix (runtime pending)
+
+Lamps & LED / DOT MATRIX ALPHABET: six displays, upper-case alphabet, digits and
+ambiguous pairs, punctuation, engineering and accented symbols, 7×9 compatibility
+cell, 35% brightness. Static & release: green version line and red VALIDATION
+PENDING line; both are dot matrices. Verify marquee movement, resizing and DPI.
+The model specimen in LED_MATRIX_FONT.png is not an Avalonia screenshot.
+
+## M10A — register diagnostics
+
+Six deterministic examples in LAMPS & LED / BIT FIELD DIAGNOSTICS: 16-bit partial validity, 8-bit LSB labels/red, 32-bit endpoints, 64-bit endpoints, all unknown, valid zero without hex. M10A1: inspect fixed index/label with only the lamp changing; unknown remains crossed amber. No extra digit below each lamp.
+
+## M10B2 — state history
+
+TRENDS & SCREENS: two deterministic StateTimeline instances (four-channel 60-second history and a 10-microsecond window at a large acquisition origin). Inspect quality patterns, event rail, axes, label clipping and observation gaps. B3 cursor/zoom and B4 runtime captures pending.
+
+## M10B3 — state history inspection
+
+Both timeline examples opt in to navigation. Main timeline includes raw event list, reset and on-demand visible duration summary. Large origin example selects coincident events. See M10_STATE_TIMELINE.md.
+
+## M10B4 — StateTimeline dense demo
+
+Third example `100K EVENTS / ZOOM TO RESOLVE`: alternating states between stable regions, explicit bad-quality segment and reference channel with a gap. Zoom into the burst and inspect original grouped events. No generated runtime screenshots yet.
+
+## M10C — Permissive diagnostics
+
+LAMPS & LED: three panels (startup, running with reported bypass, empty). Simulated host update cycles blocked/satisfied/unknown. All/Attention/Required filter buttons only affect display. Validate labels, matrix summary, counts, scroll, resize and DPI. No actual plant actions.
+
+## M10D — Counters and hour meters
+
+LAMPS & LED: seven counters covering drums, exact 16-digit electronic value, fractional hours, partial request/host confirmation, overflow, precision, valid zero and unavailable. Verify reset does not change either reading until simulated host confirms. Restore and authorization controls are demo-only.
+
+## M10E3 — AnalysisChart
+
+TRENDS & SCREENS: 100k observations per channel (pressure in bar and valve position in %), isolated extrema, unavailable/uncertain pressure; overview click, Fit Data, Zoom In. Second example: 10 µs window at large timestamp, configured gap. Runtime screenshots and input verification pending.
+
+M10E4: existing two AnalysisChart examples now expose requested times and per-channel original sample readings. Reference cursors start at the two pressure extrema; precision example A is in the configured gap, B is the final sample. Click A, Shift+click B, A/B keys select, arrows move, Esc clears.
+
+## M10F2 — PidFaceplate
+
+LAMPS & LED: five instances in PID CONTROLLER FACEPLATES. AUTO with external
+snapshot updates, MAN with zero OUT, CAS compact, independent feedback anomalies,
+empty feedback. Buttons outside the control are test-host inputs only.
+
+
+## M10F3 — PidFaceplate requests
+
+TIC-102: enable requests, simulate grants, revoke pending grants, acknowledge only, acknowledge with separate new feedback, reject. Four other faceplates retain passive examples. Runtime verification pending.
+
+## M10F4 / G
+
+TIC-102 has three recorded lanes and a diagnostic-only conditions panel; host buttons toggle the visibility and a required observation. TIC-105 exposes empty history and conditions. Five PID examples retained. M10 catalog coverage: 6 BitFieldIndicator, 3 StateTimeline, 3 PermissivePanel, 7 CounterDisplay, 2 AnalysisChart, 5 PidFaceplate (26 standalone examples, excluding nested template components). See M10_VALIDATION.md.

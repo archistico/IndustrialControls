@@ -34,6 +34,7 @@ public sealed class M8DemoCatalogContractTests
             "AlarmAnnunciator",
             "AlarmAnnunciatorPanel",
             "RadialGauge",
+            "TankDisplay",
             "LinearGauge",
             "DigitalGauge",
             "DeviationGauge",

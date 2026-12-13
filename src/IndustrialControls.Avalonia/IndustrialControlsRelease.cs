@@ -1,13 +1,13 @@
 namespace IndustrialControls.Avalonia;
 
 /// <summary>
-/// Metadati stabili della release candidate della libreria.
+/// Metadati della release candidate della libreria.
 /// </summary>
 public static class IndustrialControlsRelease
 {
     public const string ProductName = "IndustrialControls.Avalonia";
 
-    public const string Version = "1.0.0";
+    public const string Version = "1.2.0-dev.1";
 
     public const string ThemeTypeName =
         "IndustrialControls.Avalonia.Themes.IndustrialControlsTheme";

@@ -1,0 +1,2 @@
+PASS: 10000/10000 integer partition scenarios, including full signed domain and closed right endpoint.
+Independent Python reference only; C# and Avalonia not executed.

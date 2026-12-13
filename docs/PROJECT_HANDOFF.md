@@ -6,7 +6,11 @@ IndustrialControls.Avalonia `1.0.0` è la baseline funzionale validata: build Re
 
 ## Candidate corrente
 
-IndustrialControls.Avalonia `1.0.0 Docs1` — screenshot and README documentation update.
+M10F4 / M10G, 1.2.0-dev.1: BitFieldIndicator corretto (M10A1: niente cifre dinamiche sotto i LED); modello, renderer, navigazione, ispezione e proiezione densa StateTimeline implementati, tre esempi deterministici.
+RC2 M9J4A (1.1.0-rc.2) resta congelata e M9J5 non eseguito. L'utente ha
+approvato l'estetica del font LED 5×7. Nessuna compilazione, test o pack M10
+eseguito. Benchmark StateTimeline predisposti, non eseguiti. PermissivePanel C1–C3 implementato, non collaudato. CounterDisplay D1–D4 implementato, non collaudato. AnalysisChart E1–E5 implementati (modello, indice, renderer, overview, navigazione, cursori e misure); E5 ottimizzazione confini e benchmark predisposti, non eseguiti. M10F1–F4 modello, composizione, richieste correlate, storico e permissivi PidFaceplate implementati, non collaudati; M10G gate predisposto, esecuzione aperta. Vedi docs/M10_PID_FACEPLATE.md. Collaudo aperto. Leggere M10_ANALYSIS_CHART.md. Vedi M10_COUNTER_DISPLAY.md. Vedi M10_PERMISSIVE_PANEL.md. Vedi M10_STATE_TIMELINE.md. Eventuali correzioni M9 da riportare
+anche nella linea M10. Vedi M10_BIT_FIELD.md e M10_RESEARCH.md.
 
 ## Contenuto
 
@@ -343,3 +347,200 @@ Documentation-only update based on the validated stable `1.0.0` candidate:
 
 Because the `.nupkg` contents changed, rerun the complete validation gate before
 accepting Docs1 as the final archived stable baseline.
+
+
+## M9A — Proposta di estensione del catalogo
+
+Lavoro di progettazione, non release. Il piano [M9_INSTRUMENTS.md](M9_INSTRUMENTS.md)
+è il riferimento per la prossima fase. Il runtime 1.0.0 è invariato. Eseguire
+il gate locale prima del primo incremento produttivo; il conteggio storico
+167 non certifica la copia corrente che include IndustrialDiagram.
+
+
+## M9B — SevenSegmentDisplay
+
+B1–B3 implementati e accettati dall’utente il 13/12/2026 (tutti i test passati, stile apprezzato; conteggio e log non forniti). Leggere il contratto realizzato in
+[M9_INSTRUMENTS.md](M9_INSTRUMENTS.md). Eseguire `scripts\validate.cmd` oppure
+`scripts/validate.ps1` su Windows con .NET 10 e verificare la sezione
+VECTOR SEVEN-SEGMENT in Lamps & LED. Il gate stampa il label storico 1.0.0:
+non significa che il candidato sia già la release stabile. Non pubblicare
+il package generato con versione 1.0.0. La baseline M9A non è stata rieseguita
+prima delle modifiche perché dotnet non è disponibile nell'ambiente. Nessun
+esito indipendente di build, test o rendering runtime viene dichiarato dal preparatore.
+
+## M9B4 — Piano esteso
+
+M9H IndustrialSlider e M9I StripChartRecorder sono evoluzioni di tipi esistenti;
+M9J consolida. M9C TankDisplay è implementato; M9D implementato con collaudo cumulativo differito su richiesta dell’utente. Vedi M9_INSTRUMENTS.md.
+Runtime/test identici al pacchetto M9B; nessun nuovo collaudo eseguito.
+
+## M9C — TankDisplay
+
+Due sole forme richieste dall'utente: Circle e RoundedRectangle. Modello
+TankLevelModel, controllo TankDisplay, renderer TankDial e tema Industrial90.
+Soglie atomiche opzionali, isteresi, qualità, livello altezza e valore grezzo.
+Demo Gauges; test M9TankDisplayTests. SDK non disponibile nel container,
+quindi collaudo cumulativo e visuale aperto. Non pubblicare NuGet.
+
+## M9D — ValveIndicator
+
+Controllo passivo; quattro famiglie, cinque stati, orientamento, attuatore e
+attacchi facoltativi. Feedback di stato e posizione con qualità indipendenti.
+Controllo finecorsa disabilitato di default. Demo Gauges, M9ValveIndicatorTests.
+M9C non collaudato: l’utente chiede di continuare. Nessuna build/test .NET nel
+container; M9E è stato poi implementato, gate cumulativo ancora aperto. Non pubblicare NuGet.
+
+## M9E — LevelMeter
+
+Modello di scala/picco LevelMeterModel, canale bindabile LevelMeterChannel,
+controllo LevelMeter, renderer LevelMeterDial. Mono/stereo/multicanale, barre
+continue/segmentate, orientamento, qualità e picco indipendenti. Demo Gauges,
+M9LevelMeterTests e benchmark smoke. M9C–M9E non ancora collaudati; SDK non
+installato nel container. Prossimo M9F IndustrialSwitch. Non pubblicare NuGet.
+
+## M9F — IndustrialSwitch
+
+Nuovo controllo a leva/bilanciere mantenuto, due/tre posizioni, orientamento,
+protezione, interlock, read-only e lampada indipendente. Input con pulsanti
+nativi e tastiera; SelectionCommitted distingue azioni operatore da feedback.
+Nessuna modifica ai controlli precedenti; otto esempi e 49 casi xUnit
+predisposti. M9C–M9F non collaudati; prossimo M9G ThumbwheelSwitch.
+Non pubblicare NuGet con metadati storici 1.0.0.
+
+## M9G — ThumbwheelSwitch
+
+Aggiunto selettore a tamburi indipendenti, modello intero scalato e API decimal.
+Conferma esplicita di default, modalità immediata opzionale, limiti operatore,
+segno, tastiera, interlock, annullamento su update applicativo. Otto demo,
+40 casi xUnit predisposti, non eseguiti. Gate cumulativo M9C–M9G aperto.
+Prossimo M9H: evolvere IndustrialSlider esistente secondo H1/H2/H3, preservando
+Value, API legacy e comportamento di input preesistente. Non pubblicare NuGet.
+
+
+## M9H1–H2 — IndustrialSlider (prima tranche)
+
+Evoluzione del tipo esistente, non nuovo controllo: feedback opzionale con
+qualità, valore grezzo, delta e stato; scala vettoriale passiva SP/PV,
+orientamento verticale e inversione. Corretto il problema di IsEnabled
+imposto localmente tramite coercizione; aggiunto IsReadOnly. Dieci demo,
+37 casi xUnit predisposti, non eseguiti. Gate cumulativo M9C–M9H aperto.
+M9H3 completato nel successivo incremento; vedi sotto. ValueChanged
+non equivale a commit operatore. Non pubblicare NuGet con versione 1.0.0.
+
+
+## M9H3 — IndustrialSlider (completamento candidato)
+
+Modalità gestita opt-in, limiti operatore distinti dalla scala, anteprima locale
+OneWay fino al rilascio, ValueCommitted e richieste esplicite/automation.
+Legacy invariato per impostazione predefinita. Il modello non tocca Value in
+anteprima; cancel su capture loss, focus, detach, update e interlock. Verifiche
+strutturali soltanto, 47 casi xUnit predisposti, nessun build/test .NET eseguito. Test cumulativi e gate
+visuale M9C–M9H restano aperti. Prossimo M9I — StripChartRecorder, con priorità
+M4, qualità e interruzioni, poi M9J. Non pubblicare NuGet.
+
+## M9I1 — StripChartRecorder M4 (candidato)
+
+Motore streaming per colonne fisiche, first/min/max/last ordinati e
+deduplicati, separazione per qualità e dropout, diagnostica condivisa con
+rendering. Migrazione esplicita dei due gate numerici M8, nuovi test
+M9StripChartDecimatorTests, demo statica 10k campioni. Nessuna modifica
+all'API pubblica, al buffer, alla carta, alla griglia o a TrendChart.
+L'ordine regressivo interrompe il tratto; validazione temporale, gap e batch
+sono I2. API Avalonia TopLevel.RenderScaling per budget fisico;
+DPI reale, build/test e benchmark non verificati. Prossimo M9I2.
+M9C–M9I1 restano candidati, non pubblicare package 1.0.0.
+
+## M9I2 — StripChartRecorder acquisition (candidato)
+
+AddSamples e AddSamplesMicroseconds atomici per singola serie, timestamp
+relativi e ordine non decrescente, capacità invariata, espulsioni e copertura.
+API legacy invariata di default; controllo ordine e gap configurabili.
+Storage resta double seconds; interi limitati a ±2^51 microsecondi.
+29 casi xUnit predisposti, non eseguiti. Demo statica 80/70/10 e M4 ora batch.
+Nessun nuovo thread, origine o coda implicita. M9I2 da collaudare;
+vedi stato M9I3 qui sotto. Non pubblicare 1.0.0.
+
+## M9I3 — StripChartRecorder presentation (candidate)
+
+Window-only shared autoscale, optional acquisition-time hold, bounded 1–2–5
+axes, manual density guard, independent grid/axis/legend flags, relative and
+acquisition-origin labels. Two static demos, 25 new xUnit cases prepared.
+Baseline M9I2 CRC and 181/181 hashes verified. Existing acquisition, M4 and
+other controls unchanged; base GetEffectiveRange made virtual. No SDK here;
+no .NET test, benchmark or visual gate passed. Next M9I4 benchmark and
+consolidation, then M9J cumulative release gate. M9C–M9I3 remain unvalidated.
+
+Controlli statici: 10 XML ben formati, altri sorgenti e test precedenti
+immutati salvo recorder, demo e virtualizzazione del metodo base; verifica
+aritmetica indipendente di 5.000 configurazioni ordinarie della griglia,
+non esecuzione del codice C#.
+
+## M9I4 — StripChartRecorder performance (candidate)
+
+Bulk ring append and bounded stack/pooled microsecond scratch implemented;
+API and visual identity unchanged. 11 additional xUnit cases prepared.
+Independent FIFO arithmetic parity 10,000 transitions; not a C# execution.
+Core benchmark extended, separate desktop raster diagnostic and artifact CSV/PNG
+export prepared. See PERFORMANCE.md. SDK absent: build, tests, timings,
+allocations and live DPI gate all pending. M9J next: consolidate and validate
+all instruments from M9C onward; keep version 1.0.0 metadata until release
+promotion is explicitly approved. Do not publish this candidate.
+
+## M9J1 — audit trasversale (documentazione)
+
+Baseline produttiva M9I4 invariata. Leggere `M9J_AUDIT.md` prima di M9J2:
+8 rilievi (difformità statiche, rischi runtime e gate release); 407 casi M9
+contati staticamente, non eseguiti. Priorità comandi post-binding, input
+managed e metadata. Nessuna pubblicazione 1.0.0 o 1.1.0. M9J2 è il prossimo
+incremento; collaudo cumulativo ancora differito.
+
+## Ricerca M10 — priorità approvate (13/12/2026)
+
+Prima tranche nell’ordine della lista utente: M10A BitFieldIndicator, M10B
+StateTimeline, M10C PermissivePanel, M10D CounterDisplay, M10E AnalysisChart,
+M10F PidFaceplate. M10G consolidamento proposto. Altri candidati nel backlog.
+Vedi `M10_RESEARCH.md` per specifiche preliminari, fonti e gate proposti.
+Nessuna implementazione M10.
+SevenSegmentDisplay M9B è riferimento estetico accettato.
+
+
+## M9J2 — consolidamento funzionale
+
+Correzioni J1-01..05 inserite; J1-06 test aggiuntivo, nessuna ottimizzazione
+senza misure. Leggere il registro aggiornato `M9J_AUDIT.md` per limiti e gate.
+M9J3 è prossimo (demo, API/catalogo e gate sviluppo); M9J4 metadata prerelease,
+M9J5 collaudo cumulativo. M9B accettato, tutto M9C–M9J2 ancora da collaudare.
+M10A–F approvati in ordine, non iniziare prima della chiusura M9.
+Non pubblicare o distribuire NuGet con identità stabile 1.0.0.
+
+## M9J3 — gate and evidence
+
+Read M9_VALIDATION.md before validation. `scripts\validate-m9.cmd` does not pack
+and preserves logs; consumer expanded for eight instruments and local source
+mapping. M9J4 next: version alignment, package and release tests. M9J5 actual
+acceptance. 447 M9 test cases expected, no new executed tests. M10 order unchanged.
+
+## M9J4 — candidate alignment and deferred acceptance
+
+Package/runtime version 1.1.0-rc.1; FileVersion 1.1.0.0, AssemblyVersion
+1.0.0.0 retained. Full gate now uses one PowerShell implementation (cmd
+wrapper), per-run logs and package hashes. Exact local consumer and symbol
+checks; 4 additional xUnit cases (451 M9 cases expected). No changes to
+control implementation, theme or geometry; demo release text updated only.
+No SDK/PowerShell available, no runtime tests or pack performed. M9J5 remains
+pending on the frozen ZIP. M10A BitFieldIndicator next on a distinct development
+baseline; proposed 1.2.0-dev.1 identity to be aligned before any packing.
+M10 priorities and audit obligations remain unchanged.
+
+## M9J4A — LED matrix alphabet
+
+User requested real lit green/red LEDs in the information panel, uppercase,
+numbers and basic symbols, nuclear-control-room aesthetic. Replaced static and
+marquee TextBlock templates with LedMatrixDial and shared original 5×7 masks.
+Retain separate RC1 archive; RC2 current, 17 new test cases not executed.
+Next M10A, separate prerelease line; preserve M10 priorities and merge eventual
+M9 fixes. See LED_MATRIX_FONT.md. SevenSegmentDisplay unchanged.
+
+## M10F4 / M10G — candidato per validazione
+
+Composizione opzionale history/conditions implementata, 14 nuovi casi xUnit predisposti (7 F4 + 7 catalogo). Consumer e metadati aggiornati; eseguire `scripts\validate.cmd` dal nuovo ZIP. Vedi M10_VALIDATION.md per log, scenari manuali e benchmark. Nessuna compilazione o pack eseguito in questo ambiente; M10G audit runtime aperto.

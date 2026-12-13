@@ -5,22 +5,22 @@ namespace IndustrialControls.Avalonia.Tests;
 public sealed class StableReleaseContractTests
 {
     [Fact]
-    public void RuntimeMetadataUsesStableVersion()
+    public void RuntimeMetadataUsesCandidateVersion()
     {
         Assert.Equal(
-            "1.0.0",
+            "1.2.0-dev.1",
             IndustrialControlsRelease.Version);
     }
 
     [Fact]
-    public void PackageProjectUsesStableVersionAndReleaseNotes()
+    public void PackageProjectUsesCandidateVersionAndReleaseNotes()
     {
         var project =
             ReadAsset(
                 "IndustrialControls.Avalonia.csproj");
 
         Assert.Contains(
-            "<Version>1.0.0</Version>",
+            "<Version>1.2.0-dev.1</Version>",
             project);
 
         Assert.DoesNotContain(
@@ -28,12 +28,12 @@ public sealed class StableReleaseContractTests
             project);
 
         Assert.Contains(
-            "IndustrialControls.Avalonia 1.0.0",
+            "IndustrialControls.Avalonia 1.2.0-dev.1",
             project);
     }
 
     [Fact]
-    public void ValidationGateUsesStableReleaseLabel()
+    public void ValidationGateUsesCandidateLabelAndDelegatesFromCmd()
     {
         var powerShell =
             ReadAsset(
@@ -43,24 +43,15 @@ public sealed class StableReleaseContractTests
             ReadAsset(
                 "validate.cmd");
 
-        foreach (var source in new[]
-                 {
-                     powerShell,
-                     command
-                 })
-        {
-            Assert.Contains(
-                "1.0.0 VALIDATION PASSED",
-                source);
-
-            Assert.DoesNotContain(
-                "M8 RC6-D VALIDATION PASSED",
-                source);
-        }
+        Assert.Contains("1.2.0-dev.1 VALIDATION PASSED", powerShell);
+        Assert.DoesNotContain("1.0.0 VALIDATION PASSED", powerShell);
+        Assert.Contains("validate.ps1", command);
+        Assert.Contains("exit /b %ERRORLEVEL%", command);
+        Assert.DoesNotContain("dotnet pack", command);
     }
 
     [Fact]
-    public void StableReleaseDocumentationUsesStablePackage()
+    public void CandidateDocumentationUsesCandidatePackage()
     {
         var readme =
             ReadAsset(
@@ -75,7 +66,7 @@ public sealed class StableReleaseContractTests
                 "CHANGELOG.md");
 
         Assert.Contains(
-            "--version 1.0.0",
+            "--version 1.2.0-dev.1",
             readme);
 
         Assert.DoesNotContain(
@@ -83,11 +74,11 @@ public sealed class StableReleaseContractTests
             readme);
 
         Assert.Contains(
-            "IndustrialControls.Avalonia.1.0.0.nupkg",
+            "IndustrialControls.Avalonia.1.2.0-dev.1.nupkg",
             checklist);
 
         Assert.Contains(
-            "PACKAGE CONSUMER PASSED: 1.0.0",
+            "PACKAGE CONSUMER PASSED: 1.2.0-dev.1",
             checklist);
 
         Assert.Contains(

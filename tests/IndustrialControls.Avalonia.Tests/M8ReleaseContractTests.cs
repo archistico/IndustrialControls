@@ -14,7 +14,7 @@ public sealed class M8ReleaseContractTests
             "IndustrialControls.Avalonia",
             IndustrialControlsRelease.ProductName);
         Assert.Equal(
-            "1.0.0",
+            "1.2.0-dev.1",
             IndustrialControlsRelease.Version);
         Assert.Equal(
             "avares://IndustrialControls.Avalonia/Themes/IndustrialControlsTheme.axaml",
@@ -35,6 +35,7 @@ public sealed class M8ReleaseContractTests
             typeof(IndustrialPanel),
             typeof(IndustrialLamp),
             typeof(RadialGauge),
+            typeof(TankDisplay),
             typeof(IndustrialSlider),
             typeof(RotaryKnob),
             typeof(TrendChart),
@@ -182,6 +183,7 @@ public sealed class M8ReleaseContractTests
             "SevenSegmentDisplay",
             "AlarmAnnunciator",
             "RadialGauge",
+            "TankDisplay",
             "LinearGauge",
             "DigitalGauge",
             "DeviationGauge",

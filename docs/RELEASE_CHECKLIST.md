@@ -1,4 +1,6 @@
-# IndustrialControls.Avalonia 1.0.0 release checklist
+# IndustrialControls.Avalonia release checklist
+
+The original 1.0.0 checklist below is historical; M9J4A (1.1.0-rc.2) remains archived for M9J5. Current development identity: 1.2.0-dev.1. See the M10A addendum.
 
 ## Automated stable-release gate
 
@@ -44,8 +46,9 @@ Record:
 - strip-chart render-plan timing and allocations.
 
 The marquee must report zero source rebuilds during the measured advance loop.
-The 100,000-sample strip-chart scenario must remain decimated near the plot
-pixel budget.
+The 100,000-sample strip-chart scenario must remain within the M4 budget
+of up to four selected points per physical column for ordered homogeneous
+continuous traces; quality and gap boundaries take precedence.
 
 ## Manual demo gate
 
@@ -55,7 +58,7 @@ Run:
 dotnet run --project .\src\IndustrialControls.Avalonia.Demo\
 ```
 
-Verify all seven catalog tabs.
+Verify all eight catalog tabs, including Architecture diagram.
 
 ### Foundation and static controls
 
@@ -133,3 +136,90 @@ After this package passes every gate:
 3. record the benchmark output;
 4. archive the complete validated ZIP as the official `1.0.0` baseline;
 5. create any repository tag or publication only from that validated baseline.
+
+## M9I3 manual gate (pending)
+
+- [ ] WINDOW AUTOSCALE: old spike and hidden channel excluded; uncertain trace remains amber.
+- [ ] ACQUISITION AXIS: acquisition seconds visible with grid/legend off; relative mode right edge zero.
+- [ ] Toggle each ShowGrid/ShowAxes/ShowLegend independently, verify clipping and compact layouts.
+- [ ] Manual steps and adaptive 1–2–5 at 100%, 150%, 200% DPI; no overlapping labels; verify actual grid header.
+- [ ] Hold: expansion on spike, contraction after observed acquisition delay; pause freezes delay; reset on window/visibility/clear.
+- [ ] Existing M4 extrema and dropout/gap demos remain intact; TrendChart/Oscilloscope unchanged.
+- [ ] Run cumulative validation and I4 benchmark before release.
+
+## M9I4 performance gate (pending)
+
+- [ ] Run cumulative validation (no publication of candidate package).
+- [ ] Run core benchmark in Release; archive console log with environment.
+- [ ] Run raster benchmark; archive CSV, environment and PNGs.
+- [ ] Inspect spike, dropout, labels and legend in raster output and live demo.
+- [ ] Check live per-monitor DPI 100/150/200%, compact and normal sizes;
+      bitmap DPI measurements alone are not a live DPI test.
+- [ ] Compare allocation/timing on the same machine and runtime; record regressions.
+- [ ] M9J: validate all M9 instruments and coordinate metadata before 1.1.0.
+
+## M9J3 — cumulative development gate
+
+Use `scripts\validate-m9.cmd` before version alignment: restore, non-incremental
+Release build and tests, without pack. See [M9_VALIDATION.md](M9_VALIDATION.md)
+for logs, manual matrix, benchmark and screenshot evidence. All M9J3 gates
+are pending execution. The 1.0.0 lines above describe the historical stable
+gate, not authorization to distribute this candidate.
+
+## M9J4 — 1.1.0-rc.1 candidate gate (not executed)
+
+- [ ] Extract the immutable M9J4 ZIP to a fresh folder and verify its manifest.
+- [ ] Run `scripts\validate.cmd` (delegates to `validate.ps1`).
+- [ ] Verify `artifacts/m9-package-validation/<run>/status.txt`, all logs and `packages.sha256`.
+- [ ] Verify exact package and symbol package, consumer runtime version, assembly identity and eight instrument smoke checks.
+- [ ] Run benchmark and raster commands and complete all manual scenarios in M9_VALIDATION.md.
+- [ ] Resolve remaining audit items; explicit approval before stable promotion.
+
+Expected final lines (examples, not observed):
+
+```text
+PACKAGE CONTENT PASSED: IndustrialControls.Avalonia.1.1.0-rc.1.nupkg
+SYMBOL PACKAGE PASSED: IndustrialControls.Avalonia.1.1.0-rc.1.snupkg
+PACKAGE CONSUMER PASSED: 1.1.0-rc.1
+1.1.0-rc.1 VALIDATION PASSED
+```
+
+AssemblyVersion 1.0.0.0 retained; FileVersion 1.1.0.0; informational version
+1.1.0-rc.1 (optional SDK source revision suffix). Package identity remains
+IndustrialControls.Avalonia. No NuGet publication, stable promotion or runtime
+validation is implied. M10 development may proceed from a separate candidate
+baseline; validate M9 on the frozen M9J4 ZIP independently.
+
+## M9J4A — 1.1.0-rc.2 current candidate (not executed)
+
+Use the preceding gate procedure on a fresh M9J4A extraction; retain RC1 separately.
+Use M9_VALIDATION.md including UI-23 through UI-25. Expected final lines, not observed:
+
+```text
+PACKAGE CONTENT PASSED: IndustrialControls.Avalonia.1.1.0-rc.2.nupkg
+SYMBOL PACKAGE PASSED: IndustrialControls.Avalonia.1.1.0-rc.2.snupkg
+PACKAGE CONSUMER PASSED: 1.1.0-rc.2
+1.1.0-rc.2 VALIDATION PASSED
+```
+
+AssemblyVersion and FileVersion unchanged. No promotion or publication.
+
+## M10A development gate (not executed)
+
+Use the M10A extraction, not the RC2. Expected package identity only after successful gate:
+
+```text
+IndustrialControls.Avalonia.1.2.0-dev.1.nupkg
+PACKAGE CONSUMER PASSED: 1.2.0-dev.1
+1.2.0-dev.1 VALIDATION PASSED
+```
+
+Not a stable release; no publication. Evidence path artifacts/m10-package-validation.
+
+M10B2: verify StateTimeline consumer smoke, both deterministic demos, 15 added test cases, and B2 acceptance criteria in M10_STATE_TIMELINE.md. No successful gate is claimed; archived RC2 remains M9J5 source.
+
+M10B3: verify navigation, exact event groups, duration totals, 13 additional test cases and demo/consumer. No successful gate is claimed; archived RC2 remains M9J5 source.
+
+## Current M10F4 / M10G gate (not executed)
+
+Run `scripts\validate.cmd` from the M10F4/M10G extraction. Expected candidate `IndustrialControls.Avalonia.1.2.0-dev.1.nupkg`; `PACKAGE CONSUMER PASSED: 1.2.0-dev.1` and `1.2.0-dev.1 VALIDATION PASSED` only after successful execution. Full instructions and separate 16-scenario manual matrix: [M10_VALIDATION.md](M10_VALIDATION.md). M9J5 RC2 archive remains separate. No promotion or publication.

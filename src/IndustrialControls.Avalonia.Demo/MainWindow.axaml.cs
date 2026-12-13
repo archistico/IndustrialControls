@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -24,7 +25,28 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        FeedbackDemoPosition.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == RangeBase.ValueProperty)
+                FeedbackDemoSlider.FeedbackValue = FeedbackDemoPosition.Value;
+        };
+        var commandCount = 0;
+        CommitDemoSlider.ValueCommitted += (_, e) =>
+            CommitDemoLog.Text = $"COMMITS {++commandCount} — {e.PreviousValue:0.0} → {e.Value:0.0} ({e.Origin})";
+        CommitDemoExternal.Click += (_, _) => CommitDemoSlider.Value = 95;
+        CommitDemoLock.Click += (_, _) => CommitDemoSlider.IsInterlocked = !CommitDemoSlider.IsInterlocked;
+        CommitDemoFeedback.Click += (_, _) => CommitDemoSlider.FeedbackValue = CommitDemoSlider.Value;
         InitializePlantDiagram();
+        InitializeLevelMeters();
+        var tankThresholds = new TankThresholds(10, 20, 80, 90, 2);
+        foreach (var tank in new[] { TankCircular, TankVertical, TankHorizontal })
+            tank.Thresholds = tankThresholds;
+        TankDemoLevel.PropertyChanged += (_, e) =>
+        {
+            if (e.Property != RangeBase.ValueProperty) return;
+            foreach (var tank in new[] { TankCircular, TankVertical, TankHorizontal })
+                tank.Value = TankDemoLevel.Value;
+        };
 
         _powerSeries = ProcessTrend.AddSeries(
             "POWER",
@@ -51,6 +73,15 @@ public sealed partial class MainWindow : Window
             "%",
             Color.Parse("#8C4D2C"));
 
+        InitializeM4ReferenceRecorder();
+        InitializeBatchReferenceRecorder();
+        InitializeAxisRecorders();
+        InitializeStateTimelines();
+        InitializePermissives();
+        InitializeCounters();
+        InitializeAnalysisCharts();
+        InitializePidFaceplates();
+
         _timer = new DispatcherTimer
         {
             Interval = TimeSpan.FromMilliseconds(100)
@@ -60,6 +91,68 @@ public sealed partial class MainWindow : Window
         _timer.Start();
 
         AddSimulationSamples();
+    }
+
+    private void InitializeM4ReferenceRecorder()
+    {
+        var reference = M4ReferenceRecorder.AddSeries("REFERENCE", "%", Color.Parse("#2D6F3F"));
+        var samples = new MicrosecondSignalSample[10_000];
+        for (var index = 0; index < samples.Length; index++)
+        {
+            var value = index switch { 2517 => 95.0, 7523 => 5.0, _ => 50.0 };
+            var quality = index is >= 6000 and < 6400 ? SignalQuality.Bad
+                : index is >= 4000 and < 4500 ? SignalQuality.Uncertain : SignalQuality.Good;
+            samples[index] = new(index * 1000L, value, quality);
+        }
+        var result = M4ReferenceRecorder.AddSamplesMicroseconds(reference, samples);
+        if (!result.IsAccepted) throw new InvalidOperationException($"M4 demo batch rejected: {result}");
+        M4ReferenceRecorder.IsRunning = false;
+    }
+
+    private void InitializeBatchReferenceRecorder()
+    {
+        BatchReferenceRecorder.MaximumGapSeconds = 0.5;
+        var series = BatchReferenceRecorder.AddSeries("BATCH", "%", Color.Parse("#2D6F3F"));
+        var first = Enumerable.Range(0, 40).Select(i =>
+            new MicrosecondSignalSample(i * 100_000L, 30 + i % 10)).ToArray();
+        var second = Enumerable.Range(0, 40).Select(i =>
+            new MicrosecondSignalSample(6_000_000L + i * 100_000L,
+                i == 15 ? double.NaN : 65 + i % 10,
+                i == 15 ? SignalQuality.Unavailable : SignalQuality.Good)).ToArray();
+        var a = BatchReferenceRecorder.AddSamplesMicroseconds(series, first);
+        var b = BatchReferenceRecorder.AddSamplesMicroseconds(series, second, allowNonFiniteDropouts: true);
+        if (!a.IsAccepted || !b.IsAccepted || b.EvictedCount != 10)
+            throw new InvalidOperationException("Batch recorder demo contract failed.");
+        BatchReferenceRecorder.IsRunning = false;
+    }
+
+    private void InitializeAxisRecorders()
+    {
+        var a = WindowScaleRecorder.AddSeries("FEED", "bar", Color.Parse("#2D6F3F"));
+        var b = WindowScaleRecorder.AddSeries("RETURN", "bar", Color.Parse("#8C4D2C"));
+        var hidden = WindowScaleRecorder.AddSeries("HIDDEN", "bar", Colors.Blue);
+        var first = new SignalSample[201];
+        var second = new SignalSample[201];
+        for (var i = 0; i < first.Length; i++)
+        {
+            var t = i / 10.0;
+            first[i] = new(t, i == 30 ? 1000 : 42 + Math.Sin(t * 2) * 2, SignalQuality.Good);
+            second[i] = new(t, 38 + Math.Cos(t) * 2,
+                i is >= 130 and <= 140 ? SignalQuality.Uncertain : SignalQuality.Good);
+        }
+        if (!WindowScaleRecorder.AddSamples(a, first).IsAccepted ||
+            !WindowScaleRecorder.AddSamples(b, second).IsAccepted ||
+            !WindowScaleRecorder.AddSample(hidden, 20, 2000))
+            throw new InvalidOperationException("Window autoscale demo contract failed.");
+        WindowScaleRecorder.SetSeriesVisibility(hidden.Name, false);
+        WindowScaleRecorder.IsRunning = false;
+
+        var channel = AbsoluteAxisRecorder.AddSeries("REFERENCE", "%", Color.Parse("#2D6F3F"));
+        var samples = Enumerable.Range(0, 101).Select(i =>
+            new SignalSample(100 + i / 10.0, 50 + 25 * Math.Sin(i / 10.0), SignalQuality.Good)).ToArray();
+        if (!AbsoluteAxisRecorder.AddSamples(channel, samples).IsAccepted)
+            throw new InvalidOperationException("Acquisition axis demo contract failed.");
+        AbsoluteAxisRecorder.IsRunning = false;
     }
 
     protected override void OnClosed(EventArgs e)

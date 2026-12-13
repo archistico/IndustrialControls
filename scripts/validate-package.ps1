@@ -52,6 +52,17 @@ try {
         'docs/PERFORMANCE.md',
         'docs/PROCESS_DIAGRAM.md',
         'docs/RELEASE_CHECKLIST.md',
+        'docs/LED_MATRIX_FONT.md',
+        'docs/LED_MATRIX_FONT.png',
+        'docs/M9_INSTRUMENTS.md',
+        'docs/M9_VALIDATION.md',
+        'docs/M10_BIT_FIELD.md',
+        'docs/M10_STATE_TIMELINE.md',
+        'docs/M10_PERMISSIVE_PANEL.md',
+        'docs/M10_COUNTER_DISPLAY.md',
+        'docs/M10_ANALYSIS_CHART.md',
+        'docs/M10_PID_FACEPLATE.md',
+        'docs/M10_VALIDATION.md',
         'screenshot/01-foundation.png',
         'screenshot/02-lamps-and-led.png',
         'screenshot/03-gauges.png',
@@ -100,4 +111,19 @@ try {
 }
 finally {
     $archive.Dispose()
+}
+
+$symbolName = "$packageId.$expectedVersion.snupkg"
+$symbolPath = Join-Path $packageDirectory $symbolName
+if (-not (Test-Path -LiteralPath $symbolPath)) {
+    throw "Expected symbol package not found: $symbolName"
+}
+$symbols = [System.IO.Compression.ZipFile]::OpenRead($symbolPath)
+try {
+    if ($null -eq $symbols.GetEntry('lib/net10.0/IndustrialControls.Avalonia.pdb')) {
+        throw 'Portable PDB missing from symbol package.'
+    }
+    Write-Host "SYMBOL PACKAGE PASSED: $symbolName"
+} finally {
+    $symbols.Dispose()
 }

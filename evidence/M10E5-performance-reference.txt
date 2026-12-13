@@ -1,0 +1,3 @@
+PASS: 10000/10000 partition equivalence scenarios.
+Bucket binary searches in reference comparison (excluding common initial range): E3=831356; E5=409388.
+Independent Python reference only; not C# execution, benchmark timing or raster validation.

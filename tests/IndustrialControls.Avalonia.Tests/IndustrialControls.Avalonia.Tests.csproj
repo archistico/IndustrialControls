@@ -22,6 +22,9 @@
     <None Include="..\..\src\IndustrialControls.Avalonia.Demo\MainWindow.axaml"
           Link="Assets\DemoMainWindow.axaml"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\IndustrialControls.Avalonia\Controls\BitFieldDial.cs"
+          Link="Assets\BitFieldDial.cs"
+          CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\src\IndustrialControls.Avalonia\Controls\SpringReturnSwitch.cs"
           Link="Assets\SpringReturnSwitch.cs"
           CopyToOutputDirectory="PreserveNewest" />
@@ -30,6 +33,9 @@
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\scripts\validate.ps1"
           Link="Assets\validate.ps1"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\scripts\validate-m9.ps1"
+          Link="Assets\validate-m9.ps1"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\scripts\validate.cmd"
           Link="Assets\validate.cmd"
