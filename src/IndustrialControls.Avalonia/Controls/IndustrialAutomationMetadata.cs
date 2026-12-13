@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using Avalonia;
 using Avalonia.Automation;
+using Avalonia.Data;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -22,77 +23,24 @@ internal static class IndustrialAutomationMetadata
 
         var state = States.GetOrCreateValue(element);
         var normalizedName = NormalizeName(name, element.GetType().Name);
-        var normalizedHelpText = NormalizeOptionalText(helpText);
+        state.Name.Update(element, AutomationProperties.NameProperty, normalizedName);
+        state.HelpText.Update(element, AutomationProperties.HelpTextProperty, NormalizeOptionalText(helpText));
 
-        if (!string.Equals(
-                state.Name,
-                normalizedName,
-                StringComparison.Ordinal))
+        if (state.AutomationPrefix != automationPrefix || state.AutomationName != normalizedName)
         {
-            AutomationProperties.SetName(element, normalizedName);
-            state.Name = normalizedName;
-        }
-
-        if (!string.Equals(
-                state.HelpText,
-                normalizedHelpText,
-                StringComparison.Ordinal))
-        {
-            AutomationProperties.SetHelpText(element, normalizedHelpText);
-            state.HelpText = normalizedHelpText;
-        }
-
-        if (!string.Equals(
-                state.AutomationPrefix,
-                automationPrefix,
-                StringComparison.Ordinal) ||
-            !string.Equals(
-                state.AutomationName,
-                normalizedName,
-                StringComparison.Ordinal))
-        {
-            var automationId = CreateAutomationId(
-                automationPrefix,
-                normalizedName);
-
-            if (!string.Equals(
-                    state.AutomationId,
-                    automationId,
-                    StringComparison.Ordinal))
-            {
-                AutomationProperties.SetAutomationId(element, automationId);
-                state.AutomationId = automationId;
-            }
-
             state.AutomationPrefix = automationPrefix;
             state.AutomationName = normalizedName;
+            state.AutomationId.Update(element, AutomationProperties.AutomationIdProperty,
+                CreateAutomationId(automationPrefix, normalizedName));
         }
 
-        if (!state.AccessibilityViewApplied)
-        {
-            AutomationProperties.SetAccessibilityView(
-                element,
-                AccessibilityView.Control);
-            state.AccessibilityViewApplied = true;
-        }
+        state.AccessibilityView.Update(element, AutomationProperties.AccessibilityViewProperty, AccessibilityView.Control);
     }
 
-    public static void SetLiveRegion(
-        StyledElement element,
-        AutomationLiveSetting setting)
+    public static void SetLiveRegion(StyledElement element, AutomationLiveSetting setting)
     {
         ArgumentNullException.ThrowIfNull(element);
-
-        var state = States.GetOrCreateValue(element);
-        if (state.LiveSettingApplied &&
-            state.LiveSetting == setting)
-        {
-            return;
-        }
-
-        AutomationProperties.SetLiveSetting(element, setting);
-        state.LiveSetting = setting;
-        state.LiveSettingApplied = true;
+        States.GetOrCreateValue(element).LiveSetting.Update(element, AutomationProperties.LiveSettingProperty, setting);
     }
 
     private static string NormalizeName(
@@ -170,22 +118,33 @@ internal static class IndustrialAutomationMetadata
         return builder.ToString();
     }
 
+    // Style priority keeps local values and bindings in charge. Install the next
+    // default before removing its predecessor to avoid a transient empty value.
+    private struct GeneratedValue<T>
+    {
+        private IDisposable? _registration;
+        private T? _value;
+
+        public void Update(StyledElement owner, StyledProperty<T> property, T value)
+        {
+            if (_registration is not null && EqualityComparer<T>.Default.Equals(_value, value))
+                return;
+
+            var previous = _registration;
+            _value = value;
+            _registration = owner.SetValue(property, value, BindingPriority.Style);
+            previous?.Dispose();
+        }
+    }
+
     private sealed class MetadataState
     {
-        public string? Name { get; set; }
-
-        public string? HelpText { get; set; }
-
-        public string? AutomationPrefix { get; set; }
-
-        public string? AutomationName { get; set; }
-
-        public string? AutomationId { get; set; }
-
-        public bool AccessibilityViewApplied { get; set; }
-
-        public bool LiveSettingApplied { get; set; }
-
-        public AutomationLiveSetting LiveSetting { get; set; }
+        public GeneratedValue<string?> Name;
+        public GeneratedValue<string?> HelpText;
+        public GeneratedValue<string?> AutomationId;
+        public GeneratedValue<AccessibilityView> AccessibilityView;
+        public GeneratedValue<AutomationLiveSetting> LiveSetting;
+        public string? AutomationPrefix;
+        public string? AutomationName;
     }
 }

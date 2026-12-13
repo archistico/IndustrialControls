@@ -401,9 +401,8 @@
 <ControlTheme x:Key="{x:Type controls:AlarmAnnunciatorPanel}" TargetType="controls:AlarmAnnunciatorPanel">
   <Setter Property="ItemsPanel">
     <ItemsPanelTemplate>
-      <WrapPanel Orientation="Horizontal"
-                 ItemWidth="230"
-                 ItemHeight="82" />
+      <UniformGrid Columns="{Binding Columns, RelativeSource={RelativeSource AncestorType=controls:AlarmAnnunciatorPanel}}"
+                   ColumnSpacing="8" RowSpacing="8" />
     </ItemsPanelTemplate>
   </Setter>
   <Setter Property="Template">
@@ -416,7 +415,7 @@
         <Border BorderBrush="#6F767A"
                 BorderThickness="1"
                 Padding="8">
-          <ItemsPresenter />
+          <ItemsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" />
         </Border>
       </Border>
     </ControlTemplate>

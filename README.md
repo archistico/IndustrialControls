@@ -494,7 +494,8 @@ utilizzabile anche nei test senza accedere al brush grafico.
 
 ![Pannello di annunciatori con spie circolari](screenshot/controls/AlarmAnnunciatorPanel.png)
 
-Raggruppa annunciatori legacy in una griglia adattiva.
+Raggruppa gli annunciatori in una griglia. `Columns` imposta il numero di
+colonne da 1 a 12 e può essere modificato anche a runtime.
 
 ```xml
 <industrial:AlarmAnnunciatorPanel Columns="3">
@@ -540,6 +541,9 @@ indicator.Reset();
 L'annunciatore legacy `AlarmAnnunciator` applica la stessa regola di memoria:
 un allarme transitorio con `IsLatched="True"` resta visibile dopo il rientro
 finché non viene riconosciuto e ripristinato.
+Se si disattiva `IsLatched` dopo il rientro, un allarme già riconosciuto
+si cancella subito. Un allarme ancora da riconoscere resta visibile fino
+all’ACK e si cancella senza richiedere un ulteriore reset.
 
 #### AlarmIndicatorPanel
 
@@ -575,6 +579,9 @@ AlarmPanel.AcknowledgeAll();
 AlarmPanel.ClearAllConditions();
 AlarmPanel.ResetAll();
 ```
+
+`AcknowledgeAll()` restituisce il numero di allarmi appena riconosciuti.
+Ripetere l’operazione senza nuovi allarmi restituisce zero.
 
 Contatori osservabili disponibili:
 

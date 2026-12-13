@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -85,6 +86,8 @@ public sealed class IndustrialLamp : TemplatedControl
             Interval = TimeSpan.FromMilliseconds(650)
         };
         _blinkTimer.Tick += OnBlinkTimerTick;
+        AttachedToVisualTree += (_, _) => RefreshBlinking();
+        DetachedFromVisualTree += (_, _) => _blinkTimer.Stop();
         RefreshVisualState();
     }
 
@@ -164,7 +167,7 @@ public sealed class IndustrialLamp : TemplatedControl
             _blinkTimer.Interval = State == IndustrialLampState.BlinkingFast
                 ? TimeSpan.FromMilliseconds(220)
                 : TimeSpan.FromMilliseconds(650);
-            _blinkTimer.Start();
+            _blinkTimer.IsEnabled = this.IsAttachedToVisualTree();
         }
 
         RefreshVisualState();

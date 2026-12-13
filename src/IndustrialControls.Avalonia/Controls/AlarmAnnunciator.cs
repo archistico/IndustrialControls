@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -112,10 +113,10 @@ public sealed class AlarmAnnunciator : TemplatedControl
             (control, _) => control.OnConditionChanged());
 
         IsAcknowledgedProperty.Changed.AddClassHandler<AlarmAnnunciator>(
-            (control, _) => control.RefreshOperationalState());
+            (control, _) => control.OnAcknowledgementOrLatchingChanged());
 
         IsLatchedProperty.Changed.AddClassHandler<AlarmAnnunciator>(
-            (control, _) => control.OnLatchingChanged());
+            (control, _) => control.OnAcknowledgementOrLatchingChanged());
 
         IsEnabledProperty.Changed.AddClassHandler<AlarmAnnunciator>(
             (control, _) => control.RefreshOperationalState());
@@ -129,6 +130,8 @@ public sealed class AlarmAnnunciator : TemplatedControl
         };
 
         _blinkTimer.Tick += OnBlinkTimerTick;
+        AttachedToVisualTree += (_, _) => UpdateBlinkSchedule(ShouldFlash);
+        DetachedFromVisualTree += (_, _) => _blinkTimer.Stop();
         _previousIsActive = IsActive;
 
         RefreshPriority();
@@ -256,7 +259,7 @@ public sealed class AlarmAnnunciator : TemplatedControl
             return false;
         }
 
-        IsAcknowledged = true;
+        SetCurrentValue(IsAcknowledgedProperty, true);
         return true;
     }
 
@@ -308,22 +311,6 @@ public sealed class AlarmAnnunciator : TemplatedControl
         RefreshOperationalState();
     }
 
-    private void OnLatchingChanged()
-    {
-        if (!IsLatched &&
-            !IsActive)
-        {
-            HasLatchedAlarm = false;
-
-            if (IsAcknowledged)
-            {
-                IsAcknowledged = false;
-            }
-        }
-
-        RefreshOperationalState();
-    }
-
     private void RefreshPriority()
     {
         (PriorityColor, PriorityBrush) = Priority switch
@@ -343,6 +330,19 @@ public sealed class AlarmAnnunciator : TemplatedControl
         };
 
         RefreshAutomationMetadata();
+    }
+
+    private void OnAcknowledgementOrLatchingChanged()
+    {
+        // A returned alarm remains pending until ACK, even if latching is turned off.
+        if (!IsLatched && !IsActive && HasLatchedAlarm && IsAcknowledged)
+        {
+            HasLatchedAlarm = false;
+            SetCurrentValue(IsAcknowledgedProperty, false);
+            return;
+        }
+
+        RefreshOperationalState();
     }
 
     private void RefreshOperationalState()
@@ -400,19 +400,13 @@ public sealed class AlarmAnnunciator : TemplatedControl
 
     private void UpdateBlinkSchedule(bool shouldFlash)
     {
-        if (ShouldFlash == shouldFlash)
+        if (ShouldFlash != shouldFlash)
         {
-            return;
+            ShouldFlash = shouldFlash;
+            _blinkPhase = true;
         }
 
-        ShouldFlash = shouldFlash;
-        _blinkTimer.Stop();
-        _blinkPhase = true;
-
-        if (ShouldFlash)
-        {
-            _blinkTimer.Start();
-        }
+        _blinkTimer.IsEnabled = ShouldFlash && this.IsAttachedToVisualTree();
     }
 
     private void OnBlinkTimerTick(

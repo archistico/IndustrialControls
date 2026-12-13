@@ -64,6 +64,7 @@ public sealed class SpringReturnSwitch : TemplatedControl
             control => control.StatusText);
 
     private IPointer? _capturedPointer;
+    private Key? _heldKey;
     private SpringReturnPosition _position =
         SpringReturnPosition.Center;
     private int _positionIndex = 1;
@@ -83,8 +84,10 @@ public sealed class SpringReturnSwitch : TemplatedControl
             (control, _) => control.RefreshState());
         RightCaptionProperty.Changed.AddClassHandler<SpringReturnSwitch>(
             (control, _) => control.RefreshState());
+        IsEffectivelyEnabledProperty.Changed.AddClassHandler<SpringReturnSwitch>(
+            (control, _) => control.OnAvailabilityChanged());
         IsInterlockedProperty.Changed.AddClassHandler<SpringReturnSwitch>(
-            (control, _) => control.OnInterlockChanged());
+            (control, _) => control.OnAvailabilityChanged());
         InterlockReasonProperty.Changed.AddClassHandler<SpringReturnSwitch>(
             (control, _) => control.RefreshState());
     }
@@ -176,66 +179,60 @@ public sealed class SpringReturnSwitch : TemplatedControl
             value);
     }
 
-    public bool PressLeft()
+    private bool CanPress => IsEffectivelyEnabled && !IsInterlocked;
+
+    public bool PressLeft() => Press(SpringReturnPosition.Left);
+
+    public bool PressRight() => Press(SpringReturnPosition.Right);
+
+    private bool Press(SpringReturnPosition position)
     {
-        if (IsInterlocked)
+        if (!CanPress || _heldKey.HasValue || _capturedPointer is not null)
         {
             return false;
         }
 
-        SetPosition(SpringReturnPosition.Left);
+        SetPosition(position);
         return true;
     }
 
-    public bool PressRight()
+    public void Release()
     {
-        if (IsInterlocked)
+        // Clear ownership first. Releasing capture can synchronously raise CaptureLost.
+        var pointer = _capturedPointer;
+        _capturedPointer = null;
+        _heldKey = null;
+        if (pointer?.Captured == this)
         {
-            return false;
+            pointer.Capture(null);
         }
 
-        SetPosition(SpringReturnPosition.Right);
-        return true;
-    }
-
-    public void Release() =>
         SetPosition(SpringReturnPosition.Center);
+    }
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (IsInterlocked)
+        if (e.Key is not (Key.Left or Key.Down or Key.Right or Key.Up))
         {
             base.OnKeyDown(e);
             return;
         }
 
-        switch (e.Key)
+        e.Handled = true;
+        if (!CanPress || Position != SpringReturnPosition.Center || _capturedPointer is not null)
         {
-            case Key.Left:
-            case Key.Down:
-                PressLeft();
-                e.Handled = true;
-                break;
-
-            case Key.Right:
-            case Key.Up:
-                PressRight();
-                e.Handled = true;
-                break;
-
-            default:
-                base.OnKeyDown(e);
-                break;
+            return;
         }
+
+        _heldKey = e.Key;
+        SetPosition(e.Key is Key.Left or Key.Down
+            ? SpringReturnPosition.Left
+            : SpringReturnPosition.Right);
     }
 
     protected override void OnKeyUp(KeyEventArgs e)
     {
-        if (e.Key is
-            Key.Left or
-            Key.Down or
-            Key.Right or
-            Key.Up)
+        if (_heldKey == e.Key)
         {
             Release();
             e.Handled = true;
@@ -245,70 +242,73 @@ public sealed class SpringReturnSwitch : TemplatedControl
         base.OnKeyUp(e);
     }
 
-    protected override void OnPointerPressed(
-        PointerPressedEventArgs e)
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
-        if (IsInterlocked)
+        e.Handled = true;
+        if (!CanPress || Position != SpringReturnPosition.Center || _capturedPointer is not null ||
+            !e.Pointer.IsPrimary || !e.Properties.IsLeftButtonPressed)
         {
-            e.Handled = true;
             return;
         }
 
-        var point = e.GetPosition(this);
-        var accepted = point.X < Bounds.Width / 2.0
-            ? PressLeft()
-            : PressRight();
-
-        if (accepted)
+        Focus();
+        if (!CanPress || Position != SpringReturnPosition.Center)
         {
-            _capturedPointer = e.Pointer;
-            e.Pointer.Capture(this);
-            Focus();
+            return;
         }
 
-        e.Handled = true;
+        _capturedPointer = e.Pointer;
+        e.Pointer.Capture(this);
+        if (e.Pointer.Captured != this || _capturedPointer != e.Pointer)
+        {
+            Release();
+            return;
+        }
+
+        SetPosition(e.GetPosition(this).X < Bounds.Width / 2.0
+            ? SpringReturnPosition.Left
+            : SpringReturnPosition.Right);
     }
 
-    protected override void OnPointerReleased(
-        PointerReleasedEventArgs e)
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
-        ReleasePointer(e.Pointer);
-        e.Handled = true;
+        if (_capturedPointer == e.Pointer)
+        {
+            Release();
+            e.Handled = true;
+        }
     }
 
-    protected override void OnPointerCaptureLost(
-        PointerCaptureLostEventArgs e)
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
-        _capturedPointer = null;
-        Release();
+        if (_capturedPointer == e.Pointer)
+        {
+            Release();
+        }
         base.OnPointerCaptureLost(e);
     }
 
-    private void OnInterlockChanged()
+    protected override void OnLostFocus(FocusChangedEventArgs e)
     {
-        if (IsInterlocked)
+        Release();
+        base.OnLostFocus(e);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        Release();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnAvailabilityChanged()
+    {
+        if (!CanPress)
         {
-            var pointer = _capturedPointer;
-            _capturedPointer = null;
-            pointer?.Capture(null);
             Release();
         }
         else
         {
             RefreshState();
-        }
-    }
-
-    private void ReleasePointer(IPointer pointer)
-    {
-        Release();
-
-        if (ReferenceEquals(
-                _capturedPointer,
-                pointer))
-        {
-            _capturedPointer = null;
-            pointer.Capture(null);
         }
     }
 
@@ -349,6 +349,7 @@ public sealed class SpringReturnSwitch : TemplatedControl
             ? string.Concat(
                 "INTERLOCK — ",
                 InterlockReason)
+            : !IsEffectivelyEnabled ? "DISABLED"
             : Position == SpringReturnPosition.Center
                 ? "SPRING RETURN READY"
                 : "COMMAND HELD";

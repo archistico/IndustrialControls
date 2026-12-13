@@ -34,7 +34,9 @@ The RC2 hot paths use:
 - circular sample buffers with O(1) overwrite;
 - dictionary-based series lookup;
 - optional direct-series handles;
-- lazy cursor readout generation;
+- lazy cursor readout generation until first access, followed by a single
+  queued refresh for a burst of changes. Direct reads still return the latest
+  value immediately. Bindings to `TrendChart.CursorReadout` need no polling.
 - cached brushes and pens;
 - cached selector labels;
 - coalesced accessibility updates for rapidly changing values.

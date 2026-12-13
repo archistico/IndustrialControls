@@ -15,7 +15,8 @@ internal static class IndustrialBistableSwitchBehavior
         string onCaption,
         string offCaption,
         bool isInterlocked,
-        string interlockReason)
+        string interlockReason,
+        bool canInvoke = true)
     {
         var isOn = isChecked == true;
 
@@ -28,7 +29,7 @@ internal static class IndustrialBistableSwitchBehavior
                 ? string.Concat(
                     "INTERLOCK — ",
                     interlockReason)
-                : "SWITCHING AVAILABLE");
+                : canInvoke ? "SWITCHING AVAILABLE" : "DISABLED");
     }
 
     public static bool TryToggle(
@@ -37,19 +38,15 @@ internal static class IndustrialBistableSwitchBehavior
     {
         ArgumentNullException.ThrowIfNull(control);
 
-        if (isInterlocked)
+        if (!OperatorCommand.CanInvoke(control, isInterlocked))
         {
             return false;
         }
 
-        control.IsChecked =
-            control.IsChecked != true;
+        control.SetCurrentValue(ToggleButton.IsCheckedProperty, control.IsChecked != true);
 
         return true;
     }
-
-    public static bool CanInvoke(bool isInterlocked) =>
-        !isInterlocked;
 
     public static string BuildAutomationHelp(
         IndustrialBistableSwitchState state) =>

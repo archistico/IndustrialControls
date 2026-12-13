@@ -253,12 +253,6 @@ public sealed partial class MainWindow : Window
 
         Scope.SetSamples(_scopeSamples);
         Scope.Quality = quality;
-
-        if (_timerTicks % 5 == 0)
-        {
-            CursorReadoutDisplay.Text =
-                ProcessTrend.CursorReadout;
-        }
     }
 
     private void OnApplyInterlock(
@@ -352,9 +346,6 @@ public sealed partial class MainWindow : Window
             Math.Max(
                 0,
                 ProcessTrend.CursorFraction - 0.05);
-
-        CursorReadoutDisplay.Text =
-            ProcessTrend.CursorReadout;
     }
 
     private void OnCursorRight(
@@ -365,9 +356,6 @@ public sealed partial class MainWindow : Window
             Math.Min(
                 1,
                 ProcessTrend.CursorFraction + 0.05);
-
-        CursorReadoutDisplay.Text =
-            ProcessTrend.CursorReadout;
     }
 
     private void OnClearHistory(
@@ -377,9 +365,6 @@ public sealed partial class MainWindow : Window
         ProcessTrend.ClearSamples();
         Recorder.ClearSamples();
         Scope.ClearSamples();
-
-        CursorReadoutDisplay.Text =
-            ProcessTrend.CursorReadout;
 
         TrendStatusDisplay.Text =
             "ALL SIGNAL HISTORY CLEARED";
@@ -399,9 +384,10 @@ public sealed partial class MainWindow : Window
         AlarmPanel.Activate("GRID_DEVIATION");
         AlarmPanel.Activate("OIL_PRESSURE");
 
+        var pending = AlarmPanel.UnacknowledgedCount;
         UpdateAlarmStatus(
-            "NEW ALARMS — ACK REQUIRED",
-            LedDisplayColor.Red);
+            pending > 0 ? $"ACK REQUIRED — {pending} ALARM INDICATORS" : "ACTIVE ALARMS ALREADY ACKNOWLEDGED",
+            pending > 0 ? LedDisplayColor.Red : LedDisplayColor.Amber);
     }
 
     private void OnAcknowledgeAll(
@@ -414,7 +400,7 @@ public sealed partial class MainWindow : Window
             count > 0
                 ? $"ACKNOWLEDGED {count} ALARM INDICATORS"
                 : "NO ALARMS TO ACKNOWLEDGE",
-            count > 0
+            AlarmPanel.LatchedAlarmCount > 0
                 ? LedDisplayColor.Amber
                 : LedDisplayColor.Green);
     }

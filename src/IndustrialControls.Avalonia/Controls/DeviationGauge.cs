@@ -38,6 +38,10 @@ public sealed class DeviationGauge : GaugeBase
 
     static DeviationGauge()
     {
+        MinimumProperty.Changed.AddClassHandler<DeviationGauge>(
+            (control, _) => control.RefreshDeviation());
+        MaximumProperty.Changed.AddClassHandler<DeviationGauge>(
+            (control, _) => control.RefreshDeviation());
         ValueProperty.Changed.AddClassHandler<DeviationGauge>(
             (control, _) => control.RefreshDeviation());
         SetpointProperty.Changed.AddClassHandler<DeviationGauge>(
@@ -123,15 +127,15 @@ public sealed class DeviationGauge : GaugeBase
             decimalPattern,
             ";0");
 
-        FormattedDeviation = Deviation.ToString(
-            format,
-            CultureInfo.InvariantCulture);
+        FormattedDeviation = double.IsFinite(EffectiveDeviation) && InstrumentScale.IsValid(Minimum, Maximum)
+            ? Deviation.ToString(format, CultureInfo.InvariantCulture)
+            : "—";
 
         RefreshGaugeState(true);
     }
 
     private double ApplyDeadband(double deviation) =>
-        Math.Abs(deviation) <= Deadband
+        double.IsFinite(deviation) && Math.Abs(deviation) <= Deadband
             ? 0.0
             : deviation;
 }

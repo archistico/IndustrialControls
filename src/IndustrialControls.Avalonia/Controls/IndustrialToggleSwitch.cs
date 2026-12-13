@@ -53,6 +53,7 @@ public sealed class IndustrialToggleSwitch : ToggleButton
 
     static IndustrialToggleSwitch()
     {
+        OperatorCommand.ObserveAvailability<IndustrialToggleSwitch>(control => control.RefreshState());
         TitleProperty.Changed.AddClassHandler<IndustrialToggleSwitch>(
             (control, _) => control.RefreshState());
         IsCheckedProperty.Changed.AddClassHandler<IndustrialToggleSwitch>(
@@ -137,8 +138,7 @@ public sealed class IndustrialToggleSwitch : ToggleButton
 
     protected override void OnClick()
     {
-        if (!IndustrialBistableSwitchBehavior.CanInvoke(
-                IsInterlocked))
+        if (!OperatorCommand.CanInvoke(this, IsInterlocked))
         {
             return;
         }
@@ -154,7 +154,8 @@ public sealed class IndustrialToggleSwitch : ToggleButton
                 OnCaption,
                 OffCaption,
                 IsInterlocked,
-                InterlockReason);
+                InterlockReason,
+                OperatorCommand.CanInvoke(this, IsInterlocked));
 
         IsOn = state.IsOn;
         StateText = state.StateText;

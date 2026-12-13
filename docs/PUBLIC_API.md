@@ -78,12 +78,49 @@ Use `PriorityColor` in tests and non-rendering logic.
 
 ## RC6 functional-safety contracts
 
+### Numeric readings
+
+`GaugeBase` keeps the supplied `Value`. A non-finite reading or evaluated
+deviation, or a scale without a finite positive span, yields
+`GaugeStatus.Unavailable` and a dash (—) instead of a numeric readout.
+`NormalizedValue` and `Percentage` fall back to zero for drawing. Check
+`Status` before using them as measurements. Finite readings outside a valid
+scale still produce `OutOfRange`.
+
+`RotaryKnob.TrySetValue` rejects non-finite requests and invalid scales
+without changing the current value. Finite requests on a valid scale retain
+the existing clamping behavior.
+
+### Operator actions
+
+The push button, toggle, rocker, knob, selector and spring-return switch
+reject operator actions while interlocked or effectively disabled, including
+through a parent. Buttons also check the associated command and parameter.
+Host property updates remain possible while input is blocked.
+
+`SpringReturnSwitch` returns to center on release of the initiating key or
+pointer, lost focus, lost pointer capture, interlock, disable or visual
+detachment. A second key cannot take over a held action.
+
+### Animation lifetime
+
+The marquee, lamp, backlit alarm and annunciator stop their animation
+timers when detached from the visual tree. On attachment they resume
+according to the current running, blinking or alarm state.
+
 ### DeviationGauge
 
 - `Deviation`: raw `Value - Setpoint`;
 - `EffectiveDeviation`: deadband-adjusted value used by scale and thresholds.
 
 ### AlarmAnnunciator
+
+Both alarm families keep a returned, unacknowledged alarm pending if latching
+is switched off after return. It clears on acknowledgement. A returned alarm
+that was already acknowledged clears when latching is switched off.
+`BacklitAlarmIndicator.Acknowledge()` and `AlarmAnnunciator.TryAcknowledge()`
+return true only for a new acknowledgement. `AlarmIndicatorPanel.AcknowledgeAll()`
+counts these transitions.
 
 - `HasLatchedAlarm`;
 - `VisualState`;
@@ -207,6 +244,9 @@ toggle behavior is implemented by an internal helper and does not add a new
 public base class.
 
 ### Automation IDs
+
+Explicit local values and bindings override generated automation metadata.
+Assign a unique ID when multiple controls share a label or when the label changes.
 
 Automation IDs use the configured control prefix plus a normalized
 alphanumeric name. Repeated separators are collapsed, leading and trailing

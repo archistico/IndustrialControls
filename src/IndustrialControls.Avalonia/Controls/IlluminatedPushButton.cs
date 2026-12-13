@@ -79,6 +79,7 @@ public sealed class IlluminatedPushButton : Button
 
     static IlluminatedPushButton()
     {
+        OperatorCommand.ObserveAvailability<IlluminatedPushButton>(control => control.RefreshInterlockState());
         IsInterlockedProperty.Changed.AddClassHandler<IlluminatedPushButton>(
             (control, _) => control.RefreshInterlockState());
 
@@ -185,47 +186,35 @@ public sealed class IlluminatedPushButton : Button
     /// </summary>
     public bool TryInvoke()
     {
-        if (IsInterlocked)
+        RefreshInterlockState();
+        if (!CanInvoke)
         {
             return false;
         }
 
-        InvokeAcceptedCommand();
-        return true;
-    }
-
-    protected override void OnClick()
-    {
-        if (IsInterlocked)
-        {
-            return;
-        }
-
-        InvokeAcceptedCommand();
-    }
-
-    private void InvokeAcceptedCommand()
-    {
         if (ActionMode ==
             IlluminatedPushButtonMode.Toggle)
         {
-            IsLatched = !IsLatched;
+            SetCurrentValue(IsLatchedProperty, !IsLatched);
         }
 
         base.OnClick();
+        return true;
     }
+
+    protected override void OnClick() => TryInvoke();
 
     private void RefreshInterlockState()
     {
-        CanInvoke = !IsInterlocked;
+        CanInvoke = OperatorCommand.CanInvoke(this, IsInterlocked);
 
         StatusText = IsInterlocked
             ? string.Concat(
                 "INTERLOCK — ",
                 InterlockReason)
-            : "COMMAND AVAILABLE";
+            : CanInvoke ? "COMMAND AVAILABLE" : "DISABLED";
 
-        StatusBrush = IsInterlocked
+        StatusBrush = !CanInvoke
             ? InterlockedStatusBrush
             : AvailableStatusBrush;
 

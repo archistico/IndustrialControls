@@ -96,12 +96,20 @@ public sealed partial class IndustrialSlider
         SetAndRaise(PreviewValueProperty, ref _previewValue, _gesture?.Preview ?? Value);
         SetAndRaise(IsOperatorGestureActiveProperty, ref _operatorGestureActive, _gesture is not null);
         var range = OperatorRange;
+        var authorized = OperatorAuthorized;
+        InterlockText = IsInterlocked ? "INTERLOCK — " + InterlockReason
+            : IsReadOnly ? "READ ONLY"
+            : !IsEffectivelyEnabled ? "DISABLED"
+            : authorized ? "COMMAND AVAILABLE"
+            : managed ? "COMMAND BLOCKED" : "INVALID SCALE";
         string F(double v) => v.ToString("F" + DecimalPlaces, CultureInfo.InvariantCulture);
         var status = !managed ? string.Empty : range is null ? "INVALID OPERATOR LIMITS" :
-            _gesture is not null ? $"PENDING {F(_gesture.Preview)} · RELEASE TO COMMIT" :
+            authorized && _gesture is not null ? $"PENDING {F(_gesture.Preview)} · RELEASE TO COMMIT" :
             !range.Value.Contains(Value) ? $"OUTSIDE OPERATOR LIMITS · {F(range.Value.Minimum)} – {F(range.Value.Maximum)}" :
-            $"OPERATOR LIMITS {F(range.Value.Minimum)} – {F(range.Value.Maximum)} · RELEASE TO COMMIT";
+            $"OPERATOR LIMITS {F(range.Value.Minimum)} – {F(range.Value.Maximum)}" +
+                (authorized ? " · RELEASE TO COMMIT" : string.Empty);
         SetAndRaise(OperatorStatusTextProperty, ref _operatorStatusText, status);
+        RefreshAutomationMetadata();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -118,7 +126,7 @@ public sealed partial class IndustrialSlider
             CancelOperatorGesture();
             RefreshOperatorInput();
         }
-        else if (p == DecimalPlacesProperty) RefreshOperatorInput();
+        else if (p == DecimalPlacesProperty || p == InterlockReasonProperty) RefreshOperatorInput();
     }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)

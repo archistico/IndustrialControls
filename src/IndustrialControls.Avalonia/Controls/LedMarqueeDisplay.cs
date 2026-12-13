@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -91,6 +92,8 @@ public sealed class LedMarqueeDisplay : LedMatrixDisplay
 
         _timer = new DispatcherTimer();
         _timer.Tick += OnTick;
+        AttachedToVisualTree += (_, _) => RefreshTimer();
+        DetachedFromVisualTree += (_, _) => _timer.Stop();
 
         ResetScrollState();
         RefreshTimer();
@@ -258,7 +261,7 @@ public sealed class LedMarqueeDisplay : LedMatrixDisplay
             TimeSpan.FromMilliseconds(
                 ScrollIntervalMilliseconds);
 
-        if (IsRunning)
+        if (IsRunning && this.IsAttachedToVisualTree())
         {
             _timer.Start();
         }

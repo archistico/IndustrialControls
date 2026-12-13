@@ -627,35 +627,55 @@
                   <StackPanel Spacing="12">
                     <TextBlock Text="GATE" FontWeight="Bold" />
                     <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
-                      <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Gate" State="Unknown" Height="190" />
-                      <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Gate" State="Closed" Height="190" Position="0" />
-                      <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Gate" State="Open" Height="190" Position="100" />
-                      <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Gate" State="Transit" Height="190" Position="42" />
-                      <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Gate" State="Fault" Height="190" Position="65" />
+                      <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Gate" State="Unknown" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Gate.Unknown" AutomationProperties.Name="Gate valve unknown" />
+                      <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Gate" State="Closed" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Gate.Closed" AutomationProperties.Name="Gate valve closed" Position="0" />
+                      <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Gate" State="Open" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Gate.Open" AutomationProperties.Name="Gate valve open" Position="100" />
+                      <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Gate" State="Transit" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Gate.Transit" AutomationProperties.Name="Gate valve transit" Position="42" />
+                      <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Gate" State="Fault" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Gate.Fault" AutomationProperties.Name="Gate valve fault" Position="65" />
                     </Grid>
                     <TextBlock Text="BALL" FontWeight="Bold" />
                     <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
-                      <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Ball" State="Unknown" Height="190" />
-                      <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Ball" State="Closed" Height="190" Position="0" />
-                      <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Ball" State="Open" Height="190" Position="100" />
-                      <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Ball" State="Transit" Height="190" Position="42" />
-                      <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Ball" State="Fault" Height="190" Position="65" />
+                      <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Ball" State="Unknown" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Ball.Unknown" AutomationProperties.Name="Ball valve unknown" />
+                      <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Ball" State="Closed" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Ball.Closed" AutomationProperties.Name="Ball valve closed" Position="0" />
+                      <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Ball" State="Open" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Ball.Open" AutomationProperties.Name="Ball valve open" Position="100" />
+                      <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Ball" State="Transit" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Ball.Transit" AutomationProperties.Name="Ball valve transit" Position="42" />
+                      <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Ball" State="Fault" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Ball.Fault" AutomationProperties.Name="Ball valve fault" Position="65" />
                     </Grid>
                     <TextBlock Text="BUTTERFLY" FontWeight="Bold" />
                     <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
-                      <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Butterfly" State="Unknown" Height="190" />
-                      <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Butterfly" State="Closed" Height="190" Position="0" />
-                      <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Butterfly" State="Open" Height="190" Position="100" />
-                      <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Butterfly" State="Transit" Height="190" Position="42" />
-                      <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Butterfly" State="Fault" Height="190" Position="65" />
+                      <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Butterfly" State="Unknown" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Butterfly.Unknown" AutomationProperties.Name="Butterfly valve unknown" />
+                      <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Butterfly" State="Closed" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Butterfly.Closed" AutomationProperties.Name="Butterfly valve closed" Position="0" />
+                      <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Butterfly" State="Open" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Butterfly.Open" AutomationProperties.Name="Butterfly valve open" Position="100" />
+                      <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Butterfly" State="Transit" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Butterfly.Transit" AutomationProperties.Name="Butterfly valve transit" Position="42" />
+                      <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Butterfly" State="Fault" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Butterfly.Fault" AutomationProperties.Name="Butterfly valve fault" Position="65" />
                     </Grid>
                     <TextBlock Text="CONTROL" FontWeight="Bold" />
                     <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
-                      <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Control" State="Unknown" Height="190" />
-                      <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Control" State="Closed" Height="190" Position="0" />
-                      <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Control" State="Open" Height="190" Position="100" />
-                      <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Control" State="Transit" Height="190" Position="42" />
-                      <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Control" State="Fault" Height="190" Position="65" />
+                      <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Control" State="Unknown" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Control.Unknown" AutomationProperties.Name="Control valve unknown" />
+                      <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Control" State="Closed" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Control.Closed" AutomationProperties.Name="Control valve closed" Position="0" />
+                      <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Control" State="Open" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Control.Open" AutomationProperties.Name="Control valve open" Position="100" />
+                      <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Control" State="Transit" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Control.Transit" AutomationProperties.Name="Control valve transit" Position="42" />
+                      <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Control" State="Fault" Height="190"
+                                                 AutomationProperties.AutomationId="ValveIndicator.Control.Fault" AutomationProperties.Name="Control valve fault" Position="65" />
                     </Grid>
                     <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
                       <industrial:ValveIndicator Title="PARTIAL OPEN" Kind="Control" State="Open" Position="42" Orientation="Vertical" Height="235" />
@@ -959,8 +979,7 @@
                                              ShowLegend="True" />
 
                       <industrial:LedMatrixDisplay Grid.Row="1"
-                                                   x:Name="CursorReadoutDisplay"
-                                                   Text="NO DATA"
+                                                   Text="{Binding #ProcessTrend.CursorReadout}"
                                                    LedColor="Green"
                                                    MinHeight="42" />
                     </Grid>
@@ -1002,12 +1021,16 @@
                                                       IsLampOn="True"
                                                       Click="OnCycleQuality" />
                     <industrial:IlluminatedPushButton Grid.Column="2"
+                                                      AutomationProperties.AutomationId="Trend.CursorPrevious"
+                                                      AutomationProperties.Name="Move cursor left"
                                                       Content="CURSOR ◀"
                                                       SecondaryCaption="-5%"
                                                       LampColor="Blue"
                                                       IsLampOn="True"
                                                       Click="OnCursorLeft" />
                     <industrial:IlluminatedPushButton Grid.Column="3"
+                                                      AutomationProperties.AutomationId="Trend.CursorNext"
+                                                      AutomationProperties.Name="Move cursor right"
                                                       Content="CURSOR ▶"
                                                       SecondaryCaption="+5%"
                                                       LampColor="Blue"

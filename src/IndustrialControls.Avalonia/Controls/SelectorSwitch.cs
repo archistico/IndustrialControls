@@ -68,6 +68,8 @@ public sealed class SelectorSwitch : TemplatedControl
 
     static SelectorSwitch()
     {
+        IsEffectivelyEnabledProperty.Changed.AddClassHandler<SelectorSwitch>(
+            (control, _) => control.RefreshState(true));
         PositionCountProperty.Changed.AddClassHandler<SelectorSwitch>(
             (control, _) => control.OnPositionCountChanged());
 
@@ -164,12 +166,12 @@ public sealed class SelectorSwitch : TemplatedControl
 
     public bool Select(int position)
     {
-        if (IsInterlocked)
+        if (IsInterlocked || !IsEffectivelyEnabled)
         {
             return false;
         }
 
-        Position = position;
+        SetCurrentValue(PositionProperty, position);
         return true;
     }
 
@@ -186,7 +188,7 @@ public sealed class SelectorSwitch : TemplatedControl
     protected override void OnPointerPressed(
         PointerPressedEventArgs e)
     {
-        if (IsInterlocked)
+        if (IsInterlocked || !IsEffectivelyEnabled)
         {
             e.Handled = true;
             return;
@@ -209,7 +211,7 @@ public sealed class SelectorSwitch : TemplatedControl
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (IsInterlocked)
+        if (IsInterlocked || !IsEffectivelyEnabled)
         {
             e.Handled = true;
             return;
@@ -318,7 +320,7 @@ public sealed class SelectorSwitch : TemplatedControl
             ? string.Concat(
                 "INTERLOCK — ",
                 InterlockReason)
-            : "SELECTION AVAILABLE";
+            : IsEffectivelyEnabled ? "SELECTION AVAILABLE" : "DISABLED";
 
         if (IsInterlocked)
         {

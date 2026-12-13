@@ -72,6 +72,7 @@ public sealed class TrendChart : TimeSeriesControlBase
     private readonly StringBuilder _cursorBuilder = new(256);
     private string _cursorReadout = "NO DATA";
     private bool _cursorReadoutDirty = true;
+    private bool _cursorUpdateQueued;
 
     static TrendChart()
     {
@@ -464,8 +465,21 @@ public sealed class TrendChart : TimeSeriesControlBase
         }
     }
 
-    private void MarkCursorReadoutDirty() =>
+    private void MarkCursorReadoutDirty()
+    {
+        // Until the first read (including a binding's initial read), stay lazy.
+        if (_cursorReadoutDirty) return;
         _cursorReadoutDirty = true;
+        if (_cursorUpdateQueued) return;
+        _cursorUpdateQueued = true;
+        Dispatcher.Post(FlushCursorReadout);
+    }
+
+    private void FlushCursorReadout()
+    {
+        _cursorUpdateQueued = false;
+        EnsureCursorReadout();
+    }
 
     private void EnsureCursorReadout()
     {

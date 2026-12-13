@@ -436,6 +436,9 @@ feedback non valido, accessibilità e demo di comando/risposta simulata.
 - `PreviewValue` è sola lettura e temporanea. Durante il gesto il Track del tema
   Industrial90 mostra l'anteprima tramite binding OneWay; SP e diagnostica PV
   restano riferiti al Value confermato. `OperatorStatusText` mostra limiti o PENDING.
+  Con limiti non validi, `InterlockText` mostra `COMMAND BLOCKED` e
+  `OperatorStatusText` specifica `INVALID OPERATOR LIMITS`. La descrizione
+  accessibile include entrambi gli stati e l’eventuale feedback.
   Temi custom devono replicare il binding condizionale e il PART_Track nativo.
 - Intervallo operatore = intersezione dei limiti opzionali con Minimum/Maximum.
   Limiti non finiti, disgiunti o invertiti bloccano i comandi; un intervallo puntuale

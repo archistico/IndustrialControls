@@ -6,9 +6,15 @@ The release candidate supplies:
 
 - accessible names;
 - help text containing value or state;
-- stable automation IDs;
+- generated automation IDs based on the control type and label;
 - automation-tree visibility;
 - assertive live-region metadata for new or returned unacknowledged alarms.
+
+Set `AutomationProperties.AutomationId` to a persistent, unique key for repeated
+controls or labels that can change. Local values and bindings take precedence
+over generated IDs, names and help text. Clearing an override restores the
+current generated value. The demo uses distinct keys for each valve example
+and for the two cursor directions.
 
 ## Keyboard controls
 

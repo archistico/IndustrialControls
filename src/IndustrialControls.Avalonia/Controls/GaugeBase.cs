@@ -305,24 +305,16 @@ public abstract class GaugeBase : TemplatedControl
         double evaluatedValue,
         bool refreshAutomationImmediately)
     {
-        var span = Maximum - Minimum;
+        var valid = InstrumentScale.TryNormalize(evaluatedValue, Minimum, Maximum, out var fraction)
+            && double.IsFinite(Value);
 
-        NormalizedValue = span > 0
-            ? Math.Clamp(
-                (evaluatedValue - Minimum) / span,
-                0.0,
-                1.0)
-            : 0.0;
-
+        NormalizedValue = valid ? fraction : 0;
         Percentage = NormalizedValue * 100.0;
+        FormattedValue = valid
+            ? string.Concat(Value.ToString(_numericFormat, CultureInfo.InvariantCulture), _unitSuffix)
+            : "—";
 
-        FormattedValue = string.Concat(
-            Value.ToString(
-                _numericFormat,
-                CultureInfo.InvariantCulture),
-            _unitSuffix);
-
-        Status = CalculateStatus(evaluatedValue);
+        Status = valid ? CalculateStatus(evaluatedValue) : GaugeStatus.Unavailable;
         StatusBrush = GetStatusBrush(Status);
 
         if (refreshAutomationImmediately)

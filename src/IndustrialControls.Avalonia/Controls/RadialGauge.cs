@@ -96,11 +96,7 @@ public sealed class RadialGauge : GaugeBase
 
     public double GetAngleForValue(double value)
     {
-        var span = Maximum - Minimum;
-        var normalized = span > 0
-            ? System.Math.Clamp((value - Minimum) / span, 0.0, 1.0)
-            : 0.0;
-
+        InstrumentScale.TryNormalize(value, Minimum, Maximum, out var normalized);
         return StartAngle + (normalized * SweepAngle);
     }
 

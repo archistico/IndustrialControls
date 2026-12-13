@@ -84,6 +84,8 @@ public sealed class RotaryKnob : TemplatedControl
 
     static RotaryKnob()
     {
+        IsEffectivelyEnabledProperty.Changed.AddClassHandler<RotaryKnob>(
+            (control, _) => control.RefreshState());
         MinimumProperty.Changed.AddClassHandler<RotaryKnob>(
             (control, _) => control.OnRangeChanged());
 
@@ -206,12 +208,13 @@ public sealed class RotaryKnob : TemplatedControl
 
     public bool TrySetValue(double value)
     {
-        if (IsInterlocked)
+        if (IsInterlocked || !IsEffectivelyEnabled || !double.IsFinite(value) ||
+            !InstrumentScale.IsValid(Minimum, Maximum))
         {
             return false;
         }
 
-        Value = value;
+        SetCurrentValue(ValueProperty, value);
         return true;
     }
 
@@ -226,7 +229,7 @@ public sealed class RotaryKnob : TemplatedControl
     protected override void OnPointerPressed(
         PointerPressedEventArgs e)
     {
-        if (IsInterlocked)
+        if (IsInterlocked || !IsEffectivelyEnabled)
         {
             e.Handled = true;
             return;
@@ -250,7 +253,7 @@ public sealed class RotaryKnob : TemplatedControl
     protected override void OnPointerWheelChanged(
         PointerWheelEventArgs e)
     {
-        if (IsInterlocked)
+        if (IsInterlocked || !IsEffectivelyEnabled)
         {
             e.Handled = true;
             return;
@@ -270,7 +273,7 @@ public sealed class RotaryKnob : TemplatedControl
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (IsInterlocked)
+        if (IsInterlocked || !IsEffectivelyEnabled)
         {
             e.Handled = true;
             return;
@@ -344,9 +347,9 @@ public sealed class RotaryKnob : TemplatedControl
 
     private double ClampValue(double value)
     {
-        if (Maximum <= Minimum)
+        if (!double.IsFinite(value) || !InstrumentScale.IsValid(Minimum, Maximum))
         {
-            return Minimum;
+            return value;
         }
 
         return Math.Clamp(
@@ -357,14 +360,7 @@ public sealed class RotaryKnob : TemplatedControl
 
     private void RefreshState()
     {
-        var span = Maximum - Minimum;
-
-        var normalized = span > 0
-            ? Math.Clamp(
-                (Value - Minimum) / span,
-                0.0,
-                1.0)
-            : 0.0;
+        var valid = InstrumentScale.TryNormalize(Value, Minimum, Maximum, out var normalized);
 
         IndicatorAngle =
             -135.0 +
@@ -375,7 +371,7 @@ public sealed class RotaryKnob : TemplatedControl
             DecimalPlaces.ToString(
                 CultureInfo.InvariantCulture));
 
-        FormattedValue = string.Concat(
+        FormattedValue = !valid ? "—" : string.Concat(
             Value.ToString(
                 format,
                 CultureInfo.InvariantCulture),
@@ -389,6 +385,9 @@ public sealed class RotaryKnob : TemplatedControl
             ? string.Concat(
                 "INTERLOCK — ",
                 InterlockReason)
+            : !IsEffectivelyEnabled ? "DISABLED"
+            : !InstrumentScale.IsValid(Minimum, Maximum) ? "INVALID SCALE"
+            : !valid ? "INVALID VALUE"
             : "COMMAND AVAILABLE";
 
         if (IsInterlocked)

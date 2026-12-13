@@ -121,6 +121,11 @@ public sealed class RadialGaugeDial : Control
         context.DrawEllipse(faceBrush, darkPen, center, outerRadius, outerRadius);
         context.DrawEllipse(null, edgePen, center, faceRadius, faceRadius);
 
+        if (!InstrumentScale.IsValid(Minimum, Maximum))
+        {
+            return;
+        }
+
         if (ShowOperatingBands)
         {
             DrawOperatingBands(context, center, bandRadius);
@@ -137,7 +142,10 @@ public sealed class RadialGaugeDial : Control
             minorPen,
             textBrush);
 
-        DrawNeedle(context, center, needleRadius);
+        if (double.IsFinite(Value))
+        {
+            DrawNeedle(context, center, needleRadius);
+        }
         context.DrawEllipse(hubBrush, hubEdgePen, center, 9, 9);
         context.DrawEllipse(new SolidColorBrush(Color.Parse("#51575A")), null, center, 3, 3);
     }
@@ -262,12 +270,7 @@ public sealed class RadialGaugeDial : Control
 
     private double AngleForValue(double value)
     {
-        if (Maximum <= Minimum)
-        {
-            return StartAngle;
-        }
-
-        var normalized = Math.Clamp((value - Minimum) / (Maximum - Minimum), 0.0, 1.0);
+        InstrumentScale.TryNormalize(value, Minimum, Maximum, out var normalized);
         return StartAngle + (normalized * SweepAngle);
     }
 

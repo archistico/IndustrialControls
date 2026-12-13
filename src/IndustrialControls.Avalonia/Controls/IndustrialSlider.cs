@@ -160,9 +160,6 @@ public sealed partial class IndustrialSlider : Slider
             string.IsNullOrWhiteSpace(Unit) ? string.Empty : " " + Unit);
 
         CoerceValue(IsEnabledProperty);
-        InterlockText = IsInterlocked
-            ? string.Concat("INTERLOCK — ", InterlockReason)
-            : IsReadOnly ? "READ ONLY" : !IsEffectivelyEnabled ? "DISABLED" : "COMMAND AVAILABLE";
 
         if (IsInterlocked)
         {
@@ -201,11 +198,17 @@ public sealed partial class IndustrialSlider : Slider
                 (string.IsNullOrWhiteSpace(Unit) ? string.Empty : " " + Unit);
 
         FeedbackStatusText = feedbackStatus;
+        RefreshAutomationMetadata();
+    }
 
+    private void RefreshAutomationMetadata()
+    {
         IndustrialAutomationMetadata.Apply(
             this,
             Title,
-            string.Concat(FormattedValue, "; ", InterlockText, ShowFeedback ? "; " + FeedbackText + "; " + FeedbackStatusText : string.Empty),
+            FormattedValue + "; " + InterlockText +
+                (HasManagedInput ? "; " + OperatorStatusText : string.Empty) +
+                (ShowFeedback ? "; " + FeedbackText + "; " + FeedbackStatusText : string.Empty),
             "IndustrialSlider");
     }
 }

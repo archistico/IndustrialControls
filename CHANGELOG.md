@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — Presentation and alarm fixes (1.2.0-dev.1)
+
+- Notify cursor bindings after sample, series and time window changes. Show consistent slider availability and accessible operator limits.
+- Count only new alarm acknowledgements, preserve pending acknowledgements on latching changes and honor the annunciator panel column count.
+- Preserve host automation values and bindings. Assign distinct IDs to repeated valve examples and cursor buttons.
+
+## Unreleased — Instrument and operator fixes (1.2.0-dev.1)
+
+- Report non-finite gauge readings and invalid scales as unavailable. Reject invalid knob requests and keep drawing coordinates finite.
+- Return momentary switches to center when input is interrupted. Respect effective enablement and command availability across operator controls.
+- Stop marquee and blinking timers on visual detachment and resume requested animations on reattachment.
+
 ## Unreleased — M10F4 / M10G gate preparation (1.2.0-dev.1)
 
 - Compose opt-in passive AnalysisChart history and PermissivePanel diagnostics in PidFaceplate; independent immutable host data, explicit viewport, no automatic sampling or command authority. Add demo condition/history toggles, consumer smoke and seven prepared F4 xUnit cases.

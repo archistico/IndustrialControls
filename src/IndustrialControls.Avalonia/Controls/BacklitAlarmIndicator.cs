@@ -4,6 +4,7 @@ using Avalonia.Automation;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -124,10 +125,10 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
             (control, _) => control.OnConditionChanged());
 
         IsAcknowledgedProperty.Changed.AddClassHandler<BacklitAlarmIndicator>(
-            (control, _) => control.RefreshOperationalState());
+            (control, _) => control.OnAcknowledgementOrLatchingChanged());
 
         IsLatchedProperty.Changed.AddClassHandler<BacklitAlarmIndicator>(
-            (control, _) => control.RefreshOperationalState());
+            (control, _) => control.OnAcknowledgementOrLatchingChanged());
 
         PriorityProperty.Changed.AddClassHandler<BacklitAlarmIndicator>(
             (control, _) => control.OnPriorityChanged());
@@ -143,6 +144,8 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
     {
         _blinkTimer = new DispatcherTimer();
         _blinkTimer.Tick += OnBlinkTimerTick;
+        AttachedToVisualTree += (_, _) => UpdateBlinkSchedule(ShouldFlash);
+        DetachedFromVisualTree += (_, _) => _blinkTimer.Stop();
 
         _previousConditionActive =
             IsConditionActive;
@@ -278,13 +281,12 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
 
     public bool Acknowledge()
     {
-        if (!IsConditionActive &&
-            !HasLatchedAlarm)
+        if (IsAcknowledged || (!IsConditionActive && !HasLatchedAlarm))
         {
             return false;
         }
 
-        IsAcknowledged = true;
+        SetCurrentValue(IsAcknowledgedProperty, true);
         return true;
     }
 
@@ -333,6 +335,19 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
     {
         RefreshVisualAppearance();
         RefreshAutomationMetadata();
+    }
+
+    private void OnAcknowledgementOrLatchingChanged()
+    {
+        // A returned alarm remains pending until ACK, even if latching is turned off.
+        if (!IsLatched && !IsConditionActive && HasLatchedAlarm && IsAcknowledged)
+        {
+            HasLatchedAlarm = false;
+            SetCurrentValue(IsAcknowledgedProperty, false);
+            return;
+        }
+
+        RefreshOperationalState();
     }
 
     private void RefreshOperationalState()
@@ -391,19 +406,13 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
 
     private void UpdateBlinkSchedule(bool shouldFlash)
     {
-        if (ShouldFlash == shouldFlash)
+        if (ShouldFlash != shouldFlash)
         {
-            return;
+            ShouldFlash = shouldFlash;
+            _blinkPhase = true;
         }
 
-        ShouldFlash = shouldFlash;
-        _blinkTimer.Stop();
-        _blinkPhase = true;
-
-        if (ShouldFlash)
-        {
-            _blinkTimer.Start();
-        }
+        _blinkTimer.IsEnabled = ShouldFlash && this.IsAttachedToVisualTree();
     }
 
     private void UpdateBlinkInterval()
