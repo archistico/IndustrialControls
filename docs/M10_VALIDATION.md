@@ -1,10 +1,17 @@
-# M10F4 / M10G — collaudo cumulativo della linea 1.2.0-dev.1
+# M10G — collaudo cumulativo della linea 1.2.0-dev.1
 
-Stato: **candidato sorgente da validare**, non release stabile. M10A–F4 implementati; M10G preparazione gate/catalogo effettuata, accettazione e audit runtime aperti. Il pacchetto RC2 1.1.0-rc.2 resta congelato per M9J5; la validazione della linea M10 non promuove automaticamente la RC2 né la 1.2.0.
+Stato: **candidato sorgente da validare**, nuova baseline utente del 13/12/2026
+(M10G2/G3 documentazione e manifest consolidati). M10A–F4 presenti, oltre alle
+correzioni trasversali successive e ai 28 casi di regressione aggiuntivi.
+Non sono disponibili log di esecuzione per la baseline corrente. Il pacchetto
+RC2 1.1.0-rc.2 resta separato; la validazione M10 non promuove automaticamente
+né la RC2 né la 1.2.0.
+
+Per la baseline corrente M11A5 seguire prima la procedura di cattura e gate cumulativo in [M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md). La procedura sottostante descrive lo ZIP M10G2/G3 archiviato.
 
 ## 1. Gate automatico prioritario (Windows)
 
-Estrarre l'intero ZIP M10F4/M10G in una nuova directory, senza sovrapporre precedenti estrazioni. Aprire PowerShell nella cartella `IndustrialControls-main` (dove si trova la soluzione). Richiesti SDK .NET 10 e accesso alle sorgenti NuGet. Eseguire:
+Estrarre l'intero ZIP della baseline M10G2/G3 in una nuova directory, senza sovrapporre precedenti estrazioni. Aprire PowerShell nella cartella `IndustrialControls-main` (dove si trova la soluzione). Richiesti SDK .NET 10 e accesso alle sorgenti NuGet. Eseguire:
 
 ```powershell
 .\scripts\validate.cmd
@@ -22,7 +29,7 @@ Avviare la demo dopo il gate automatico:
 dotnet run --project src/IndustrialControls.Avalonia.Demo -c Release --no-build
 ```
 
-Verificare anche la matrice M9 in [M9_VALIDATION.md](M9_VALIDATION.md), il font 5×7 e le regressioni M0–M8 sulla stessa estrazione M10. Gli screenshot storici sono solo riferimenti. Registrare scenario, esito (PASS/FAIL/NOT RUN), risoluzione e DPI; fotografare o catturare le sole anomalie o evidenze significative. Tutti gli scenari seguenti sono NOT RUN.
+Verificare anche la matrice M9 in [M9_VALIDATION.md](M9_VALIDATION.md), il font 5×7 e le regressioni M0–M8 sulla stessa estrazione M10. I 44 PNG del catalogo corrente e gli 8 PNG storici sono riferimenti visivi, non prove di superamento dei test. Aprire tutte le 9 famiglie e 31 pagine (vedi DEMO_CATALOG.md). Registrare scenario, esito (PASS/FAIL/NOT RUN), risoluzione e DPI; fotografare o catturare le sole anomalie o evidenze significative. Tutti gli scenari seguenti sono NOT RUN.
 
 | ID | Scenario | Atteso |
 |---|---|---|
@@ -42,6 +49,26 @@ Verificare anche la matrice M9 in [M9_VALIDATION.md](M9_VALIDATION.md), il font 
 | G14 | PID storico | TIC-102: tre corsie storiche indipendenti, lacuna PV e qualità; toggle storico non altera Data né pending; TIC-105 mostra assenza storico |
 | G15 | PID permissivi | TIC-102: toggle condizione modifica il solo riepilogo diagnostico; nessuna autorizzazione implicita; TIC-105 nessun dato; host grants restano autorevoli |
 | G16 | Layout e accessibilità | DPI 100/150/200%, ridimensionamento, testo leggibile, tastiera, focus e accessibilità; nessun clipping diagnostico ingannevole |
+
+### Regressioni successive a M10F4/M10G
+
+La suite include `InvalidInstrumentReadingTests` (12 casi),
+`OperatorAndLifecycleTests` (8) e `PresentationRegressionTests` (8). I test
+Headless usano una sessione Avalonia e finestre reali nel backend headless;
+non sostituiscono il collaudo desktop. Registrare il numero di casi realmente
+eseguiti dal log, non ricavarlo dal conteggio dei metodi.
+
+| ID | Scenario manuale aggiuntivo | Atteso |
+|---|---|---|
+| G17 | NaN, infinito e scala non valida negli strumenti | Lettura indisponibile, coordinate finite; recupero quando tornano validi; nessun comando manopola non finito |
+| G18 | Disabilitazione del padre, CanExecute, perdita focus/capture e rimozione | Nessuna azione operatore non autorizzata; ritorno a centro del comando elastico; aggiornamenti host ancora possibili |
+| G19 | Marquee, lampade e allarmi: cambio pagina e riattacco | Timer fermati quando staccati; ripresa coerente con stato richiesto |
+| G20 | ACK ripetuto, rientro, cambio latching, colonne annunciatori | Conteggio solo nuove transizioni; ACK pendente conservato; colonne effettive coerenti |
+| G21 | Cursori, limiti slider e automation ID | Notifiche aggiornate senza polling; preview annullata su limiti invalidi; comandi e peer coerenti; ID distinti e override host rispettati |
+
+Anche G17–G21 sono NOT RUN in questa consegna. Per produrre il catalogo PNG,
+vedi il comando in DEMO_CATALOG.md; non è necessario rigenerare le immagini
+prima del gate automatico.
 
 ## 3. Benchmark separati (dopo esito positivo del gate)
 

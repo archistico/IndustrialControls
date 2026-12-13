@@ -192,3 +192,10 @@ candidate is 1.1.0-rc.2, RC1 archived. Approved six M10 priorities unchanged.
 ## M10A implementation
 
 Implemented on 1.2.0-dev.1, RC2 archived. Details in M10_BIT_FIELD.md. M10A1 removes per-lamp dynamic numeric captions on user request. M10B1–B4 implemented (model, renderer, navigation, dense rendering and benchmark preparation); M10C C1–C3 implemented, runtime acceptance pending; M10D CounterDisplay D1–D4 implemented; runtime acceptance pending. M10E1–E5 dataset, index, renderer, navigation, measurements and benchmark preparation implemented; M10F1–F4 complete at source level, M10G gate preparation done, runtime acceptance pending. See M10_VALIDATION.md. See M10_ANALYSIS_CHART.md. See M10_COUNTER_DISPLAY.md. See M10_PERMISSIVE_PANEL.md. See M10_STATE_TIMELINE.md.
+
+## Current M10G consolidation
+
+The 13 December 2026 user snapshot supersedes the earlier M10F4/M10G source
+archive. All six approved controls are implemented. The current roadmap is
+ROADMAP.md; M10_VALIDATION.md defines the cumulative gate, including new
+Headless regression scenarios. The secondary shortlist remains backlog only.

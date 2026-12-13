@@ -63,6 +63,7 @@ try {
         'docs/M10_ANALYSIS_CHART.md',
         'docs/M10_PID_FACEPLATE.md',
         'docs/M10_VALIDATION.md',
+        'docs/M11_INDUSTRIAL_KNOB.md',
         'screenshot/01-foundation.png',
         'screenshot/02-lamps-and-led.png',
         'screenshot/03-gauges.png',

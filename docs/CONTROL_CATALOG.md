@@ -44,23 +44,12 @@ Pulsante industriale con:
 - testo secondario;
 - `Command` e `CommandParameter` ereditati da `Button`.
 
-## Pianificati
+## Organizzazione della demo attuale
 
-- `LedMatrixDisplay`
-- `LedMarqueeDisplay`
-- `AlarmAnnunciatorPanel`
-- `RadialGauge`
-- `LinearGauge`
-- `DigitalGauge`
-- `DeviationGauge`
-- `RotaryKnob`
-- `RotarySelector`
-- `IndustrialSlider`
-- `ToggleSwitch`
-- `IndustrialTrendChart`
-- `OscilloscopeDisplay`
-- `StripChartRecorder`
-
+Le nove famiglie e le 31 pagine sono elencate in [DEMO_CATALOG.md](DEMO_CATALOG.md).
+Tutti i controlli descritti sotto sono presenti nella baseline sorgente; il
+collaudo cumulativo è aperto. Le proposte non ancora implementate sono in
+M10_RESEARCH.md (backlog).
 
 ## LedMatrixDisplay
 
@@ -117,6 +106,16 @@ Indicatore centrato sul setpoint per mostrare scostamenti positivi e negativi.
 
 Slider industriale per valori di riferimento e comandi analogici. Mostra titolo, valore formattato, unità, estremi del campo e stato di interlock. M9H1–H2 aggiunge feedback opzionale, scala vettoriale SP/PV, orientamento verticale e sola lettura. M9H3 aggiunge limiti operatore e commit differito opzionali (vedi M9_INSTRUMENTS.md).
 
+## IndustrialKnob
+
+Bounded rotary setpoint instrument with Knurled, Metal and Grip finishes;
+continuous or discrete positions, independent ticks and detents, configurable
+arc/direction, optional segmented ring and separate SP/PV readouts. Relative
+mouse movement, keyboard and wheel requests are opt-in. SET can stage a local
+candidate. Host-owned Value and FeedbackValue never change automatically.
+SP quality, operator limits and interlock govern requests; PV is diagnostic.
+See [M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md). A5 capture and runtime gate pending.
+
 ## RotaryKnob
 
 Manopola rotativa vettoriale con campo numerico, incremento discreto, indicatore angolare e supporto per click, rotella e tastiera.
@@ -168,24 +167,7 @@ Cornice riutilizzabile per monitor operativi, con titolo, stato online e sovrapp
 Contratto comune per serie temporali, capacità, range, auto-scaling, visibilità e gestione dei campioni.
 
 
-# Planned M7 controls
-
-## BacklitAlarmIndicator
-
-Indicatore di allarme retroilluminato con testo, priorità, lampeggio, riconoscimento e stato latched.
-
-## AlarmIndicatorPanel
-
-Matrice configurabile di indicatori di allarme retroilluminati.
-
-## SafetyPlacard
-
-Pannello statico con viti agli angoli, icona e testo di attenzione o sicurezza.
-
-## BoltedDataPlate
-
-Targhetta statica per dati tecnici, valori nominali, identificativi o istruzioni, con fissaggi agli angoli.
-
+## Alarm indicators e targhette statiche (M7)
 
 ## BacklitAlarmIndicator
 
@@ -299,3 +281,9 @@ Optional operator request section, separate from fixed mode lamps and three feed
 ## M10F4 — PidFaceplate recorded history and conditions
 
 Optional host-fed AnalysisChart history (independent PV/SP/OUT lanes) and PermissivePanel, separate from live feedback and commands. No autonomous sampling or safety logic. See M10_PID_FACEPLATE.md.
+
+## Regressioni trasversali della baseline corrente
+
+Per letture non finite, scale non valide, disponibilità dei comandi, timer, ACK,
+cursori e metadati consultare PUBLIC_API.md e M10_VALIDATION.md. Queste correzioni
+non aggiungono nuovi tipi di controllo al catalogo.

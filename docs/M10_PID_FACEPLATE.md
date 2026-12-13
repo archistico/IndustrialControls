@@ -117,7 +117,7 @@ var status = PidFaceplateModel.AssessSetpoint(snapshot, configuration, 75);
 34 xUnit cases prepared for independent ranges, quality, finite values, mode
 permissions, request boundaries, empty/default state and immutable feedback.
 Independent Python reference checks exercise numerical ranges and authorization
-matrix; see `evidence/M10F1-reference.txt`. They are not C# tests. No SDK or
+matrix; see `evidence/M10F1-reference.txt` (previous M10 archive; current script `scripts/check-pid-faceplate-reference.py`). They are not C# tests. No SDK or
 PowerShell in the current environment; no build, test, pack or runtime UI
 validation. Existing controls, theme, demo and prior tests remain unchanged.
 
@@ -165,7 +165,7 @@ replace snapshots only. No controller, process simulation or operator requests.
 
 F2 checks: 15 xUnit cases prepared (format, quality, overflow, mode, reactive
 projection and theme). Consumer smoke updated; F1 Python reference rerun and
-static XML/template binding checks documented in evidence/M10F2-static.txt.
+static XML/template binding checks documented in `evidence/M10F2-static.txt` in the previous M10 archive, not in this user snapshot.
 .NET SDK and PowerShell unavailable; no build, xUnit, pack or real raster.
 Minimum themed width 300 DIP; use wider sizes for long values/unit labels.
 Long diagnostics may abbreviate in the LED recess; the full status text and

@@ -11,7 +11,7 @@
     <Authors>Emilie Rollandin</Authors>
     <Title>IndustrialControls.Avalonia</Title>
     <Description>Reusable Avalonia controls inspired by 1990s industrial control panels.</Description>
-    <PackageReleaseNotes>IndustrialControls.Avalonia 1.2.0-dev.1: M9 instrumentation and 5x7 LED alphabet, plus six M10 controls: BitFieldIndicator, StateTimeline, PermissivePanel, CounterDisplay, AnalysisChart and PidFaceplate. Development candidate; cumulative runtime, performance and visual acceptance pending. Not a stable release.</PackageReleaseNotes>
+    <PackageReleaseNotes>IndustrialControls.Avalonia 1.2.0-dev.1: M9 instrumentation and 5x7 LED alphabet, plus six M10 controls: BitFieldIndicator, StateTimeline, PermissivePanel, CounterDisplay, AnalysisChart and PidFaceplate; M11 IndustrialKnob with independent PV and operator requests. Development candidate; cumulative runtime, performance and visual acceptance pending. Not a stable release.</PackageReleaseNotes>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
@@ -49,6 +49,7 @@
     <None Include="..\..\docs\M10_ANALYSIS_CHART.md" Pack="true" PackagePath="docs\" Link="M10_ANALYSIS_CHART.md" />
     <None Include="..\..\docs\M10_PID_FACEPLATE.md" Pack="true" PackagePath="docs\" Link="M10_PID_FACEPLATE.md" />
     <None Include="..\..\docs\M10_VALIDATION.md" Pack="true" PackagePath="docs\" Link="M10_VALIDATION.md" />
+    <None Include="..\..\docs\M11_INDUSTRIAL_KNOB.md" Pack="true" PackagePath="docs\" Link="M11_INDUSTRIAL_KNOB.md" />
     <None Include="..\..\screenshot\controls\*.png" Pack="true" PackagePath="screenshot\controls\" Link="screenshot\controls\%(Filename)%(Extension)" />
     <None Include="..\..\screenshot\01-foundation.png" Pack="true" PackagePath="screenshot\" Link="01-foundation.png" />
     <None Include="..\..\screenshot\02-lamps-and-led.png" Pack="true" PackagePath="screenshot\" Link="02-lamps-and-led.png" />

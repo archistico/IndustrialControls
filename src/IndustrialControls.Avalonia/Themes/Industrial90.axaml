@@ -859,6 +859,77 @@
   </Style>
 </ControlTheme>
 
+<ControlTheme x:Key="{x:Type controls:IndustrialKnob}" TargetType="controls:IndustrialKnob">
+  <Setter Property="MinWidth" Value="240" />
+  <Setter Property="Focusable" Value="False" />
+  <Setter Property="FocusAdorner" Value="{StaticResource Industrial90.FocusAdorner}" />
+  <Setter Property="Template">
+    <ControlTemplate>
+      <Border Background="{DynamicResource Industrial90.PanelDarkBrush}" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
+              BorderThickness="4" CornerRadius="3" Padding="8">
+        <StackPanel Spacing="5">
+          <TextBlock Text="{TemplateBinding Title}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                     FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Industrial90.TextBrush}" />
+          <controls:IndustrialKnobDial x:Name="PART_Dial" Height="260" HorizontalAlignment="Stretch"
+               Presentation="{TemplateBinding DialPresentation}" FeedbackPresentation="{TemplateBinding FeedbackPresentation}" KnobStyle="{TemplateBinding KnobStyle}"
+               MajorDivisions="{TemplateBinding MajorDivisions}" MinorDivisions="{TemplateBinding MinorDivisions}"
+               ShowScaleLabels="{TemplateBinding ShowScaleLabels}" ShowRing="{TemplateBinding ShowRing}" />
+          <!-- Independent readout: 5 DIP stack spacing + 15 DIP margin beyond the whole dial slot. -->
+          <Border x:Name="PART_Readout" IsVisible="{TemplateBinding ShowDisplay}" Background="#080B09"
+                  BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}" BorderThickness="1" CornerRadius="2"
+                  Margin="0,15,0,0" Height="40" Width="184" HorizontalAlignment="Center" Padding="5" ClipToBounds="True">
+            <Grid>
+              <controls:SevenSegmentDial Text="{TemplateBinding DisplayNumber}" Digits="{TemplateBinding Digits}" LimitToDigits="True"
+                  LedBrush="#58D46C" Brightness="1" IsHitTestVisible="False" />
+              <controls:LedMatrixDial IsVisible="{TemplateBinding HasDiagnostic}" Text="{TemplateBinding DisplayDiagnostic}"
+                  LedBrush="#F14C4C" Brightness="1" IsHitTestVisible="False" />
+            </Grid>
+          </Border>
+          <TextBlock Text="{TemplateBinding Unit}" HorizontalAlignment="Center" FontSize="11" TextWrapping="Wrap"
+                     Foreground="{DynamicResource Industrial90.TextBrush}" />
+          <TextBlock Text="SP / HOST FEEDBACK" IsVisible="{TemplateBinding ShowFeedback}" HorizontalAlignment="Center" FontSize="10" />
+          <TextBlock Text="{TemplateBinding StatusText}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                     FontSize="10" Foreground="{DynamicResource Industrial90.TextBrush}" />
+          <StackPanel IsVisible="{TemplateBinding ShowFeedback}" Spacing="5" Margin="0,8,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="4">
+              <TextBlock Text="PV" Foreground="#57A8E8" FontSize="10" FontWeight="Bold" />
+              <TextBlock Text="{TemplateBinding Unit}" FontSize="10" />
+            </StackPanel>
+            <Border x:Name="PART_FeedbackReadout" Background="#080B09" BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}"
+                    BorderThickness="1" CornerRadius="2" Height="40" Width="184" HorizontalAlignment="Center" Padding="5" ClipToBounds="True">
+              <Grid>
+                <controls:SevenSegmentDial Text="{TemplateBinding FeedbackNumber}" Digits="{TemplateBinding Digits}" LimitToDigits="True"
+                      LedBrush="#57A8E8" Brightness="1" IsHitTestVisible="False" />
+                <controls:LedMatrixDial IsVisible="{TemplateBinding HasFeedbackDiagnostic}" Text="{TemplateBinding FeedbackDiagnostic}"
+                      LedBrush="#F14C4C" Brightness="1" IsHitTestVisible="False" />
+              </Grid>
+            </Border>
+            <TextBlock Text="{TemplateBinding FeedbackStatusText}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" FontSize="10" />
+          </StackPanel>
+          <StackPanel IsVisible="{TemplateBinding IsInterlocked}" Spacing="2">
+            <TextBlock Text="INTERLOCKED" HorizontalAlignment="Center" FontWeight="Bold" FontSize="10" Foreground="#F14C4C" />
+            <TextBlock Text="{TemplateBinding InterlockReason}" HorizontalAlignment="Center" TextAlignment="Center"
+                       TextWrapping="Wrap" FontSize="10" Foreground="#F14C4C" />
+          </StackPanel>
+          <StackPanel IsVisible="{TemplateBinding IsCommandEnabled}" Spacing="5" Margin="0,6,0,0">
+            <TextBlock Text="{TemplateBinding LimitsText}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" FontSize="10" />
+            <TextBlock Text="{TemplateBinding OperatorStatusText}" HorizontalAlignment="Center" TextAlignment="Center"
+                       TextWrapping="Wrap" FontSize="10" Foreground="#E3C83B" />
+            <Button x:Name="PART_Set" Content="SET" IsVisible="{TemplateBinding RequireSet}"
+                    IsEnabled="{TemplateBinding CanConfirm}" Focusable="False" HorizontalAlignment="Center" MinWidth="90" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </ControlTemplate>
+  </Setter>
+  <Style Selector="^:operator">
+    <Setter Property="Focusable" Value="True" />
+  </Style>
+  <Style Selector="^:operator /template/ controls|IndustrialKnobDial#PART_Dial">
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+</ControlTheme>
+
 <ControlTheme x:Key="{x:Type controls:RotaryKnob}" TargetType="controls:RotaryKnob">
       <Setter Property="Cursor" Value="Hand" />
 <Setter Property="Focusable" Value="True" />

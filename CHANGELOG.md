@@ -1,5 +1,43 @@
 # Changelog
 
+## Unreleased — M11A5C (1.2.0-dev.1)
+
+- User-reported A5B Release build: zero warnings/errors; tests 1033/1038 passed, 5 failed, zero skipped. Disable test assembly parallelization to avoid shared Avalonia property metadata races. Stabilize Headless window geometry before pointer coordinates, assert capture and focus, strengthen PV/interlock gesture regression with real movement. No production code, theme, test case removal or assertion weakening. Repeat capture and full gate; fixes not yet executed in .NET.
+
+## Unreleased — M11A5B (1.2.0-dev.1)
+
+- Fix catalog capture and cumulative gate on hosts where Get-FileHash is unavailable. Shared streaming .NET SHA-256 helper; preserve all manifest comparisons, capture prerequisite, package checksums and prior evidence. User-reported capture blocked before export; runtime gate still pending. No runtime control or test changes.
+
+## Unreleased — M11A5 (1.2.0-dev.1)
+
+- Consolidate IndustrialKnob catalog, strict screenshot capture prerequisite, source-manifest evidence and cumulative validation instructions. Four regression cases prepared; existing controls and prior screenshots unchanged. Runtime, real capture and release approval pending.
+
+## Unreleased — M11A4 (1.2.0-dev.1)
+
+- Add optional independent PV marker and readout, signal quality for SP/PV, operator bounds preserving original detents, host interlock and explicit status. PV updates keep active/staged edits; SP quality, bounds and interlock changes cancel them. Reject outside-limit drag release; keyboard/wheel use authorized endpoints. Preserve 20 DIP SP readout gap. Add demo host controls, 24 xUnit cases including Headless and independent limit reference. No runtime gate yet.
+
+## Unreleased — M11A3 (1.2.0-dev.1)
+
+- Add opt-in relative mouse rotation, keyboard, focused wheel, continuous increments and directional detent steps. Optional SET stages a candidate; ValueRequested is an operator request only, never host acknowledgement. Preserve A2B readout spacing; acquired digits stay unchanged, preview pointer/ring amber with separate label. Cancel on context, focus or capture loss and guard reentrant request emission. Update three demo examples and prepare unit/Headless regressions; no runtime validation yet.
+
+## Unreleased — M11A2B (1.2.0-dev.1)
+
+- Separate the centered 184 × 40 DIP readout from the entire dial slot by 20 DIP for all three IndustrialKnob finishes. Keep the original display renderers, scale geometry and API. Add a 330° demo and three Headless layout cases (not run).
+
+## Unreleased — M11A2 (1.2.0-dev.1)
+
+- Add passive IndustrialKnob and original vector renderer with knurled, metal and grip finishes, independent scale ticks and detents, optional green segmented ring and shared seven-segment/5×7 diagnostic displays. Six previews; prior screenshots and RotaryKnob unchanged. 16 xUnit cases prepared including a Headless template test. No operator input until A3.
+
+## Unreleased — M11A1 (1.2.0-dev.1)
+
+- Add internal IndustrialKnob scale, configurable bounded geometry and single-use relative rotation preview. Continuous and discrete values, explicit dead zone, no wraparound or feedback mutation. 41 xUnit cases prepared and independent Python reference checks. Existing RotaryKnob, demo and theme unchanged; M10G runtime gate remains open.
+
+## Unreleased — M10G2/G3 documentation consolidation (1.2.0-dev.1)
+
+- Consolidate the user-provided 13 December 2026 source snapshot without changes to runtime, tests, scripts or images. Align handoff, roadmap, catalog and validation guidance with the current source.
+- Record 9 demo families, 31 pages, 44 catalog PNGs, screenshot export, and 28 new regression cases including Avalonia.Headless. Existing eight historical PNGs retained.
+- Regenerate the full source SHA-256 manifest. The nine historical evidence files absent from the user snapshot remain in the previous archive, not recreated. No runtime gate result or release promotion claimed.
+
 ## Unreleased — Presentation and alarm fixes (1.2.0-dev.1)
 
 - Notify cursor bindings after sample, series and time window changes. Show consistent slider availability and accessible operator limits.
@@ -165,7 +203,7 @@
 
 - added independent mechanical digit selectors, signed exact fixed-point decimal model;
 - explicit or immediate local commit, operator limits, cancellation and interlock;
-- eight demo examples and 40 xUnit cases prepared; M9C–M9G validation pending.
+- eight demo examples and 41 xUnit cases prepared; M9C–M9G validation pending.
 
 ## Unreleased — M9F IndustrialSwitch
 

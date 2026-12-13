@@ -2,6 +2,10 @@
 
 ## Install
 
+Current candidate: `1.2.0-dev.1`, not a stable release. Build and validate the
+package from the same fresh source extraction with `scripts\validate.cmd` before
+installation. Avoid mixing outputs from different snapshots with identical versions.
+
 ```powershell
 dotnet add package IndustrialControls.Avalonia --version 1.2.0-dev.1
 ```
@@ -84,10 +88,15 @@ its existing gauge, switch and diagram checks. Exact package source mapping
 selects IndustrialControls.Avalonia from the local source and other packages
 from NuGet.org; the isolated package cache is recreated. These are public-API
 checks, not a window/rendering test. M9J4 aligns the version to 1.1.0-rc.1, pins the consumer to the exact package
-version and checks assembly, file and informational versions. Run the full
-gate locally; no package has been generated or approved yet. AssemblyVersion
+version and checks assembly, file and informational versions. The M10 consumer now covers all six M10 instruments as well. Run the full
+gate locally; no package gate log or approval for the current snapshot was supplied. AssemblyVersion
 remains 1.0.0.0 for identity continuity, not a proof of binary compatibility.
 
 ## M10D — CounterDisplay
 
 Bind a CounterSnapshot to Data (two independent CounterReading values) and choose Channel and Presentation. Set Digits and DecimalPlaces for the exact range. Set IsResetEnabled/IsResetAuthorized only for a host-handled partial reset; handle ResetRequested and update Data only when a new observation is available. See M10_COUNTER_DISPLAY.md.
+
+The package includes the updated catalog images and user-facing documentation.
+The package-content gate checks every current README catalog PNG reference,
+in addition to the historical images and required documentation. Headless
+regression tests remain in the source test project, not the consumer package.

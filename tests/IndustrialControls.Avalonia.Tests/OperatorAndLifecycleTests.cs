@@ -18,13 +18,13 @@ public sealed class HeadlessCollection;
 [Collection(nameof(OperatorAndLifecycleTests))]
 public sealed class OperatorAndLifecycleTests
 {
-    internal static Task InWindow(Action<Window, StackPanel> test)
+    internal static Task InWindow(Action<Window, StackPanel> test, double width = 400, double height = 300)
     {
         var session = HeadlessUnitTestSession.GetOrStartForAssembly(typeof(OperatorAndLifecycleTests).Assembly);
         return session.Dispatch(() =>
         {
             var host = new StackPanel();
-            var window = new Window { Content = host, Width = 400, Height = 300 };
+            var window = new Window { Content = host, Width = width, Height = height };
             try
             {
                 window.Show();

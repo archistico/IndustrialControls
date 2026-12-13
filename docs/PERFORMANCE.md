@@ -208,3 +208,13 @@ Explicit opt-in: `scripts\benchmark-analysis-chart.cmd 100000 1` or
 See [M10_ANALYSIS_CHART.md](M10_ANALYSIS_CHART.md#e5--performance-and-regression)
 for metric definitions, limits, scenarios and output locations. All .NET
 measurements remain pending; independent Python lookup counts are not timings.
+
+## M10G current baseline
+
+Marquee, lamp and both alarm families suspend animation timers on visual
+detachment and resume according to the requested state on attachment. This
+contract is covered by OperatorAndLifecycleTests (Headless scenarios). Cursor
+notifications are reactive and coalesced in the presentation regression suite.
+No actual latency, allocation or raster measurements are supplied for this
+baseline. Use the existing benchmark commands and preserve run-specific CSV/PNG
+evidence; see M10_VALIDATION.md.

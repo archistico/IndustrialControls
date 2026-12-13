@@ -1,6 +1,6 @@
 # IndustrialControls.Avalonia release checklist
 
-The original 1.0.0 checklist below is historical; M9J4A (1.1.0-rc.2) remains archived for M9J5. Current development identity: 1.2.0-dev.1. See the M10A addendum.
+The original 1.0.0 checklist below is historical; M9J4A (1.1.0-rc.2) remains archived for M9J5. Current development identity: 1.2.0-dev.1. See the current M10G gate below.
 
 ## Automated stable-release gate
 
@@ -58,7 +58,7 @@ Run:
 dotnet run --project .\src\IndustrialControls.Avalonia.Demo\
 ```
 
-Verify all eight catalog tabs, including Architecture diagram.
+Historical 1.0.0: verify the eight catalog tabs, including Architecture diagram. For the current M10G demo use the nine families / 31 pages in DEMO_CATALOG.md.
 
 ### Foundation and static controls
 
@@ -190,7 +190,7 @@ IndustrialControls.Avalonia. No NuGet publication, stable promotion or runtime
 validation is implied. M10 development may proceed from a separate candidate
 baseline; validate M9 on the frozen M9J4 ZIP independently.
 
-## M9J4A — 1.1.0-rc.2 current candidate (not executed)
+## M9J4A — 1.1.0-rc.2 archived candidate (not executed)
 
 Use the preceding gate procedure on a fresh M9J4A extraction; retain RC1 separately.
 Use M9_VALIDATION.md including UI-23 through UI-25. Expected final lines, not observed:
@@ -220,6 +220,12 @@ M10B2: verify StateTimeline consumer smoke, both deterministic demos, 15 added t
 
 M10B3: verify navigation, exact event groups, duration totals, 13 additional test cases and demo/consumer. No successful gate is claimed; archived RC2 remains M9J5 source.
 
-## Current M10F4 / M10G gate (not executed)
+## Current M10G2/G3 baseline — gate result not available
 
-Run `scripts\validate.cmd` from the M10F4/M10G extraction. Expected candidate `IndustrialControls.Avalonia.1.2.0-dev.1.nupkg`; `PACKAGE CONSUMER PASSED: 1.2.0-dev.1` and `1.2.0-dev.1 VALIDATION PASSED` only after successful execution. Full instructions and separate 16-scenario manual matrix: [M10_VALIDATION.md](M10_VALIDATION.md). M9J5 RC2 archive remains separate. No promotion or publication.
+Run `scripts\validate.cmd` from a fresh extraction of the consolidated user baseline. Expected candidate `IndustrialControls.Avalonia.1.2.0-dev.1.nupkg`; `PACKAGE CONSUMER PASSED: 1.2.0-dev.1` and `1.2.0-dev.1 VALIDATION PASSED` only after successful execution. Full instructions and separate 21-scenario manual matrix: [M10_VALIDATION.md](M10_VALIDATION.md). M9J5 RC2 archive remains separate. No promotion or publication.
+
+The three added regression classes (28 cases including Headless scenarios) and the 44 catalog PNGs must be included in the cumulative gate; see M10_VALIDATION.md. No successful log was supplied. Keep source manifest, run evidence and package hashes distinct.
+
+## M11A5 — current cumulative candidate (not executed)
+
+Run `scripts\capture-m11-catalog.cmd` then `scripts\validate.cmd` in the same fresh extraction. The first command must produce the new real PNG, insert its README link and update the manifest. The second keeps the existing strict catalog tests and records source-manifest.sha256. Follow [M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md) for the manual matrix, then M10/M9 matrices and benchmarks. No promotion or publication.

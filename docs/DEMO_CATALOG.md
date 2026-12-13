@@ -1,6 +1,6 @@
 # Demo catalog
 
-The demo is the visual acceptance catalog for the library.
+The demo is the visual acceptance catalog for the library. Current source: M11A5, 1.2.0-dev.1; 9 families, 31 pages (including the direct Diagram page), 44 current catalog PNGs and 8 historical overview PNGs. Runtime acceptance is not established by the presence of the images.
 
 ## Catalog navigation
 
@@ -25,7 +25,7 @@ share **Live signals**.
 
 ## README screenshots
 
-Run this command from the repository root on Windows.
+For M11A5 use `scripts\capture-m11-catalog.cmd` before validation. The raw exporter below is for a deliberate full refresh; it does not update the manifest. Run from the repository root on Windows.
 
 ```powershell
 dotnet run --project src/IndustrialControls.Avalonia.Demo -c Release -- --render-controls screenshot/controls
@@ -35,8 +35,7 @@ The exporter selects each page in an off-screen window, populates the live trend
 and captures the example marked by each `Tag` in `MainWindow.axaml`. Use the
 control type name as its image name. Place the tag on the enclosing panel to
 capture related variants together. The catalog preview and operator commit
-example have additional images. The original eight images in the parent directory
-are archived separately.
+example have additional images. The original eight images in the parent directory are retained as historical references. There are 44 distinct tagged targets plus Catalog.png (45 expected captures; 44 PNGs retained before the new capture); OperatorCommit.png is one of the tagged targets. The exporter renders at 96 DPI, does not certify real-monitor scaling or interaction, and rejects duplicate tags.
 
 ## Startup diagnostics
 
@@ -52,7 +51,7 @@ terminating.
 
 ## Acceptance gate
 
-- open every tab;
+- open all nine families and all 31 pages;
 - verify scrolling and resizing;
 - operate keyboard-focusable controls;
 - apply and clear operator interlocks;
@@ -182,7 +181,7 @@ once the spike leaves. Stop acquisition; hold must not expire in wall time.
 
 ## M9J3 — catalog coverage
 
-84 instances: SevenSegmentDisplay 10 (1 Foundation, 9 Lamps & LED),
+Historical M9J3 count (before M10 and the catalog redesign): 84 instances: SevenSegmentDisplay 10 (1 Foundation, 9 Lamps & LED),
 TankDisplay 7, ValveIndicator 27, LevelMeter 4, IndustrialSwitch 8,
 ThumbwheelSwitch 8, IndustrialSlider 15, StripChartRecorder 5. `M9CatalogGateTests`
 checks public types, XML tab placement and seven ControlThemes (recorder
@@ -202,7 +201,7 @@ Six deterministic examples in Diagnostics / Bit fields: 16-bit partial validity,
 
 ## M10B2 — state history
 
-TRENDS & SCREENS: two deterministic StateTimeline instances (four-channel 60-second history and a 10-microsecond window at a large acquisition origin). Inspect quality patterns, event rail, axes, label clipping and observation gaps. B3 cursor/zoom and B4 runtime captures pending.
+Trends & Screens / State timeline: two original deterministic StateTimeline instances (four-channel 60-second history and a 10-microsecond window at a large acquisition origin). Inspect quality patterns, event rail, axes, label clipping and observation gaps. B3 cursor/zoom and B4 runtime captures pending.
 
 ## M10B3 — state history inspection
 
@@ -222,7 +221,7 @@ Lamps & LED / Counters has seven counters covering drums, exact 16-digit electro
 
 ## M10E3 — AnalysisChart
 
-TRENDS & SCREENS: 100k observations per channel (pressure in bar and valve position in %), isolated extrema, unavailable/uncertain pressure; overview click, Fit Data, Zoom In. Second example: 10 µs window at large timestamp, configured gap. Input verification pending.
+Trends & Screens / Signal analysis: 100k observations per channel (pressure in bar and valve position in %), isolated extrema, unavailable/uncertain pressure; overview click, Fit Data, Zoom In. Second example: 10 µs window at large timestamp, configured gap. Input verification pending.
 
 M10E4: existing two AnalysisChart examples now expose requested times and per-channel original sample readings. Reference cursors start at the two pressure extrema; precision example A is in the configured gap, B is the final sample. Click A, Shift+click B, A/B keys select, arrows move, Esc clears.
 
@@ -240,3 +239,10 @@ TIC-102: enable requests, simulate grants, revoke pending grants, acknowledge on
 ## M10F4 / G
 
 TIC-102 has three recorded lanes and a diagnostic-only conditions panel; host buttons toggle the visibility and a required observation. TIC-105 exposes empty history and conditions. Five PID examples retained. M10 catalog coverage: 6 BitFieldIndicator, 3 StateTimeline, 3 PermissivePanel, 7 CounterDisplay, 2 AnalysisChart, 5 PidFaceplate (26 standalone examples, excluding nested template components). See M10_VALIDATION.md.
+
+### IndustrialKnob — M11A5
+
+La pagina esistente **Operator Controls / Sliders & knob** include sei
+IndustrialKnob: tre operativi (SPEED SETPOINT con SET, VOLTAGE REFERENCE con rilascio diretto, DISCRETE SELECTOR a scatti) e tre diagnostici passivi. La checkbox HOST SIMULATOR consente di applicare o ignorare le richieste, con log testuale. In A2B il display è separato dalla scala e SPEED SETPOINT usa un arco di 330° per la verifica visiva. Il pannello dei sei esempi ha Tag="IndustrialKnob". Restano 31 pagine; 44 immagini M10 presenti, 45 attese dopo la cattura A5.
+
+A4: SPEED SETPOINT mostra PV indipendente e limiti 10–90%; UPDATE PV, CYCLE PV QUALITY, CYCLE SP QUALITY e TOGGLE INTERLOCK simulano input host. DISCRETE SELECTOR limita gli scatti a 1–3. Cattura reale ancora da eseguire. Per A5 usare `scripts\capture-m11-catalog.cmd` prima del gate: esporta tutte le immagini in evidenze, importa soltanto IndustrialKnob.png, aggiorna README e manifest. Non sovrascrivere le immagini M10 durante questa fase.

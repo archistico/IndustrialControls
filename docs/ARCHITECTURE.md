@@ -26,7 +26,34 @@ Catalogo interattivo e progetto consumer reale.
 
 ### IndustrialControls.Avalonia.Tests
 
-Contratti delle proprietà, logica e regressioni.
+Contratti delle proprietà, logica e regressioni. La suite corrente aggiunge
+`Avalonia.Headless` 12.0.5: `OperatorAndLifecycleTests` e
+`PresentationRegressionTests` usano una sessione con dispatcher e finestre
+headless, in una collection non parallelizzata. `InvalidInstrumentReadingTests`
+copre i casi numerici. Il riferimento Headless appartiene ai test, non alla libreria.
+
+## Consolidamento trasversale M10G
+
+`InstrumentScale` è un helper interno: richiede un intervallo con ampiezza
+finita e positiva; rifiuta letture non finite e limita il valore prima della
+sottrazione per evitare coordinate non finite. Il valore di feedback resta
+quello fornito dall'host; lo stato ne esprime la validità.
+
+`OperatorCommand` centralizza il controllo `IsEffectivelyEnabled`, interlock e
+`ICommand.CanExecute(CommandParameter)` per i pulsanti interessati. I metodi
+operatore non equivalgono a un aggiornamento di proprietà da parte dell'host.
+La disponibilità è osservata anche rispetto al comando e al parametro.
+
+Il ritorno elastico viene rilasciato al termine del gesto originario o in caso
+di interruzione (focus, capture, disabilitazione, rimozione). Le animazioni di
+marquee, lampada e annunciatori seguono il ciclo di vita visuale. Le notifiche
+del cursore sono reattive; le proprietà Automation fornite localmente o tramite
+binding prevalgono sui valori generati. I contratti di dettaglio sono in
+PUBLIC_API.md; i test e la matrice di accettazione in M10_VALIDATION.md.
+
+Il catalogo demo è a due livelli (9 famiglie, 31 pagine). L'esportatore in
+`MainWindow.Screenshots.cs` usa il vero albero visuale e i Tag degli esempi;
+non appartiene all'API della libreria.
 
 ## Distribuzione
 

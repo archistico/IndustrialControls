@@ -2,7 +2,7 @@
 
 ## Release candidate
 
-Version: `1.2.0-dev.1` (development, cumulative validation pending)
+Version: `1.2.0-dev.1` (M11A5; cumulative validation result not supplied)
 
 The following control families are release-gated:
 
@@ -76,7 +76,7 @@ The direct overload is additive and does not change the existing API contract.
 Use `PriorityColor` in tests and non-rendering logic.
 
 
-## RC6 functional-safety contracts
+## Shared instrument and operator contracts (RC6 through M10G)
 
 ### Numeric readings
 
@@ -95,7 +95,7 @@ the existing clamping behavior.
 
 The push button, toggle, rocker, knob, selector and spring-return switch
 reject operator actions while interlocked or effectively disabled, including
-through a parent. Buttons also check the associated command and parameter.
+through a parent. Buttons also check the associated command and parameter, including calls before attachment or after leaving the logical tree.
 Host property updates remain possible while input is blocked.
 
 `SpringReturnSwitch` returns to center on release of the initiating key or
@@ -448,3 +448,19 @@ See M10_PID_FACEPLATE.md.
 ## M10F4 — PidFaceplate diagnostics
 
 Styled `ShowHistory`, `HistoryData` (AnalysisChartData, ordered PV/SP/OUT IDs, optional subsets), `HistoryWindow` (closed), `ShowPermissives`, `PermissiveData`, `PermissivePhase`, `PermissiveFilter`; read-only `HistoryTitle`, `PermissivesTitle`. Both sections opt-in and passive; no implicit change to Data, grants or command progress. See M10_PID_FACEPLATE.md.
+
+## M10G cross-cutting regressions
+
+The current source additionally tests cursor notifications, invalid slider operator
+limits, real annunciator column layout and host-owned automation metadata.
+Cursor bindings are refreshed following sample, series and time-window changes;
+invalid slider limits cancel preview and block visible and automation commands.
+See ACCESSIBILITY.md and M10_VALIDATION.md for the headless and desktop gates.
+
+### IndustrialKnob (M11A5, sviluppo)
+
+Controllo passivo di default con `Value`, `Minimum`, `Maximum`, `StartAngle`, `Sweep`,
+`Clockwise`, `DetentCount`, `KnobStyle`, `MajorDivisions`, `MinorDivisions`,
+`ShowScaleLabels`, `ShowRing`, `ShowDisplay`, `Digits`, `DecimalPlaces`, `Title`
+e `Unit`. Le proprietà di presentazione sono di sola lettura. A3: `IsCommandEnabled` (false), `RequireSet` (false), `SmallChange` (1), `LargeChange` (10); `PreviewValue`, `DialPresentation`, `CanConfirm`, `OperatorStatusText` di sola lettura. `ValueRequested` emette una richiesta, non modifica Value. `TryRequestValue(double)`, `TryConfirm()`, `CancelOperatorEdit()`; tutto sul thread UI. A4: `ShowFeedback` (false), `FeedbackValue` (null), `FeedbackQuality` e `ValueQuality` (Good), `OperatorMinimum` / `OperatorMaximum` (null = limite scala), `IsInterlocked` (false), `InterlockReason`. PV è diagnostico e non autorizza comandi; `FeedbackPresentation`, `FeedbackNumber`, `FeedbackDiagnostic`, `HasFeedbackDiagnostic`, `FeedbackStatusText`, `LimitsText` sono di sola lettura. Vedi
+[M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md).

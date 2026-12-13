@@ -27,7 +27,7 @@ Summary uses all required observations for the selected Phase, before filtering:
 
 Styled properties: Title (PERMISSIVES), Data (Empty), Phase (Startup), Filter (All). Read-only direct properties: Summary, Rows, SummaryText, SummaryColor, DetailText. Filters All / Attention (non-Satisfied, including advisories) / RequiredOnly affect Rows only. Summary and accessibility help retain the complete selected-phase set, including filtered observations. No commands or operator gestures; demo buttons change the host snapshot/filter only.
 
-Three demo panels in LAMPS & LED / PERMISSIVE DIAGNOSTICS: startup (4/5 required satisfied, one advisory unavailable), running (two satisfied, one reported bypass), no observations. Host-update button cycles startup Blocked → Satisfied → Unknown → Blocked; filter buttons must leave the required summary unchanged. The running panel remains independent. Consumer smoke verifies phase separation and filtering.
+Three demo panels in Diagnostics / Permissives (PERMISSIVE DIAGNOSTICS): startup (4/5 required satisfied, one advisory unavailable), running (two satisfied, one reported bypass), no observations. Host-update button cycles startup Blocked → Satisfied → Unknown → Blocked; filter buttons must leave the required summary unchanged. The running panel remains independent. Consumer smoke verifies phase separation and filtering.
 
 ```csharp
 panel.Data = new PermissiveSnapshot(new PermissiveCondition[]

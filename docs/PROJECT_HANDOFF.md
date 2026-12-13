@@ -1,60 +1,82 @@
 # Project handoff
 
-## Baseline ufficiale
+## Baseline storica validata
 
 IndustrialControls.Avalonia `1.0.0` è la baseline funzionale validata: build Release, 167 test, package content e consumer smoke sono passati.
 
-## Candidate corrente
+## Baseline di sviluppo — M11A5C, 13/12/2026
 
-M10F4 / M10G, 1.2.0-dev.1: BitFieldIndicator corretto (M10A1: niente cifre dinamiche sotto i LED); modello, renderer, navigazione, ispezione e proiezione densa StateTimeline implementati, tre esempi deterministici.
-RC2 M9J4A (1.1.0-rc.2) resta congelata e M9J5 non eseguito. L'utente ha
-approvato l'estetica del font LED 5×7. Nessuna compilazione, test o pack M10
-eseguito. Benchmark StateTimeline predisposti, non eseguiti. PermissivePanel C1–C3 implementato, non collaudato. CounterDisplay D1–D4 implementato, non collaudato. AnalysisChart E1–E5 implementati (modello, indice, renderer, overview, navigazione, cursori e misure); E5 ottimizzazione confini e benchmark predisposti, non eseguiti. M10F1–F4 modello, composizione, richieste correlate, storico e permissivi PidFaceplate implementati, non collaudati; M10G gate predisposto, esecuzione aperta. Vedi docs/M10_PID_FACEPLATE.md. Collaudo aperto. Leggere M10_ANALYSIS_CHART.md. Vedi M10_COUNTER_DISPLAY.md. Vedi M10_PERMISSIVE_PANEL.md. Vedi M10_STATE_TIMELINE.md. Eventuali correzioni M9 da riportare
-anche nella linea M10. Vedi M10_BIT_FIELD.md e M10_RESEARCH.md.
+- A5C: A5B: esito riferito dall’utente il 13/12/2026, run `20261213-220454-7c9aa2de`: build Release 0 warning, 0 errori; 1.038 test, 1.033 superati, 5 falliti, 0 ignorati. Il gate è arrivato ai test (prerequisito catalogo e manifest superati); pack e consumer non eseguiti. PNG e log completi non ricevuti.
+- A5C serializza tutte le collection xUnit a livello assembly; non modifica le proprietà Avalonia in produzione. Per i due test di gesto la causa ipotizzata è la geometria misurata prima del ridimensionamento asincrono Headless (Avalonia 12.0.5). Dimensioni prima di Show, drain dispatcher/render prima delle coordinate, verifica focus e cattura; conserva il rilascio senza MouseMove e verifica un vero movimento prima di PV/interlock. Nessun test rimosso, nessuna asserzione funzionale attenuata. Il nuovo gate deve confermare entrambe le correzioni.
+- A5B (storico): correzione degli script di cattura e gate dopo errore utente `Get-FileHash` non riconosciuto. Funzione comune `scripts/file-sha256.ps1` basata su SHA-256 .NET e stream; controlli e prerequisito PNG invariati. Ripartire da una nuova estrazione A5C, cattura poi gate. Non dichiarare superata la validazione.
 
-## Contenuto
 
-- contratto API pubblico;
-- `IndustrialControlsRelease`;
-- metadati Avalonia Automation;
-- live region per annunciatori;
-- keyboard contract completo;
-- focus visuale condiviso;
-- theme-coverage gate;
-- bounded-buffer long-run gate;
-- benchmark console;
-- pack NuGet e validazione del contenuto;
-- documentazione release.
+- Derivata dallo ZIP integrale M10G2/G3 con manifest verificato 317/317.
+- A1 aggiunge il modello interno; A2 aggiunge IndustrialKnob passivo, tre finiture,
+  tema dedicato e sei anteprime nella pagina Sliders & knob. RotaryKnob e gli
+  altri renderer restano invariati; nessuna nuova cattura reale.
+- A2B separa il display dalla zona circolare con 20 DIP di distanza dal dial; cornice centrata indipendente, tre test Headless predisposti.
+- A3 aggiunge input opt-in, anteprima distinta dal valore acquisito, richieste al rilascio o SET; nessuna scrittura automatica di Value. Test Headless e unitari predisposti, non eseguiti.
+- A4 aggiunge PV, qualità indipendenti, limiti operatore e interlock; nessuna modifica automatica di SP/PV, nessuna autorizzazione dedotta dal PV. 24 casi xUnit predisposti, non eseguiti.
+- A5: audit statico, tag di cattura `IndustrialKnob`, quattro casi di consolidamento predisposti, catalogo e gate con manifest sorgente. Eseguire prima `scripts\capture-m11-catalog.cmd`, poi `scripts\validate.cmd` sulla stessa estrazione. Vedi [M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md).
+- M10G4–G6 ancora aperti. Il pacchetto M10G2/G3 resta disponibile per il gate
+  della baseline precedente. Versione 1.2.0-dev.1 mantenuta per sviluppo locale;
+  non pubblicare package con questa identità riutilizzata.
 
-## Gate
+## Baseline precedente — M10G2/G3, 13/12/2026
 
-```powershell
-.\scripts\validate.ps1
-```
+- Fonte: `IndustrialControls-main.zip` fornito dall'utente, SHA-256 `106e81b930ee8d8dd405ee3e5e2555bdd03a1899fb66fd6d1d482464e4f9e5f8`.
+- Identità invariata: `IndustrialControls.Avalonia 1.2.0-dev.1`, .NET 10 (global.json: 10.0.100, latestFeature), Avalonia 12.0.5.
+- M10A–F4 presenti; ultimo avanzamento utente successivo a M10F4/M10G.
+- Tutti i 318 file della fonte sono mantenuti; modifiche limitate alla documentazione e al manifest. Nessuna promozione, nessun cambio di API o sorgenti.
+- Confronto con il precedente M10F4/M10G (277 file): 50 nuovi, 47 modificati, 9 rimossi, 221 identici (manifest incluso). Le nove rimozioni riguardano il materiale storico `evidence/`, non sorgenti o test; resta recuperabile dall'archivio precedente. Non ricreare evidenze mancanti come se fossero nuovi risultati.
 
-Risultati richiesti:
+### Stato effettivo
 
-- build Release senza warning;
-- suite completa superata;
-- package `.nupkg` e `.snupkg` generati;
-- contenuto e versione del package validati;
-- package consumato da un'applicazione standalone;
-- demo verificata manualmente;
-- navigazione da tastiera verificata.
+| Area | Stato |
+|---|---|
+| M0–M8 / 1.0.0 | Baseline storica validata (167 test riportati nella documentazione originale) |
+| M9 RC2 | Archivio 1.1.0-rc.2 congelato; M9J5 separato e aperto |
+| M9/M10 nella linea corrente | Otto strumenti M9 e sei strumenti M10 implementati; gate cumulativo da dimostrare |
+| Correzioni successive | Scale e letture non finite, comandi effettivamente abilitati, timer e focus, allarmi, cursori, accessibilità |
+| Demo | 9 famiglie / 31 pagine, 44 PNG correnti + 8 PNG storici |
+| Test | Tre nuove classi, 28 casi dichiarati, Avalonia.Headless; esiti non inclusi |
+| M10G2/G3 | Documentazione e manifest allineati; nessuna modifica runtime |
+| M10G4–G6 | Gate automatico, collaudo visivo/benchmark e decisione di release aperti |
 
-## Dopo la validazione
+### Ordine di lettura
 
-La release stabile richiede soltanto:
+1. [ROADMAP.md](ROADMAP.md): stato e sequenza delle prossime attività.
+2. [M10_VALIDATION.md](M10_VALIDATION.md): gate automatico e matrice manuale.
+3. [ARCHITECTURE.md](ARCHITECTURE.md), [PUBLIC_API.md](PUBLIC_API.md), [ACCESSIBILITY.md](ACCESSIBILITY.md): contratti e responsabilità.
+4. [CONTROL_CATALOG.md](CONTROL_CATALOG.md), [DEMO_CATALOG.md](DEMO_CATALOG.md), [VISUAL_LANGUAGE.md](VISUAL_LANGUAGE.md), [LED_MATRIX_FONT.md](LED_MATRIX_FONT.md): strumenti, navigazione e stile.
+5. [M9_INSTRUMENTS.md](M9_INSTRUMENTS.md), [M10_RESEARCH.md](M10_RESEARCH.md) e i sei dossier M10: specifiche e limiti.
+6. [PERFORMANCE.md](PERFORMANCE.md), [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md), [CHANGELOG.md](../CHANGELOG.md): benchmark, accettazione e cronologia.
 
-- versione `1.0.0`;
-- changelog finale;
-- nuova esecuzione completa del gate;
-- ZIP completo archiviato come baseline.
+### Regole da mantenere
 
-## Consegna
+Industrial90: strumenti fisici leggibili, lampade come indicatori di stato,
+nessuna cifra 0/1 dinamica sotto i LED del registro, alfabeto matriciale 5×7
+approvato. Distinguere comandi da feedback, qualità da valore, interlock HMI da
+sicurezza dell'impianto. PidFaceplate non implementa il PID; dati storici e
+permissivi non autorizzano comandi. IndustrialControls resta indipendente da
+NuclearReactorSimulator e da qualsiasi applicazione host.
 
-Ogni consegna deve essere uno ZIP completo dell'intero progetto pronto per compilazione e test.
+### Gate M10 storico (ancora aperto; per il candidato corrente usare la procedura A5 sopra)
 
+Da nuova estrazione M10G2/G3 eseguire `scripts\validate.cmd` in Windows. Conservare
+l'intera cartella `artifacts/m10-package-validation/<run>/`; il gate deve
+superare restore, build Release, test, pack, ispezione e consumer indipendente.
+Non attribuire agli screenshot o ai test presenti un esito automatico. Se il
+gate fallisce, correggere su una nuova baseline; se passa, proseguire con
+collaudo manuale e benchmark. Nessuna promozione a 1.2.0 senza approvazione.
+Ogni consegna è uno ZIP integrale con unica radice `IndustrialControls-main`
+e manifest SHA-256 aggiornato.
+
+## Cronologia precedente (riferimento storico, non istruzioni operative)
+
+Le sezioni seguenti descrivono i candidati alle rispettive date. Le indicazioni
+«next», «current» e le versioni storiche non sostituiscono lo stato sopra.
 
 ## M8 RC1 Hotfix 1
 

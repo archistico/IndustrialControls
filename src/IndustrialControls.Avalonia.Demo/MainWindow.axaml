@@ -767,6 +767,26 @@
                                            InterlockReason="BREAKER OPEN" />
                   </industrial:IndustrialPanel>
                 </Grid>
+                <industrial:IndustrialPanel Tag="IndustrialKnob" Header="INDUSTRIAL KNOB" Subtitle="INDEPENDENT PV · OPERATOR LIMITS · INTERLOCK · HOST-OWNED VALUE">
+                  <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+                    <industrial:IndustrialKnob x:Name="KnobSpeedDemo" IsCommandEnabled="True" RequireSet="True" ShowFeedback="True" FeedbackValue="58.4" OperatorMinimum="10" OperatorMaximum="90" InterlockReason="HOST INTERLOCK" Title="SPEED SETPOINT" Value="65" Unit="%" StartAngle="-165" Sweep="330" />
+                    <industrial:IndustrialKnob x:Name="KnobVoltageDemo" IsCommandEnabled="True" SmallChange="0.1" LargeChange="1" Grid.Column="1" Title="VOLTAGE REFERENCE" KnobStyle="Metal" Minimum="-10" Maximum="10" Value="2.5" Unit="V" StartAngle="90" Sweep="180" Clockwise="False" ShowRing="False" MajorDivisions="4" />
+                    <industrial:IndustrialKnob x:Name="KnobDiscreteDemo" IsCommandEnabled="True" OperatorMinimum="1" OperatorMaximum="3" Grid.Column="2" Title="DISCRETE SELECTOR" KnobStyle="Grip" Minimum="0" Maximum="4" Value="3" DetentCount="5" DecimalPlaces="0" MajorDivisions="4" MinorDivisions="2" ShowDisplay="False" />
+                    <industrial:IndustrialKnob Grid.Row="1" Title="OUT OF SCALE" Value="115" Unit="%" />
+                    <industrial:IndustrialKnob Grid.Row="1" Grid.Column="1" Title="INVALID SCALE" Minimum="100" Maximum="100" Value="50" />
+                    <industrial:IndustrialKnob Grid.Row="1" Grid.Column="2" Title="DISPLAY OVERFLOW" Minimum="0" Maximum="1000" Value="450" Digits="3" DecimalPlaces="1" />
+                    <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Spacing="6">
+                      <CheckBox x:Name="KnobDemoAccept" Content="HOST SIMULATOR: APPLY REQUEST" IsChecked="True" />
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="KnobDemoPvUpdate" Content="UPDATE PV" />
+                        <Button x:Name="KnobDemoPvQuality" Content="CYCLE PV QUALITY" />
+                        <Button x:Name="KnobDemoInterlock" Content="TOGGLE INTERLOCK" />
+                        <Button x:Name="KnobDemoSpQuality" Content="CYCLE SP QUALITY" />
+                      </StackPanel>
+                      <TextBlock x:Name="KnobDemoLog" Text="NO REQUEST" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Grid>
+                </industrial:IndustrialPanel>
               </StackPanel>
             </ScrollViewer>
           </TabItem>

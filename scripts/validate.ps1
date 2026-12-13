@@ -1,4 +1,5 @@
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'file-sha256.ps1')
 $root = Split-Path -Parent $PSScriptRoot
 $project = Join-Path $root 'src\IndustrialControls.Avalonia\IndustrialControls.Avalonia.csproj'
 $version = (Select-Xml -Path $project -XPath '/Project/PropertyGroup/Version').Node.InnerText
@@ -22,6 +23,20 @@ function Invoke-DotNet {
 
 Push-Location $root
 try {
+    # The catalog contract requires a genuine Avalonia capture for the new control.
+    if (-not (Test-Path -LiteralPath (Join-Path $root 'screenshot\controls\IndustrialKnob.png')) -or
+        (Get-Content -LiteralPath (Join-Path $root 'README.md') -Raw -Encoding UTF8).Contains('<!-- M11A5_CAPTURE_PENDING -->')) {
+        throw 'IndustrialKnob catalog capture missing. Run scripts\capture-m11-catalog.cmd first.'
+    }
+    $sourceManifest = Join-Path $root 'SHA256SUMS.txt'
+    foreach ($line in (Get-Content -LiteralPath $sourceManifest -Encoding UTF8)) {
+        if ($line -notmatch '^([a-fA-F0-9]{64})  (.+)$') { throw "Invalid source manifest line: $line" }
+        $expected = $Matches[1]; $relative = $Matches[2]
+        if ((Get-IndustrialFileSha256 -LiteralPath (Join-Path $root $relative)) -ne $expected) {
+            throw "Source manifest mismatch: $relative"
+        }
+    }
+    Set-Content -LiteralPath (Join-Path $output 'source-manifest.sha256') -Value (Get-IndustrialFileSha256 -LiteralPath $sourceManifest) -Encoding UTF8
     Invoke-DotNet -Name 'environment' -Arguments @('--info')
     Invoke-DotNet -Name 'restore' -Arguments @('restore','IndustrialControls.Avalonia.sln','--force-evaluate')
     Invoke-DotNet -Name 'build' -Arguments @('build','IndustrialControls.Avalonia.sln','-c','Release','--no-restore','--no-incremental')
@@ -36,19 +51,13 @@ try {
     Invoke-DotNet -Name 'pack' -Arguments @('pack',$project,'-c','Release','--no-build','-o',$packageDirectory)
     & "$PSScriptRoot\validate-package.ps1" 2>&1 | Tee-Object -FilePath (Join-Path $output 'package.log')
     & "$PSScriptRoot\validate-package-consumer.ps1" 2>&1 | Tee-Object -FilePath (Join-Path $output 'consumer.log')
-    $sha256 = [System.Security.Cryptography.SHA256]::Create()
-    try {
-        $checksums = foreach ($extension in @('nupkg','snupkg')) {
-            $fileName = "$packageId.$version.$extension"
-            $candidate = Join-Path $packageDirectory $fileName
-            $digest = $sha256.ComputeHash([IO.File]::ReadAllBytes($candidate))
-            $hex = [BitConverter]::ToString($digest).Replace('-', '')
-            "$hex  $fileName"
-        }
-        Set-Content -LiteralPath (Join-Path $output 'packages.sha256') -Value $checksums -Encoding UTF8
-    } finally {
-        $sha256.Dispose()
+    $checksums = foreach ($extension in @('nupkg','snupkg')) {
+        $fileName = "$packageId.$version.$extension"
+        $candidate = Join-Path $packageDirectory $fileName
+        $hex = (Get-IndustrialFileSha256 -LiteralPath $candidate).ToUpperInvariant()
+        "$hex  $fileName"
     }
+    Set-Content -LiteralPath (Join-Path $output 'packages.sha256') -Value $checksums -Encoding UTF8
     Set-Content -LiteralPath $status -Value "PASSED - $version automated package gate only; benchmark, UI and release approval pending" -Encoding UTF8
     Write-Host '1.2.0-dev.1 VALIDATION PASSED'
 } catch {

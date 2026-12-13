@@ -61,7 +61,7 @@ full labels are included in accessible help text and Readings. Theme replaceable
 - 1, 4, 5, 8, 16, 32, 63, 64 widths and 64-bit endpoints; no shift aliasing.
 - Fully valid zero differs from unknown zero; invalid nibble ?, exact raw hex.
 - Labels and binary are independent of visual order; resize never mutates word.
-- Verify all six demo cases in LAMPS & LED, at 100/150/200% DPI, red/green lenses,
+- Verify all six demo cases in Diagnostics / Bit fields, at 100/150/200% DPI, red/green lenses,
   LED hex readout, truncation and contrast. Test screen reader and binding changes.
 - New tests M10BitFieldTests and packaged consumer assertions prepared, not run.
 - M9 test and release metadata assertions updated only for the new development

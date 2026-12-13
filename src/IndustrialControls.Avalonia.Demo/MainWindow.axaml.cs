@@ -25,6 +25,23 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        foreach (var knob in new[] { KnobSpeedDemo, KnobVoltageDemo, KnobDiscreteDemo })
+        {
+            knob.ValueRequested += (_, request) =>
+            {
+                var apply = KnobDemoAccept.IsChecked == true;
+                KnobDemoLog.Text = $"{knob.Title}: {request.PreviousValue:G6} → {request.Value:G6} ({request.Origin}) / " +
+                    (apply ? "HOST APPLIED" : "HOST DID NOT APPLY");
+                if (apply) knob.Value = request.Value;
+            };
+        }
+        KnobDemoPvUpdate.Click += (_, _) => KnobSpeedDemo.FeedbackValue =
+            KnobSpeedDemo.FeedbackValue is double pv && pv < 95 ? pv + 5 : 20;
+        KnobDemoPvQuality.Click += (_, _) => KnobSpeedDemo.FeedbackQuality =
+            (SignalQuality)(((int)KnobSpeedDemo.FeedbackQuality + 1) % 4);
+        KnobDemoSpQuality.Click += (_, _) => KnobSpeedDemo.ValueQuality =
+            (SignalQuality)(((int)KnobSpeedDemo.ValueQuality + 1) % 4);
+        KnobDemoInterlock.Click += (_, _) => KnobSpeedDemo.IsInterlocked = !KnobSpeedDemo.IsInterlocked;
         FeedbackDemoPosition.PropertyChanged += (_, e) =>
         {
             if (e.Property == RangeBase.ValueProperty)

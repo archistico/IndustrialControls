@@ -17,15 +17,45 @@ La libreria è pensata per:
 I controlli sono separati dalla demo e possono essere importati in qualunque
 applicazione Avalonia compatibile con `.NET 10`.
 
-## Stato sviluppo M10F4 / M10G — 1.2.0-dev.1
+## Stato sviluppo — M11A5C, 1.2.0-dev.1
 
-BitFieldIndicator implementato e corretto (nessuna cifra dinamica sotto il LED), non collaudato. StateTimeline B1–B4: modello, renderer, navigazione, ispezione, durate e proiezione densa implementati; benchmark predisposti e collaudo aperto. PermissivePanel C1–C3 implementato (snapshot, lampade, riepilogo LED e filtri); collaudo aperto. CounterDisplay D1–D4 implementato (decimal esatto, tamburi/segmenti, richiesta reset parziale, demo), collaudo aperto. AnalysisChart E1–E5: dataset, indice, renderer a corsie indipendenti, overview e navigazione implementati; E4 cursori e misure implementati; E5 ottimizzazione e benchmark predisposti, collaudo aperto; M10F1–F4 modello, composizione, richieste correlate, storico e permissivi PidFaceplate implementati, non collaudati; M10G gate predisposto, esecuzione aperta. Vedi docs/M10_PID_FACEPLATE.md. Vedi docs/M10_ANALYSIS_CHART.md. L'alfabeto Industrial90 LED 5×7
-è approvato esteticamente. M9J4A (1.1.0-rc.2) resta il candidato M9 congelato;
-M9J5 è aperto e si esegue dalla sua estrazione separata. M10 non è una release
-stabile. Gate di sviluppo senza pack: `scripts\validate-m9.cmd` (nome storico,
-evidenze M10 separate). Vedi [M10A](docs/M10_BIT_FIELD.md) e [M10B](docs/M10_STATE_TIMELINE.md) e [M10C](docs/M10_PERMISSIVE_PANEL.md).
+A5B corregge il blocco `Get-FileHash` non riconosciuto: cattura e gate usano SHA-256 .NET condiviso, senza cambiare i controlli del manifest o il requisito della cattura reale. Correzione storica.
 
-**Collaudo corrente:** estrarre il pacchetto M10F4/M10G in una nuova cartella, quindi eseguire `scripts\validate.cmd` dalla radice. Vedi [M10_VALIDATION.md](docs/M10_VALIDATION.md) per gate, log e checklist.
+A5B: esito riferito dall’utente il 13/12/2026, run `20261213-220454-7c9aa2de`: build Release 0 warning, 0 errori; 1.038 test, 1.033 superati, 5 falliti, 0 ignorati. Il gate è arrivato ai test (prerequisito catalogo e manifest superati); pack e consumer non eseguiti. PNG e log completi non ricevuti.
+
+A5C serializza tutte le collection xUnit a livello assembly; non modifica le proprietà Avalonia in produzione. Per i due test di gesto la causa ipotizzata è la geometria misurata prima del ridimensionamento asincrono Headless (Avalonia 12.0.5). Dimensioni prima di Show, drain dispatcher/render prima delle coordinate, verifica focus e cattura; conserva il rilascio senza MouseMove e verifica un vero movimento prima di PV/interlock. Nessun test rimosso, nessuna asserzione funzionale attenuata. Il nuovo gate deve confermare entrambe le correzioni.
+Ripetere cattura e gate su una nuova estrazione A5C.
+
+IndustrialKnob: modello A1, tre finiture A2 e display centrato separato A2B.
+A3 aggiunge trascinamento rotativo, tastiera, rotella e richiesta con SET
+facoltativo. Value resta di proprietà dell’host; input disabilitato di default.
+Tre esempi operativi e tre diagnostici nella pagina Sliders & knob;
+RotaryKnob e catalogo fotografico precedente invariati. A4 aggiunge PV indipendente, qualità SP/PV, limiti operatore e interlock. A5 predispone il gate cumulativo e la cattura effettiva del catalogo. Prima del gate eseguire `scripts\capture-m11-catalog.cmd`, poi `scripts\validate.cmd`. Primo esito A5B riportato sopra; A5C da collaudare.
+Vedi [specifica M11A](docs/M11_INDUSTRIAL_KNOB.md).
+Il gate M10G resta aperto, sulla baseline M10G2/G3 conservata separatamente.
+
+### Baseline M10G
+
+Candidato di sviluppo basato sull'ultimo `IndustrialControls-main.zip` del
+13/12/2026, consolidato a livello documentale. Sono presenti tutti gli otto
+strumenti M9 e i sei strumenti M10: BitFieldIndicator, StateTimeline,
+PermissivePanel, CounterDisplay, AnalysisChart e PidFaceplate.
+
+Gli ultimi aggiornamenti includono la validazione delle scale e delle letture
+non finite, la disponibilità effettiva dei comandi, il ciclo di vita delle
+animazioni, le notifiche dei cursori, il riconoscimento degli allarmi e la
+precedenza dei metadati di accessibilità forniti dall'host. La demo è organizzata
+in nove famiglie e 31 pagine; il catalogo include 44 PNG di esempio.
+
+**Collaudo corrente M11A5C:** esito parziale A5B riportato sopra; log completi non disponibili.
+Estrarre il pacchetto in una nuova cartella, eseguire prima
+`scripts\capture-m11-catalog.cmd`, poi `scripts\validate.cmd` dalla radice.
+Vedi [M11_INDUSTRIAL_KNOB.md](docs/M11_INDUSTRIAL_KNOB.md) per la procedura corrente
+ed [M10_VALIDATION.md](docs/M10_VALIDATION.md) per gli scenari M10. I test includono 28 nuovi casi di regressione, anche
+con Avalonia.Headless; il numero effettivamente eseguito va letto nel log.
+Gli screenshot documentano il catalogo, non certificano la validazione.
+La RC2 M9J4A (1.1.0-rc.2) resta un candidato storico separato; nessuna promozione
+stabile o pubblicazione è autorizzata.
 
 ## Anteprima del catalogo
 
@@ -44,7 +74,7 @@ I collegamenti portano allo screenshot e alla descrizione di ciascun controllo.
 | Lamps & LED | [IndustrialLamp](#industriallamp) · [IlluminatedPushButton](#illuminatedpushbutton) · [LedMatrixDisplay](#ledmatrixdisplay) · [LedMarqueeDisplay](#ledmarqueedisplay) · [SevenSegmentDisplay](#sevensegmentdisplay) · [CounterDisplay](#counterdisplay) |
 | Diagnostics | [BitFieldIndicator](#bitfieldindicator) · [PermissivePanel](#permissivepanel) · [PidFaceplate](#pidfaceplate) |
 | Gauges | [RadialGauge](#radialgauge) · [LinearGauge](#lineargauge) · [DigitalGauge](#digitalgauge) · [DeviationGauge](#deviationgauge) · [TankDisplay](#tankdisplay) · [ValveIndicator](#valveindicator) · [LevelMeter](#levelmeter) |
-| Operator Controls | [IndustrialSlider](#industrialslider) · [RotaryKnob](#rotaryknob) · [SelectorSwitch](#selectorswitch) · [IndustrialToggleSwitch](#industrialtoggleswitch) · [IndustrialRockerSwitch](#industrialrockerswitch) · [SpringReturnSwitch](#springreturnswitch) · [InterlockIndicator](#interlockindicator) · [IndustrialSwitch](#industrialswitch) · [ThumbwheelSwitch](#thumbwheelswitch) |
+| Operator Controls | [IndustrialSlider](#industrialslider) · [RotaryKnob](#rotaryknob) · [IndustrialKnob](#industrialknob) · [SelectorSwitch](#selectorswitch) · [IndustrialToggleSwitch](#industrialtoggleswitch) · [IndustrialRockerSwitch](#industrialrockerswitch) · [SpringReturnSwitch](#springreturnswitch) · [InterlockIndicator](#interlockindicator) · [IndustrialSwitch](#industrialswitch) · [ThumbwheelSwitch](#thumbwheelswitch) |
 | Trends & Screens | [IndustrialScreen](#industrialscreen) · [TrendChart](#trendchart) · [SignalQualityIndicator](#signalqualityindicator) · [OscilloscopeDisplay](#oscilloscopedisplay) · [StripChartRecorder](#stripchartrecorder) · [StateTimeline](#statetimeline) · [AnalysisChart](#analysischart) |
 | Alarm Indicators | [AlarmIndicatorPanel](#alarmindicatorpanel) · [BacklitAlarmIndicator](#backlitalarmindicator) · [AlarmAnnunciatorPanel](#alarmannunciatorpanel) · [AlarmAnnunciator](#alarmannunciator) |
 | Static & Release | [SafetyPlacard](#safetyplacard) · [BoltedDataPlate](#bolteddataplate) |
@@ -751,7 +781,7 @@ left.Value = -5; // UI thread; peak is independent of right
 Use Orientation=Horizontal or MeterStyle=Continuous for other layouts.
 Scale is linear in the supplied engineering units, including already-computed
 dB. Warning/error thresholds are optional; quality and raw value are retained
-separately. No command output. M9C–M9E cumulative validation pending.
+separately. No command output. See the current cumulative gate in M10_VALIDATION.md.
 
 ### Comandi operatore
 
@@ -797,6 +827,22 @@ In managed mode use `ValueCommitted` for local confirmed requests, not
 `ValueChanged`. `PreviewValue` is read-only and `Value` stays unchanged until
 release; application updates never raise the event. Limits do not clamp host
 updates. Interactive input and visual acceptance are pending.
+
+#### IndustrialKnob
+
+Manopola industriale limitata, tre finiture, regolazione continua/discreta,
+SP confermato e PV indipendente facoltativo. Il display separato conserva
+20 DIP dall'intera area circolare. Le richieste sono opt-in e non scrivono
+`Value`; l'host decide se applicarle. Vedi [M11A](docs/M11_INDUSTRIAL_KNOB.md).
+
+![IndustrialKnob - three finishes and diagnostic examples](screenshot/controls/IndustrialKnob.png)
+
+```xml
+<industrial:IndustrialKnob Title="SPEED SETPOINT" Minimum="0" Maximum="100"
+    Value="65" Unit="%" KnobStyle="Knurled" ShowFeedback="True"
+    FeedbackValue="58.4" IsCommandEnabled="True" RequireSet="True"
+    OperatorMinimum="10" OperatorMaximum="90" />
+```
 
 #### RotaryKnob
 
@@ -914,7 +960,7 @@ same permission gate; Tab and Space/Enter operate the guard button. The
 vector dial is passive. `SelectionCommitted` reports effective changed local
 operator selections only, not hardware acknowledgement. Use either binding
 or commit handling as command authority, not both. Existing switches are
-unchanged. Host/PLC safety remains external. M9C–M9F validation pending.
+unchanged. Host/PLC safety remains external. See the current cumulative gate in M10_VALIDATION.md.
 
 #### ThumbwheelSwitch
 
@@ -933,7 +979,7 @@ value, `PendingValue` the edited value. APPLY confirms valid edits; CANCEL
 discards them. `Immediate` applies each permitted edit. `ValueCommitted` is
 an operator notification, not plant feedback. A host value or gate change
 invalidates pending edits. Out-of-representation values are never rounded.
-The HMI interlock is not a safety-rated PLC function. M9C–M9G validation pending.
+The HMI interlock is not a safety-rated PLC function. See the current cumulative gate in M10_VALIDATION.md.
 
 ### Trend e strumenti temporali
 
@@ -1270,7 +1316,7 @@ Le 9 famiglie raccolgono 31 pagine. Per trovare un esempio usa
 [l'indice dei controlli](#anteprima-del-catalogo) o consulta la
 [mappa delle schede](docs/DEMO_CATALOG.md).
 
-Per rigenerare le immagini del README dalla demo su Windows, esegui dalla radice del progetto
+Per la prima cattura M11A5 usare `scripts\capture-m11-catalog.cmd` (non sovrascrive i PNG precedenti). Il seguente comando è riservato alla rigenerazione integrale del catalogo, dopo il collaudo; richiede poi il riallineamento del manifest.
 
 ```powershell
 dotnet run --project src/IndustrialControls.Avalonia.Demo -c Release -- --render-controls screenshot/controls
@@ -1305,15 +1351,18 @@ Gate completo:
 
 Il gate esegue:
 
-1. pulizia di `bin`, `obj`, `TestResults` e `artifacts`;
-2. restore;
-3. build Release;
-4. suite completa dei test tramite Microsoft Testing Platform;
-5. controllo del codice di uscita di ogni comando;
-6. creazione del pacchetto NuGet;
-7. verifica di contenuto e versione del pacchetto;
-8. creazione, restore, build ed esecuzione di un'applicazione consumer che usa
-   il pacchetto appena generato.
+1. rilevazione dell'ambiente SDK (`dotnet --info`);
+2. restore con `--force-evaluate`;
+3. build Release non incrementale;
+4. suite completa dei test tramite Microsoft Testing Platform, inclusi i test Headless;
+5. controllo del codice di uscita dei comandi;
+6. creazione dei pacchetti NuGet e simboli, sostituendo solo gli output della versione corrente;
+7. verifica di contenuto, versione e immagini del pacchetto;
+8. restore, build ed esecuzione di un consumer indipendente e calcolo SHA-256 dei pacchetti.
+
+Le evidenze sono conservate in `artifacts/m10-package-validation/<run>/`.
+Lo script non cancella le esecuzioni precedenti; usare comunque una nuova
+estrazione per evitare di confondere pacchetti con la stessa versione.
 
 Qualunque errore interrompe immediatamente lo script. Il messaggio finale viene
 stampato soltanto dopo il vero utilizzo del `.nupkg` da parte del progetto
@@ -1324,7 +1373,7 @@ Comandi separati:
 ```powershell
 dotnet restore
 dotnet build
-dotnet test --project .\tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj
+dotnet test --project .\tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release
 dotnet run --project .\src\IndustrialControls.Avalonia.Demo\
 ```
 

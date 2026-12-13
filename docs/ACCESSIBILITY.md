@@ -169,3 +169,12 @@ Optional native buttons and text entries with explicit names and fixed command l
 ## M10F4
 
 Optional child diagnostic controls retain their existing semantic metadata; unique parent titles produce distinct child titles. Neither section enables commands. The history is passive and no overview/cursor interaction is enabled. Actual screen-reader, focus and DPI checks remain open. See M10_VALIDATION.md.
+
+## M10G regression coverage
+
+The current Headless regression suite checks actual keyboard/focus behavior,
+slider automation availability, distinct repeated-control IDs and preservation
+of host local automation values and bindings. It also checks reactive cursor
+notifications without polling. Results are not included in the supplied source
+snapshot; real screen-reader, focus visuals and DPI checks remain separate.
+See M10_VALIDATION.md (G16–G21).

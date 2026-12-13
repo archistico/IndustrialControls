@@ -119,7 +119,7 @@ Demo: 100k observations per channel (pressure and valve, extrema and quality
 changes), and 10 µs window at 9e18 µs with a configured gap. Consumer covers
 fit, zoom and pan. Ten xUnit cases prepared, not executed. Independent Python
 reference verifies 10,000 integer partition cases (not C# execution); see
-`evidence/M10E3-render-reference.txt` and `scripts/check-analysis-render-reference.py`.
+`evidence/M10E3-render-reference.txt` (previous M10 archive only) and the current `scripts/check-analysis-render-reference.py`.
 
 ## E4 — Cursors and measurements
 
@@ -171,7 +171,7 @@ lookup count, not necessarily total latency: summary edge scans, allocations,
 labels and native drawing still have costs. Existing cache behavior unchanged.
 Five xUnit cases prepared (three theory rows and two facts). The independent
 Python comparison of old and new partitions passed 10,000 scenarios; see
-`evidence/M10E5-performance-reference.txt`. It is not a C# execution.
+`evidence/M10E5-performance-reference.txt` (previous M10 archive only; current script `scripts/check-analysis-performance-reference.py`). It is not a C# execution.
 
 ### Console benchmark (one dataset per process)
 
@@ -228,5 +228,5 @@ Theory). Random range scan oracle, cross-block extrema and ties, invalid data,
 quality, discontinuities, exact timestamp boundaries, copy isolation, budget,
 cancellation and empty ranges. Runtime .NET tests not executed in this environment.
 Independent Python reference verification is not execution of C#; see
-`evidence/M10E2-index-reference.txt` for its actual result. No theme, existing
+`evidence/M10E2-index-reference.txt` in the previous M10F4/M10G archive for its historical result; the log and E2 reference script are not present in the current user snapshot. No theme, existing
 controls or previous tests modified. No package publication.

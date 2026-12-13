@@ -1,5 +1,7 @@
 # Roadmap
 
+**Stato corrente (13/12/2026): M11A5C, 1.2.0-dev.1.** A5B: esito riferito dall’utente il 13/12/2026, run `20261213-220454-7c9aa2de`: build Release 0 warning, 0 errori; 1.038 test, 1.033 superati, 5 falliti, 0 ignorati. Il gate è arrivato ai test (prerequisito catalogo e manifest superati); pack e consumer non eseguiti. PNG e log completi non ricevuti. Correzioni suite e fixture Headless predisposte; ripetere cattura e gate. Le sezioni M0–M9 sono storiche.
+
 ## M0 — Foundation
 
 **VALIDATED**
@@ -34,7 +36,7 @@
 
 ## M8 — Stabilization and release
 
-Release candidate corrente:
+Release candidate storico:
 
 - versione `1.0.0-rc.9`;
 - contratto API pubblico;
@@ -51,7 +53,7 @@ Release candidate corrente:
 
 Stato: **CANDIDATE — RC6-D**
 
-## Gate finale
+## Gate finale storico M8
 
 Dopo la validazione locale di RC6-D verrà preparata la release stabile `1.0.0`.
 
@@ -265,14 +267,46 @@ Selezione utente 13/12/2026. Specifiche e bozzetti da approfondire.
 | M10F2 | PidFaceplate: composizione Industrial90 | Implementato; collaudo aperto |
 | M10F3 | PidFaceplate: richieste, pending e feedback | Implementato; collaudo aperto |
 | M10F4 | PidFaceplate: mini trend, permissivi, demo e regressioni | Implementato; collaudo aperto |
-| M10G | Consolidamento cumulativo | Catalogo e gate predisposti; audit runtime e accettazione aperti |
+| M10G | Consolidamento cumulativo | Nuova baseline utente acquisita; dettagli G1–G6 sotto |
 
-CircularBargraph, CompassDisplay, StackLight ed EquipmentIndicator restano nel
-backlog insieme ai candidati secondari. Vedi [M10_RESEARCH.md](M10_RESEARCH.md)
-per contratti, fonti, sottofasi proposte e gate. RC1 M9J4 archiviato, RC2 M9J4A è il candidato corrente;
-M9J5 rimane aperto. Per richiesta utente di continuare senza poter testare,
-M10A può iniziare come sviluppo separato, non come promozione di M9.
-Identità 1.2.0-dev.1 adottata in M10A; M10B1–B4 implementati; collaudo aperto; M10C C1–C3 implementati, collaudo aperto; M10D D1–D4 implementati; collaudo aperto; M10E1–E5 implementati; benchmark e collaudo aperti; M10F1–F4 modello, composizione, richieste correlate, storico e permissivi PidFaceplate implementati, non collaudati; M10G gate predisposto, esecuzione aperta. Vedi docs/M10_PID_FACEPLATE.md. Vedi [M10_ANALYSIS_CHART.md](M10_ANALYSIS_CHART.md). Vedi [M10_COUNTER_DISPLAY.md](M10_COUNTER_DISPLAY.md). Vedi [M10_PERMISSIVE_PANEL.md](M10_PERMISSIVE_PANEL.md). Vedi [M10_STATE_TIMELINE.md](M10_STATE_TIMELINE.md).
-M9J5 si esegue esclusivamente dalla RC2 archiviata. Vedi [M9_VALIDATION.md](M9_VALIDATION.md).
+### M10G — consolidamento della baseline utente
 
-Gate operativo corrente: [M10_VALIDATION.md](M10_VALIDATION.md). M10G predisposizione effettuata, chiusura solo a seguito di collaudo, correzioni ed approvazione.
+| Fase | Attività | Stato |
+|---|---|---|
+| M10G1 | Confronto con M10F4/M10G e audit delle correzioni | Confronto statico effettuato; audit funzionale da completare con regressioni e gate |
+| M10G2 | Allineamento documentazione e cataloghi | Completato (solo documentazione) |
+| M10G3 | Manifest e ZIP integrale | Completato per questa consegna documentale |
+| M10G4 | Gate cumulativo automatico e eventuali correzioni | Prossimo; log non disponibili |
+| M10G5 | Collaudo grafico, accessibilità e prestazioni | Aperto, dopo gate automatico positivo |
+| M10G6 | Audit conclusivo e decisione release 1.2.0 | Aperto; richiede approvazione e gate della versione promossa |
+
+I tre nuovi gruppi di regressioni coprono letture/scale, comandi/ciclo di vita e
+presentazione/allarmi/accessibilità. La demo ora ha 9 famiglie, 31 pagine e 44
+PNG di catalogo. Non sono presenti log di compilazione/test/pack per questa
+baseline. La versione rimane `1.2.0-dev.1`.
+
+Gate operativo: [M10_VALIDATION.md](M10_VALIDATION.md). Contesto di ripresa:
+[PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). M9J5 si esegue esclusivamente dalla
+RC2 1.1.0-rc.2 archiviata, se richiesta; il gate M10 non la promuove.
+
+## Backlog dopo il consolidamento
+
+CircularBargraph, CompassDisplay, StackLight ed EquipmentIndicator e i candidati
+secondari in [M10_RESEARCH.md](M10_RESEARCH.md) restano proposte, non implementazioni
+approvate. Il gate M10 rimane aperto; per richiesta successiva dell'utente
+si avvia solo M11A in una nuova baseline di sviluppo, preservando M10G2/G3.
+
+## M11 — IndustrialKnob
+
+Vedi [M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md).
+
+| Fase | Attività | Stato |
+|---|---|---|
+| M11A1 | Contratto e geometria rotativa, scala e anteprima | Implementato; xUnit da eseguire |
+| M11A2 | Varianti grafiche Industrial90 | Implementato; xUnit e grafica da verificare |
+| M11A2B | Display numerico separato dalla scala | Implementato; verifica visiva e Headless aperte |
+| M11A3 | Interazione e conferma | Implementato; Headless e runtime da verificare |
+| M11A4 | Feedback e autorizzazioni | Implementato; xUnit e grafica da verificare |
+| M11A5 | Test, demo, catalogo e gate | A5B build OK, test 1.033/1.038; A5C correzioni da validare |
+
+Ordine operativo: `scripts\capture-m11-catalog.cmd`, `scripts\validate.cmd`, collaudo M11 e M10/M9, benchmark, approvazione. Vedi M11_INDUSTRIAL_KNOB.md. Il gate sulla linea M11 include M10, ma non certifica retroattivamente gli ZIP archiviati. Nessuna promozione della versione.

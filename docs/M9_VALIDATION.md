@@ -17,7 +17,7 @@ Non confondere il totale M9 con il totale cumulativo M0–M9.
    Conservare log, CSV, ambiente e 24 PNG attesi. Confronti di timing solo sullo
    stesso hardware/runtime; nessun miglioramento prestazionale presunto.
 4. Aprire `dotnet run --project src/IndustrialControls.Avalonia.Demo -c Release`.
-   Percorrere tutti gli otto tab, poi eseguire le prove della matrice.
+   Per RC2 percorrere tutti gli otto tab; quando questa matrice è usata nella linea M10 corrente, percorrere le nove famiglie e le 31 pagine indicate in DEMO_CATALOG.md. Poi eseguire le prove della matrice.
 5. Eseguire `scripts\validate.cmd` per il gate completo M9J4A, incluso pack,
    contenuto, simboli e consumer. Conservare `artifacts/m9-package-validation/<run>`
    con log e hash dei pacchetti. Il gate sostituisce solo i file package con
@@ -39,7 +39,7 @@ con risultato osservato ed evidenza. Un test di modello non sostituisce la UI.
 
 | ID | Strumento / azione | Risultato atteso |
 |---|---|---|
-| UI-01 | Tutti gli otto tab; resize e scroll | Nessun errore startup, nessuna perdita di contenuto essenziale |
+| UI-01 | Tutti i tab RC2 (otto) o tutte le pagine del catalogo M10 corrente; resize e scroll | Nessun errore startup, nessuna perdita di contenuto essenziale |
 | UI-02 | DPI 100/125/150/200%, cambio monitor se disponibile | Geometria, contrasto, testo, hit target e focus coerenti; nessuna deformazione |
 | UI-03 | SevenSegmentDisplay: 888.8, segno, OF, Err, zero padding, unità | Segmenti leggibili; overflow e invalido distinti; testo legacy conservato |
 | UI-04 | Tank: circle/rounded rectangle, liquid/granular, 0/1/99/100% | Clipping corretto e livello monotono; zero distinto da ignoto |

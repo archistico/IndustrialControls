@@ -284,6 +284,20 @@ if (!ReferenceEquals(pid.HistoryData, analysis.Data) || !ReferenceEquals(pid.Per
     !ReferenceEquals(pidFeedback, pid.Data) || pidProgress != pid.CommandProgress || !pid.AutomaticOn) return 44;
 Console.WriteLine("M10F4 PUBLIC API SMOKE PASSED: PID history and diagnostic separation");
 
+var industrialKnob = new IndustrialKnob
+{
+    Value = 65, ShowFeedback = true, FeedbackValue = 58.4,
+    OperatorMinimum = 10, OperatorMaximum = 90, IsCommandEnabled = true, RequireSet = true
+};
+var knobRequests = 0;
+industrialKnob.ValueRequested += (_, _) => knobRequests++;
+if (industrialKnob.FeedbackNumber != "58.4" || industrialKnob.TryRequestValue(95) || !industrialKnob.TryRequestValue(75)) return 45;
+industrialKnob.FeedbackValue = 60;
+if (industrialKnob.PreviewValue != 75 || !industrialKnob.TryConfirm() || knobRequests != 1 || industrialKnob.Value != 65) return 46;
+industrialKnob.IsInterlocked = true;
+if (industrialKnob.TryRequestValue(80) || industrialKnob.CanConfirm) return 47;
+Console.WriteLine("M11A4 PUBLIC API SMOKE PASSED: IndustrialKnob");
+
 Console.WriteLine(
     "PACKAGE CONSUMER PASSED: " +
     IndustrialControlsRelease.Version);
