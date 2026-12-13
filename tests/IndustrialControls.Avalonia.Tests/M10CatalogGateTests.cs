@@ -9,12 +9,12 @@ public sealed class M10CatalogGateTests
 {
     private static string Asset(string name) => Path.Combine(AppContext.BaseDirectory, "Assets", name);
     [Theory]
-    [InlineData(typeof(BitFieldIndicator), "LAMPS & LED", 6, true)]
+    [InlineData(typeof(BitFieldIndicator), "DIAGNOSTICS", 6, true)]
     [InlineData(typeof(StateTimeline), "TRENDS & SCREENS", 3, false)]
-    [InlineData(typeof(PermissivePanel), "LAMPS & LED", 3, true)]
+    [InlineData(typeof(PermissivePanel), "DIAGNOSTICS", 3, true)]
     [InlineData(typeof(CounterDisplay), "LAMPS & LED", 7, true)]
     [InlineData(typeof(AnalysisChart), "TRENDS & SCREENS", 2, false)]
-    [InlineData(typeof(PidFaceplate), "LAMPS & LED", 5, true)]
+    [InlineData(typeof(PidFaceplate), "DIAGNOSTICS", 5, true)]
     public void M10CatalogAndConsumerCoverEveryInstrument(Type type, string tabName, int count, bool themeRequired)
     {
         XNamespace av = "https://github.com/avaloniaui";

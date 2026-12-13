@@ -12,6 +12,20 @@ internal static class Program
     {
         try
         {
+            if (args.Length == 2 && args[0] == "--render-controls")
+            {
+                BuildAvaloniaApp().SetupWithoutStarting();
+                var window = new MainWindow();
+                try
+                {
+                    window.RenderControls(args[1]);
+                }
+                finally
+                {
+                    window.Close();
+                }
+                return;
+            }
             if (args.Length == 2 && args[0] == "--benchmark-analysis-chart")
             {
                 BuildAvaloniaApp().SetupWithoutStarting();

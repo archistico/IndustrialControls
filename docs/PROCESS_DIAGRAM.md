@@ -6,7 +6,7 @@ Il riferimento visuale è il modello a nodi, gruppi e collegamenti di
 [Proschi](https://github.com/gvart/proschi). L'implementazione è C# originale:
 rendering vettoriale, nessun WebView e nessuna dipendenza da Proschi.
 
-![Esempio di sinottico](../screenshot/08-architecture-diagram.png)
+![Esempio di sinottico](../screenshot/controls/IndustrialDiagram.png)
 
 ## Modello
 

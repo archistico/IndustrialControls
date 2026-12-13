@@ -2,17 +2,41 @@
 
 The demo is the visual acceptance catalog for the library.
 
-## Tabs
+## Catalog navigation
 
-1. Architecture diagram — plant overview, animated media flows, selection,
-   node positioning, synthetic fault/ACK and versioned layout round trip.
-2. Foundation
-3. Lamps & LED
-4. Gauges
-5. Operator controls
-6. Trends & screens
-7. Alarm indicators
-8. Static & release
+The first row selects a family. The second row selects a page within that family.
+Each example page scrolls independently. The diagram uses its own zoom and pan controls.
+
+| Family | Pages |
+| --- | --- |
+| Diagram | Live plant diagram with selection, animated flows, editing, synthetic fault, ACK and layout reload |
+| Foundation | Panels & labels · Instrument bezels |
+| Lamps & LED | Lamps & buttons · Matrix & marquee · Seven-segment · Counters |
+| Diagnostics | Bit fields · Permissives · PID faceplates |
+| Gauges | Radial · Linear, digital & deviation · Tanks · Valves · Level meters |
+| Operator Controls | Sliders & knob · Slider feedback · Operator commit · Switches & interlocks · Maintained switches · Thumbwheels |
+| Trends & Screens | Live signals · Recorder samples · Scale & axes · State timeline · Signal analysis |
+| Alarm Indicators | Alarm sequence · Annunciators |
+| Static & Release | Safety placards · Data plates · Build info |
+
+The interlock buttons on **Switches & interlocks** also affect **Sliders & knob**
+and the START button on **Lamps & buttons**. The trend controls and live recorder
+share **Live signals**.
+
+## README screenshots
+
+Run this command from the repository root on Windows.
+
+```powershell
+dotnet run --project src/IndustrialControls.Avalonia.Demo -c Release -- --render-controls screenshot/controls
+```
+
+The exporter selects each page in an off-screen window, populates the live trend
+and captures the example marked by each `Tag` in `MainWindow.axaml`. Use the
+control type name as its image name. Place the tag on the enclosing panel to
+capture related variants together. The catalog preview and operator commit
+example have additional images. The original eight images in the parent directory
+are archived separately.
 
 ## Startup diagnostics
 
@@ -37,22 +61,21 @@ terminating.
 - raise, acknowledge, clear and reset alarms.
 
 
-## Lamps & LED RC4 checks
+## Lamps, buttons and annunciators
 
 - resize the window while the marquee is running;
 - verify that the next message enters from the right LED edge;
-- verify that legacy annunciator lenses remain circular;
+- open Alarm Indicators / Annunciators and verify that the lenses remain circular;
 - verify the neutral grey/black annunciator palette;
 - move the pointer over buttons, knobs and switches and verify the hand cursor.
 
 
-## M9B — vector seven-segment (visual style accepted by user; no new runtime screenshots)
+## M9B — vector seven-segment (visual style accepted by user)
 
 In Lamps & LED, VECTOR SEVEN-SEGMENT shows 888.8, signed zero padding,
 upright thin bars, OF, dimmed white, Err, legacy text and a narrow layout.
 Check resize, DPI 100/125/150/200%, segment geometry, unit spacing, brightness,
-status legibility, live binding and the unchanged matrix/marquee. Older
-screenshots are baseline evidence, not M9B rendering evidence.
+status legibility, live binding and the unchanged matrix/marquee.
 
 ## M9C — TankDisplay (visual acceptance pending)
 
@@ -60,18 +83,16 @@ Gauges / TANK DISPLAYS: circle, vertical rounded rectangle, horizontal granular
 rounded rectangle, shared level slider; empty, full, uncertain and unavailable.
 Move level through threshold entry/exit in both directions. Check circularity,
 rounded clipping at 0/1/99/100%, scale/marker readability and DPI/resizing.
-Historical screenshots do not include M9C.
 
 ## M9D — ValveIndicator (visual acceptance pending)
 
-Gauges / VALVE INDICATORS: 20 examples (4 kinds × 5 states), seven special cases for partial opening, vertical orientation, endpoint mismatch, invalid position, lost state, hidden position and uncertainty/bad feedback. Historical screenshots do not include M9C/M9D.
+Gauges / VALVE INDICATORS: 20 examples (4 kinds × 5 states), seven special cases for partial opening, vertical orientation, endpoint mismatch, invalid position, lost state, hidden position and uncertainty/bad feedback.
 
 ## M9E — LevelMeter (visual acceptance pending)
 
 Gauges / LEVEL METERS: four meters, nine channels total. Single channel with
 interactive slider and peak hold, stereo dB, continuous flow, horizontal
 five-channel bank including over-range, uncertain, bad and unavailable.
-Historical screenshots do not include M9C–M9E.
 
 
 ## M9F — IndustrialSwitch (visual acceptance pending)
@@ -82,25 +103,22 @@ open guard under interlock, read-only, disabled, invalid center/recovery.
 Check native buttons with pointer, Tab/Space/Enter, arrows/Home/End when
 parent focused, guard closure without state changes, parent disabled, binding
 updates and template replacement. Verify DPI/resize and screen reader.
-Historical screenshots do not include M9C–M9F.
 
 ## M9G — ThumbwheelSwitch (visual acceptance pending)
 
 Operator Controls / THUMBWHEEL SELECTORS: flow setpoint, signed temperature
 offset, immediate calibrator, outside-limit recovery, interlocked, read-only,
 unrepresentable value and host-disabled examples. Try native digit buttons,
-keyboard entry, APPLY/CANCEL and explicit recovery of 999 to <=250. Historical
-screenshots do not include M9C–M9G.
+keyboard entry, APPLY/CANCEL and explicit recovery of 999 to <=250.
 
 
 ## M9H1–H2 — IndustrialSlider (visual acceptance pending)
 
-Operator Controls / SETPOINT / PROCESS VALUE: independent simulated PV slider,
+Operator Controls / Slider feedback: independent simulated PV slider,
 normal, missing, out-of-range, uncertain, read-only, host-disabled, vertical,
 reversed vertical and scale-only (10 instruments). Check PV changes do not
 change SP; check both orientations, endpoint alignment, resize, DPI, interlock,
 host-disabled and keyboard input. Legacy examples unchanged in markup.
-Historical screenshots do not include M9C–M9H.
 
 
 ## M9H3 — IndustrialSlider operator commit (runtime acceptance pending)
@@ -134,7 +152,7 @@ keyboard routing and platform gesture tests remain manual pending runtime.
 
 ## M9I1 — M4 peak preservation
 
-In Trends & screens, the static M4 PEAK PRESERVATION recorder contains
+In Trends & Screens / Recorder samples, the static M4 PEAK PRESERVATION recorder contains
 10,000 samples at 1 ms spacing with baseline 50%, single-sample extrema
 95% at 2.517 s and 5% at 7.523 s, uncertain quality from 4.000 to 4.499 s
 and Bad quality from 6.000 to 6.399 s. It is paused after initialization
@@ -166,8 +184,7 @@ once the spike leaves. Stop acquisition; hold must not expire in wall time.
 
 84 instances: SevenSegmentDisplay 10 (1 Foundation, 9 Lamps & LED),
 TankDisplay 7, ValveIndicator 27, LevelMeter 4, IndustrialSwitch 8,
-ThumbwheelSwitch 8, IndustrialSlider 15, StripChartRecorder 5. All eight
-tabs retained; no redundant visual examples added. `M9CatalogGateTests`
+ThumbwheelSwitch 8, IndustrialSlider 15, StripChartRecorder 5. `M9CatalogGateTests`
 checks public types, XML tab placement and seven ControlThemes (recorder
 is custom-rendered). See [M9_VALIDATION.md](M9_VALIDATION.md) for UI evidence.
 
@@ -181,7 +198,7 @@ The model specimen in LED_MATRIX_FONT.png is not an Avalonia screenshot.
 
 ## M10A — register diagnostics
 
-Six deterministic examples in LAMPS & LED / BIT FIELD DIAGNOSTICS: 16-bit partial validity, 8-bit LSB labels/red, 32-bit endpoints, 64-bit endpoints, all unknown, valid zero without hex. M10A1: inspect fixed index/label with only the lamp changing; unknown remains crossed amber. No extra digit below each lamp.
+Six deterministic examples in Diagnostics / Bit fields: 16-bit partial validity, 8-bit LSB labels/red, 32-bit endpoints, 64-bit endpoints, all unknown, valid zero without hex. M10A1: inspect fixed index/label with only the lamp changing; unknown remains crossed amber. No extra digit below each lamp.
 
 ## M10B2 — state history
 
@@ -197,21 +214,21 @@ Third example `100K EVENTS / ZOOM TO RESOLVE`: alternating states between stable
 
 ## M10C — Permissive diagnostics
 
-LAMPS & LED: three panels (startup, running with reported bypass, empty). Simulated host update cycles blocked/satisfied/unknown. All/Attention/Required filter buttons only affect display. Validate labels, matrix summary, counts, scroll, resize and DPI. No actual plant actions.
+Diagnostics / Permissives has three panels (startup, running with reported bypass, empty). Simulated host update cycles blocked/satisfied/unknown. All/Attention/Required filter buttons only affect display. Validate labels, matrix summary, counts, scroll, resize and DPI. No actual plant actions.
 
 ## M10D — Counters and hour meters
 
-LAMPS & LED: seven counters covering drums, exact 16-digit electronic value, fractional hours, partial request/host confirmation, overflow, precision, valid zero and unavailable. Verify reset does not change either reading until simulated host confirms. Restore and authorization controls are demo-only.
+Lamps & LED / Counters has seven counters covering drums, exact 16-digit electronic value, fractional hours, partial request/host confirmation, overflow, precision, valid zero and unavailable. Verify reset does not change either reading until simulated host confirms. Restore and authorization controls are demo-only.
 
 ## M10E3 — AnalysisChart
 
-TRENDS & SCREENS: 100k observations per channel (pressure in bar and valve position in %), isolated extrema, unavailable/uncertain pressure; overview click, Fit Data, Zoom In. Second example: 10 µs window at large timestamp, configured gap. Runtime screenshots and input verification pending.
+TRENDS & SCREENS: 100k observations per channel (pressure in bar and valve position in %), isolated extrema, unavailable/uncertain pressure; overview click, Fit Data, Zoom In. Second example: 10 µs window at large timestamp, configured gap. Input verification pending.
 
 M10E4: existing two AnalysisChart examples now expose requested times and per-channel original sample readings. Reference cursors start at the two pressure extrema; precision example A is in the configured gap, B is the final sample. Click A, Shift+click B, A/B keys select, arrows move, Esc clears.
 
 ## M10F2 — PidFaceplate
 
-LAMPS & LED: five instances in PID CONTROLLER FACEPLATES. AUTO with external
+Diagnostics / PID faceplates has five examples. AUTO with external
 snapshot updates, MAN with zero OUT, CAS compact, independent feedback anomalies,
 empty feedback. Buttons outside the control are test-host inputs only.
 

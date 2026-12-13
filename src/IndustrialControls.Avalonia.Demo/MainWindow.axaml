@@ -8,10 +8,29 @@
     Height="980"
     MinWidth="1180"
     MinHeight="760"
-    Background="#1C1F21">
+    Background="#1C1F21" FontSize="14">
+
+  <Window.Styles>
+    <Style Selector="TabControl.families > TabItem">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="10,9" />
+      <Setter Property="Margin" Value="0,0,4,0" />
+    </Style>
+    <Style Selector="TabControl.sections > TabItem">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="Margin" Value="0,0,4,0" />
+      <Setter Property="Foreground" Value="#B9C4C9" />
+    </Style>
+    <Style Selector="TabControl.families > TabItem:selected, TabControl.sections > TabItem:selected">
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="Background" Value="#39464E" />
+    </Style>
+  </Window.Styles>
 
   <Grid RowDefinitions="Auto,*">
-    <Border Padding="22,16"
+    <Border Padding="22,10"
             Background="#111315"
             BorderBrush="#686E72"
             BorderThickness="0,0,0,2">
@@ -35,10 +54,9 @@
       </Grid>
     </Border>
 
-    <TabControl Grid.Row="1"
-                Margin="18">
-      <TabItem Header="ARCHITECTURE DIAGRAM">
-        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12" Margin="8">
+    <TabControl x:Name="Catalog" Classes="families" Grid.Row="1" Margin="16,8,16,12">
+      <TabItem Header="DIAGRAM">
+        <Grid Tag="IndustrialDiagram" RowDefinitions="Auto,*,Auto" RowSpacing="12" Margin="8">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <StackPanel Spacing="4">
               <TextBlock Text="LIVE PLANT DIAGRAM" FontSize="22" FontWeight="Bold" Foreground="#E3EDF3" />
@@ -76,1206 +94,1362 @@
           </Border>
         </Grid>
       </TabItem>
-      <!-- M0–M1 -->
       <TabItem Header="FOUNDATION">
-        <ScrollViewer>
-          <StackPanel Margin="8"
-                      Spacing="20">
-            <industrial:IndustrialPanel Header="INDUSTRIAL PANELS"
-                                        Subtitle="FLAT, RAISED AND RECESSED SURFACES">
-              <Grid ColumnDefinitions="*,*,*"
-                    ColumnSpacing="16">
-                <industrial:IndustrialPanel Header="FLAT PANEL"
-                                            Subtitle="STANDARD EQUIPMENT SURFACE"
-                                            Depth="Flat">
-                  <industrial:EngravedLabel Text="LOCAL CONTROL"
-                                            Variant="Black"
-                                            ShowFasteners="True" />
+        <TabControl Classes="sections">
+          <TabItem Header="Panels &amp; labels">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="IndustrialPanel" Header="INDUSTRIAL PANELS"
+                                            Subtitle="FLAT, RAISED AND RECESSED SURFACES">
+                  <Grid ColumnDefinitions="*,*,*"
+                        ColumnSpacing="16">
+                    <industrial:IndustrialPanel Header="FLAT PANEL"
+                                                Subtitle="STANDARD EQUIPMENT SURFACE"
+                                                Depth="Flat">
+                      <industrial:EngravedLabel Text="LOCAL CONTROL"
+                                                Variant="Black"
+                                                ShowFasteners="True" />
+                    </industrial:IndustrialPanel>
+
+                    <industrial:IndustrialPanel Grid.Column="1"
+                                                Header="RAISED PANEL"
+                                                Subtitle="PROMINENT OPERATOR AREA"
+                                                Depth="Raised">
+                      <industrial:EngravedLabel Text="GENERATOR"
+                                                Variant="Aluminum"
+                                                ShowFasteners="True" />
+                    </industrial:IndustrialPanel>
+
+                    <industrial:IndustrialPanel Grid.Column="2"
+                                                Header="RECESSED PANEL"
+                                                Subtitle="PROTECTED INSTRUMENT AREA"
+                                                Depth="Recessed">
+                      <industrial:EngravedLabel Text="EMERGENCY"
+                                                Variant="Red"
+                                                ShowFasteners="True" />
+                    </industrial:IndustrialPanel>
+                  </Grid>
                 </industrial:IndustrialPanel>
 
-                <industrial:IndustrialPanel Grid.Column="1"
-                                            Header="RAISED PANEL"
-                                            Subtitle="PROMINENT OPERATOR AREA"
-                                            Depth="Raised">
-                  <industrial:EngravedLabel Text="GENERATOR"
-                                            Variant="Aluminum"
-                                            ShowFasteners="True" />
+                <industrial:IndustrialPanel Tag="EngravedLabel" Header="ENGRAVED LABELS"
+                                            Subtitle="STATIC IDENTIFICATION PLATES">
+                  <WrapPanel Orientation="Horizontal"
+                             ItemWidth="250"
+                             ItemHeight="90">
+                    <industrial:EngravedLabel Text="PRIMARY CIRCUIT"
+                                              Variant="Black"
+                                              ShowFasteners="True"
+                                              Margin="8" />
+                    <industrial:EngravedLabel Text="TRIP SYSTEM"
+                                              Variant="Red"
+                                              ShowFasteners="True"
+                                              Margin="8" />
+                    <industrial:EngravedLabel Text="UNIT 01"
+                                              Variant="Aluminum"
+                                              ShowFasteners="True"
+                                              Margin="8" />
+                  </WrapPanel>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Instrument bezels">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="InstrumentBezel" Header="INSTRUMENT BEZELS"
+                                            Subtitle="RECTANGULAR, ROUNDED AND CIRCULAR FRAMES">
+                  <Grid ColumnDefinitions="*,*,*"
+                        ColumnSpacing="18">
+                    <industrial:InstrumentBezel Title="RECTANGULAR"
+                                                Unit="STATUS"
+                                                Shape="Rectangular"
+                                                ShowGlass="True">
+                      <industrial:LedMatrixDisplay Text="READY"
+                                                   LedColor="Green" />
+                    </industrial:InstrumentBezel>
+
+                    <industrial:InstrumentBezel Grid.Column="1"
+                                                Title="ROUNDED"
+                                                Unit="VOLTAGE"
+                                                Shape="Rounded"
+                                                ShowGlass="True">
+                      <industrial:SevenSegmentDisplay Value="6.3"
+                                                      Digits="4"
+                                                      DecimalPlaces="1"
+                                                      Unit="kV" />
+                    </industrial:InstrumentBezel>
+
+                    <industrial:InstrumentBezel Grid.Column="2"
+                                                Title="CIRCULAR"
+                                                Unit="POWER"
+                                                Shape="Circular"
+                                                ShowGlass="True">
+                      <industrial:DigitalGauge Title="OUTPUT"
+                                               Minimum="0"
+                                               Maximum="10"
+                                               Value="5.25"
+                                               Unit="MWe"
+                                               DecimalPlaces="2" />
+                    </industrial:InstrumentBezel>
+                  </Grid>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </TabItem>
+      <TabItem Header="LAMPS &amp; LED">
+        <TabControl Classes="sections">
+          <TabItem Header="Lamps &amp; buttons">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="IndustrialLamp" MaxWidth="840" Header="INDUSTRIAL LAMPS"
+                                            Subtitle="COLORS, SHAPES AND SIGNAL STATES">
+                  <WrapPanel Orientation="Horizontal">
+                    <industrial:IndustrialLamp Label="TRIP"
+                                               IsOn="True"
+                                               LampColor="Red"
+                                               Shape="Round"
+                                               Margin="14" />
+                    <industrial:IndustrialLamp Label="CAUTION"
+                                               IsOn="True"
+                                               LampColor="Amber"
+                                               Shape="Square"
+                                               Margin="14" />
+                    <industrial:IndustrialLamp Label="READY"
+                                               IsOn="True"
+                                               LampColor="Green"
+                                               Shape="Rectangular"
+                                               Margin="14" />
+                    <industrial:IndustrialLamp Label="REMOTE"
+                                               IsOn="True"
+                                               LampColor="Blue"
+                                               Shape="Capsule"
+                                               Margin="14" />
+                    <industrial:IndustrialLamp Label="FLASH"
+                                               IsOn="True"
+                                               LampColor="Yellow"
+                                               State="BlinkingSlow"
+                                               Shape="Round"
+                                               Margin="14" />
+                    <industrial:IndustrialLamp Label="OFF"
+                                               IsOn="False"
+                                               LampColor="White"
+                                               Shape="Round"
+                                               Margin="14" />
+                  </WrapPanel>
                 </industrial:IndustrialPanel>
 
-                <industrial:IndustrialPanel Grid.Column="2"
-                                            Header="RECESSED PANEL"
-                                            Subtitle="PROTECTED INSTRUMENT AREA"
-                                            Depth="Recessed">
-                  <industrial:EngravedLabel Text="EMERGENCY"
-                                            Variant="Red"
-                                            ShowFasteners="True" />
+                <industrial:IndustrialPanel Tag="IlluminatedPushButton" MaxWidth="840" Header="ILLUMINATED PUSH BUTTONS"
+                                            Subtitle="MOMENTARY AND TOGGLE ACTIONS">
+                  <WrapPanel Orientation="Horizontal">
+                    <industrial:IlluminatedPushButton x:Name="StartPushButton"
+                                                      Content="START"
+                                                      SecondaryCaption="MOMENTARY"
+                                                      LampColor="Green"
+                                                      IsLampOn="True"
+                                                      ActionMode="Momentary"
+                                                      InterlockReason="START PERMISSIVE MISSING"
+                                                      Margin="10" />
+                    <industrial:IlluminatedPushButton Content="STOP"
+                                                      SecondaryCaption="MOMENTARY"
+                                                      LampColor="Red"
+                                                      IsLampOn="True"
+                                                      ActionMode="Momentary"
+                                                      Margin="10" />
+                    <industrial:IlluminatedPushButton Content="ENABLE"
+                                                      SecondaryCaption="TOGGLE"
+                                                      LampColor="Amber"
+                                                      ActionMode="Toggle"
+                                                      Margin="10" />
+                    <industrial:IlluminatedPushButton Content="REMOTE"
+                                                      SecondaryCaption="LATCH"
+                                                      LampColor="Blue"
+                                                      ActionMode="Toggle"
+                                                      IsLatched="True"
+                                                      IsLampOn="True"
+                                                      Margin="10" />
+                  </WrapPanel>
                 </industrial:IndustrialPanel>
-              </Grid>
-            </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Matrix &amp; marquee">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Header="LED DISPLAYS" MaxWidth="960"
+                                            Subtitle="MATRIX, MARQUEE AND SEVEN-SEGMENT">
+                  <Grid ColumnDefinitions="*,*,*"
+                        ColumnSpacing="18">
+                    <industrial:LedMatrixDisplay Text="SYSTEM READY"
+                                                 LedColor="Green"
+                                                 MatrixSize="Font7x9" />
 
-            <industrial:IndustrialPanel Header="INSTRUMENT BEZELS"
-                                        Subtitle="RECTANGULAR, ROUNDED AND CIRCULAR FRAMES">
-              <Grid ColumnDefinitions="*,*,*"
-                    ColumnSpacing="18">
-                <industrial:InstrumentBezel Title="RECTANGULAR"
-                                            Unit="STATUS"
-                                            Shape="Rectangular"
-                                            ShowGlass="True">
-                  <industrial:LedMatrixDisplay Text="READY"
-                                               LedColor="Green" />
-                </industrial:InstrumentBezel>
+                    <industrial:LedMarqueeDisplay Tag="LedMarqueeDisplay" Grid.Column="1"
+                                                  Text="ALARM HISTORY AVAILABLE — CHECK EVENT LOG"
+                                                  LedColor="Red"
+                                                  IsRunning="True"
+                                                  AutoFitVisibleCharacters="True"
+                                                  ScrollIntervalMilliseconds="120" />
 
-                <industrial:InstrumentBezel Grid.Column="1"
-                                            Title="ROUNDED"
-                                            Unit="VOLTAGE"
-                                            Shape="Rounded"
-                                            ShowGlass="True">
-                  <industrial:SevenSegmentDisplay Value="6.3"
-                                                  Digits="4"
-                                                  DecimalPlaces="1"
-                                                  Unit="kV" />
-                </industrial:InstrumentBezel>
+                    <industrial:SevenSegmentDisplay Grid.Column="2"
+                                                    Value="1500"
+                                                    Digits="5"
+                                                    DecimalPlaces="0"
+                                                    ShowLeadingZeros="False"
+                                                    Unit="rpm" />
+                  </Grid>
+                </industrial:IndustrialPanel>
 
-                <industrial:InstrumentBezel Grid.Column="2"
-                                            Title="CIRCULAR"
-                                            Unit="POWER"
-                                            Shape="Circular"
-                                            ShowGlass="True">
-                  <industrial:DigitalGauge Title="OUTPUT"
+                <industrial:IndustrialPanel Tag="LedMatrixDisplay" MaxWidth="960" Header="DOT MATRIX ALPHABET"
+                                            Subtitle="INDUSTRIAL90 5 X 7 / RED AND GREEN LEDS">
+                  <StackPanel Spacing="8">
+                    <industrial:LedMatrixDisplay Text="ABCDEFGHIJKLMNOPQRSTUVWXYZ" LedColor="Green" />
+                    <industrial:LedMatrixDisplay Text="0123456789  O0 I1 S5 B8 Z2" LedColor="Red" />
+                    <industrial:LedMatrixDisplay Text="! ? . , : ; - + = / \ % # &amp; @ ( ) [ ]" LedColor="Green" />
+                    <industrial:LedMatrixDisplay Text="° ± × ÷ Ω µ Δ ← → ↑ ↓ ≤ ≥ ≠ À È É Ì Ò Ù" LedColor="Red" />
+                    <industrial:LedMatrixDisplay Text="5X7 GLYPHS IN 7X9 CELLS" MatrixSize="Font7x9" LedColor="Green" />
+                    <industrial:LedMatrixDisplay Text="LED TEST - BRIGHTNESS 35%" Brightness="0.35" LedColor="Red" />
+                  </StackPanel>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Seven-segment">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="SevenSegmentDisplay" Header="VECTOR SEVEN-SEGMENT"
+                                            Subtitle="DIGITS, UNITS, LIMITS AND DISPLAY STYLES">
+                  <WrapPanel Orientation="Horizontal">
+                    <StackPanel Width="250" Margin="8" Spacing="4">
+                      <TextBlock Text="ALL SEGMENTS / AMBER" />
+                      <industrial:SevenSegmentDisplay Value="888.8" DecimalPlaces="1" Unit="V" LedColor="Amber" />
+                    </StackPanel>
+                    <StackPanel Width="250" Margin="8" Spacing="4">
+                      <TextBlock Text="NEGATIVE / LEADING ZEROS" />
+                      <industrial:SevenSegmentDisplay Value="-5.2" Digits="5" DecimalPlaces="1" ShowLeadingZeros="True" Unit="°C" LedColor="Blue" />
+                    </StackPanel>
+                    <StackPanel Width="250" Margin="8" Spacing="4">
+                      <TextBlock Text="UPRIGHT / THIN / GREEN" />
+                      <industrial:SevenSegmentDisplay Value="1234" DecimalPlaces="0" SegmentSlant="0" SegmentThickness="0.10" ShowInactiveSegments="False" LedColor="Green" />
+                    </StackPanel>
+                    <StackPanel Width="250" Margin="8" Spacing="4">
+                      <TextBlock Text="CAPACITY OVERFLOW" />
+                      <industrial:SevenSegmentDisplay Value="12345" Digits="4" DecimalPlaces="0" LimitToDigits="True" />
+                    </StackPanel>
+                    <StackPanel Width="250" Margin="8" Spacing="4">
+                      <TextBlock Text="DIMMED / WHITE" />
+                      <industrial:SevenSegmentDisplay Value="0.125" DecimalPlaces="3" Brightness="0.35" LedColor="White" Unit="bar" />
+                    </StackPanel>
+                    <StackPanel Width="250" Margin="8" Spacing="4">
+                      <TextBlock Text="INVALID / NO NUMERIC DATA" />
+                      <industrial:SevenSegmentDisplay Text="NaN" />
+                    </StackPanel>
+                    <StackPanel Width="250" Margin="8" Spacing="4">
+                      <TextBlock Text="LEGACY TEXT FALLBACK" />
+                      <industrial:SevenSegmentDisplay Text="STANDBY" />
+                    </StackPanel>
+                    <StackPanel Width="132" Margin="8" Spacing="4">
+                      <TextBlock Text="NARROW FIT" />
+                      <industrial:SevenSegmentDisplay Value="12.34" DecimalPlaces="2" Unit="V" />
+                    </StackPanel>
+                  </WrapPanel>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Counters">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="CounterDisplay" Header="COUNTERS &amp; HOUR METERS"
+                                            Subtitle="M10D / EXACT DECIMAL — HOST VALUES AND RESET REQUEST ONLY">
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                    <StackPanel Spacing="12">
+                      <industrial:CounterDisplay x:Name="CounterHours" Title="TOTAL HOURS" Unit="h" Digits="7" DecimalPlaces="1" />
+                      <industrial:CounterDisplay x:Name="CounterTotal" Title="TOTAL PRODUCTION" Unit="pcs" Digits="16" Presentation="SevenSegment" />
+                      <industrial:CounterDisplay x:Name="CounterPartial" Title="SHIFT PRODUCTION" Unit="pcs" Channel="Partial" Digits="7"
+                                                 IsResetEnabled="True" IsResetAuthorized="True" />
+                      <TextBlock x:Name="CounterRequestLog" Text="NO RESET REQUEST" TextWrapping="Wrap" />
+                      <WrapPanel Orientation="Horizontal">
+                        <Button x:Name="CounterConfirm" Content="SIMULATE HOST CONFIRMATION" Margin="4" IsEnabled="False" />
+                        <Button x:Name="CounterRestore" Content="RESTORE HOST DATA" Margin="4" />
+                        <Button x:Name="CounterLock" Content="TOGGLE RESET AUTHORIZATION" Margin="4" />
+                      </WrapPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="12">
+                      <industrial:CounterDisplay x:Name="CounterOverflow" Title="OVERFLOW / 4 DIGITS" Digits="4" Presentation="SevenSegment" />
+                      <industrial:CounterDisplay x:Name="CounterPrecision" Title="PRECISION ERROR / 1 DECIMAL" Digits="4" DecimalPlaces="1" />
+                      <industrial:CounterDisplay x:Name="CounterZero" Title="VALID ZERO" Digits="6" Presentation="SevenSegment" LedColor="Red" />
+                      <industrial:CounterDisplay Title="NO OBSERVATION" Digits="6" />
+                    </StackPanel>
+                  </Grid>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </TabItem>
+      <TabItem Header="DIAGNOSTICS">
+        <TabControl Classes="sections">
+          <TabItem Header="Bit fields">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="BitFieldIndicator" Header="BIT FIELD DIAGNOSTICS"
+                                            Subtitle="M10A / PASSIVE PLC REGISTER READOUTS">
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                    <StackPanel Spacing="12">
+                      <industrial:BitFieldIndicator Title="PLC STATUS WORD / 16 BIT" BitCount="16" Columns="8"
+                                                    Value="37730" ValidMask="61439" ShowBinary="True" Height="260" />
+                      <industrial:BitFieldIndicator Title="DIGITAL INPUTS / LSB FIRST" BitCount="8" Columns="8"
+                                                    Value="165" BitOrder="LsbFirst" LedColor="Red" Height="160"
+                                                    BitLabels="READY|RUN|FAULT|REMOTE|LIMIT A|LIMIT B|RESET|ENABLE" />
+                      <industrial:BitFieldIndicator Title="DRIVE REGISTER / 32 BIT" BitCount="32" Columns="16"
+                                                    Value="2147483649" Height="200" />
+                      <industrial:BitFieldIndicator Title="SINGLE ROW / ZERO VALID" BitCount="8" Columns="8"
+                                                    Value="0" ShowHex="False" Height="110" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="12">
+                      <industrial:BitFieldIndicator Title="64 BIT / BOTH ENDPOINTS" BitCount="64" Columns="8"
+                                                    Value="9223372036854775809" Height="520" />
+                      <industrial:BitFieldIndicator Title="ALL UNKNOWN / RAW ZERO" BitCount="8" Columns="4"
+                                                    Value="0" ValidMask="0" ShowBinary="True" Height="240" />
+                    </StackPanel>
+                  </Grid>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Permissives">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="PermissivePanel" Header="PERMISSIVE DIAGNOSTICS"
+                                            Subtitle="M10C / HOST SNAPSHOTS — NO EQUIPMENT COMMANDS">
+                  <StackPanel Spacing="8">
+                    <industrial:PermissivePanel x:Name="StartupPermissives" Title="PUMP P-102 / START CONDITIONS" Height="340" />
+                    <WrapPanel Orientation="Horizontal">
+                      <Button x:Name="PermissiveAll" Content="ALL" Margin="4" />
+                      <Button x:Name="PermissiveAttention" Content="ATTENTION" Margin="4" />
+                      <Button x:Name="PermissiveRequired" Content="REQUIRED" Margin="4" />
+                      <Button x:Name="PermissiveHostUpdate" Content="SIMULATE HOST UPDATE" Margin="4" />
+                    </WrapPanel>
+                    <industrial:PermissivePanel x:Name="RunningPermissives" Title="PUMP P-102 / RUN INTERLOCK CONDITIONS" Phase="Running" Height="245" />
+                    <industrial:PermissivePanel Title="NO REQUIRED OBSERVATIONS" Height="145" />
+                  </StackPanel>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="PID faceplates">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="PidFaceplate" Header="PID CONTROLLER FACEPLATES"
+                                            Subtitle="M10F4 / HOST REQUESTS AND RECORDED HISTORY — NO CONTROLLER">
+                  <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                    <StackPanel Spacing="12">
+                      <industrial:PidFaceplate x:Name="PidAutomatic" IsCommandEnabled="True" ShowHistory="True" ShowPermissives="True" Title="TIC-102 / TEMPERATURE" MaxWidth="360" />
+                      <WrapPanel Orientation="Horizontal">
+                        <Button x:Name="PidHostMode" Content="SIMULATE HOST MODE" Margin="4" />
+                        <Button x:Name="PidHostQuality" Content="SIMULATE HOST QUALITY" Margin="4" />
+                        <Button x:Name="PidHostAccept" Content="HOST ACK + FEEDBACK" Margin="4" />
+                        <Button x:Name="PidHostAckOnly" Content="HOST ACK ONLY" Margin="4" />
+                        <Button x:Name="PidHostReject" Content="HOST REJECT" Margin="4" />
+                        <Button x:Name="PidHostGrant" Content="TOGGLE HOST GRANTS" Margin="4" />
+                        <Button x:Name="PidHostConditions" Content="SIMULATE HOST CONDITION" Margin="4" />
+                        <Button x:Name="PidHostHistory" Content="TOGGLE RECORDED HISTORY" Margin="4" />
+                      </WrapPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="12">
+                      <industrial:PidFaceplate x:Name="PidManual" Title="TIC-103 / MANUAL ZERO OUT" MaxWidth="360" />
+                      <industrial:PidFaceplate x:Name="PidCascade" Title="TIC-104 / CASCADE COMPACT" ShowBars="False" MaxWidth="300" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="12">
+                      <industrial:PidFaceplate x:Name="PidAnomalies" ShowHistory="True" ShowPermissives="True" Title="TIC-105 / INDEPENDENT QUALITY" MaxWidth="360" />
+                      <industrial:PidFaceplate Title="NO OBSERVATION" ShowBars="False" MaxWidth="300" />
+                    </StackPanel>
+                  </Grid>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </TabItem>
+      <TabItem Header="GAUGES">
+        <TabControl Classes="sections">
+          <TabItem Header="Radial">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="RadialGauge" Header="RADIAL GAUGES"
+                                            Subtitle="TICKS, LABELS AND OPERATING BANDS">
+                  <Grid ColumnDefinitions="*,*,*,*"
+                        ColumnSpacing="14">
+                    <industrial:RadialGauge Title="STEAM PRESSURE"
+                                            Minimum="0"
+                                            Maximum="8"
+                                            Value="6.85"
+                                            Unit="MPa"
+                                            DecimalPlaces="2"
+                                            CautionLow="1"
+                                            CautionHigh="7.2"
+                                            WarningLow="0.5"
+                                            WarningHigh="7.6"
+                                            MajorTickCount="9"
+                                            MinorTicksPerInterval="4" />
+
+                    <industrial:RadialGauge Grid.Column="1"
+                                            Title="TURBINE SPEED"
+                                            Minimum="0"
+                                            Maximum="1800"
+                                            Value="1500"
+                                            Unit="rpm"
+                                            DecimalPlaces="0"
+                                            CautionLow="1400"
+                                            CautionHigh="1600"
+                                            WarningLow="1300"
+                                            WarningHigh="1700"
+                                            MajorTickCount="10"
+                                            MinorTicksPerInterval="4" />
+
+                    <industrial:RadialGauge Grid.Column="2"
+                                            Title="GENERATOR POWER"
+                                            Minimum="0"
+                                            Maximum="10"
+                                            Value="5.2"
+                                            Unit="MWe"
+                                            DecimalPlaces="1"
+                                            CautionHigh="8.5"
+                                            WarningHigh="9.5"
+                                            MajorTickCount="11"
+                                            MinorTicksPerInterval="3" />
+
+                    <industrial:RadialGauge Grid.Column="3"
+                                            Title="DRUM LEVEL"
+                                            Minimum="0"
+                                            Maximum="100"
+                                            Value="52"
+                                            Unit="%"
+                                            DecimalPlaces="0"
+                                            CautionLow="30"
+                                            CautionHigh="70"
+                                            WarningLow="20"
+                                            WarningHigh="80"
+                                            MajorTickCount="11"
+                                            MinorTicksPerInterval="4" />
+                  </Grid>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Linear, digital &amp; deviation">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <Grid ColumnDefinitions="1.4*,0.8*,0.8*"
+                      ColumnSpacing="18">
+                  <industrial:IndustrialPanel Tag="LinearGauge" Header="LINEAR GAUGES"
+                                              Subtitle="CONTINUOUS PROCESS VALUES">
+                    <StackPanel Spacing="18">
+                      <industrial:LinearGauge Title="FEEDWATER FLOW"
+                                              Minimum="0"
+                                              Maximum="25"
+                                              Value="14.2"
+                                              Unit="kg/s"
+                                              DecimalPlaces="1"
+                                              CautionHigh="21"
+                                              WarningHigh="24" />
+                      <industrial:LinearGauge Title="CONTROL VALVE"
+                                              Minimum="0"
+                                              Maximum="100"
+                                              Value="48"
+                                              Unit="%"
+                                              DecimalPlaces="0"
+                                              CautionHigh="80"
+                                              WarningHigh="95" />
+                    </StackPanel>
+                  </industrial:IndustrialPanel>
+
+                  <industrial:IndustrialPanel Grid.Column="1"
+                                              Tag="DigitalGauge" Header="DIGITAL GAUGE"
+                                              Subtitle="HIGH-READABILITY VALUE">
+                    <industrial:DigitalGauge Title="GRID FREQUENCY"
+                                             Minimum="47"
+                                             Maximum="53"
+                                             Value="50.02"
+                                             Unit="Hz"
+                                             DecimalPlaces="2"
+                                             CautionLow="49.5"
+                                             CautionHigh="50.5"
+                                             WarningLow="48.5"
+                                             WarningHigh="51.5" />
+                  </industrial:IndustrialPanel>
+
+                  <industrial:IndustrialPanel Grid.Column="2"
+                                              Tag="DeviationGauge" Header="DEVIATION GAUGE"
+                                              Subtitle="SIGNED SETPOINT ERROR">
+                    <industrial:DeviationGauge Title="LOAD ERROR"
+                                               Minimum="-5"
+                                               Maximum="5"
+                                               Value="5.75"
+                                               Setpoint="5"
+                                               Deadband="0.2"
+                                               Unit="MWe"
+                                               DecimalPlaces="2" />
+                  </industrial:IndustrialPanel>
+                </Grid>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Tanks">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="TankDisplay" Header="TANK DISPLAYS" Subtitle="HEIGHT INDICATION / LL · L · H · HH">
+                  <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                      <industrial:TankDisplay x:Name="TankCircular" Title="CIRCULAR" Shape="Circle" Height="260" Value="62" />
+                      <industrial:TankDisplay x:Name="TankVertical" Grid.Column="1" Title="VERTICAL" Height="260" Value="62" AspectRatio="0.7" />
+                      <industrial:TankDisplay x:Name="TankHorizontal" Grid.Column="2" Title="HORIZONTAL / GRANULAR" Height="260" Value="62" AspectRatio="2.5" Material="Granular" FillBrush="#A89468" />
+                    </Grid>
+                    <Slider x:Name="TankDemoLevel" Minimum="-10" Maximum="110" Value="62" />
+                    <TextBlock Text="Move level through 10 / 20 / 80 / 90; hysteresis 2 units. Outside scale the raw value remains visible." TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
+                      <industrial:TankDisplay Title="EMPTY" Shape="Circle" Height="210" Value="0" />
+                      <industrial:TankDisplay Grid.Column="1" Title="FULL" Height="210" Value="100" />
+                      <industrial:TankDisplay Grid.Column="2" Title="UNCERTAIN" Shape="Circle" Height="210" Value="42" Quality="Uncertain" />
+                      <industrial:TankDisplay Grid.Column="3" Title="UNAVAILABLE" Height="210" Value="70" Quality="Unavailable" />
+                    </Grid>
+                  </StackPanel>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Valves">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="ValveIndicator" Header="VALVE INDICATORS" Subtitle="DISCRETE STATE / INDEPENDENT POSITION FEEDBACK">
+                  <StackPanel Spacing="12">
+                    <TextBlock Text="GATE" FontWeight="Bold" />
+                    <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
+                      <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Gate" State="Unknown" Height="190" />
+                      <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Gate" State="Closed" Height="190" Position="0" />
+                      <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Gate" State="Open" Height="190" Position="100" />
+                      <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Gate" State="Transit" Height="190" Position="42" />
+                      <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Gate" State="Fault" Height="190" Position="65" />
+                    </Grid>
+                    <TextBlock Text="BALL" FontWeight="Bold" />
+                    <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
+                      <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Ball" State="Unknown" Height="190" />
+                      <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Ball" State="Closed" Height="190" Position="0" />
+                      <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Ball" State="Open" Height="190" Position="100" />
+                      <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Ball" State="Transit" Height="190" Position="42" />
+                      <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Ball" State="Fault" Height="190" Position="65" />
+                    </Grid>
+                    <TextBlock Text="BUTTERFLY" FontWeight="Bold" />
+                    <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
+                      <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Butterfly" State="Unknown" Height="190" />
+                      <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Butterfly" State="Closed" Height="190" Position="0" />
+                      <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Butterfly" State="Open" Height="190" Position="100" />
+                      <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Butterfly" State="Transit" Height="190" Position="42" />
+                      <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Butterfly" State="Fault" Height="190" Position="65" />
+                    </Grid>
+                    <TextBlock Text="CONTROL" FontWeight="Bold" />
+                    <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
+                      <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Control" State="Unknown" Height="190" />
+                      <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Control" State="Closed" Height="190" Position="0" />
+                      <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Control" State="Open" Height="190" Position="100" />
+                      <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Control" State="Transit" Height="190" Position="42" />
+                      <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Control" State="Fault" Height="190" Position="65" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                      <industrial:ValveIndicator Title="PARTIAL OPEN" Kind="Control" State="Open" Position="42" Orientation="Vertical" Height="235" />
+                      <industrial:ValveIndicator Grid.Column="1" Title="ENDPOINT CHECK" State="Closed" Position="42" CheckEndPositions="True" Height="235" />
+                      <industrial:ValveIndicator Grid.Column="2" Title="INVALID POSITION" Kind="Ball" State="Open" Position="112" Height="235" />
+                      <industrial:ValveIndicator Grid.Column="3" Title="STATE LOST" Kind="Butterfly" State="Open" StateQuality="Unavailable" Position="42" Height="235" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                      <industrial:ValveIndicator Title="NO POSITION" State="Closed" ShowPosition="False" ShowPipes="False" ShowActuator="False" Height="175" />
+                      <industrial:ValveIndicator Grid.Column="1" Title="UNCERTAIN" State="Transit" StateQuality="Uncertain" Position="42" PositionQuality="Uncertain" Height="175" />
+                      <industrial:ValveIndicator Grid.Column="2" Title="POSITION LOST" State="Open" Position="42" PositionQuality="Bad" Height="175" />
+                    </Grid>
+                  </StackPanel>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Level meters">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="LevelMeter" Header="LEVEL METERS" Subtitle="INDEPENDENT CHANNELS · PEAK HOLD · SIGNAL QUALITY">
+                  <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="1*,1.4*,1*" ColumnSpacing="12">
+                      <industrial:LevelMeter x:Name="MeterPeak" Title="PEAK HOLD DEMO" Height="285"
+                          WarningThreshold="75" ErrorThreshold="90" PeakHoldSeconds="1.5" PeakDecayPerSecond="20" />
+                      <industrial:LevelMeter x:Name="MeterStereo" Grid.Column="1" Title="STEREO / dB" Height="285"
+                          Minimum="-60" Maximum="0" Unit="dB" WarningThreshold="-12" ErrorThreshold="-3" PeakDecayPerSecond="15" />
+                      <industrial:LevelMeter x:Name="MeterContinuous" Grid.Column="2" Title="CONTINUOUS LEVEL" Height="285"
+                          MeterStyle="Continuous" WarningThreshold="75" ErrorThreshold="90" ShowPeak="False" />
+                    </Grid>
+                    <TextBlock Text="PEAK HOLD: raise the level, then lower it to observe hold and decay." />
+                    <Slider x:Name="MeterDemoValue" Minimum="0" Maximum="100" Value="68" />
+                    <industrial:LevelMeter x:Name="MeterQuality" Title="HORIZONTAL / INDEPENDENT SIGNALS" Height="365"
+                        Orientation="Horizontal" WarningThreshold="70" ErrorThreshold="90" ShowPeak="False" />
+                  </StackPanel>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </TabItem>
+      <TabItem Header="OPERATOR CONTROLS">
+        <TabControl Classes="sections">
+          <TabItem Header="Sliders &amp; knob">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <Grid ColumnDefinitions="1.3*,0.7*"
+                      ColumnSpacing="18">
+                  <industrial:IndustrialPanel Header="INDUSTRIAL SLIDERS"
+                                              Subtitle="ANALOG SETPOINTS">
+                    <StackPanel Spacing="22">
+                      <industrial:IndustrialSlider x:Name="FeedwaterSlider"
+                                                   Title="FEEDWATER FLOW SETPOINT"
+                                                   Minimum="0"
+                                                   Maximum="25"
+                                                   Value="14.2"
+                                                   SmallChange="0.1"
+                                                   LargeChange="1"
+                                                   TickFrequency="0.1"
+                                                   Unit="kg/s"
+                                                   DecimalPlaces="1"
+                                                   InterlockReason="CONTROL NOT IN MANUAL" />
+                      <industrial:IndustrialSlider x:Name="ValveSlider"
+                                                   Title="TURBINE VALVE DEMAND"
+                                                   Minimum="0"
+                                                   Maximum="100"
+                                                   Value="48"
+                                                   SmallChange="1"
+                                                   LargeChange="5"
+                                                   TickFrequency="1"
+                                                   Unit="%"
+                                                   DecimalPlaces="0"
+                                                   InterlockReason="GOVERNOR OWNS DEMAND" />
+                    </StackPanel>
+                  </industrial:IndustrialPanel>
+
+                  <industrial:IndustrialPanel Grid.Column="1"
+                                              Tag="RotaryKnob" Header="ROTARY KNOB"
+                                              Subtitle="CLICK, WHEEL OR KEYBOARD">
+                    <industrial:RotaryKnob x:Name="LoadKnob"
+                                           Title="GENERATOR LOAD"
                                            Minimum="0"
                                            Maximum="10"
-                                           Value="5.25"
+                                           Value="5"
+                                           SmallChange="0.25"
+                                           TickCount="11"
                                            Unit="MWe"
-                                           DecimalPlaces="2" />
-                </industrial:InstrumentBezel>
-              </Grid>
-            </industrial:IndustrialPanel>
-
-            <industrial:IndustrialPanel Header="ENGRAVED LABELS"
-                                        Subtitle="STATIC IDENTIFICATION PLATES">
-              <WrapPanel Orientation="Horizontal"
-                         ItemWidth="250"
-                         ItemHeight="90">
-                <industrial:EngravedLabel Text="PRIMARY CIRCUIT"
-                                          Variant="Black"
-                                          ShowFasteners="True"
-                                          Margin="8" />
-                <industrial:EngravedLabel Text="TRIP SYSTEM"
-                                          Variant="Red"
-                                          ShowFasteners="True"
-                                          Margin="8" />
-                <industrial:EngravedLabel Text="UNIT 01"
-                                          Variant="Aluminum"
-                                          ShowFasteners="True"
-                                          Margin="8" />
-              </WrapPanel>
-            </industrial:IndustrialPanel>
-          </StackPanel>
-        </ScrollViewer>
-      </TabItem>
-
-      <!-- M2–M3 -->
-      <TabItem Header="LAMPS &amp; LED">
-        <ScrollViewer>
-          <StackPanel Margin="8"
-                      Spacing="20">
-            <industrial:IndustrialPanel Header="INDUSTRIAL LAMPS"
-                                        Subtitle="COLORS, SHAPES AND SIGNAL STATES">
-              <WrapPanel Orientation="Horizontal">
-                <industrial:IndustrialLamp Label="TRIP"
-                                           IsOn="True"
-                                           LampColor="Red"
-                                           Shape="Round"
-                                           Margin="14" />
-                <industrial:IndustrialLamp Label="CAUTION"
-                                           IsOn="True"
-                                           LampColor="Amber"
-                                           Shape="Square"
-                                           Margin="14" />
-                <industrial:IndustrialLamp Label="READY"
-                                           IsOn="True"
-                                           LampColor="Green"
-                                           Shape="Rectangular"
-                                           Margin="14" />
-                <industrial:IndustrialLamp Label="REMOTE"
-                                           IsOn="True"
-                                           LampColor="Blue"
-                                           Shape="Capsule"
-                                           Margin="14" />
-                <industrial:IndustrialLamp Label="FLASH"
-                                           IsOn="True"
-                                           LampColor="Yellow"
-                                           State="BlinkingSlow"
-                                           Shape="Round"
-                                           Margin="14" />
-                <industrial:IndustrialLamp Label="OFF"
-                                           IsOn="False"
-                                           LampColor="White"
-                                           Shape="Round"
-                                           Margin="14" />
-              </WrapPanel>
-            </industrial:IndustrialPanel>
-
-            <industrial:IndustrialPanel Header="ILLUMINATED PUSH BUTTONS"
-                                        Subtitle="MOMENTARY AND TOGGLE ACTIONS">
-              <WrapPanel Orientation="Horizontal">
-                <industrial:IlluminatedPushButton x:Name="StartPushButton"
-                                                  Content="START"
-                                                  SecondaryCaption="MOMENTARY"
-                                                  LampColor="Green"
-                                                  IsLampOn="True"
-                                                  ActionMode="Momentary"
-                                                  InterlockReason="START PERMISSIVE MISSING"
-                                                  Margin="10" />
-                <industrial:IlluminatedPushButton Content="STOP"
-                                                  SecondaryCaption="MOMENTARY"
-                                                  LampColor="Red"
-                                                  IsLampOn="True"
-                                                  ActionMode="Momentary"
-                                                  Margin="10" />
-                <industrial:IlluminatedPushButton Content="ENABLE"
-                                                  SecondaryCaption="TOGGLE"
-                                                  LampColor="Amber"
-                                                  ActionMode="Toggle"
-                                                  Margin="10" />
-                <industrial:IlluminatedPushButton Content="REMOTE"
-                                                  SecondaryCaption="LATCH"
-                                                  LampColor="Blue"
-                                                  ActionMode="Toggle"
-                                                  IsLatched="True"
-                                                  IsLampOn="True"
-                                                  Margin="10" />
-              </WrapPanel>
-            </industrial:IndustrialPanel>
-
-            <industrial:IndustrialPanel Header="LED DISPLAYS"
-                                        Subtitle="MATRIX, MARQUEE AND SEVEN-SEGMENT">
-              <Grid ColumnDefinitions="*,*,*"
-                    ColumnSpacing="18">
-                <industrial:LedMatrixDisplay Text="SYSTEM READY"
-                                             LedColor="Green"
-                                             MatrixSize="Font7x9" />
-
-                <industrial:LedMarqueeDisplay Grid.Column="1"
-                                              Text="ALARM HISTORY AVAILABLE — CHECK EVENT LOG"
-                                              LedColor="Red"
-                                              IsRunning="True"
-                                              AutoFitVisibleCharacters="True"
-                                              ScrollIntervalMilliseconds="120" />
-
-                <industrial:SevenSegmentDisplay Grid.Column="2"
-                                                Value="1500"
-                                                Digits="5"
-                                                DecimalPlaces="0"
-                                                ShowLeadingZeros="False"
-                                                Unit="rpm" />
-              </Grid>
-            </industrial:IndustrialPanel>
-
-            <industrial:IndustrialPanel Header="DOT MATRIX ALPHABET"
-                                        Subtitle="INDUSTRIAL90 5 X 7 / RED AND GREEN LEDS">
-              <StackPanel Spacing="8">
-                <industrial:LedMatrixDisplay Text="ABCDEFGHIJKLMNOPQRSTUVWXYZ" LedColor="Green" />
-                <industrial:LedMatrixDisplay Text="0123456789  O0 I1 S5 B8 Z2" LedColor="Red" />
-                <industrial:LedMatrixDisplay Text="! ? . , : ; - + = / \ % # &amp; @ ( ) [ ]" LedColor="Green" />
-                <industrial:LedMatrixDisplay Text="° ± × ÷ Ω µ Δ ← → ↑ ↓ ≤ ≥ ≠ À È É Ì Ò Ù" LedColor="Red" />
-                <industrial:LedMatrixDisplay Text="5X7 GLYPHS IN 7X9 CELLS" MatrixSize="Font7x9" LedColor="Green" />
-                <industrial:LedMatrixDisplay Text="LED TEST - BRIGHTNESS 35%" Brightness="0.35" LedColor="Red" />
-              </StackPanel>
-            </industrial:IndustrialPanel>
-
-            <industrial:IndustrialPanel Header="BIT FIELD DIAGNOSTICS"
-                                        Subtitle="M10A / PASSIVE PLC REGISTER READOUTS">
-              <StackPanel Spacing="12">
-                <industrial:BitFieldIndicator Title="PLC STATUS WORD / 16 BIT" BitCount="16" Columns="8"
-                                              Value="37730" ValidMask="61439" ShowBinary="True" Height="260" />
-                <industrial:BitFieldIndicator Title="DIGITAL INPUTS / LSB FIRST" BitCount="8" Columns="8"
-                                              Value="165" BitOrder="LsbFirst" LedColor="Red" Height="160"
-                                              BitLabels="READY|RUN|FAULT|REMOTE|LIMIT A|LIMIT B|RESET|ENABLE" />
-                <industrial:BitFieldIndicator Title="DRIVE REGISTER / 32 BIT" BitCount="32" Columns="16"
-                                              Value="2147483649" Height="200" />
-                <industrial:BitFieldIndicator Title="64 BIT / BOTH ENDPOINTS" BitCount="64" Columns="8"
-                                              Value="9223372036854775809" Height="520" />
-                <industrial:BitFieldIndicator Title="ALL UNKNOWN / RAW ZERO" BitCount="8" Columns="4"
-                                              Value="0" ValidMask="0" ShowBinary="True" Height="240" />
-                <industrial:BitFieldIndicator Title="SINGLE ROW / ZERO VALID" BitCount="8" Columns="8"
-                                              Value="0" ShowHex="False" Height="110" />
-              </StackPanel>
-            </industrial:IndustrialPanel>
-
-            <industrial:IndustrialPanel Header="PERMISSIVE DIAGNOSTICS"
-                                        Subtitle="M10C / HOST SNAPSHOTS — NO EQUIPMENT COMMANDS">
-              <StackPanel Spacing="8">
-                <industrial:PermissivePanel x:Name="StartupPermissives" Title="PUMP P-102 / START CONDITIONS" Height="340" />
-                <WrapPanel Orientation="Horizontal">
-                  <Button x:Name="PermissiveAll" Content="ALL" Margin="4" />
-                  <Button x:Name="PermissiveAttention" Content="ATTENTION" Margin="4" />
-                  <Button x:Name="PermissiveRequired" Content="REQUIRED" Margin="4" />
-                  <Button x:Name="PermissiveHostUpdate" Content="SIMULATE HOST UPDATE" Margin="4" />
-                </WrapPanel>
-                <industrial:PermissivePanel x:Name="RunningPermissives" Title="PUMP P-102 / RUN INTERLOCK CONDITIONS" Phase="Running" Height="245" />
-                <industrial:PermissivePanel Title="NO REQUIRED OBSERVATIONS" Height="145" />
-              </StackPanel>
-            </industrial:IndustrialPanel>
-
-            <industrial:IndustrialPanel Header="COUNTERS &amp; HOUR METERS"
-                                        Subtitle="M10D / EXACT DECIMAL — HOST VALUES AND RESET REQUEST ONLY">
-              <StackPanel Spacing="8">
-                <industrial:CounterDisplay x:Name="CounterHours" Title="TOTAL HOURS" Unit="h" Digits="7" DecimalPlaces="1" />
-                <industrial:CounterDisplay x:Name="CounterTotal" Title="TOTAL PRODUCTION" Unit="pcs" Digits="16" Presentation="SevenSegment" />
-                <industrial:CounterDisplay x:Name="CounterPartial" Title="SHIFT PRODUCTION" Unit="pcs" Channel="Partial" Digits="7"
-                                           IsResetEnabled="True" IsResetAuthorized="True" />
-                <TextBlock x:Name="CounterRequestLog" Text="NO RESET REQUEST" TextWrapping="Wrap" />
-                <WrapPanel Orientation="Horizontal">
-                  <Button x:Name="CounterConfirm" Content="SIMULATE HOST CONFIRMATION" Margin="4" IsEnabled="False" />
-                  <Button x:Name="CounterRestore" Content="RESTORE HOST DATA" Margin="4" />
-                  <Button x:Name="CounterLock" Content="TOGGLE RESET AUTHORIZATION" Margin="4" />
-                </WrapPanel>
-                <industrial:CounterDisplay x:Name="CounterOverflow" Title="OVERFLOW / 4 DIGITS" Digits="4" Presentation="SevenSegment" />
-                <industrial:CounterDisplay x:Name="CounterPrecision" Title="PRECISION ERROR / 1 DECIMAL" Digits="4" DecimalPlaces="1" />
-                <industrial:CounterDisplay x:Name="CounterZero" Title="VALID ZERO" Digits="6" Presentation="SevenSegment" LedColor="Red" />
-                <industrial:CounterDisplay Title="NO OBSERVATION" Digits="6" />
-              </StackPanel>
-            </industrial:IndustrialPanel>
-
-            <industrial:IndustrialPanel Header="PID CONTROLLER FACEPLATES"
-                                        Subtitle="M10F4 / HOST REQUESTS AND RECORDED HISTORY — NO CONTROLLER">
-              <StackPanel Spacing="8">
-                <industrial:PidFaceplate x:Name="PidAutomatic" IsCommandEnabled="True" ShowHistory="True" ShowPermissives="True" Title="TIC-102 / TEMPERATURE" Width="360" />
-                <WrapPanel Orientation="Horizontal">
-                  <Button x:Name="PidHostMode" Content="SIMULATE HOST MODE" Margin="4" />
-                  <Button x:Name="PidHostQuality" Content="SIMULATE HOST QUALITY" Margin="4" />
-                  <Button x:Name="PidHostAccept" Content="HOST ACK + FEEDBACK" Margin="4" />
-                  <Button x:Name="PidHostAckOnly" Content="HOST ACK ONLY" Margin="4" />
-                  <Button x:Name="PidHostReject" Content="HOST REJECT" Margin="4" />
-                  <Button x:Name="PidHostGrant" Content="TOGGLE HOST GRANTS" Margin="4" />
-                  <Button x:Name="PidHostConditions" Content="SIMULATE HOST CONDITION" Margin="4" />
-                  <Button x:Name="PidHostHistory" Content="TOGGLE RECORDED HISTORY" Margin="4" />
-                </WrapPanel>
-                <industrial:PidFaceplate x:Name="PidManual" Title="TIC-103 / MANUAL ZERO OUT" Width="360" />
-                <industrial:PidFaceplate x:Name="PidCascade" Title="TIC-104 / CASCADE COMPACT" ShowBars="False" Width="300" />
-                <industrial:PidFaceplate x:Name="PidAnomalies" ShowHistory="True" ShowPermissives="True" Title="TIC-105 / INDEPENDENT QUALITY" Width="360" />
-                <industrial:PidFaceplate Title="NO OBSERVATION" ShowBars="False" Width="300" />
-              </StackPanel>
-            </industrial:IndustrialPanel>
-
-            <industrial:IndustrialPanel Header="VECTOR SEVEN-SEGMENT"
-                                        Subtitle="DIGITS, UNITS, LIMITS AND DISPLAY STYLES">
-              <WrapPanel Orientation="Horizontal">
-                <StackPanel Width="250" Margin="8" Spacing="4">
-                  <TextBlock Text="ALL SEGMENTS / AMBER" />
-                  <industrial:SevenSegmentDisplay Value="888.8" DecimalPlaces="1" Unit="V" LedColor="Amber" />
-                </StackPanel>
-                <StackPanel Width="250" Margin="8" Spacing="4">
-                  <TextBlock Text="NEGATIVE / LEADING ZEROS" />
-                  <industrial:SevenSegmentDisplay Value="-5.2" Digits="5" DecimalPlaces="1" ShowLeadingZeros="True" Unit="°C" LedColor="Blue" />
-                </StackPanel>
-                <StackPanel Width="250" Margin="8" Spacing="4">
-                  <TextBlock Text="UPRIGHT / THIN / GREEN" />
-                  <industrial:SevenSegmentDisplay Value="1234" DecimalPlaces="0" SegmentSlant="0" SegmentThickness="0.10" ShowInactiveSegments="False" LedColor="Green" />
-                </StackPanel>
-                <StackPanel Width="250" Margin="8" Spacing="4">
-                  <TextBlock Text="CAPACITY OVERFLOW" />
-                  <industrial:SevenSegmentDisplay Value="12345" Digits="4" DecimalPlaces="0" LimitToDigits="True" />
-                </StackPanel>
-                <StackPanel Width="250" Margin="8" Spacing="4">
-                  <TextBlock Text="DIMMED / WHITE" />
-                  <industrial:SevenSegmentDisplay Value="0.125" DecimalPlaces="3" Brightness="0.35" LedColor="White" Unit="bar" />
-                </StackPanel>
-                <StackPanel Width="250" Margin="8" Spacing="4">
-                  <TextBlock Text="INVALID / NO NUMERIC DATA" />
-                  <industrial:SevenSegmentDisplay Text="NaN" />
-                </StackPanel>
-                <StackPanel Width="250" Margin="8" Spacing="4">
-                  <TextBlock Text="LEGACY TEXT FALLBACK" />
-                  <industrial:SevenSegmentDisplay Text="STANDBY" />
-                </StackPanel>
-                <StackPanel Width="132" Margin="8" Spacing="4">
-                  <TextBlock Text="NARROW FIT" />
-                  <industrial:SevenSegmentDisplay Value="12.34" DecimalPlaces="2" Unit="V" />
-                </StackPanel>
-              </WrapPanel>
-            </industrial:IndustrialPanel>
-
-            <industrial:IndustrialPanel Header="LEGACY ALARM ANNUNCIATORS"
-                                        Subtitle="M3 ANNUNCIATOR AND ANNUNCIATOR PANEL">
-              <industrial:AlarmAnnunciatorPanel Columns="3">
-                <industrial:AlarmAnnunciator x:Name="LegacySteamAlarm"
-                                              Text="STEAM PRESSURE LOW"
-                                              Priority="Warning"
-                                              IsActive="True" />
-                <industrial:AlarmAnnunciator Text="PUMP AVAILABLE"
-                                              Priority="Advisory"
-                                              IsActive="False" />
-                <industrial:AlarmAnnunciator Text="CONDENSER VACUUM LOW"
-                                              Priority="Critical"
-                                              IsActive="True"
-                                              IsAcknowledged="True" />
-                <industrial:AlarmAnnunciator Text="FEEDWATER LEVEL"
-                                              Priority="Caution"
-                                              IsActive="False" />
-              </industrial:AlarmAnnunciatorPanel>
-            </industrial:IndustrialPanel>
-          </StackPanel>
-        </ScrollViewer>
-      </TabItem>
-
-      <!-- M4 -->
-      <TabItem Header="GAUGES">
-        <ScrollViewer>
-          <StackPanel Margin="8"
-                      Spacing="20">
-            <industrial:IndustrialPanel Header="RADIAL GAUGES"
-                                        Subtitle="TICKS, LABELS AND OPERATING BANDS">
-              <Grid ColumnDefinitions="*,*,*,*"
-                    ColumnSpacing="14">
-                <industrial:RadialGauge Title="STEAM PRESSURE"
-                                        Minimum="0"
-                                        Maximum="8"
-                                        Value="6.85"
-                                        Unit="MPa"
-                                        DecimalPlaces="2"
-                                        CautionLow="1"
-                                        CautionHigh="7.2"
-                                        WarningLow="0.5"
-                                        WarningHigh="7.6"
-                                        MajorTickCount="9"
-                                        MinorTicksPerInterval="4" />
-
-                <industrial:RadialGauge Grid.Column="1"
-                                        Title="TURBINE SPEED"
-                                        Minimum="0"
-                                        Maximum="1800"
-                                        Value="1500"
-                                        Unit="rpm"
-                                        DecimalPlaces="0"
-                                        CautionLow="1400"
-                                        CautionHigh="1600"
-                                        WarningLow="1300"
-                                        WarningHigh="1700"
-                                        MajorTickCount="10"
-                                        MinorTicksPerInterval="4" />
-
-                <industrial:RadialGauge Grid.Column="2"
-                                        Title="GENERATOR POWER"
-                                        Minimum="0"
-                                        Maximum="10"
-                                        Value="5.2"
-                                        Unit="MWe"
-                                        DecimalPlaces="1"
-                                        CautionHigh="8.5"
-                                        WarningHigh="9.5"
-                                        MajorTickCount="11"
-                                        MinorTicksPerInterval="3" />
-
-                <industrial:RadialGauge Grid.Column="3"
-                                        Title="DRUM LEVEL"
-                                        Minimum="0"
-                                        Maximum="100"
-                                        Value="52"
-                                        Unit="%"
-                                        DecimalPlaces="0"
-                                        CautionLow="30"
-                                        CautionHigh="70"
-                                        WarningLow="20"
-                                        WarningHigh="80"
-                                        MajorTickCount="11"
-                                        MinorTicksPerInterval="4" />
-              </Grid>
-            </industrial:IndustrialPanel>
-
-            <Grid ColumnDefinitions="1.4*,0.8*,0.8*"
-                  ColumnSpacing="18">
-              <industrial:IndustrialPanel Header="LINEAR GAUGES"
-                                          Subtitle="CONTINUOUS PROCESS VALUES">
-                <StackPanel Spacing="18">
-                  <industrial:LinearGauge Title="FEEDWATER FLOW"
-                                          Minimum="0"
-                                          Maximum="25"
-                                          Value="14.2"
-                                          Unit="kg/s"
-                                          DecimalPlaces="1"
-                                          CautionHigh="21"
-                                          WarningHigh="24" />
-                  <industrial:LinearGauge Title="CONTROL VALVE"
-                                          Minimum="0"
-                                          Maximum="100"
-                                          Value="48"
-                                          Unit="%"
-                                          DecimalPlaces="0"
-                                          CautionHigh="80"
-                                          WarningHigh="95" />
-                </StackPanel>
-              </industrial:IndustrialPanel>
-
-              <industrial:IndustrialPanel Grid.Column="1"
-                                          Header="DIGITAL GAUGE"
-                                          Subtitle="HIGH-READABILITY VALUE">
-                <industrial:DigitalGauge Title="GRID FREQUENCY"
-                                         Minimum="47"
-                                         Maximum="53"
-                                         Value="50.02"
-                                         Unit="Hz"
-                                         DecimalPlaces="2"
-                                         CautionLow="49.5"
-                                         CautionHigh="50.5"
-                                         WarningLow="48.5"
-                                         WarningHigh="51.5" />
-              </industrial:IndustrialPanel>
-
-              <industrial:IndustrialPanel Grid.Column="2"
-                                          Header="DEVIATION GAUGE"
-                                          Subtitle="SIGNED SETPOINT ERROR">
-                <industrial:DeviationGauge Title="LOAD ERROR"
-                                           Minimum="-5"
-                                           Maximum="5"
-                                           Value="5.75"
-                                           Setpoint="5"
-                                           Deadband="0.2"
-                                           Unit="MWe"
-                                           DecimalPlaces="2" />
-              </industrial:IndustrialPanel>
-            </Grid>
-            <industrial:IndustrialPanel Header="TANK DISPLAYS" Subtitle="HEIGHT INDICATION / LL · L · H · HH">
-              <StackPanel Spacing="12">
-                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
-                  <industrial:TankDisplay x:Name="TankCircular" Title="CIRCULAR" Shape="Circle" Height="260" Value="62" />
-                  <industrial:TankDisplay x:Name="TankVertical" Grid.Column="1" Title="VERTICAL" Height="260" Value="62" AspectRatio="0.7" />
-                  <industrial:TankDisplay x:Name="TankHorizontal" Grid.Column="2" Title="HORIZONTAL / GRANULAR" Height="260" Value="62" AspectRatio="2.5" Material="Granular" FillBrush="#A89468" />
-                </Grid>
-                <Slider x:Name="TankDemoLevel" Minimum="-10" Maximum="110" Value="62" />
-                <TextBlock Text="Move level through 10 / 20 / 80 / 90; hysteresis 2 units. Outside scale the raw value remains visible." TextWrapping="Wrap" />
-                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
-                  <industrial:TankDisplay Title="EMPTY" Shape="Circle" Height="210" Value="0" />
-                  <industrial:TankDisplay Grid.Column="1" Title="FULL" Height="210" Value="100" />
-                  <industrial:TankDisplay Grid.Column="2" Title="UNCERTAIN" Shape="Circle" Height="210" Value="42" Quality="Uncertain" />
-                  <industrial:TankDisplay Grid.Column="3" Title="UNAVAILABLE" Height="210" Value="70" Quality="Unavailable" />
+                                           DecimalPlaces="2"
+                                           InterlockReason="BREAKER OPEN" />
+                  </industrial:IndustrialPanel>
                 </Grid>
               </StackPanel>
-            </industrial:IndustrialPanel>
-            <industrial:IndustrialPanel Header="VALVE INDICATORS" Subtitle="DISCRETE STATE / INDEPENDENT POSITION FEEDBACK">
-              <StackPanel Spacing="12">
-                <TextBlock Text="GATE" FontWeight="Bold" />
-                <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
-                  <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Gate" State="Unknown" Height="190" />
-                  <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Gate" State="Closed" Height="190" Position="0" />
-                  <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Gate" State="Open" Height="190" Position="100" />
-                  <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Gate" State="Transit" Height="190" Position="42" />
-                  <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Gate" State="Fault" Height="190" Position="65" />
-                </Grid>
-                <TextBlock Text="BALL" FontWeight="Bold" />
-                <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
-                  <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Ball" State="Unknown" Height="190" />
-                  <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Ball" State="Closed" Height="190" Position="0" />
-                  <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Ball" State="Open" Height="190" Position="100" />
-                  <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Ball" State="Transit" Height="190" Position="42" />
-                  <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Ball" State="Fault" Height="190" Position="65" />
-                </Grid>
-                <TextBlock Text="BUTTERFLY" FontWeight="Bold" />
-                <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
-                  <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Butterfly" State="Unknown" Height="190" />
-                  <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Butterfly" State="Closed" Height="190" Position="0" />
-                  <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Butterfly" State="Open" Height="190" Position="100" />
-                  <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Butterfly" State="Transit" Height="190" Position="42" />
-                  <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Butterfly" State="Fault" Height="190" Position="65" />
-                </Grid>
-                <TextBlock Text="CONTROL" FontWeight="Bold" />
-                <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
-                  <industrial:ValveIndicator Grid.Column="0" Title="UNKNOWN" Kind="Control" State="Unknown" Height="190" />
-                  <industrial:ValveIndicator Grid.Column="1" Title="CLOSED" Kind="Control" State="Closed" Height="190" Position="0" />
-                  <industrial:ValveIndicator Grid.Column="2" Title="OPEN" Kind="Control" State="Open" Height="190" Position="100" />
-                  <industrial:ValveIndicator Grid.Column="3" Title="TRANSIT" Kind="Control" State="Transit" Height="190" Position="42" />
-                  <industrial:ValveIndicator Grid.Column="4" Title="FAULT" Kind="Control" State="Fault" Height="190" Position="65" />
-                </Grid>
-                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
-                  <industrial:ValveIndicator Title="PARTIAL OPEN" Kind="Control" State="Open" Position="42" Orientation="Vertical" Height="235" />
-                  <industrial:ValveIndicator Grid.Column="1" Title="ENDPOINT CHECK" State="Closed" Position="42" CheckEndPositions="True" Height="235" />
-                  <industrial:ValveIndicator Grid.Column="2" Title="INVALID POSITION" Kind="Ball" State="Open" Position="112" Height="235" />
-                  <industrial:ValveIndicator Grid.Column="3" Title="STATE LOST" Kind="Butterfly" State="Open" StateQuality="Unavailable" Position="42" Height="235" />
-                </Grid>
-                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                  <industrial:ValveIndicator Title="NO POSITION" State="Closed" ShowPosition="False" ShowPipes="False" ShowActuator="False" Height="175" />
-                  <industrial:ValveIndicator Grid.Column="1" Title="UNCERTAIN" State="Transit" StateQuality="Uncertain" Position="42" PositionQuality="Uncertain" Height="175" />
-                  <industrial:ValveIndicator Grid.Column="2" Title="POSITION LOST" State="Open" Position="42" PositionQuality="Bad" Height="175" />
-                </Grid>
-              </StackPanel>
-            </industrial:IndustrialPanel>
-            <industrial:IndustrialPanel Header="LEVEL METERS" Subtitle="INDEPENDENT CHANNELS · PEAK HOLD · SIGNAL QUALITY">
-              <StackPanel Spacing="12">
-                <Grid ColumnDefinitions="1*,1.4*,1*" ColumnSpacing="12">
-                  <industrial:LevelMeter x:Name="MeterPeak" Title="PEAK HOLD DEMO" Height="285"
-                      WarningThreshold="75" ErrorThreshold="90" PeakHoldSeconds="1.5" PeakDecayPerSecond="20" />
-                  <industrial:LevelMeter x:Name="MeterStereo" Grid.Column="1" Title="STEREO / dB" Height="285"
-                      Minimum="-60" Maximum="0" Unit="dB" WarningThreshold="-12" ErrorThreshold="-3" PeakDecayPerSecond="15" />
-                  <industrial:LevelMeter x:Name="MeterContinuous" Grid.Column="2" Title="CONTINUOUS LEVEL" Height="285"
-                      MeterStyle="Continuous" WarningThreshold="75" ErrorThreshold="90" ShowPeak="False" />
-                </Grid>
-                <TextBlock Text="PEAK HOLD: raise the level, then lower it to observe hold and decay." />
-                <Slider x:Name="MeterDemoValue" Minimum="0" Maximum="100" Value="68" />
-                <industrial:LevelMeter x:Name="MeterQuality" Title="HORIZONTAL / INDEPENDENT SIGNALS" Height="365"
-                    Orientation="Horizontal" WarningThreshold="70" ErrorThreshold="90" ShowPeak="False" />
-              </StackPanel>
-            </industrial:IndustrialPanel>
-          </StackPanel>
-        </ScrollViewer>
-      </TabItem>
-
-      <!-- M5 -->
-      <TabItem Header="OPERATOR CONTROLS">
-        <ScrollViewer>
-          <StackPanel Margin="8"
-                      Spacing="20">
-            <Grid ColumnDefinitions="1.3*,0.7*"
-                  ColumnSpacing="18">
-              <industrial:IndustrialPanel Header="INDUSTRIAL SLIDERS"
-                                          Subtitle="ANALOG SETPOINTS">
-                <StackPanel Spacing="22">
-                  <industrial:IndustrialSlider x:Name="FeedwaterSlider"
-                                               Title="FEEDWATER FLOW SETPOINT"
-                                               Minimum="0"
-                                               Maximum="25"
-                                               Value="14.2"
-                                               SmallChange="0.1"
-                                               LargeChange="1"
-                                               TickFrequency="0.1"
-                                               Unit="kg/s"
-                                               DecimalPlaces="1"
-                                               InterlockReason="CONTROL NOT IN MANUAL" />
-                  <industrial:IndustrialSlider x:Name="ValveSlider"
-                                               Title="TURBINE VALVE DEMAND"
-                                               Minimum="0"
-                                               Maximum="100"
-                                               Value="48"
-                                               SmallChange="1"
-                                               LargeChange="5"
-                                               TickFrequency="1"
-                                               Unit="%"
-                                               DecimalPlaces="0"
-                                               InterlockReason="GOVERNOR OWNS DEMAND" />
-                </StackPanel>
-              </industrial:IndustrialPanel>
-
-              <industrial:IndustrialPanel Grid.Column="1"
-                                          Header="ROTARY KNOB"
-                                          Subtitle="CLICK, WHEEL OR KEYBOARD">
-                <industrial:RotaryKnob x:Name="LoadKnob"
-                                       Title="GENERATOR LOAD"
-                                       Minimum="0"
-                                       Maximum="10"
-                                       Value="5"
-                                       SmallChange="0.25"
-                                       TickCount="11"
-                                       Unit="MWe"
-                                       DecimalPlaces="2"
-                                       InterlockReason="BREAKER OPEN" />
-              </industrial:IndustrialPanel>
-            </Grid>
-
-            <industrial:IndustrialPanel Header="SETPOINT / PROCESS VALUE" Subtitle="INDEPENDENT FEEDBACK · DEVIATION">
-              <StackPanel Spacing="14">
-                <industrial:IndustrialSlider x:Name="FeedbackDemoSlider" Title="FEEDWATER VALVE"
-                    Value="72" Unit="%" ShowFeedback="True" FeedbackValue="43" DeviationThreshold="10" />
-                <TextBlock Text="SIMULATED POSITION FEEDBACK — separate from setpoint" />
-                <Slider x:Name="FeedbackDemoPosition" Minimum="0" Maximum="100" Value="43" />
-                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
-                  <industrial:IndustrialSlider Title="NORMAL" Value="52" Unit="%" ShowFeedback="True"
-                      FeedbackValue="49" DeviationThreshold="5" />
-                  <industrial:IndustrialSlider Grid.Column="1" Title="NO FEEDBACK" Value="40" Unit="%" ShowFeedback="True" />
-                  <industrial:IndustrialSlider Grid.Column="2" Title="PV OUT OF RANGE" Value="65" Unit="%" ShowFeedback="True" FeedbackValue="115" />
-                </Grid>
-                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
-                  <industrial:IndustrialSlider Title="UNCERTAIN" Value="55" Unit="%" ShowFeedback="True"
-                      FeedbackValue="35" FeedbackQuality="Uncertain" />
-                  <industrial:IndustrialSlider Grid.Column="1" Title="READ ONLY" Value="25" Unit="%" ShowFeedback="True"
-                      FeedbackValue="20" IsReadOnly="True" />
-                  <industrial:IndustrialSlider Grid.Column="2" Title="HOST DISABLED" Value="75" Unit="%" ShowFeedback="True"
-                      FeedbackValue="70" IsEnabled="False" />
-                </Grid>
-                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
-                  <industrial:IndustrialSlider Title="VERTICAL" Value="72" Unit="%" Orientation="Vertical"
-                      ShowFeedback="True" FeedbackValue="43" DeviationThreshold="10" />
-                  <industrial:IndustrialSlider Grid.Column="1" Title="REVERSED" Value="35" Unit="%" Orientation="Vertical"
-                      IsDirectionReversed="True" ShowFeedback="True" FeedbackValue="80" DeviationThreshold="10" />
-                  <industrial:IndustrialSlider Grid.Column="2" Title="SCALE ONLY" Value="52" Unit="%" Orientation="Vertical" ShowScale="True" ScaleDivisions="5" />
-                </Grid>
-              </StackPanel>
-            </industrial:IndustrialPanel>
-
-            <industrial:IndustrialPanel Header="OPERATOR COMMIT" Subtitle="PREVIEW · LIMITS · RELEASE">
-              <StackPanel Spacing="10">
-                <industrial:IndustrialSlider x:Name="CommitDemoSlider" Title="VALVE COMMAND" Value="54" Unit="%"
-                    DeferOperatorCommit="True" OperatorMinimum="20" OperatorMaximum="80"
-                    ShowFeedback="True" FeedbackValue="43" DeviationThreshold="10" ShowScale="True" />
-                <TextBlock Text="Hold a pointer or a command key to preview; release to commit. ESC cancels." TextWrapping="Wrap" />
-                <TextBlock x:Name="CommitDemoLog" Text="COMMITS 0 — application updates do not count" TextWrapping="Wrap" />
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Button x:Name="CommitDemoExternal" Content="HOST UPDATE TO 95" />
-                  <Button x:Name="CommitDemoLock" Content="TOGGLE INTERLOCK" />
-                  <Button x:Name="CommitDemoFeedback" Content="COPY SP TO PV" />
-                </StackPanel>
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                  <industrial:IndustrialSlider Title="REVERSED VERTICAL" Value="40" Unit="%" Orientation="Vertical"
-                      IsDirectionReversed="True" DeferOperatorCommit="True" OperatorMinimum="15" OperatorMaximum="90" />
-                  <industrial:IndustrialSlider Grid.Column="1" Title="INVALID LIMITS" Value="50" Unit="%" OperatorMinimum="80" OperatorMaximum="20" />
-                </Grid>
-              </StackPanel>
-            </industrial:IndustrialPanel>
-
-            <Grid ColumnDefinitions="*,*,*,*"
-                  ColumnSpacing="16">
-              <industrial:IndustrialPanel Header="SELECTOR SWITCH"
-                                          Subtitle="MULTIPOSITION">
-                <industrial:SelectorSwitch x:Name="ModeSelector"
-                                           Title="CONTROL MODE"
-                                           PositionCount="3"
-                                           Position="1"
-                                           PositionLabels="OFF|AUTO|MANUAL"
-                                           InterlockReason="TRANSFER IN PROGRESS" />
-              </industrial:IndustrialPanel>
-
-              <industrial:IndustrialPanel Grid.Column="1"
-                                          Header="TOGGLE SWITCH"
-                                          Subtitle="INDUSTRIAL LEVER">
-                <industrial:IndustrialToggleSwitch x:Name="BreakerSwitch"
-                                                   Title="GENERATOR BREAKER"
-                                                   OnCaption="CLOSED"
-                                                   OffCaption="OPEN"
-                                                   InterlockReason="NOT SYNCHRONIZED" />
-              </industrial:IndustrialPanel>
-
-              <industrial:IndustrialPanel Grid.Column="2"
-                                          Header="ROCKER SWITCH"
-                                          Subtitle="ON / OFF">
-                <industrial:IndustrialRockerSwitch x:Name="PumpSwitch"
-                                                   Title="CONDENSATE PUMP"
-                                                   OnCaption="ON"
-                                                   OffCaption="OFF"
-                                                   InterlockReason="PERMISSIVE MISSING" />
-              </industrial:IndustrialPanel>
-
-              <industrial:IndustrialPanel Grid.Column="3"
-                                          Header="SPRING RETURN"
-                                          Subtitle="MOMENTARY CONTROL">
-                <industrial:SpringReturnSwitch x:Name="SpeedTrimSwitch"
-                                               Title="TURBINE SPEED TRIM"
-                                               LeftCaption="LOWER"
-                                               CenterCaption="HOLD"
-                                               RightCaption="RAISE"
-                                               InterlockReason="TURBINE TRIPPED" />
-              </industrial:IndustrialPanel>
-            </Grid>
-
-            <industrial:IndustrialPanel Header="MAINTAINED INDUSTRIAL SWITCHES" Subtitle="M9F / GUARDS AND INDEPENDENT FEEDBACK">
-              <StackPanel Spacing="12">
-                <WrapPanel Orientation="Horizontal">
-                  <industrial:IndustrialSwitch Title="LEVER / TWO POSITIONS" Margin="4" Position="On" />
-                  <industrial:IndustrialSwitch Title="STABLE CENTER" Margin="4" PositionCount="3" Position="Center" CenterCaption="AUTO" />
-                  <industrial:IndustrialSwitch Title="ROCKER / HORIZONTAL" Margin="4" Kind="Rocker" Orientation="Horizontal" PositionCount="3" Position="On" />
-                  <industrial:IndustrialSwitch Title="GUARDED LEVER" Margin="4" HasGuard="True" Position="Off" ShowLamp="True" IsLampOn="True" LampColor="Amber" />
-                  <industrial:IndustrialSwitch Title="GUARD OPEN / INTERLOCK" Margin="4" Kind="Rocker" HasGuard="True" IsGuardOpen="True" IsInterlocked="True" InterlockReason="PERMISSIVE MISSING" Position="On" />
-                  <industrial:IndustrialSwitch Title="READ ONLY" Margin="4" Kind="Rocker" PositionCount="3" Position="Center" IsReadOnly="True" />
-                  <industrial:IndustrialSwitch Title="DISABLED BY HOST" Margin="4" IsEnabled="False" HasGuard="True" IsGuardOpen="True" Position="On" />
-                  <industrial:IndustrialSwitch Title="INVALID CENTER / RECOVERY" Margin="4" PositionCount="2" Position="Center" />
-                </WrapPanel>
-                <TextBlock Text="Use position keys or arrows/Home/End on focused switch. The guard button moves only the guard (Tab, Space/Enter). Amber feedback is independent of command." TextWrapping="Wrap" />
-              </StackPanel>
-            </industrial:IndustrialPanel>
-
-            <industrial:IndustrialPanel Header="THUMBWHEEL SELECTORS" Subtitle="M9G / FIXED-POINT SETPOINTS">
-              <StackPanel Spacing="10">
-                <WrapPanel Orientation="Horizontal">
-                  <industrial:ThumbwheelSwitch Title="FLOW SETPOINT" Margin="4" Digits="4" DecimalPlaces="1" Value="125.0" Unit="L/min" Minimum="10" Maximum="250" />
-                  <industrial:ThumbwheelSwitch Title="TEMPERATURE OFFSET" Margin="4" Digits="4" DecimalPlaces="2" AllowNegative="True" Value="-3.25" Minimum="-10" Maximum="10" Unit="°C" />
-                  <industrial:ThumbwheelSwitch Title="CALIBRATOR / IMMEDIATE" Margin="4" Digits="5" DecimalPlaces="3" Value="1.250" Unit="V" CommitMode="Immediate" />
-                  <industrial:ThumbwheelSwitch Title="OUTSIDE LIMITS / RECOVERY" Margin="4" Digits="3" DecimalPlaces="0" Value="999" Maximum="250" Unit="rpm" />
-                  <industrial:ThumbwheelSwitch Title="INTERLOCKED" Margin="4" Value="20.5" IsInterlocked="True" InterlockReason="PERMISSIVE MISSING" />
-                  <industrial:ThumbwheelSwitch Title="READ ONLY" Margin="4" Digits="5" DecimalPlaces="2" Value="12.30" IsReadOnly="True" Unit="bar" />
-                  <industrial:ThumbwheelSwitch Title="VALUE NOT REPRESENTABLE" Margin="4" Digits="3" DecimalPlaces="1" Value="123.45" />
-                  <industrial:ThumbwheelSwitch Title="DISABLED BY HOST" Margin="4" Value="5.1" IsEnabled="False" />
-                </WrapPanel>
-                <TextBlock Text="Each wheel stops at 0 and 9; no carry. Focus selector: Left/Right selects a wheel, Up/Down edits, 0–9 enters a digit, Enter applies, Escape cancels. Tab reaches each native button. Application updates discard pending edits." TextWrapping="Wrap" />
-              </StackPanel>
-            </industrial:IndustrialPanel>
-
-            <Grid ColumnDefinitions="*,Auto"
-                  ColumnSpacing="18">
-              <industrial:IndustrialPanel Header="INTERLOCK INDICATOR"
-                                          Subtitle="PERMISSIVE SUMMARY">
-                <industrial:InterlockIndicator x:Name="ControlInterlock"
-                                               Title="GENERATOR CONTROL PERMISSIVES"
-                                               IsInterlocked="False"
-                                               SatisfiedPermissiveCount="4"
-                                               RequiredPermissiveCount="4"
-                                               Reason="ALL REQUIRED PERMISSIVES SATISFIED" />
-              </industrial:IndustrialPanel>
-
-              <industrial:IndustrialPanel Grid.Column="1"
-                                          Header="INTERLOCK TEST"
-                                          Subtitle="BLOCK OR RELEASE">
-                <StackPanel Orientation="Horizontal"
-                            Spacing="12">
-                  <industrial:IlluminatedPushButton Content="INTERLOCK"
-                                                    SecondaryCaption="BLOCK"
-                                                    LampColor="Red"
-                                                    IsLampOn="True"
-                                                    Click="OnApplyInterlock" />
-                  <industrial:IlluminatedPushButton Content="PERMIT"
-                                                    SecondaryCaption="RELEASE"
-                                                    LampColor="Green"
-                                                    IsLampOn="True"
-                                                    Click="OnClearInterlock" />
-                </StackPanel>
-              </industrial:IndustrialPanel>
-            </Grid>
-          </StackPanel>
-        </ScrollViewer>
-      </TabItem>
-
-      <!-- M6 -->
-      <TabItem Header="TRENDS &amp; SCREENS">
-        <ScrollViewer>
-          <StackPanel Margin="8"
-                      Spacing="20">
-            <Grid ColumnDefinitions="3*,1*"
-                  ColumnSpacing="18">
-              <industrial:IndustrialScreen Title="FULL-PLANT PROCESS TREND"
-                                           StatusText="LIVE"
-                                           Height="410">
-                <Grid RowDefinitions="*,Auto"
-                      RowSpacing="8">
-                  <industrial:TrendChart x:Name="ProcessTrend"
-                                         Title="POWER / PRESSURE / FREQUENCY"
-                                         Minimum="0"
-                                         Maximum="10"
-                                         TimeWindowSeconds="60"
-                                         MaxSamplesPerSeries="600"
-                                         AutoScale="True"
-                                         CursorFraction="0.78"
-                                         ShowCursor="True"
-                                         ShowGrid="True"
-                                         ShowLegend="True" />
-
-                  <industrial:LedMatrixDisplay Grid.Row="1"
-                                               x:Name="CursorReadoutDisplay"
-                                               Text="NO DATA"
-                                               LedColor="Green"
-                                               MinHeight="42" />
-                </Grid>
-              </industrial:IndustrialScreen>
-
-              <industrial:IndustrialPanel Grid.Column="1"
-                                          Header="SIGNAL QUALITY"
-                                          Subtitle="MEASUREMENT CHAIN">
-                <StackPanel Spacing="12">
-                  <industrial:SignalQualityIndicator x:Name="PowerQuality"
-                                                     SignalName="GENERATOR POWER"
-                                                     Source="TX-PWR-01"
-                                                     Quality="Good" />
-                  <industrial:SignalQualityIndicator x:Name="PressureQuality"
-                                                     SignalName="STEAM PRESSURE"
-                                                     Source="PT-201"
-                                                     Quality="Good" />
-                  <industrial:SignalQualityIndicator x:Name="FrequencyQuality"
-                                                     SignalName="GRID FREQUENCY"
-                                                     Source="FT-GRID-01"
-                                                     Quality="Good" />
-                </StackPanel>
-              </industrial:IndustrialPanel>
-            </Grid>
-
-            <Grid ColumnDefinitions="1.1*,0.9*"
-                  ColumnSpacing="18">
-              <industrial:IndustrialScreen Title="OSCILLOSCOPE"
-                                           StatusText="TRIGGERED"
-                                           Height="330">
-                <industrial:OscilloscopeDisplay x:Name="Scope"
-                                                Title="GENERATOR PHASE ERROR"
-                                                VerticalMinimum="-1"
-                                                VerticalMaximum="1"
-                                                TriggerLevel="0"
-                                                TimebaseMilliseconds="200"
-                                                MaxSamples="256"
-                                                TraceColor="#58D46C" />
-              </industrial:IndustrialScreen>
-
-              <industrial:IndustrialScreen Title="STRIP-CHART RECORDER"
-                                           StatusText="TIME WINDOW"
-                                           Height="330">
-                <industrial:StripChartRecorder x:Name="Recorder"
-                                               Title="THERMAL PROCESS RECORDER"
-                                               AdaptiveGrid="True"
-                                               Minimum="0"
-                                               Maximum="100"
-                                               TimeWindowSeconds="45"
-                                               MaxSamplesPerSeries="600"
-                                               AutoScale="False"
-                                               MajorGridSeconds="10"
-                                               IsRunning="True" />
-              </industrial:IndustrialScreen>
-            </Grid>
-
-            <industrial:IndustrialScreen Title="M4 PEAK PRESERVATION"
-                                         StatusText="10,000 SAMPLES | SPIKES 95 / 5 | QUALITY GAP"
-                                         Height="270">
-              <industrial:StripChartRecorder x:Name="M4ReferenceRecorder"
-                                             Title="DENSE SIGNAL — 1 MS SPIKES"
-                                             Minimum="0"
-                                             Maximum="100"
-                                             TimeWindowSeconds="10"
-                                             MaxSamplesPerSeries="10000"
-                                             AutoScale="False"
-                                             MajorGridSeconds="2" />
-            </industrial:IndustrialScreen>
-
-            <industrial:IndustrialScreen Title="BATCH ACQUISITION"
-                                         StatusText="80 ACCEPTED | 70 RETAINED | 10 EVICTED | GAP 0.5 s"
-                                         Height="270">
-              <industrial:StripChartRecorder x:Name="BatchReferenceRecorder"
-                                             Title="ACQUISITION TIME — GAP AND DROPOUT"
-                                             Minimum="0" Maximum="100"
-                                             TimeWindowSeconds="10" MaxSamplesPerSeries="70"
-                                             AutoScale="False" MajorGridSeconds="2"
-                                             RejectOutOfOrderSamples="True" />
-            </industrial:IndustrialScreen>
-
-            <industrial:IndustrialScreen Title="WINDOW AUTOSCALE"
-                                         StatusText="OLD SPIKE OUTSIDE WINDOW | SHARED SCALE | 1-2-5 GRID"
-                                         Height="270">
-              <industrial:StripChartRecorder x:Name="WindowScaleRecorder"
-                                             Title="VISIBLE WINDOW — PRESSURE"
-                                             TimeWindowSeconds="10" AutoScale="True"
-                                             AdaptiveGrid="True" ShowAxes="True" ShowLegend="True" />
-            </industrial:IndustrialScreen>
-
-            <industrial:IndustrialScreen Title="ACQUISITION AXIS"
-                                         StatusText="ELAPSED ACQUISITION SECONDS | GRID OFF | LEGEND OFF"
-                                         Height="240">
-              <industrial:StripChartRecorder x:Name="AbsoluteAxisRecorder"
-                                             Title="ACQUISITION ORIGIN"
-                                             TimeWindowSeconds="10" Minimum="0" Maximum="100"
-                                             TimeLabelMode="AcquisitionSeconds" MajorGridSeconds="2"
-                                             ShowGrid="False" ShowLegend="False" ShowAxes="True" />
-            </industrial:IndustrialScreen>
-
-            <industrial:StateTimeline x:Name="StateReferenceTimeline"
-                                      Title="EQUIPMENT STATE RECORDER"
-                                      Height="260" ShowGrid="True" ShowAxes="True"
-                                      ShowTransitions="True" IsNavigationEnabled="True" />
-            <industrial:IndustrialPanel Header="STATE HISTORY INSPECTION" Subtitle="CLICK BAND / EVENT RAIL · CTRL+WHEEL ZOOM · SHIFT+WHEEL PAN">
-              <StackPanel Spacing="6">
-                <TextBlock Text="{Binding #StateReferenceTimeline.InspectionText}" TextWrapping="Wrap" />
-                <ListBox Height="90" ItemsSource="{Binding #StateReferenceTimeline.InspectedEvents}" />
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Button Content="RESET WINDOW" Click="OnStateTimelineReset" />
-                  <Button Content="VISIBLE DURATIONS" Click="OnStateTimelineDurations" />
-                </StackPanel>
-                <TextBlock x:Name="StateDurationSummary" Text="Select a channel and request duration totals." TextWrapping="Wrap" />
-              </StackPanel>
-            </industrial:IndustrialPanel>
-            <industrial:StateTimeline x:Name="StatePrecisionTimeline"
-                                      Title="MICROSECOND WINDOW / SIMULTANEOUS EVENTS"
-                                      Height="158" TimeLabelMode="AcquisitionSeconds" IsNavigationEnabled="True"
-                                      ShowGrid="False" />
-            <industrial:StateTimeline x:Name="StateDenseTimeline"
-                                      Title="100K EVENTS / ZOOM TO RESOLVE"
-                                      Height="190" IsNavigationEnabled="True" />
-            <TextBlock Text="Blue crosshatch = mixed states/quality. Ctrl+wheel to resolve; click the event rail to inspect raw events."
-                       TextWrapping="Wrap" />
-            <ListBox Height="90" ItemsSource="{Binding #StateDenseTimeline.InspectedEvents}" />
-
-            <industrial:AnalysisChart x:Name="AnalysisReference" Height="390"
-                                      Title="OFFLINE PROCESS SIGNAL ANALYZER / 100K PER CHANNEL"
-                                      IsNavigationEnabled="True" />
-            <industrial:IndustrialPanel Header="ANALYSIS NAVIGATION" Subtitle="CTRL+WHEEL ZOOM / SHIFT+WHEEL PAN / CLICK A / SHIFT+CLICK B">
-              <StackPanel Spacing="6">
-                <TextBlock Text="Independent visible extrema scales. Amber = uncertain; upper rail marks breaks and invalid quality. * = dense extrema projection. Zoom to resolve raw samples." TextWrapping="Wrap" />
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Button Content="FIT DATA" Click="OnAnalysisFit" />
-                  <Button Content="ZOOM IN" Click="OnAnalysisZoom" />
-                  <Button Content="CLEAR A/B" Click="OnAnalysisClearCursors" />
-                </StackPanel>
-              </StackPanel>
-            </industrial:IndustrialPanel>
-            <TextBlock Text="A/B: requested times above; sample times and offsets per channel below. No interpolation across gaps. A/B keys select; arrows move; Esc clears." TextWrapping="Wrap" />
-            <TextBlock Text="{Binding #AnalysisReference.Measurements.Summary}" TextWrapping="Wrap" />
-            <ListBox Height="100" ItemsSource="{Binding #AnalysisReference.Measurements.Channels}">
-              <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="industrial:AnalysisChannelMeasurement"><TextBlock Text="{Binding DisplayText}" TextWrapping="Wrap" /></DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-            <industrial:AnalysisChart x:Name="AnalysisPrecision" Height="215"
-                                      Title="10 MICROSECONDS / LARGE ORIGIN / GAP"
-                                      IsNavigationEnabled="True" ShowOverview="False" />
-            <TextBlock Text="{Binding #AnalysisPrecision.Measurements.Summary}" TextWrapping="Wrap" />
-            <ListBox Height="75" ItemsSource="{Binding #AnalysisPrecision.Measurements.Channels}">
-              <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="industrial:AnalysisChannelMeasurement"><TextBlock Text="{Binding DisplayText}" TextWrapping="Wrap" /></DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-
-            <industrial:IndustrialPanel Header="TREND CONTROLS"
-                                        Subtitle="RECORDING, QUALITY, CURSOR AND HISTORY">
-              <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*"
-                    ColumnSpacing="12">
-                <industrial:IlluminatedPushButton Content="RUN / PAUSE"
-                                                  SecondaryCaption="RECORDER"
-                                                  LampColor="Green"
-                                                  IsLampOn="True"
-                                                  Click="OnToggleRun" />
-                <industrial:IlluminatedPushButton Grid.Column="1"
-                                                  Content="QUALITY"
-                                                  SecondaryCaption="CYCLE"
-                                                  LampColor="Amber"
-                                                  IsLampOn="True"
-                                                  Click="OnCycleQuality" />
-                <industrial:IlluminatedPushButton Grid.Column="2"
-                                                  Content="CURSOR ◀"
-                                                  SecondaryCaption="-5%"
-                                                  LampColor="Blue"
-                                                  IsLampOn="True"
-                                                  Click="OnCursorLeft" />
-                <industrial:IlluminatedPushButton Grid.Column="3"
-                                                  Content="CURSOR ▶"
-                                                  SecondaryCaption="+5%"
-                                                  LampColor="Blue"
-                                                  IsLampOn="True"
-                                                  Click="OnCursorRight" />
-                <industrial:IlluminatedPushButton Grid.Column="4"
-                                                  Content="CLEAR"
-                                                  SecondaryCaption="HISTORY"
-                                                  LampColor="Red"
-                                                  IsLampOn="True"
-                                                  Click="OnClearHistory" />
-                <industrial:LedMatrixDisplay Grid.Column="5"
-                                             x:Name="TrendStatusDisplay"
-                                             Text="LIVE ACQUISITION ACTIVE"
-                                             LedColor="Green"
-                                             VerticalAlignment="Center" />
-              </Grid>
-            </industrial:IndustrialPanel>
-          </StackPanel>
-        </ScrollViewer>
-      </TabItem>
-
-      <!-- M7 alarm indicators -->
-      <TabItem Header="ALARM INDICATORS">
-        <ScrollViewer>
-          <StackPanel Margin="8"
-                      Spacing="20">
-            <industrial:AlarmIndicatorPanel x:Name="AlarmPanel"
-                                            Title="PRIMARY PLANT ALARM INDICATORS"
-                                            Columns="3">
-              <industrial:AlarmIndicatorPanel.Indicators>
-                <industrial:BacklitAlarmIndicator AlarmId="STEAM_LOW"
-                                                  Text="MAIN STEAM"
-                                                  SecondaryText="LOW PRESSURE"
-                                                  Priority="Warning" />
-                <industrial:BacklitAlarmIndicator AlarmId="VACUUM_LOW"
-                                                  Text="CONDENSER"
-                                                  SecondaryText="VACUUM LOW"
-                                                  Priority="Critical" />
-                <industrial:BacklitAlarmIndicator AlarmId="PUMP_TRIP"
-                                                  Text="PRIMARY PUMP"
-                                                  SecondaryText="TRIP"
-                                                  Priority="Critical" />
-                <industrial:BacklitAlarmIndicator AlarmId="FEED_LOW"
-                                                  Text="FEEDWATER"
-                                                  SecondaryText="LOW LEVEL"
-                                                  Priority="Caution" />
-                <industrial:BacklitAlarmIndicator AlarmId="GRID_DEVIATION"
-                                                  Text="GRID FREQUENCY"
-                                                  SecondaryText="DEVIATION"
-                                                  Priority="Advisory" />
-                <industrial:BacklitAlarmIndicator AlarmId="OIL_PRESSURE"
-                                                  Text="TURBINE OIL"
-                                                  SecondaryText="PRESSURE LOW"
-                                                  Priority="Warning"
-                                                  IsLatched="False" />
-              </industrial:AlarmIndicatorPanel.Indicators>
-            </industrial:AlarmIndicatorPanel>
-
-            <industrial:IndustrialPanel Header="ALARM SEQUENCE"
-                                        Subtitle="RAISE, ACKNOWLEDGE, RETURN AND RESET">
-              <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*"
-                    ColumnSpacing="14">
-                <industrial:IlluminatedPushButton Content="RAISE"
-                                                  SecondaryCaption="ALARMS"
-                                                  LampColor="Red"
-                                                  IsLampOn="True"
-                                                  Click="OnRaiseAlarms" />
-                <industrial:IlluminatedPushButton Grid.Column="1"
-                                                  Content="ACK ALL"
-                                                  SecondaryCaption="RECOGNIZE"
-                                                  LampColor="Amber"
-                                                  IsLampOn="True"
-                                                  Click="OnAcknowledgeAll" />
-                <industrial:IlluminatedPushButton Grid.Column="2"
-                                                  Content="CLEAR"
-                                                  SecondaryCaption="CONDITIONS"
-                                                  LampColor="Green"
-                                                  IsLampOn="True"
-                                                  Click="OnClearConditions" />
-                <industrial:IlluminatedPushButton Grid.Column="3"
-                                                  Content="RESET"
-                                                  SecondaryCaption="LATCHED"
-                                                  LampColor="Blue"
-                                                  IsLampOn="True"
-                                                  Click="OnResetAll" />
-                <industrial:LedMatrixDisplay Grid.Column="4"
-                                             x:Name="AlarmStatusDisplay"
-                                             Text="ALARM PANEL CLEAR"
-                                             LedColor="Green"
-                                             VerticalAlignment="Center" />
-              </Grid>
-            </industrial:IndustrialPanel>
-          </StackPanel>
-        </ScrollViewer>
-      </TabItem>
-
-      <!-- M7 static controls / M8 release -->
-      <TabItem Header="STATIC &amp; RELEASE">
-        <ScrollViewer>
-          <StackPanel Margin="8"
-                      Spacing="20">
-            <industrial:IndustrialPanel Header="SAFETY PLACARDS"
-                                        Subtitle="ICONS, LEVELS AND CORNER FASTENERS">
-              <Grid ColumnDefinitions="*,*,*,*"
-                    ColumnSpacing="16">
-                <industrial:SafetyPlacard Level="Danger"
-                                          Icon="ElectricalHazard"
-                                          Title="DANGER"
-                                          Text="HIGH VOLTAGE. ISOLATE AND VERIFY BEFORE ACCESS." />
-                <industrial:SafetyPlacard Grid.Column="1"
-                                          Level="Warning"
-                                          Icon="HotSurface"
-                                          Title="WARNING"
-                                          Text="HOT SURFACE. ALLOW EQUIPMENT TO COOL BEFORE SERVICE." />
-                <industrial:SafetyPlacard Grid.Column="2"
-                                          Level="Caution"
-                                          Icon="Radiation"
-                                          Title="CAUTION"
-                                          Text="CONTROLLED AREA. FOLLOW SITE ACCESS PROCEDURES." />
-                <industrial:SafetyPlacard Grid.Column="3"
-                                          Level="Information"
-                                          Icon="Information"
-                                          Title="INFORMATION"
-                                          Text="REFER TO THE OPERATING MANUAL BEFORE MANUAL OVERRIDE." />
-              </Grid>
-            </industrial:IndustrialPanel>
-
-            <industrial:IndustrialPanel Header="BOLTED DATA PLATES"
-                                        Subtitle="NAMEPLATES, RATED DATA AND INSTRUCTIONS">
-              <Grid ColumnDefinitions="*,*,*"
-                    ColumnSpacing="18">
-                <industrial:BoltedDataPlate Title="GENERATOR NAMEPLATE"
-                                            Subtitle="SYNCHRONOUS UNIT"
-                                            Identifier="GEN-01 / REV C"
-                                            Material="Aluminum">
-                  <Grid ColumnDefinitions="*,Auto"
-                        RowDefinitions="Auto,Auto,Auto,Auto"
-                        RowSpacing="5">
-                    <TextBlock Text="RATED POWER"
-                               Foreground="#17191B" />
-                    <TextBlock Grid.Column="1"
-                               Text="10 MWe"
-                               FontWeight="Bold"
-                               Foreground="#17191B" />
-                    <TextBlock Grid.Row="1"
-                               Text="RATED SPEED"
-                               Foreground="#17191B" />
-                    <TextBlock Grid.Row="1"
-                               Grid.Column="1"
-                               Text="1500 rpm"
-                               FontWeight="Bold"
-                               Foreground="#17191B" />
-                    <TextBlock Grid.Row="2"
-                               Text="FREQUENCY"
-                               Foreground="#17191B" />
-                    <TextBlock Grid.Row="2"
-                               Grid.Column="1"
-                               Text="50 Hz"
-                               FontWeight="Bold"
-                               Foreground="#17191B" />
-                    <TextBlock Grid.Row="3"
-                               Text="INSULATION"
-                               Foreground="#17191B" />
-                    <TextBlock Grid.Row="3"
-                               Grid.Column="1"
-                               Text="CLASS F"
-                               FontWeight="Bold"
-                               Foreground="#17191B" />
-                  </Grid>
-                </industrial:BoltedDataPlate>
-
-                <industrial:BoltedDataPlate Grid.Column="1"
-                                            Title="TURBINE GOVERNOR"
-                                            Subtitle="CONTROL AUTHORITY"
-                                            Identifier="GOV-CTRL-02"
-                                            Material="Brass">
-                  <Grid ColumnDefinitions="*,Auto"
-                        RowDefinitions="Auto,Auto,Auto,Auto"
-                        RowSpacing="5">
-                    <TextBlock Text="MODE"
-                               Foreground="#201D12" />
-                    <TextBlock Grid.Column="1"
-                               Text="SPEED / LOAD"
-                               FontWeight="Bold"
-                               Foreground="#201D12" />
-                    <TextBlock Grid.Row="1"
-                               Text="DROOP"
-                               Foreground="#201D12" />
-                    <TextBlock Grid.Row="1"
-                               Grid.Column="1"
-                               Text="1.5 rpm"
-                               FontWeight="Bold"
-                               Foreground="#201D12" />
-                    <TextBlock Grid.Row="2"
-                               Text="OUTPUT"
-                               Foreground="#201D12" />
-                    <TextBlock Grid.Row="2"
-                               Grid.Column="1"
-                               Text="0–100 %"
-                               FontWeight="Bold"
-                               Foreground="#201D12" />
-                    <TextBlock Grid.Row="3"
-                               Text="FAIL STATE"
-                               Foreground="#201D12" />
-                    <TextBlock Grid.Row="3"
-                               Grid.Column="1"
-                               Text="HOLD"
-                               FontWeight="Bold"
-                               Foreground="#201D12" />
-                  </Grid>
-                </industrial:BoltedDataPlate>
-
-                <industrial:BoltedDataPlate Grid.Column="2"
-                                            Title="MANUAL OVERRIDE"
-                                            Subtitle="AUTHORIZED PERSONNEL ONLY"
-                                            Identifier="PROC-OVR-17"
-                                            Material="Red">
-                  <StackPanel Spacing="7">
-                    <TextBlock Text="1. VERIFY ALL PERMISSIVES."
-                               Foreground="#F8F2E8" />
-                    <TextBlock Text="2. RECORD THE OVERRIDE."
-                               Foreground="#F8F2E8" />
-                    <TextBlock Text="3. RESTORE AUTOMATIC AUTHORITY."
-                               Foreground="#F8F2E8" />
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Slider feedback">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="IndustrialSlider" Header="SETPOINT / PROCESS VALUE" Subtitle="INDEPENDENT FEEDBACK · DEVIATION">
+                  <StackPanel Spacing="14">
+                    <industrial:IndustrialSlider x:Name="FeedbackDemoSlider" Title="FEEDWATER VALVE"
+                        Value="72" Unit="%" ShowFeedback="True" FeedbackValue="43" DeviationThreshold="10" />
+                    <TextBlock Text="SIMULATED POSITION FEEDBACK — separate from setpoint" />
+                    <Slider x:Name="FeedbackDemoPosition" Minimum="0" Maximum="100" Value="43" />
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                      <industrial:IndustrialSlider Title="NORMAL" Value="52" Unit="%" ShowFeedback="True"
+                          FeedbackValue="49" DeviationThreshold="5" />
+                      <industrial:IndustrialSlider Grid.Column="1" Title="NO FEEDBACK" Value="40" Unit="%" ShowFeedback="True" />
+                      <industrial:IndustrialSlider Grid.Column="2" Title="PV OUT OF RANGE" Value="65" Unit="%" ShowFeedback="True" FeedbackValue="115" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                      <industrial:IndustrialSlider Title="UNCERTAIN" Value="55" Unit="%" ShowFeedback="True"
+                          FeedbackValue="35" FeedbackQuality="Uncertain" />
+                      <industrial:IndustrialSlider Grid.Column="1" Title="READ ONLY" Value="25" Unit="%" ShowFeedback="True"
+                          FeedbackValue="20" IsReadOnly="True" />
+                      <industrial:IndustrialSlider Grid.Column="2" Title="HOST DISABLED" Value="75" Unit="%" ShowFeedback="True"
+                          FeedbackValue="70" IsEnabled="False" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                      <industrial:IndustrialSlider Title="VERTICAL" Value="72" Unit="%" Orientation="Vertical"
+                          ShowFeedback="True" FeedbackValue="43" DeviationThreshold="10" />
+                      <industrial:IndustrialSlider Grid.Column="1" Title="REVERSED" Value="35" Unit="%" Orientation="Vertical"
+                          IsDirectionReversed="True" ShowFeedback="True" FeedbackValue="80" DeviationThreshold="10" />
+                      <industrial:IndustrialSlider Grid.Column="2" Title="SCALE ONLY" Value="52" Unit="%" Orientation="Vertical" ShowScale="True" ScaleDivisions="5" />
+                    </Grid>
                   </StackPanel>
-                </industrial:BoltedDataPlate>
-              </Grid>
-            </industrial:IndustrialPanel>
-
-            <industrial:IndustrialPanel Header="M10 DEVELOPMENT BUILD"
-                                        Subtitle="API, ACCESSIBILITY, PERFORMANCE AND PACKAGING">
-              <StackPanel Spacing="8">
-                <industrial:LedMatrixDisplay Text="INDUSTRIALCONTROLS.AVALONIA 1.2.0-DEV.1"
-                                             LedColor="Green" />
-                <industrial:LedMatrixDisplay Text="VALIDATION PENDING"
-                                             LedColor="Red" />
+                </industrial:IndustrialPanel>
               </StackPanel>
-            </industrial:IndustrialPanel>
-          </StackPanel>
-        </ScrollViewer>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Operator commit">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="OperatorCommit" Header="OPERATOR COMMIT" Subtitle="PREVIEW · LIMITS · RELEASE">
+                  <StackPanel Spacing="10">
+                    <industrial:IndustrialSlider x:Name="CommitDemoSlider" Title="VALVE COMMAND" Value="54" Unit="%"
+                        DeferOperatorCommit="True" OperatorMinimum="20" OperatorMaximum="80"
+                        ShowFeedback="True" FeedbackValue="43" DeviationThreshold="10" ShowScale="True" />
+                    <TextBlock Text="Hold a pointer or a command key to preview; release to commit. ESC cancels." TextWrapping="Wrap" />
+                    <TextBlock x:Name="CommitDemoLog" Text="COMMITS 0 — application updates do not count" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button x:Name="CommitDemoExternal" Content="HOST UPDATE TO 95" />
+                      <Button x:Name="CommitDemoLock" Content="TOGGLE INTERLOCK" />
+                      <Button x:Name="CommitDemoFeedback" Content="COPY SP TO PV" />
+                    </StackPanel>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                      <industrial:IndustrialSlider Title="REVERSED VERTICAL" Value="40" Unit="%" Orientation="Vertical"
+                          IsDirectionReversed="True" DeferOperatorCommit="True" OperatorMinimum="15" OperatorMaximum="90" />
+                      <industrial:IndustrialSlider Grid.Column="1" Title="INVALID LIMITS" Value="50" Unit="%" OperatorMinimum="80" OperatorMaximum="20" />
+                    </Grid>
+                  </StackPanel>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Switches &amp; interlocks">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <Grid ColumnDefinitions="*,*,*,*"
+                      ColumnSpacing="16">
+                  <industrial:IndustrialPanel Tag="SelectorSwitch" Header="SELECTOR SWITCH"
+                                              Subtitle="MULTIPOSITION">
+                    <industrial:SelectorSwitch x:Name="ModeSelector"
+                                               Title="CONTROL MODE"
+                                               PositionCount="3"
+                                               Position="1"
+                                               PositionLabels="OFF|AUTO|MANUAL"
+                                               InterlockReason="TRANSFER IN PROGRESS" />
+                  </industrial:IndustrialPanel>
+
+                  <industrial:IndustrialPanel Grid.Column="1"
+                                              Tag="IndustrialToggleSwitch" Header="TOGGLE SWITCH"
+                                              Subtitle="INDUSTRIAL LEVER">
+                    <industrial:IndustrialToggleSwitch x:Name="BreakerSwitch"
+                                                       Title="GENERATOR BREAKER"
+                                                       OnCaption="CLOSED"
+                                                       OffCaption="OPEN"
+                                                       InterlockReason="NOT SYNCHRONIZED" />
+                  </industrial:IndustrialPanel>
+
+                  <industrial:IndustrialPanel Grid.Column="2"
+                                              Tag="IndustrialRockerSwitch" Header="ROCKER SWITCH"
+                                              Subtitle="ON / OFF">
+                    <industrial:IndustrialRockerSwitch x:Name="PumpSwitch"
+                                                       Title="CONDENSATE PUMP"
+                                                       OnCaption="ON"
+                                                       OffCaption="OFF"
+                                                       InterlockReason="PERMISSIVE MISSING" />
+                  </industrial:IndustrialPanel>
+
+                  <industrial:IndustrialPanel Grid.Column="3"
+                                              Tag="SpringReturnSwitch" Header="SPRING RETURN"
+                                              Subtitle="MOMENTARY CONTROL">
+                    <industrial:SpringReturnSwitch x:Name="SpeedTrimSwitch"
+                                                   Title="TURBINE SPEED TRIM"
+                                                   LeftCaption="LOWER"
+                                                   CenterCaption="HOLD"
+                                                   RightCaption="RAISE"
+                                                   InterlockReason="TURBINE TRIPPED" />
+                  </industrial:IndustrialPanel>
+                </Grid>
+
+                <Grid Tag="InterlockIndicator" ColumnDefinitions="*,Auto"
+                      ColumnSpacing="18">
+                  <industrial:IndustrialPanel Header="INTERLOCK INDICATOR"
+                                              Subtitle="PERMISSIVE SUMMARY">
+                    <industrial:InterlockIndicator x:Name="ControlInterlock"
+                                                   Title="GENERATOR CONTROL PERMISSIVES"
+                                                   IsInterlocked="False"
+                                                   SatisfiedPermissiveCount="4"
+                                                   RequiredPermissiveCount="4"
+                                                   Reason="ALL REQUIRED PERMISSIVES SATISFIED" />
+                  </industrial:IndustrialPanel>
+
+                  <industrial:IndustrialPanel Grid.Column="1"
+                                              Header="INTERLOCK TEST"
+                                              Subtitle="BLOCK OR RELEASE">
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="12">
+                      <industrial:IlluminatedPushButton Content="INTERLOCK"
+                                                        SecondaryCaption="BLOCK"
+                                                        LampColor="Red"
+                                                        IsLampOn="True"
+                                                        Click="OnApplyInterlock" />
+                      <industrial:IlluminatedPushButton Content="PERMIT"
+                                                        SecondaryCaption="RELEASE"
+                                                        LampColor="Green"
+                                                        IsLampOn="True"
+                                                        Click="OnClearInterlock" />
+                    </StackPanel>
+                  </industrial:IndustrialPanel>
+                </Grid>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Maintained switches">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="IndustrialSwitch" MaxWidth="1210" Header="MAINTAINED INDUSTRIAL SWITCHES" Subtitle="M9F / GUARDS AND INDEPENDENT FEEDBACK">
+                  <StackPanel Spacing="12">
+                    <WrapPanel Orientation="Horizontal">
+                      <industrial:IndustrialSwitch Title="LEVER / TWO POSITIONS" Margin="4" Position="On" />
+                      <industrial:IndustrialSwitch Title="STABLE CENTER" Margin="4" PositionCount="3" Position="Center" CenterCaption="AUTO" />
+                      <industrial:IndustrialSwitch Title="ROCKER / HORIZONTAL" Margin="4" Kind="Rocker" Orientation="Horizontal" PositionCount="3" Position="On" />
+                      <industrial:IndustrialSwitch Title="GUARDED LEVER" Margin="4" HasGuard="True" Position="Off" ShowLamp="True" IsLampOn="True" LampColor="Amber" />
+                      <industrial:IndustrialSwitch Title="GUARD OPEN / INTERLOCK" Margin="4" Kind="Rocker" HasGuard="True" IsGuardOpen="True" IsInterlocked="True" InterlockReason="PERMISSIVE MISSING" Position="On" />
+                      <industrial:IndustrialSwitch Title="READ ONLY" Margin="4" Kind="Rocker" PositionCount="3" Position="Center" IsReadOnly="True" />
+                      <industrial:IndustrialSwitch Title="DISABLED BY HOST" Margin="4" IsEnabled="False" HasGuard="True" IsGuardOpen="True" Position="On" />
+                      <industrial:IndustrialSwitch Title="INVALID CENTER / RECOVERY" Margin="4" PositionCount="2" Position="Center" />
+                    </WrapPanel>
+                    <TextBlock Text="Use position keys or arrows/Home/End on focused switch. The guard button moves only the guard (Tab, Space/Enter). Amber feedback is independent of command." TextWrapping="Wrap" />
+                  </StackPanel>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Thumbwheels">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="ThumbwheelSwitch" MaxWidth="1250" Header="THUMBWHEEL SELECTORS" Subtitle="M9G / FIXED-POINT SETPOINTS">
+                  <StackPanel Spacing="10">
+                    <WrapPanel Orientation="Horizontal">
+                      <industrial:ThumbwheelSwitch Title="FLOW SETPOINT" Margin="4" Digits="4" DecimalPlaces="1" Value="125.0" Unit="L/min" Minimum="10" Maximum="250" />
+                      <industrial:ThumbwheelSwitch Title="TEMPERATURE OFFSET" Margin="4" Digits="4" DecimalPlaces="2" AllowNegative="True" Value="-3.25" Minimum="-10" Maximum="10" Unit="°C" />
+                      <industrial:ThumbwheelSwitch Title="CALIBRATOR / IMMEDIATE" Margin="4" Digits="5" DecimalPlaces="3" Value="1.250" Unit="V" CommitMode="Immediate" />
+                      <industrial:ThumbwheelSwitch Title="OUTSIDE LIMITS / RECOVERY" Margin="4" Digits="3" DecimalPlaces="0" Value="999" Maximum="250" Unit="rpm" />
+                      <industrial:ThumbwheelSwitch Title="INTERLOCKED" Margin="4" Value="20.5" IsInterlocked="True" InterlockReason="PERMISSIVE MISSING" />
+                      <industrial:ThumbwheelSwitch Title="READ ONLY" Margin="4" Digits="5" DecimalPlaces="2" Value="12.30" IsReadOnly="True" Unit="bar" />
+                      <industrial:ThumbwheelSwitch Title="VALUE NOT REPRESENTABLE" Margin="4" Digits="3" DecimalPlaces="1" Value="123.45" />
+                      <industrial:ThumbwheelSwitch Title="DISABLED BY HOST" Margin="4" Value="5.1" IsEnabled="False" />
+                    </WrapPanel>
+                    <TextBlock Text="Each wheel stops at 0 and 9; no carry. Focus selector: Left/Right selects a wheel, Up/Down edits, 0–9 enters a digit, Enter applies, Escape cancels. Tab reaches each native button. Application updates discard pending edits." TextWrapping="Wrap" />
+                  </StackPanel>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </TabItem>
+      <TabItem Header="TRENDS &amp; SCREENS">
+        <TabControl Classes="sections">
+          <TabItem Header="Live signals">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <Grid ColumnDefinitions="*,320"
+                      ColumnSpacing="18">
+                  <industrial:IndustrialScreen Tag="IndustrialScreen" Title="FULL-PLANT PROCESS TREND"
+                                               StatusText="LIVE"
+                                               Height="410">
+                    <Grid RowDefinitions="*,Auto"
+                          RowSpacing="8">
+                      <industrial:TrendChart Tag="TrendChart" x:Name="ProcessTrend"
+                                             Title="POWER / PRESSURE / FREQUENCY"
+                                             Minimum="0"
+                                             Maximum="10"
+                                             TimeWindowSeconds="60"
+                                             MaxSamplesPerSeries="600"
+                                             AutoScale="True"
+                                             CursorFraction="0.78"
+                                             ShowCursor="True"
+                                             ShowGrid="True"
+                                             ShowLegend="True" />
+
+                      <industrial:LedMatrixDisplay Grid.Row="1"
+                                                   x:Name="CursorReadoutDisplay"
+                                                   Text="NO DATA"
+                                                   LedColor="Green"
+                                                   MinHeight="42" />
+                    </Grid>
+                  </industrial:IndustrialScreen>
+
+                  <industrial:IndustrialPanel Grid.Column="1"
+                                              Tag="SignalQualityIndicator" Header="SIGNAL QUALITY"
+                                              Subtitle="MEASUREMENT CHAIN">
+                    <StackPanel Spacing="12">
+                      <industrial:SignalQualityIndicator x:Name="PowerQuality"
+                                                         SignalName="GENERATOR POWER"
+                                                         Source="TX-PWR-01"
+                                                         Quality="Good" />
+                      <industrial:SignalQualityIndicator x:Name="PressureQuality"
+                                                         SignalName="STEAM PRESSURE"
+                                                         Source="PT-201"
+                                                         Quality="Good" />
+                      <industrial:SignalQualityIndicator x:Name="FrequencyQuality"
+                                                         SignalName="GRID FREQUENCY"
+                                                         Source="FT-GRID-01"
+                                                         Quality="Good" />
+                    </StackPanel>
+                  </industrial:IndustrialPanel>
+                </Grid>
+
+                <industrial:IndustrialPanel Header="TREND CONTROLS"
+                                            Subtitle="RECORDING, QUALITY, CURSOR AND HISTORY">
+                  <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*"
+                        ColumnSpacing="12">
+                    <industrial:IlluminatedPushButton Content="RUN / PAUSE"
+                                                      SecondaryCaption="RECORDER"
+                                                      LampColor="Green"
+                                                      IsLampOn="True"
+                                                      Click="OnToggleRun" />
+                    <industrial:IlluminatedPushButton Grid.Column="1"
+                                                      Content="QUALITY"
+                                                      SecondaryCaption="CYCLE"
+                                                      LampColor="Amber"
+                                                      IsLampOn="True"
+                                                      Click="OnCycleQuality" />
+                    <industrial:IlluminatedPushButton Grid.Column="2"
+                                                      Content="CURSOR ◀"
+                                                      SecondaryCaption="-5%"
+                                                      LampColor="Blue"
+                                                      IsLampOn="True"
+                                                      Click="OnCursorLeft" />
+                    <industrial:IlluminatedPushButton Grid.Column="3"
+                                                      Content="CURSOR ▶"
+                                                      SecondaryCaption="+5%"
+                                                      LampColor="Blue"
+                                                      IsLampOn="True"
+                                                      Click="OnCursorRight" />
+                    <industrial:IlluminatedPushButton Grid.Column="4"
+                                                      Content="CLEAR"
+                                                      SecondaryCaption="HISTORY"
+                                                      LampColor="Red"
+                                                      IsLampOn="True"
+                                                      Click="OnClearHistory" />
+                    <industrial:LedMatrixDisplay Grid.Column="5"
+                                                 x:Name="TrendStatusDisplay"
+                                                 Text="LIVE ACQUISITION ACTIVE"
+                                                 LedColor="Green"
+                                                 VerticalAlignment="Center" />
+                  </Grid>
+                </industrial:IndustrialPanel>
+
+                <Grid ColumnDefinitions="1.1*,0.9*"
+                      ColumnSpacing="18">
+                  <industrial:IndustrialScreen Tag="OscilloscopeDisplay" Title="OSCILLOSCOPE"
+                                               StatusText="TRIGGERED"
+                                               Height="330">
+                    <industrial:OscilloscopeDisplay x:Name="Scope"
+                                                    Title="GENERATOR PHASE ERROR"
+                                                    VerticalMinimum="-1"
+                                                    VerticalMaximum="1"
+                                                    TriggerLevel="0"
+                                                    TimebaseMilliseconds="200"
+                                                    MaxSamples="256"
+                                                    TraceColor="#58D46C" />
+                  </industrial:IndustrialScreen>
+
+                  <industrial:IndustrialScreen Grid.Column="1" Tag="StripChartRecorder" Title="STRIP-CHART RECORDER"
+                                               StatusText="TIME WINDOW"
+                                               Height="330">
+                    <industrial:StripChartRecorder x:Name="Recorder"
+                                                   Title="THERMAL PROCESS RECORDER"
+                                                   AdaptiveGrid="True"
+                                                   Minimum="0"
+                                                   Maximum="100"
+                                                   TimeWindowSeconds="45"
+                                                   MaxSamplesPerSeries="600"
+                                                   AutoScale="False"
+                                                   MajorGridSeconds="10"
+                                                   IsRunning="True" />
+                  </industrial:IndustrialScreen>
+                </Grid>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Recorder samples">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialScreen Title="M4 PEAK PRESERVATION"
+                                             StatusText="10,000 SAMPLES | SPIKES 95 / 5 | QUALITY GAP"
+                                             Height="270">
+                  <industrial:StripChartRecorder x:Name="M4ReferenceRecorder"
+                                                 Title="DENSE SIGNAL — 1 MS SPIKES"
+                                                 Minimum="0"
+                                                 Maximum="100"
+                                                 TimeWindowSeconds="10"
+                                                 MaxSamplesPerSeries="10000"
+                                                 AutoScale="False"
+                                                 MajorGridSeconds="2" />
+                </industrial:IndustrialScreen>
+
+                <industrial:IndustrialScreen Title="BATCH ACQUISITION"
+                                             StatusText="80 ACCEPTED | 70 RETAINED | 10 EVICTED | GAP 0.5 s"
+                                             Height="270">
+                  <industrial:StripChartRecorder x:Name="BatchReferenceRecorder"
+                                                 Title="ACQUISITION TIME — GAP AND DROPOUT"
+                                                 Minimum="0" Maximum="100"
+                                                 TimeWindowSeconds="10" MaxSamplesPerSeries="70"
+                                                 AutoScale="False" MajorGridSeconds="2"
+                                                 RejectOutOfOrderSamples="True" />
+                </industrial:IndustrialScreen>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Scale &amp; axes">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialScreen Title="WINDOW AUTOSCALE"
+                                             StatusText="OLD SPIKE OUTSIDE WINDOW | SHARED SCALE | 1-2-5 GRID"
+                                             Height="270">
+                  <industrial:StripChartRecorder x:Name="WindowScaleRecorder"
+                                                 Title="VISIBLE WINDOW — PRESSURE"
+                                                 TimeWindowSeconds="10" AutoScale="True"
+                                                 AdaptiveGrid="True" ShowAxes="True" ShowLegend="True" />
+                </industrial:IndustrialScreen>
+
+                <industrial:IndustrialScreen Title="ACQUISITION AXIS"
+                                             StatusText="ELAPSED ACQUISITION SECONDS | GRID OFF | LEGEND OFF"
+                                             Height="240">
+                  <industrial:StripChartRecorder x:Name="AbsoluteAxisRecorder"
+                                                 Title="ACQUISITION ORIGIN"
+                                                 TimeWindowSeconds="10" Minimum="0" Maximum="100"
+                                                 TimeLabelMode="AcquisitionSeconds" MajorGridSeconds="2"
+                                                 ShowGrid="False" ShowLegend="False" ShowAxes="True" />
+                </industrial:IndustrialScreen>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="State timeline">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:StateTimeline Tag="StateTimeline" x:Name="StateReferenceTimeline"
+                                          Title="EQUIPMENT STATE RECORDER"
+                                          Height="260" ShowGrid="True" ShowAxes="True"
+                                          ShowTransitions="True" IsNavigationEnabled="True" />
+
+                <industrial:IndustrialPanel Header="STATE HISTORY INSPECTION" Subtitle="CLICK BAND / EVENT RAIL · CTRL+WHEEL ZOOM · SHIFT+WHEEL PAN">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="{Binding #StateReferenceTimeline.InspectionText}" TextWrapping="Wrap" />
+                    <ListBox Height="90" ItemsSource="{Binding #StateReferenceTimeline.InspectedEvents}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Content="RESET WINDOW" Click="OnStateTimelineReset" />
+                      <Button Content="VISIBLE DURATIONS" Click="OnStateTimelineDurations" />
+                    </StackPanel>
+                    <TextBlock x:Name="StateDurationSummary" Text="Select a channel and request duration totals." TextWrapping="Wrap" />
+                  </StackPanel>
+                </industrial:IndustrialPanel>
+
+                <industrial:StateTimeline x:Name="StatePrecisionTimeline"
+                                          Title="MICROSECOND WINDOW / SIMULTANEOUS EVENTS"
+                                          Height="158" TimeLabelMode="AcquisitionSeconds" IsNavigationEnabled="True"
+                                          ShowGrid="False" />
+
+                <industrial:StateTimeline x:Name="StateDenseTimeline"
+                                          Title="100K EVENTS / ZOOM TO RESOLVE"
+                                          Height="190" IsNavigationEnabled="True" />
+
+                <TextBlock Text="Blue crosshatch = mixed states/quality. Ctrl+wheel to resolve; click the event rail to inspect raw events."
+                           TextWrapping="Wrap" />
+
+                <ListBox Height="90" ItemsSource="{Binding #StateDenseTimeline.InspectedEvents}" />
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Signal analysis">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:AnalysisChart Tag="AnalysisChart" x:Name="AnalysisReference" Height="390"
+                                          Title="OFFLINE PROCESS SIGNAL ANALYZER / 100K PER CHANNEL"
+                                          IsNavigationEnabled="True" />
+
+                <industrial:IndustrialPanel Header="ANALYSIS NAVIGATION" Subtitle="CTRL+WHEEL ZOOM / SHIFT+WHEEL PAN / CLICK A / SHIFT+CLICK B">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="Independent visible extrema scales. Amber = uncertain; upper rail marks breaks and invalid quality. * = dense extrema projection. Zoom to resolve raw samples." TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Content="FIT DATA" Click="OnAnalysisFit" />
+                      <Button Content="ZOOM IN" Click="OnAnalysisZoom" />
+                      <Button Content="CLEAR A/B" Click="OnAnalysisClearCursors" />
+                    </StackPanel>
+                  </StackPanel>
+                </industrial:IndustrialPanel>
+
+                <TextBlock Text="A/B: requested times above; sample times and offsets per channel below. No interpolation across gaps. A/B keys select; arrows move; Esc clears." TextWrapping="Wrap" />
+
+                <TextBlock Text="{Binding #AnalysisReference.Measurements.Summary}" TextWrapping="Wrap" />
+
+                <ListBox Height="100" ItemsSource="{Binding #AnalysisReference.Measurements.Channels}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="industrial:AnalysisChannelMeasurement"><TextBlock Text="{Binding DisplayText}" TextWrapping="Wrap" /></DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+
+                <industrial:AnalysisChart x:Name="AnalysisPrecision" Height="215"
+                                          Title="10 MICROSECONDS / LARGE ORIGIN / GAP"
+                                          IsNavigationEnabled="True" ShowOverview="False" />
+
+                <TextBlock Text="{Binding #AnalysisPrecision.Measurements.Summary}" TextWrapping="Wrap" />
+
+                <ListBox Height="75" ItemsSource="{Binding #AnalysisPrecision.Measurements.Channels}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="industrial:AnalysisChannelMeasurement"><TextBlock Text="{Binding DisplayText}" TextWrapping="Wrap" /></DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </TabItem>
+      <TabItem Header="ALARM INDICATORS">
+        <TabControl Classes="sections">
+          <TabItem Header="Alarm sequence">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:AlarmIndicatorPanel Tag="AlarmIndicatorPanel" x:Name="AlarmPanel"
+                                                Title="PRIMARY PLANT ALARM INDICATORS"
+                                                Columns="3">
+                  <industrial:AlarmIndicatorPanel.Indicators>
+                    <industrial:BacklitAlarmIndicator Tag="BacklitAlarmIndicator" AlarmId="STEAM_LOW"
+                                                      Text="MAIN STEAM"
+                                                      SecondaryText="LOW PRESSURE"
+                                                      Priority="Warning" />
+                    <industrial:BacklitAlarmIndicator AlarmId="VACUUM_LOW"
+                                                      Text="CONDENSER"
+                                                      SecondaryText="VACUUM LOW"
+                                                      Priority="Critical" />
+                    <industrial:BacklitAlarmIndicator AlarmId="PUMP_TRIP"
+                                                      Text="PRIMARY PUMP"
+                                                      SecondaryText="TRIP"
+                                                      Priority="Critical" />
+                    <industrial:BacklitAlarmIndicator AlarmId="FEED_LOW"
+                                                      Text="FEEDWATER"
+                                                      SecondaryText="LOW LEVEL"
+                                                      Priority="Caution" />
+                    <industrial:BacklitAlarmIndicator AlarmId="GRID_DEVIATION"
+                                                      Text="GRID FREQUENCY"
+                                                      SecondaryText="DEVIATION"
+                                                      Priority="Advisory" />
+                    <industrial:BacklitAlarmIndicator AlarmId="OIL_PRESSURE"
+                                                      Text="TURBINE OIL"
+                                                      SecondaryText="PRESSURE LOW"
+                                                      Priority="Warning"
+                                                      IsLatched="False" />
+                  </industrial:AlarmIndicatorPanel.Indicators>
+                </industrial:AlarmIndicatorPanel>
+
+                <industrial:IndustrialPanel Header="ALARM SEQUENCE"
+                                            Subtitle="RAISE, ACKNOWLEDGE, RETURN AND RESET">
+                  <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*"
+                        ColumnSpacing="14">
+                    <industrial:IlluminatedPushButton Content="RAISE"
+                                                      SecondaryCaption="ALARMS"
+                                                      LampColor="Red"
+                                                      IsLampOn="True"
+                                                      Click="OnRaiseAlarms" />
+                    <industrial:IlluminatedPushButton Grid.Column="1"
+                                                      Content="ACK ALL"
+                                                      SecondaryCaption="RECOGNIZE"
+                                                      LampColor="Amber"
+                                                      IsLampOn="True"
+                                                      Click="OnAcknowledgeAll" />
+                    <industrial:IlluminatedPushButton Grid.Column="2"
+                                                      Content="CLEAR"
+                                                      SecondaryCaption="CONDITIONS"
+                                                      LampColor="Green"
+                                                      IsLampOn="True"
+                                                      Click="OnClearConditions" />
+                    <industrial:IlluminatedPushButton Grid.Column="3"
+                                                      Content="RESET"
+                                                      SecondaryCaption="LATCHED"
+                                                      LampColor="Blue"
+                                                      IsLampOn="True"
+                                                      Click="OnResetAll" />
+                    <industrial:LedMatrixDisplay Grid.Column="4"
+                                                 x:Name="AlarmStatusDisplay"
+                                                 Text="ALARM PANEL CLEAR"
+                                                 LedColor="Green"
+                                                 VerticalAlignment="Center" />
+                  </Grid>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Annunciators">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="AlarmAnnunciatorPanel" MaxWidth="900" Header="LEGACY ALARM ANNUNCIATORS"
+                                            Subtitle="M3 ANNUNCIATOR AND ANNUNCIATOR PANEL">
+                  <industrial:AlarmAnnunciatorPanel Columns="3">
+                    <industrial:AlarmAnnunciator Tag="AlarmAnnunciator" x:Name="LegacySteamAlarm"
+                                                  Text="STEAM PRESSURE LOW"
+                                                  Priority="Warning"
+                                                  IsActive="True" />
+                    <industrial:AlarmAnnunciator Text="PUMP AVAILABLE"
+                                                  Priority="Advisory"
+                                                  IsActive="False" />
+                    <industrial:AlarmAnnunciator Text="CONDENSER VACUUM LOW"
+                                                  Priority="Critical"
+                                                  IsActive="True"
+                                                  IsAcknowledged="True" />
+                    <industrial:AlarmAnnunciator Text="FEEDWATER LEVEL"
+                                                  Priority="Caution"
+                                                  IsActive="False" />
+                  </industrial:AlarmAnnunciatorPanel>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </TabItem>
+      <TabItem Header="STATIC &amp; RELEASE">
+        <TabControl Classes="sections">
+          <TabItem Header="Safety placards">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="SafetyPlacard" Header="SAFETY PLACARDS"
+                                            Subtitle="ICONS, LEVELS AND CORNER FASTENERS">
+                  <Grid ColumnDefinitions="*,*,*,*"
+                        ColumnSpacing="16">
+                    <industrial:SafetyPlacard Level="Danger"
+                                              Icon="ElectricalHazard"
+                                              Title="DANGER"
+                                              Text="HIGH VOLTAGE. ISOLATE AND VERIFY BEFORE ACCESS." />
+                    <industrial:SafetyPlacard Grid.Column="1"
+                                              Level="Warning"
+                                              Icon="HotSurface"
+                                              Title="WARNING"
+                                              Text="HOT SURFACE. ALLOW EQUIPMENT TO COOL BEFORE SERVICE." />
+                    <industrial:SafetyPlacard Grid.Column="2"
+                                              Level="Caution"
+                                              Icon="Radiation"
+                                              Title="CAUTION"
+                                              Text="CONTROLLED AREA. FOLLOW SITE ACCESS PROCEDURES." />
+                    <industrial:SafetyPlacard Grid.Column="3"
+                                              Level="Information"
+                                              Icon="Information"
+                                              Title="INFORMATION"
+                                              Text="REFER TO THE OPERATING MANUAL BEFORE MANUAL OVERRIDE." />
+                  </Grid>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Data plates">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Tag="BoltedDataPlate" Header="BOLTED DATA PLATES"
+                                            Subtitle="NAMEPLATES, RATED DATA AND INSTRUCTIONS">
+                  <Grid ColumnDefinitions="*,*,*"
+                        ColumnSpacing="18">
+                    <industrial:BoltedDataPlate Title="GENERATOR NAMEPLATE"
+                                                Subtitle="SYNCHRONOUS UNIT"
+                                                Identifier="GEN-01 / REV C"
+                                                Material="Aluminum">
+                      <Grid ColumnDefinitions="*,Auto"
+                            RowDefinitions="Auto,Auto,Auto,Auto"
+                            RowSpacing="5">
+                        <TextBlock Text="RATED POWER"
+                                   Foreground="#17191B" />
+                        <TextBlock Grid.Column="1"
+                                   Text="10 MWe"
+                                   FontWeight="Bold"
+                                   Foreground="#17191B" />
+                        <TextBlock Grid.Row="1"
+                                   Text="RATED SPEED"
+                                   Foreground="#17191B" />
+                        <TextBlock Grid.Row="1"
+                                   Grid.Column="1"
+                                   Text="1500 rpm"
+                                   FontWeight="Bold"
+                                   Foreground="#17191B" />
+                        <TextBlock Grid.Row="2"
+                                   Text="FREQUENCY"
+                                   Foreground="#17191B" />
+                        <TextBlock Grid.Row="2"
+                                   Grid.Column="1"
+                                   Text="50 Hz"
+                                   FontWeight="Bold"
+                                   Foreground="#17191B" />
+                        <TextBlock Grid.Row="3"
+                                   Text="INSULATION"
+                                   Foreground="#17191B" />
+                        <TextBlock Grid.Row="3"
+                                   Grid.Column="1"
+                                   Text="CLASS F"
+                                   FontWeight="Bold"
+                                   Foreground="#17191B" />
+                      </Grid>
+                    </industrial:BoltedDataPlate>
+
+                    <industrial:BoltedDataPlate Grid.Column="1"
+                                                Title="TURBINE GOVERNOR"
+                                                Subtitle="CONTROL AUTHORITY"
+                                                Identifier="GOV-CTRL-02"
+                                                Material="Brass">
+                      <Grid ColumnDefinitions="*,Auto"
+                            RowDefinitions="Auto,Auto,Auto,Auto"
+                            RowSpacing="5">
+                        <TextBlock Text="MODE"
+                                   Foreground="#201D12" />
+                        <TextBlock Grid.Column="1"
+                                   Text="SPEED / LOAD"
+                                   FontWeight="Bold"
+                                   Foreground="#201D12" />
+                        <TextBlock Grid.Row="1"
+                                   Text="DROOP"
+                                   Foreground="#201D12" />
+                        <TextBlock Grid.Row="1"
+                                   Grid.Column="1"
+                                   Text="1.5 rpm"
+                                   FontWeight="Bold"
+                                   Foreground="#201D12" />
+                        <TextBlock Grid.Row="2"
+                                   Text="OUTPUT"
+                                   Foreground="#201D12" />
+                        <TextBlock Grid.Row="2"
+                                   Grid.Column="1"
+                                   Text="0–100 %"
+                                   FontWeight="Bold"
+                                   Foreground="#201D12" />
+                        <TextBlock Grid.Row="3"
+                                   Text="FAIL STATE"
+                                   Foreground="#201D12" />
+                        <TextBlock Grid.Row="3"
+                                   Grid.Column="1"
+                                   Text="HOLD"
+                                   FontWeight="Bold"
+                                   Foreground="#201D12" />
+                      </Grid>
+                    </industrial:BoltedDataPlate>
+
+                    <industrial:BoltedDataPlate Grid.Column="2"
+                                                Title="MANUAL OVERRIDE"
+                                                Subtitle="AUTHORIZED PERSONNEL ONLY"
+                                                Identifier="PROC-OVR-17"
+                                                Material="Red">
+                      <StackPanel Spacing="7">
+                        <TextBlock Text="1. VERIFY ALL PERMISSIVES."
+                                   Foreground="#F8F2E8" />
+                        <TextBlock Text="2. RECORD THE OVERRIDE."
+                                   Foreground="#F8F2E8" />
+                        <TextBlock Text="3. RESTORE AUTOMATIC AUTHORITY."
+                                   Foreground="#F8F2E8" />
+                      </StackPanel>
+                    </industrial:BoltedDataPlate>
+                  </Grid>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Build info">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel Header="M10 DEVELOPMENT BUILD"
+                                            Subtitle="API, ACCESSIBILITY, PERFORMANCE AND PACKAGING">
+                  <StackPanel Spacing="8">
+                    <industrial:LedMatrixDisplay Text="INDUSTRIALCONTROLS.AVALONIA 1.2.0-DEV.1"
+                                                 LedColor="Green" />
+                    <industrial:LedMatrixDisplay Text="VALIDATION PENDING"
+                                                 LedColor="Red" />
+                  </StackPanel>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
       </TabItem>
     </TabControl>
   </Grid>

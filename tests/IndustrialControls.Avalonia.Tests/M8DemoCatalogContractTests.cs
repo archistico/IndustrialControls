@@ -1,3 +1,5 @@
+using System.Xml.Linq;
+
 namespace IndustrialControls.Avalonia.Tests;
 
 public sealed class M8DemoCatalogContractTests
@@ -66,28 +68,39 @@ public sealed class M8DemoCatalogContractTests
     }
 
     [Fact]
-    public void DemoCatalog_IsOrganizedIntoEightFunctionalTabs()
+    public void DemoCatalog_GroupsScrollablePagesByFamily()
     {
-        var demo = ReadAsset("DemoMainWindow.axaml");
-
-        var requiredTabs = new[]
+        XNamespace av = "https://github.com/avaloniaui";
+        var demo = XDocument.Parse(ReadAsset("DemoMainWindow.axaml"));
+        var catalog = Assert.Single(demo.Descendants(av + "TabControl"),
+            tab => (string?)tab.Attribute("Classes") == "families");
+        var families = catalog.Elements(av + "TabItem").ToArray();
+        Assert.Equal(new[]
         {
-            "ARCHITECTURE DIAGRAM",
-            "FOUNDATION",
-            "LAMPS &amp; LED",
-            "GAUGES",
-            "OPERATOR CONTROLS",
-            "TRENDS &amp; SCREENS",
-            "ALARM INDICATORS",
-            "STATIC &amp; RELEASE"
-        };
+            "DIAGRAM", "FOUNDATION", "LAMPS & LED", "DIAGNOSTICS", "GAUGES",
+            "OPERATOR CONTROLS", "TRENDS & SCREENS", "ALARM INDICATORS", "STATIC & RELEASE"
+        }, families.Select(item => (string?)item.Attribute("Header")));
 
-        foreach (var tab in requiredTabs)
+        foreach (var family in families.Skip(1))
         {
-            Assert.Contains(
-                $"Header=\"{tab}\"",
-                demo);
+            var sections = Assert.Single(family.Elements(av + "TabControl"));
+            var pages = sections.Elements(av + "TabItem").ToArray();
+            Assert.InRange(pages.Length, 2, 6);
+            Assert.Distinct(pages.Select(item => (string?)item.Attribute("Header")));
+            Assert.All(pages, page => Assert.Single(page.Elements(av + "ScrollViewer")));
         }
+    }
+
+    [Fact]
+    public void LiveScreensOccupySeparateColumns()
+    {
+        XNamespace av = "https://github.com/avaloniaui";
+        XNamespace controls = "using:IndustrialControls.Avalonia.Controls";
+        var demo = XDocument.Parse(ReadAsset("DemoMainWindow.axaml"));
+        var grid = Assert.Single(demo.Descendants(av + "Grid"),
+            element => element.Elements(controls + "IndustrialScreen").Count() == 2);
+        Assert.Distinct(grid.Elements(controls + "IndustrialScreen")
+            .Select(screen => (int?)screen.Attribute("Grid.Column") ?? 0));
     }
 
     private static string ReadAsset(string fileName)

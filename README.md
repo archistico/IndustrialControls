@@ -29,46 +29,25 @@ evidenze M10 separate). Vedi [M10A](docs/M10_BIT_FIELD.md) e [M10B](docs/M10_STA
 
 ## Anteprima del catalogo
 
-La demo inclusa nel repository raccoglie l'intero catalogo dei controlli in
-otto sezioni. Le immagini seguenti sono evidenze della baseline storica,
-non screenshot del candidato M9J4A.
+Scegli una famiglia nella prima riga della demo e un gruppo di esempi nella seconda.
+Ogni gruppo ha il proprio scorrimento. Per confrontare i tre profili di serbatoio
+e gli stati del segnale, apri **Gauges → Tanks**.
 
-### Architecture diagram
+![La demo nella pagina Tanks con serbatoi circolari, verticali e orizzontali](screenshot/controls/Catalog.png)
 
-![IndustrialControls.Avalonia — Architecture diagram](screenshot/08-architecture-diagram.png)
+I collegamenti portano allo screenshot e alla descrizione di ciascun controllo.
 
-`IndustrialDiagram` rappresenta nodi, gruppi, flussi, testi e allarmi con zoom,
-pan e selezione. Include simboli di impianto, stati aggiornabili dall'host,
-percorsi configurabili e salvataggio del layout in JSON.
-Vedi la [guida al componente](docs/PROCESS_DIAGRAM.md).
-
-### Foundation
-
-![IndustrialControls.Avalonia — Foundation](screenshot/01-foundation.png)
-
-### Lamps & LED
-
-![IndustrialControls.Avalonia — Lamps and LED](screenshot/02-lamps-and-led.png)
-
-### Gauges
-
-![IndustrialControls.Avalonia — Gauges](screenshot/03-gauges.png)
-
-### Operator Controls
-
-![IndustrialControls.Avalonia — Operator Controls](screenshot/04-operator-controls.png)
-
-### Trends & Screens
-
-![IndustrialControls.Avalonia — Trends and Screens](screenshot/05-trends-and-screens.png)
-
-### Alarm Indicators
-
-![IndustrialControls.Avalonia — Alarm Indicators](screenshot/06-alarm-indicators.png)
-
-### Static & Release
-
-![IndustrialControls.Avalonia — Static and Release](screenshot/07-static-and-release.png)
+| Famiglia nella demo | Controlli |
+| --- | --- |
+| Diagram | [IndustrialDiagram](#industrialdiagram) |
+| Foundation | [IndustrialPanel](#industrialpanel) · [InstrumentBezel](#instrumentbezel) · [EngravedLabel](#engravedlabel) |
+| Lamps & LED | [IndustrialLamp](#industriallamp) · [IlluminatedPushButton](#illuminatedpushbutton) · [LedMatrixDisplay](#ledmatrixdisplay) · [LedMarqueeDisplay](#ledmarqueedisplay) · [SevenSegmentDisplay](#sevensegmentdisplay) · [CounterDisplay](#counterdisplay) |
+| Diagnostics | [BitFieldIndicator](#bitfieldindicator) · [PermissivePanel](#permissivepanel) · [PidFaceplate](#pidfaceplate) |
+| Gauges | [RadialGauge](#radialgauge) · [LinearGauge](#lineargauge) · [DigitalGauge](#digitalgauge) · [DeviationGauge](#deviationgauge) · [TankDisplay](#tankdisplay) · [ValveIndicator](#valveindicator) · [LevelMeter](#levelmeter) |
+| Operator Controls | [IndustrialSlider](#industrialslider) · [RotaryKnob](#rotaryknob) · [SelectorSwitch](#selectorswitch) · [IndustrialToggleSwitch](#industrialtoggleswitch) · [IndustrialRockerSwitch](#industrialrockerswitch) · [SpringReturnSwitch](#springreturnswitch) · [InterlockIndicator](#interlockindicator) · [IndustrialSwitch](#industrialswitch) · [ThumbwheelSwitch](#thumbwheelswitch) |
+| Trends & Screens | [IndustrialScreen](#industrialscreen) · [TrendChart](#trendchart) · [SignalQualityIndicator](#signalqualityindicator) · [OscilloscopeDisplay](#oscilloscopedisplay) · [StripChartRecorder](#stripchartrecorder) · [StateTimeline](#statetimeline) · [AnalysisChart](#analysischart) |
+| Alarm Indicators | [AlarmIndicatorPanel](#alarmindicatorpanel) · [BacklitAlarmIndicator](#backlitalarmindicator) · [AlarmAnnunciatorPanel](#alarmannunciatorpanel) · [AlarmAnnunciator](#alarmannunciator) |
+| Static & Release | [SafetyPlacard](#safetyplacard) · [BoltedDataPlate](#bolteddataplate) |
 
 ## Requisiti
 
@@ -196,9 +175,20 @@ Per mantenere un aspetto coerente:
 
 ## Controlli disponibili
 
+### IndustrialDiagram
+
+![Sinottico di impianto con flussi e dettagli del componente selezionato](screenshot/controls/IndustrialDiagram.png)
+
+Il sinottico della demo mostra nodi, gruppi, flussi, testi e allarmi. Seleziona un
+elemento per leggerne lo stato, usa la rotella per lo zoom e trascina lo sfondo
+per spostare la vista. Il layout si può salvare in JSON.
+[Guida al diagramma](docs/PROCESS_DIAGRAM.md)
+
 ### Pannelli ed elementi statici
 
 #### IndustrialPanel
+
+![Pannelli piatti, in rilievo e incassati](screenshot/controls/IndustrialPanel.png)
 
 Contenitore principale per un gruppo funzionale.
 
@@ -216,6 +206,8 @@ Proprietà comuni:
 `Depth` supporta le varianti `Flat`, `Raised` e `Recessed`.
 
 #### InstrumentBezel
+
+![Cornici rettangolari, arrotondate e circolari](screenshot/controls/InstrumentBezel.png)
 
 Cornice per uno strumento o un piccolo gruppo di indicatori.
 
@@ -235,6 +227,8 @@ Cornice per uno strumento o un piccolo gruppo di indicatori.
 
 #### EngravedLabel
 
+![Targhette nere, rosse e in alluminio](screenshot/controls/EngravedLabel.png)
+
 Targhetta incisa per identificazione statica.
 
 ```xml
@@ -245,6 +239,8 @@ Targhetta incisa per identificazione statica.
 ```
 
 #### SafetyPlacard
+
+![Cartelli di pericolo, avvertenza, cautela e informazione](screenshot/controls/SafetyPlacard.png)
 
 Cartello di sicurezza con livello e pittogramma.
 
@@ -275,6 +271,8 @@ Icone disponibili:
 
 #### BoltedDataPlate
 
+![Targhe dati e istruzioni di manovra](screenshot/controls/BoltedDataPlate.png)
+
 Targhetta dati con viti agli angoli e contenuto personalizzato.
 
 ```xml
@@ -304,6 +302,8 @@ Materiali disponibili:
 
 #### IndustrialLamp
 
+![Spie rotonde e quadrate nei diversi stati](screenshot/controls/IndustrialLamp.png)
+
 Indicatore luminoso configurabile.
 
 ```xml
@@ -324,6 +324,8 @@ Forme disponibili:
 Gli stati possono essere spenti, accesi o lampeggianti.
 
 #### IlluminatedPushButton
+
+![Pulsanti luminosi momentanei e a ritenuta](screenshot/controls/IlluminatedPushButton.png)
 
 Pulsante con lampada integrata.
 
@@ -357,6 +359,8 @@ il cursore a mano.
 
 #### LedMatrixDisplay
 
+![Alfabeto, cifre e simboli a matrice di punti](screenshot/controls/LedMatrixDisplay.png)
+
 Display testuale statico con vero alfabeto matriciale 5×7: ogni LED è un cerchio vettoriale acceso o spento. Maiuscole, cifre, simboli ASCII e tecnici; `Font7x9` aggiunge una cornice di diodi spenti alla stessa matrice 5×7. Vedi [alfabeto Industrial90](docs/LED_MATRIX_FONT.md).
 
 ```xml
@@ -367,6 +371,8 @@ Display testuale statico con vero alfabeto matriciale 5×7: ogni LED è un cerch
 ```
 
 #### LedMarqueeDisplay
+
+![Messaggio di allarme a scorrimento](screenshot/controls/LedMarqueeDisplay.png)
 
 Display testuale scorrevole.
 
@@ -399,6 +405,8 @@ Proprietà utili:
 
 #### SevenSegmentDisplay
 
+![Cifre a sette segmenti con diverse geometrie e luminosità](screenshot/controls/SevenSegmentDisplay.png)
+
 Display numerico a sette barre vettoriali (M9B: test e stile approvati dall’utente il 13/12/2026, non release).
 Il formato `Text` e le proprietà ereditate restano disponibili. Le cifre,
 il segno e il punto sono geometrici; l'unità è testuale.
@@ -419,11 +427,48 @@ il segno e il punto sono geometrici; l'unità è testuale.
 `LimitToDigits` attiva la capienza del testo numerico formattato (segno e
 punto inclusi); se superata, il display mostra `OF` senza cambiare `Value` o
 `Text`. `Err` identifica NaN e infinito. `AccessibleReadout` espone lo stato
-in chiaro. Gli screenshot precedenti a M9B non raffigurano il nuovo renderer.
+in chiaro.
+
+#### CounterDisplay
+
+![Contatori a tamburi ed elettronici con esempi di overflow](screenshot/controls/CounterDisplay.png)
+
+La demo affianca il contaore a tamburi, il totale a 16 cifre e il parziale
+azzerabile ai casi di errore, zero valido e dato assente.
+[Formati e richiesta di azzeramento](docs/M10_COUNTER_DISPLAY.md)
+
+### Diagnostica
+
+#### BitFieldIndicator
+
+![Registri digitali con bit accesi, spenti e sconosciuti](screenshot/controls/BitFieldIndicator.png)
+
+Ogni lampada corrisponde a un bit. La croce ambra indica un bit di stato
+sconosciuto. La demo include registri da 8, 16, 32 e 64 bit con diversi ordini di lettura.
+[Ordine dei bit e maschere di validità](docs/M10_BIT_FIELD.md)
+
+#### PermissivePanel
+
+![Condizioni di avviamento e di marcia della pompa](screenshot/controls/PermissivePanel.png)
+
+Le condizioni di avviamento e di marcia si possono filtrare mantenendo visibile
+il riepilogo completo. La demo include un esempio senza osservazioni.
+[Stati e filtri](docs/M10_PERMISSIVE_PANEL.md)
+
+#### PidFaceplate
+
+![Pannelli PID con segnali, storico e modi operativi](screenshot/controls/PidFaceplate.png)
+
+I cinque esempi mostrano i modi automatico, manuale e cascata, la qualità
+indipendente dei segnali e il caso senza dati. Su TIC-102 puoi simulare la
+risposta dell'host e visualizzare storico e condizioni di marcia.
+[Comandi e feedback](docs/M10_PID_FACEPLATE.md)
 
 ### Annunciatori di allarme
 
 #### AlarmAnnunciator
+
+![Annunciatore di bassa pressione del vapore](screenshot/controls/AlarmAnnunciator.png)
 
 Annunciatore compatto con priorità, lampeggio e stato testuale.
 
@@ -447,6 +492,8 @@ utilizzabile anche nei test senza accedere al brush grafico.
 
 #### AlarmAnnunciatorPanel
 
+![Pannello di annunciatori con spie circolari](screenshot/controls/AlarmAnnunciatorPanel.png)
+
 Raggruppa annunciatori legacy in una griglia adattiva.
 
 ```xml
@@ -461,6 +508,8 @@ Raggruppa annunciatori legacy in una griglia adattiva.
 ```
 
 #### BacklitAlarmIndicator
+
+![Allarme retroilluminato di bassa pressione](screenshot/controls/BacklitAlarmIndicator.png)
 
 Annunciatore retroilluminato con sequenza completa:
 
@@ -493,6 +542,8 @@ un allarme transitorio con `IsLatched="True"` resta visibile dopo il rientro
 finché non viene riconosciuto e ripristinato.
 
 #### AlarmIndicatorPanel
+
+![Quadro di allarmi con sei segnalazioni](screenshot/controls/AlarmIndicatorPanel.png)
 
 Pannello per annunciatori retroilluminati.
 
@@ -562,6 +613,8 @@ Stati calcolati:
 
 #### RadialGauge
 
+![Quadranti analogici con bande operative](screenshot/controls/RadialGauge.png)
+
 ```xml
 <industrial:RadialGauge
     Title="PRESSIONE VAPORE"
@@ -577,6 +630,8 @@ Stati calcolati:
 
 #### LinearGauge
 
+![Indicatori lineari di portata e apertura](screenshot/controls/LinearGauge.png)
+
 ```xml
 <industrial:LinearGauge
     Title="PORTATA ACQUA DI ALIMENTAZIONE"
@@ -589,6 +644,8 @@ Stati calcolati:
 ```
 
 #### DigitalGauge
+
+![Lettura digitale della frequenza di rete](screenshot/controls/DigitalGauge.png)
 
 ```xml
 <industrial:DigitalGauge
@@ -605,6 +662,8 @@ Stati calcolati:
 ```
 
 #### DeviationGauge
+
+![Scostamento del carico dal setpoint](screenshot/controls/DeviationGauge.png)
 
 Mostra la differenza rispetto a un valore di riferimento.
 
@@ -632,9 +691,66 @@ gauge.Deviation;          // scostamento fisico
 gauge.EffectiveDeviation; // scostamento usato da scala e soglie
 ```
 
+#### TankDisplay
+
+![Serbatoi con forme e qualità del segnale diverse](screenshot/controls/TankDisplay.png)
+
+```xml
+<industrial:TankDisplay Title="DRUM LEVEL" Shape="Circle"
+    Minimum="0" Maximum="100" Value="62" Unit="%" />
+<industrial:TankDisplay Title="FEEDWATER" Shape="RoundedRectangle"
+    AspectRatio="0.7" CornerFraction="0.14" Value="62" />
+```
+
+Optional immutable threshold configuration (engineering units):
+
+```csharp
+tank.Thresholds = new TankThresholds(10, 20, 80, 90, 2);
+```
+
+The filled height is not a volumetric conversion. Bad/unavailable readings
+are distinct from empty. See `docs/M9_INSTRUMENTS.md`. Visual acceptance pending.
+
+#### ValveIndicator
+
+![Valvole a saracinesca, a sfera, a farfalla e di regolazione](screenshot/controls/ValveIndicator.png)
+
+```xml
+<industrial:ValveIndicator Title="FEEDWATER VALVE" Kind="Control"
+    State="{Binding ValveState}" Position="{Binding ValvePosition}"
+    StateQuality="{Binding ValveStateQuality}"
+    PositionQuality="{Binding ValvePositionQuality}" />
+```
+
+Discrete state and analog position are independent. `Open` at 42% is valid by default. Enable `CheckEndPositions` only when Open and Closed mean full-travel endpoints. Out-of-range positions retain their numeric value; invalid or missing feedback is shown as unavailable. Visual acceptance pending.
+
+#### LevelMeter
+
+![Livelli multicanale verticali e orizzontali](screenshot/controls/LevelMeter.png)
+
+```xml
+<industrial:LevelMeter x:Name="AudioLevel" Title="STEREO" Unit="dB"
+    Minimum="-60" Maximum="0" WarningThreshold="-12" ErrorThreshold="-3"
+    SegmentCount="24" PeakHoldSeconds="1" PeakDecayPerSecond="15" />
+```
+
+```csharp
+var left = new LevelMeterChannel { Label = "LEFT", Value = -18 };
+var right = new LevelMeterChannel { Label = "RIGHT", Value = -8 };
+AudioLevel.Channels = new LevelMeterChannelCollection { left, right };
+left.Value = -5; // UI thread; peak is independent of right
+```
+
+Use Orientation=Horizontal or MeterStyle=Continuous for other layouts.
+Scale is linear in the supplied engineering units, including already-computed
+dB. Warning/error thresholds are optional; quality and raw value are retained
+separately. No command output. M9C–M9E cumulative validation pending.
+
 ### Comandi operatore
 
 #### IndustrialSlider
+
+![Cursori orizzontali e verticali con feedback indipendente](screenshot/controls/IndustrialSlider.png)
 
 ```xml
 <industrial:IndustrialSlider
@@ -668,12 +784,16 @@ is not an operator-confirmed event. M9H3 optionally stages the operator gesture:
     OperatorMinimum="20" OperatorMaximum="80" />
 ```
 
+![IndustrialSlider con anteprima, limiti operatore e conferma al rilascio](screenshot/controls/OperatorCommit.png)
+
 In managed mode use `ValueCommitted` for local confirmed requests, not
 `ValueChanged`. `PreviewValue` is read-only and `Value` stays unchanged until
 release; application updates never raise the event. Limits do not clamp host
-updates. Runtime input, build, tests and visual acceptance are pending.
+updates. Interactive input and visual acceptance are pending.
 
 #### RotaryKnob
+
+![Manopola di regolazione del carico](screenshot/controls/RotaryKnob.png)
 
 ```xml
 <industrial:RotaryKnob
@@ -691,6 +811,8 @@ updates. Runtime input, build, tests and visual acceptance are pending.
 
 #### SelectorSwitch
 
+![Selettore a tre posizioni](screenshot/controls/SelectorSwitch.png)
+
 ```xml
 <industrial:SelectorSwitch
     Title="MODALITÀ CONTROLLO"
@@ -701,6 +823,8 @@ updates. Runtime input, build, tests and visual acceptance are pending.
 ```
 
 #### IndustrialToggleSwitch
+
+![Interruttore a leva](screenshot/controls/IndustrialToggleSwitch.png)
 
 Interruttore a leva.
 
@@ -716,6 +840,8 @@ Interruttore a leva.
 
 #### IndustrialRockerSwitch
 
+![Interruttore a bilanciere](screenshot/controls/IndustrialRockerSwitch.png)
+
 Interruttore basculante.
 
 ```xml
@@ -727,6 +853,8 @@ Interruttore basculante.
 ```
 
 #### SpringReturnSwitch
+
+![Comando a ritorno elastico](screenshot/controls/SpringReturnSwitch.png)
 
 Comando momentaneo a ritorno elastico.
 
@@ -747,6 +875,8 @@ Con tastiera:
 
 #### InterlockIndicator
 
+![Riepilogo dei consensi e simulazione del blocco](screenshot/controls/InterlockIndicator.png)
+
 Riepilogo dei permissivi.
 
 ```xml
@@ -758,9 +888,51 @@ Riepilogo dei permissivi.
     Reason="{Binding InterlockReason}" />
 ```
 
+#### IndustrialSwitch
+
+![Interruttori a posizioni stabili con e senza protezione](screenshot/controls/IndustrialSwitch.png)
+
+```xml
+<industrial:IndustrialSwitch Title="MODE SELECT" Kind="Lever"
+    PositionCount="3" Position="{Binding Mode}"
+    OffCaption="OFF" CenterCaption="AUTO" OnCaption="MANUAL"
+    HasGuard="True" IsGuardOpen="False"
+    IsInterlocked="{Binding IsLocked}" ShowLamp="True"
+    IsLampOn="{Binding Feedback}" LampColor="Green" />
+```
+
+Mode is of type `IndustrialSwitchPosition`. Guard motion never changes the
+position. Native position buttons and focused arrow/Home/End keys share the
+same permission gate; Tab and Space/Enter operate the guard button. The
+vector dial is passive. `SelectionCommitted` reports effective changed local
+operator selections only, not hardware acknowledgement. Use either binding
+or commit handling as command authority, not both. Existing switches are
+unchanged. Host/PLC safety remains external. M9C–M9F validation pending.
+
+#### ThumbwheelSwitch
+
+![Selettori numerici a rotelle](screenshot/controls/ThumbwheelSwitch.png)
+
+```xml
+<industrial:ThumbwheelSwitch Title="TEMPERATURE OFFSET"
+    Digits="4" DecimalPlaces="2" AllowNegative="True"
+    Minimum="-10" Maximum="10" Unit="°C"
+    Value="{Binding TemperatureOffset}" CommitMode="Explicit" />
+```
+
+Bind `TemperatureOffset` as decimal. Digits are independently editable, with
+no carry/wrap and mandatory leading zeroes. `Value` is the locally applied
+value, `PendingValue` the edited value. APPLY confirms valid edits; CANCEL
+discards them. `Immediate` applies each permitted edit. `ValueCommitted` is
+an operator notification, not plant feedback. A host value or gate change
+invalidates pending edits. Out-of-representation values are never rounded.
+The HMI interlock is not a safety-rated PLC function. M9C–M9G validation pending.
+
 ### Trend e strumenti temporali
 
 #### TrendChart
+
+![Andamento di potenza, pressione e frequenza](screenshot/controls/TrendChart.png)
 
 ```xml
 <industrial:TrendChart
@@ -817,6 +989,8 @@ I campioni vengono conservati in un buffer circolare limitato da
 
 #### StripChartRecorder
 
+![Registratore di livello e posizione valvola](screenshot/controls/StripChartRecorder.png)
+
 ```xml
 <industrial:StripChartRecorder
     x:Name="Recorder"
@@ -870,7 +1044,16 @@ per evitare una griglia troppo densa; `AdaptiveGrid` seleziona invece passi
 serie visibili entro la finestra; il hold opzionale è in secondi di acquisizione.
 Le unità in legenda non implicano conversioni automatiche. M9I3 da collaudare.
 
+M9I4 ottimizza l'acquisizione batch senza modificare l'API o l'estetica.
+Benchmark core: `.\scripts\benchmark.cmd`; diagnostica raster desktop:
+`.\scripts\benchmark-strip-chart-raster.cmd`. CSV e PNG vengono generati
+in `artifacts/strip-chart-raster` al momento dell'esecuzione. Vedi
+[PERFORMANCE](docs/PERFORMANCE.md) per scenari e limiti. Misure e collaudo
+cumulativo ancora da eseguire.
+
 #### OscilloscopeDisplay
+
+![Forma d'onda dell'errore di fase](screenshot/controls/OscilloscopeDisplay.png)
 
 ```xml
 <industrial:OscilloscopeDisplay
@@ -893,6 +1076,8 @@ Scope.Quality = SignalQuality.Good;
 
 #### SignalQualityIndicator
 
+![Qualità dei tre segnali di processo](screenshot/controls/SignalQualityIndicator.png)
+
 ```xml
 <industrial:SignalQualityIndicator
     SignalName="FREQUENZA RETE"
@@ -909,6 +1094,8 @@ Qualità disponibili:
 
 #### IndustrialScreen
 
+![Schermo industriale con grafico e lettura del cursore](screenshot/controls/IndustrialScreen.png)
+
 Cornice per trend, grafici, diagnostica o contenuto applicativo.
 
 ```xml
@@ -922,6 +1109,23 @@ Cornice per trend, grafici, diagnostica o contenuto applicativo.
       TimeWindowSeconds="60" />
 </industrial:IndustrialScreen>
 ```
+
+#### StateTimeline
+
+![Cronologia degli stati di pompe, valvola e motore](screenshot/controls/StateTimeline.png)
+
+Le bande rappresentano gli stati nel tempo. Seleziona un canale per leggere gli
+eventi originali e calcolare le durate nella finestra visibile.
+[Ispezione degli eventi](docs/M10_STATE_TIMELINE.md)
+
+#### AnalysisChart
+
+![Pressione e apertura valvola con cursori A e B](screenshot/controls/AnalysisChart.png)
+
+Il grafico affianca segnali con unità e scale indipendenti. Nella demo un clic
+posiziona il cursore A e Maiusc+clic posiziona B. Sotto il grafico trovi le
+differenze di tempo e di valore tra i campioni.
+[Analisi e misure](docs/M10_ANALYSIS_CHART.md)
 
 ## Data binding e MVVM
 
@@ -1055,15 +1259,18 @@ Avvia il catalogo:
 dotnet run --project .\src\IndustrialControls.Avalonia.Demo\
 ```
 
-La demo contiene tutte le famiglie di controlli e le organizza nelle schede:
+Le 9 famiglie raccolgono 31 pagine. Per trovare un esempio usa
+[l'indice dei controlli](#anteprima-del-catalogo) o consulta la
+[mappa delle schede](docs/DEMO_CATALOG.md).
 
-- Foundation
-- Lamps & LED
-- Gauges
-- Operator Controls
-- Trends & Screens
-- Alarm Indicators
-- Static & Release
+Per rigenerare le immagini del README dalla demo su Windows, esegui dalla radice del progetto
+
+```powershell
+dotnet run --project src/IndustrialControls.Avalonia.Demo -c Release -- --render-controls screenshot/controls
+```
+
+La demo impagina le schede in una finestra fuori schermo e salva i controlli in PNG.
+I grafici usano i dati della simulazione e gli allarmi mostrano un esempio di riconoscimento.
 
 Gli esempi dinamici permettono di verificare:
 
@@ -1127,103 +1334,3 @@ dotnet run --project .\src\IndustrialControls.Avalonia.Demo\
 ## Licenza
 
 Consulta il file `LICENSE` incluso nel progetto.
-
-
-
-
-
-
-
-### TankDisplay (M9C candidate, not released)
-
-```xml
-<industrial:TankDisplay Title="DRUM LEVEL" Shape="Circle"
-    Minimum="0" Maximum="100" Value="62" Unit="%" />
-<industrial:TankDisplay Title="FEEDWATER" Shape="RoundedRectangle"
-    AspectRatio="0.7" CornerFraction="0.14" Value="62" />
-```
-
-Optional immutable threshold configuration (engineering units):
-
-```csharp
-tank.Thresholds = new TankThresholds(10, 20, 80, 90, 2);
-```
-
-The filled height is not a volumetric conversion. Bad/unavailable readings
-are distinct from empty. See `docs/M9_INSTRUMENTS.md`. Build and visual
-acceptance pending; old screenshots are historical baseline evidence.
-
-### ValveIndicator (M9D candidate, not released)
-
-```xml
-<industrial:ValveIndicator Title="FEEDWATER VALVE" Kind="Control"
-    State="{Binding ValveState}" Position="{Binding ValvePosition}"
-    StateQuality="{Binding ValveStateQuality}"
-    PositionQuality="{Binding ValvePositionQuality}" />
-```
-
-Discrete state and analog position are independent. `Open` at 42% is valid by default. Enable `CheckEndPositions` only when Open and Closed mean full-travel endpoints. Out-of-range positions retain their numeric value; invalid or missing feedback is shown as unavailable. M9C/M9D build, tests and visual validation pending.
-
-### LevelMeter (M9E candidate, not released)
-
-```xml
-<industrial:LevelMeter x:Name="AudioLevel" Title="STEREO" Unit="dB"
-    Minimum="-60" Maximum="0" WarningThreshold="-12" ErrorThreshold="-3"
-    SegmentCount="24" PeakHoldSeconds="1" PeakDecayPerSecond="15" />
-```
-
-```csharp
-var left = new LevelMeterChannel { Label = "LEFT", Value = -18 };
-var right = new LevelMeterChannel { Label = "RIGHT", Value = -8 };
-AudioLevel.Channels = new LevelMeterChannelCollection { left, right };
-left.Value = -5; // UI thread; peak is independent of right
-```
-
-Use Orientation=Horizontal or MeterStyle=Continuous for other layouts.
-Scale is linear in the supplied engineering units, including already-computed
-dB. Warning/error thresholds are optional; quality and raw value are retained
-separately. No command output. M9C–M9E cumulative validation pending.
-
-
-### IndustrialSwitch (M9F candidate, not released)
-
-```xml
-<industrial:IndustrialSwitch Title="MODE SELECT" Kind="Lever"
-    PositionCount="3" Position="{Binding Mode}"
-    OffCaption="OFF" CenterCaption="AUTO" OnCaption="MANUAL"
-    HasGuard="True" IsGuardOpen="False"
-    IsInterlocked="{Binding IsLocked}" ShowLamp="True"
-    IsLampOn="{Binding Feedback}" LampColor="Green" />
-```
-
-Mode is of type `IndustrialSwitchPosition`. Guard motion never changes the
-position. Native position buttons and focused arrow/Home/End keys share the
-same permission gate; Tab and Space/Enter operate the guard button. The
-vector dial is passive. `SelectionCommitted` reports effective changed local
-operator selections only, not hardware acknowledgement. Use either binding
-or commit handling as command authority, not both. Existing switches are
-unchanged. Host/PLC safety remains external. M9C–M9F validation pending.
-
-### ThumbwheelSwitch (M9G candidate, not released)
-
-```xml
-<industrial:ThumbwheelSwitch Title="TEMPERATURE OFFSET"
-    Digits="4" DecimalPlaces="2" AllowNegative="True"
-    Minimum="-10" Maximum="10" Unit="°C"
-    Value="{Binding TemperatureOffset}" CommitMode="Explicit" />
-```
-
-Bind `TemperatureOffset` as decimal. Digits are independently editable, with
-no carry/wrap and mandatory leading zeroes. `Value` is the locally applied
-value, `PendingValue` the edited value. APPLY confirms valid edits; CANCEL
-discards them. `Immediate` applies each permitted edit. `ValueCommitted` is
-an operator notification, not plant feedback. A host value or gate change
-invalidates pending edits. Out-of-representation values are never rounded.
-The HMI interlock is not a safety-rated PLC function. M9C–M9G validation pending.
-
-M9I4 ottimizza l'acquisizione batch senza modificare l'API o l'estetica.
-Benchmark core: `.\scripts\benchmark.cmd`; diagnostica raster desktop:
-`.\scripts\benchmark-strip-chart-raster.cmd`. CSV e PNG vengono generati
-in `artifacts/strip-chart-raster` al momento dell'esecuzione. Vedi
-[PERFORMANCE](docs/PERFORMANCE.md) per scenari e limiti. Misure e collaudo
-cumulativo ancora da eseguire.

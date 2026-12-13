@@ -49,6 +49,7 @@
     <None Include="..\..\docs\M10_ANALYSIS_CHART.md" Pack="true" PackagePath="docs\" Link="M10_ANALYSIS_CHART.md" />
     <None Include="..\..\docs\M10_PID_FACEPLATE.md" Pack="true" PackagePath="docs\" Link="M10_PID_FACEPLATE.md" />
     <None Include="..\..\docs\M10_VALIDATION.md" Pack="true" PackagePath="docs\" Link="M10_VALIDATION.md" />
+    <None Include="..\..\screenshot\controls\*.png" Pack="true" PackagePath="screenshot\controls\" Link="screenshot\controls\%(Filename)%(Extension)" />
     <None Include="..\..\screenshot\01-foundation.png" Pack="true" PackagePath="screenshot\" Link="01-foundation.png" />
     <None Include="..\..\screenshot\02-lamps-and-led.png" Pack="true" PackagePath="screenshot\" Link="02-lamps-and-led.png" />
     <None Include="..\..\screenshot\03-gauges.png" Pack="true" PackagePath="screenshot\" Link="03-gauges.png" />

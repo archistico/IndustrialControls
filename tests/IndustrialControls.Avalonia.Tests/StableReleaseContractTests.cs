@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using IndustrialControls.Avalonia;
 
 namespace IndustrialControls.Avalonia.Tests;
@@ -93,29 +94,23 @@ public sealed class StableReleaseContractTests
             ReadAsset(
                 "README.md");
 
-        var screenshots = new[]
-        {
-            "01-foundation.png",
-            "02-lamps-and-led.png",
-            "03-gauges.png",
-            "04-operator-controls.png",
-            "05-trends-and-screens.png",
-            "06-alarm-indicators.png",
-            "07-static-and-release.png",
-            "08-architecture-diagram.png"
-        };
+        var demo = XDocument.Parse(ReadAsset("DemoMainWindow.axaml"));
+        XNamespace controls = "using:IndustrialControls.Avalonia.Controls";
+        var controlNames = demo.Descendants()
+            .Where(item => item.Name.Namespace == controls && !item.Name.LocalName.Contains('.'))
+            .Select(item => item.Name.LocalName)
+            .Distinct()
+            .ToArray();
+        var targets = demo.Descendants().Attributes("Tag").Select(tag => tag.Value).ToArray();
+        Assert.NotEmpty(controlNames);
+        Assert.Distinct(targets);
+        Assert.All(controlNames, name => Assert.Contains(name, targets));
 
-        foreach (var screenshot in screenshots)
+        foreach (var name in targets.Append("Catalog"))
         {
-            Assert.Contains(
-                $"screenshot/{screenshot}",
-                readme);
-
-            var path = Path.Combine(
-                AppContext.BaseDirectory,
-                "Assets",
-                "screenshot",
-                screenshot);
+            var screenshot = $"{name}.png";
+            Assert.Contains($"](screenshot/controls/{screenshot})", readme);
+            var path = Path.Combine(AppContext.BaseDirectory, "Assets", "screenshot", "controls", screenshot);
 
             Assert.True(
                 File.Exists(path),

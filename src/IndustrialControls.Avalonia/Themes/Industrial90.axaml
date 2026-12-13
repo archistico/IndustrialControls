@@ -1101,7 +1101,7 @@
               <controls:SevenSegmentDial Text="{TemplateBinding DisplayText}" LedBrush="{TemplateBinding LedBrush}"
                                            LimitToDigits="False" Brightness="1" IsVisible="{TemplateBinding ShowSegments}" IsHitTestVisible="False" />
               <controls:LedMatrixDisplay Text="{TemplateBinding DisplayText}" LedColor="Red" Brightness="1"
-                                         MinHeight="0" IsVisible="{TemplateBinding ShowStatus}" IsHitTestVisible="False" />
+                                         Padding="6,3" MinHeight="0" IsVisible="{TemplateBinding ShowStatus}" IsHitTestVisible="False" />
             </Grid>
           </Border>
           <TextBlock Text="{TemplateBinding Unit}" HorizontalAlignment="Center" Foreground="{DynamicResource Industrial90.TextBrush}" FontWeight="Bold" />

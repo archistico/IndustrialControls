@@ -75,6 +75,12 @@ try {
         'lib/net10.0/IndustrialControls.Avalonia.xml'
     )
 
+    $readme = Get-Content -LiteralPath (Join-Path $root 'README.md') -Raw -Encoding UTF8
+    $images = [regex]::Matches($readme, '!\[[^\]]*\]\((screenshot/controls/[^)]+\.png)\)')
+    foreach ($image in $images) {
+        $requiredEntries += $image.Groups[1].Value
+    }
+
     foreach ($entry in $requiredEntries) {
         if ($entries -notcontains $entry) {
             throw "Package entry missing: $entry"
