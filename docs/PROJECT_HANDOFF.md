@@ -1,6 +1,6 @@
 # Project handoff — indice canonico
 
-**Baseline:** M12F4E, 14/12/2026, `1.2.0-dev.1`, C#/.NET 10, Avalonia 12.0.5. Validazioni F4C–E differite su richiesta dell’utente. Prossimo lotto F4F, mantenendo aperto il gate grafico.
+**Baseline:** M12F4F3 R2, 14/12/2026, `1.2.0-dev.1`, C#/.NET 10, Avalonia 12.0.5. F4E R3 grafica accettata per ora; F4F1–F3 implementati; R2 corregge CS0234 nei test F4F3, rebuild e collaudi aperti. Prossimo F4F4 dopo verifica; gate cumulativo ancora aperto.
 
 ## Come orientarsi
 
@@ -12,6 +12,9 @@
 | [M12_AUDIT_DECISIONS.md](M12_AUDIT_DECISIONS.md) / [originale](M12_AUDIT_CLAUDE_ORIGINAL.md) | Decisioni approvate, 40 rilievi e criteri; fonte integra |
 | [M12F4_INDUSTRIAL90.md](M12F4_INDUSTRIAL90.md), [inventario](M12F4A_INVENTORY_PALETTE.md), [segmenti](M12F4B_SEVEN_SEGMENT.md) | Contratto estetico e migrazione; obbligatori per F4C |
 | [M12F4C_GAUGE_COMPARISON.md](M12F4C_GAUGE_COMPARISON.md) | Contratto e confronto reale riproducibile dei tre gauge |
+| [M12F4F3_STATUS_READOUT.md](M12F4F3_STATUS_READOUT.md) | Stati a matrice, fallback e conteggi permissivi |
+| [M12F4F2_OPERATOR_READOUT.md](M12F4F2_OPERATOR_READOUT.md) | Rotary/slider: SP, PV, preview e confronto |
+| [M12F4F1_VESSEL_READOUT.md](M12F4F1_VESSEL_READOUT.md) | Tank/Valve: letture, qualità, geometria e confronto |
 | [M12F4E_PUSHBUTTON_LENS.md](M12F4E_PUSHBUTTON_LENS.md) | Calotta, ghiera e confronto pulsante |
 | [M12F4D_RADIAL_READOUT.md](M12F4D_RADIAL_READOUT.md) | Lettura radiale esterna, riferimento interno e collaudo differito |
 | [ARCHITECTURE.md](ARCHITECTURE.md), [PUBLIC_API.md](PUBLIC_API.md), [ACCESSIBILITY.md](ACCESSIBILITY.md) | Contratti, responsabilità e dettagli tecnici |

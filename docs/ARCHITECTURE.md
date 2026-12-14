@@ -1,6 +1,6 @@
 # Architecture
 
-> Baseline M12F4E. Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+> Baseline M12F4F3 R2. Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
 
 ## Obiettivo
 
@@ -22,7 +22,7 @@ Vedi [registro M12](M12_AUDIT_DECISIONS.md). Separare proprietà host, richieste
 
 ## M12F4E — Pushbutton lens
 
-Tema interno dedicato alla calotta, riuso IndustrialLamp e del clock esistente. Ghiera e targhetta fisse; trasformazione M12B4 solo sulla calotta. Nessuna modifica alle classi di dominio. Vedi [F4E](M12F4E_PUSHBUTTON_LENS.md).
+Tema interno dedicato alla calotta, riuso IndustrialLamp e del clock esistente. Ghiera e targhetta fisse; trasformazione M12B4 solo sulla calotta, scala e ombra R2. Convertitore ottico interno limitato al tema della calotta; StatusText visibile indipendentemente dalla luce. Nessuna modifica alle classi di dominio. Vedi [F4E](M12F4E_PUSHBUTTON_LENS.md).
 
 ## M12F4C — Gauge readout
 
@@ -30,7 +30,7 @@ Tre ControlTheme F4C e la lettura esterna del RadialGauge F4D usano un adattator
 
 ## M12F4B R2 — Segment readout and palette
 
-[SevenSegmentDisplay](M12F4B_SEVEN_SEGMENT.md) usa un modello vettoriale senza fallback tipografico della misura: Err per sintassi non supportata e non finiti, OF per overflow, blank per testo assente (overlay PID/IndustrialKnob), maschere a trattini preservate, segno + in cella dedicata. `Text` e `AccessibleReadout` conservano il dato. Per messaggi usare LedMatrixDisplay; nessun cambio delle firme pubbliche. [Palette F4A](M12F4A_INVENTORY_PALETTE.md): otto valori Color, 32 riferimenti a parità RGB e tipo di brush. Tema e renderer esclusi preservati. La geometria delle finestre dei gauge è descritta nel dossier F4C.
+[SevenSegmentDisplay](M12F4B_SEVEN_SEGMENT.md) usa un modello vettoriale senza fallback tipografico della misura: Err per sintassi non supportata e non finiti, OF per overflow, blank per testo assente (overlay PID/IndustrialKnob), maschere a trattini preservate, segno + in cella dedicata. `Text` e `AccessibleReadout` conservano il dato. Per messaggi usare LedMatrixDisplay; nessun cambio delle firme pubbliche. [Palette F4A](M12F4A_INVENTORY_PALETTE.md): otto valori Color, 32 riferimenti a parità RGB. I brush statici di `GaugeBase` e `AlarmAnnunciator` sono immutabili. Tema e renderer esclusi preservati. La geometria delle finestre dei gauge è descritta nel dossier F4C.
 
 ## M12F3 — Metadata di automazione
 
@@ -78,7 +78,7 @@ IndustrialBistableSwitchBehavior calcola IsOn, IsIndeterminate, StateText e Stat
 
 ## M12B4 — Stato meccanico pulsante
 
-IlluminatedPushButton separa il latch meccanico (Toggle e IsLatched, pseudo-classe `:latched`), la pressione transitoria (`:pressed` ammesso solo con CanInvoke), e la lampada di processo. Il template trasla la faccia interna con RenderTransform senza cambiare layout. `Title` alimenta IndustrialAutomationMetadata senza sovrascrivere metadata host; non viene usato come contenuto visuale. Nessuna modifica al percorso TryInvoke.
+IlluminatedPushButton separa il latch meccanico (Toggle e IsLatched, pseudo-classe `:latched`), la pressione transitoria (`:pressed` ammesso solo con CanInvoke), e la lampada di processo. In F4E R3 il template mantiene la faccia/lampada centrata nella ghiera e rende la pressione tramite una riduzione simmetrica della calotta con RenderTransform, senza cambiare layout. `Title` alimenta IndustrialAutomationMetadata senza sovrascrivere metadata host; non viene usato come contenuto visuale. Nessuna modifica al percorso TryInvoke.
 
 ## M12B2 — Coercizione non distruttiva
 

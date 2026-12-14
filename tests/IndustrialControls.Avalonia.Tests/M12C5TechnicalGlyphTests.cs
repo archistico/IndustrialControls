@@ -170,13 +170,13 @@ public sealed class M12C5TechnicalGlyphTests
         var scrollingDial = Assert.Single(marquee.GetVisualDescendants().OfType<LedMatrixDial>());
         Assert.Equal(text, display.Text);
         Assert.Equal(text, staticDial.Text);
-        Assert.Equal(size, staticDial.MatrixSize);
+        Assert.Equal(LedMatrixSize.Font7x9, staticDial.MatrixSize);
         Assert.Equal(text.Length, marquee.EffectiveVisibleCharacters);
         for (var i = 0; i < text.Length; i++) marquee.AdvanceForDiagnostics();
         window.UpdateLayout();
         Assert.Equal(text, marquee.Text);
         Assert.Equal(text, marquee.DisplayText);
         Assert.Equal(text, scrollingDial.Text);
-        Assert.Equal(size, scrollingDial.MatrixSize);
+        Assert.Equal(LedMatrixSize.Font7x9, scrollingDial.MatrixSize);
     }, width: 800, height: 240);
 }

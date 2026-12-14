@@ -172,7 +172,8 @@ public sealed class LevelMeter : TemplatedControl
         var readings = Channels?.OfType<LevelMeterChannel>().Select(channel => scale.Read(channel.Label ?? "", channel.Value, channel.Quality,
             ShowPeak ? _peaks.GetValueOrDefault(channel).Value : null)).ToArray() ?? Array.Empty<LevelMeterReading>();
         Readings = Array.AsReadOnly(readings);
-        IndustrialAutomationMetadata.Apply(this, Title, readings.Length == 0 ? "NO CHANNELS" : string.Join("; ", readings.Select(r => r.Label + ": " + Format(r, DecimalPlaces, Unit) + " " + StatusLabel(r))), "LevelMeter");
+        IndustrialAutomationMetadata.Apply(this, Title, readings.Length == 0 ? "NO CHANNELS" : string.Join("; ", readings.Select((r, i) =>
+            (string.IsNullOrWhiteSpace(r.Label) ? $"CH {i + 1}" : r.Label) + ": " + Format(r, DecimalPlaces, Unit) + " " + StatusLabel(r))), "LevelMeter");
         var active = _attached && ShowPeak && _observed.Any(c => _peaks.GetValueOrDefault(c).Value is double peak && _samples.GetValueOrDefault(c) is double value && peak > value);
         if (active && !_timer.IsEnabled) _timer.Start();
         else if (!active && _timer.IsEnabled) _timer.Stop();

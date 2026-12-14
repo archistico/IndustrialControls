@@ -12,26 +12,25 @@ namespace IndustrialControls.Avalonia.Tests;
 public sealed class M12C3MarqueeTests
 {
     [Theory]
-    [InlineData(LedMatrixSize.Font5x7, 1, 304, 16, 22)]
-    [InlineData(LedMatrixSize.Font5x7, 1, 304, 42, 16)]
-    [InlineData(LedMatrixSize.Font7x9, 1, 304, 16, 21)]
-    [InlineData(LedMatrixSize.Font7x9, 1, 304, 42, 12)]
-    [InlineData(LedMatrixSize.Font7x9, 0, 304, 42, 13)]
-    [InlineData(LedMatrixSize.Font7x9, 8, 304, 42, 6)]
-    [InlineData(LedMatrixSize.Font5x7, 1, 303.99, 42, 15)]
-    [InlineData(LedMatrixSize.Font5x7, 1, 534.4, 42, 28)]
-    [InlineData(LedMatrixSize.Font5x7, 1, 534.39, 42, 27)]
-    [InlineData(LedMatrixSize.Font5x7, 1, 304, 10.5, 33)]
-    [InlineData(LedMatrixSize.Font7x9, 1, 304, 13.5, 25)]
-    public void WholeCellsFitAtHeightLimitedPitch(LedMatrixSize size, int spacing, double width, double height, int expected)
+    [InlineData(1, 304, 16, 0)]
+    [InlineData(1, 304, 42, 12)]
+    [InlineData(1, 304, 28.79, 0)]
+    [InlineData(1, 304, 28.8, 12)]
+    [InlineData(0, 304, 42, 13)]
+    [InlineData(8, 304, 42, 6)]
+    [InlineData(1, 303.99, 42, 11)]
+    [InlineData(1, 534.4, 42, 21)]
+    [InlineData(1, 534.39, 42, 20)]
+    [InlineData(1, 304, 10.5, 0)]
+    [InlineData(1, 304, 13.5, 0)]
+    public void WholeCellsFitAtStandardPitch(int spacing, double width, double height, int expected)
     {
-        var cells = LedMatrixLayout.FitCells(size, spacing, width, height);
-        Assert.Equal(expected, cells);
-        var layout = LedMatrixLayout.Create(cells, size, spacing, width, height);
-        var pitch = Math.Min(3.2, height / layout.Rows);
-        Assert.Equal(pitch, layout.Pitch, 10);
-        Assert.False(layout.IsTruncated);
-        Assert.True(LedMatrixLayout.ContentColumns(cells + 1, layout.Columns, spacing) * pitch > width);
+        var layout = LedMatrixLayout.CreateStandard(200, spacing, width, height);
+        Assert.Equal(expected, layout.Cells);
+        if (expected == 0) return;
+        Assert.Equal(3.2, layout.Pitch);
+        Assert.True(LedMatrixLayout.ContentColumns(expected, layout.Columns, spacing) * layout.Pitch <= width + 1e-8);
+        Assert.True(LedMatrixLayout.ContentColumns(expected + 1, layout.Columns, spacing) * layout.Pitch > width);
     }
 
     [Theory]
@@ -41,7 +40,7 @@ public sealed class M12C3MarqueeTests
     [InlineData(304, double.PositiveInfinity, 0)]
     [InlineData(1e100, 50, 200)]
     public void ViewportLimitsMatchRenderer(double width, double height, int expected) =>
-        Assert.Equal(expected, LedMatrixLayout.FitCells(LedMatrixSize.Font5x7, 1, width, height));
+        Assert.Equal(expected, LedMatrixLayout.CreateStandard(200, 1, width, height).Cells);
 
     [Fact]
     public Task TemplateUsesActualMatrixBoundsAndReactsToLayoutChanges() => InWindow((window, host) =>
@@ -58,17 +57,18 @@ public sealed class M12C3MarqueeTests
             Assert.Equal(new string(' ', count), marquee.DisplayText);
             Assert.Equal(marquee.DisplayText, dial.Text);
         }
-        Check(16);
-        marquee.MatrixSize = LedMatrixSize.Font7x9;
+        Check(12);
+        marquee.MatrixSize = LedMatrixSize.Font5x7;
+        Assert.Equal(LedMatrixSize.Font7x9, marquee.MatrixSize);
         Check(12);
         marquee.Height = 54;
-        Check(21);
+        Check(12);
         marquee.CharacterSpacing = 3;
-        Check(17);
+        Check(9);
         marquee.Padding = new Thickness(22, 9);
-        Check(16);
+        Check(9);
         marquee.Width = 274;
-        Check(11);
+        Check(6);
         marquee.VisibleCharacters = 9;
         marquee.AutoFitVisibleCharacters = false;
         Check(9);
@@ -94,7 +94,7 @@ public sealed class M12C3MarqueeTests
         marquee.Width = 400;
         window.UpdateLayout();
         Assert.Equal(builds + 1, marquee.ScrollSourceBuildCount);
-        Assert.Equal(new string(' ', 18), marquee.DisplayText);
+        Assert.Equal(new string(' ', 13), marquee.DisplayText);
     });
 
     [Fact]
@@ -105,7 +105,7 @@ public sealed class M12C3MarqueeTests
         var marquee = new LedMarqueeDisplay { Height = 54, VisibleCharacters = 12, Text = "RUN", IsRunning = false };
         host.Children.Add(marquee);
         window.UpdateLayout();
-        Assert.InRange(marquee.Bounds.Width, 277, 278);
-        Assert.Equal(16, marquee.EffectiveVisibleCharacters);
+        Assert.InRange(marquee.Bounds.Width, 354, 355);
+        Assert.Equal(12, marquee.EffectiveVisibleCharacters);
     });
 }

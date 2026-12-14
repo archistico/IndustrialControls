@@ -1,10 +1,10 @@
 # M12F4 — Serigrafie, display e pulsanti illuminati
 
-**Piano di lavoro · 14 dicembre 2026 · F4A–B implementati, PASS mirato riferito tramite R2; F4C–E implementati, validazioni differite su richiesta dell’utente; F4F–G da implementare; grafica aperta.** La [roadmap](ROADMAP.md) mantiene M12F1–F3 prima di questo intervento. La selezione dei controlli è una proposta per la revisione visiva. Il solo componente per cui è previsto un ridisegno completo della superficie è `IlluminatedPushButton`.
+**Piano di lavoro · 14 dicembre 2026 · F4A–B implementati, PASS mirato riferito tramite R2; F4C–E R1 collaudo riferito OK salvo pulsante, F4E R3 grafica accettata per ora; F4F1–F3 implementati; F4F4–G da implementare; grafica aperta per i nuovi lotti.** La [roadmap](ROADMAP.md) mantiene M12F1–F3 prima di questo intervento. La selezione dei controlli è una proposta per la revisione visiva. Il solo componente per cui è previsto un ridisegno completo della superficie è `IlluminatedPushButton`.
 
 Vedi [inventario e sequenza F4A–G](M12F4A_INVENTORY_PALETTE.md). Prima della conversione grafica, [F4B](M12F4B_SEVEN_SEGMENT.md) ha definito e implementato il contratto a segmenti e la migrazione.
 
-I dossier [F4C](M12F4C_GAUGE_COMPARISON.md), [F4D](M12F4D_RADIAL_READOUT.md) e [F4E](M12F4E_PUSHBUTTON_LENS.md) definiscono confronti e launcher. Il 14/12 l’utente ha autorizzato la prosecuzione per lotti con validazioni differite; approvazione grafica ancora obbligatoria prima del consolidamento.
+I dossier [F4C](M12F4C_GAUGE_COMPARISON.md), [F4D](M12F4D_RADIAL_READOUT.md) e [F4E](M12F4E_PUSHBUTTON_LENS.md) definiscono confronti e launcher. Il 14/12 l’utente ha autorizzato la prosecuzione per lotti con validazioni differite; successivamente ha riferito test e manuale OK con riserva pulsante; R3 accettato per ora; avviati [F4F1](M12F4F1_VESSEL_READOUT.md) [F4F2](M12F4F2_OPERATOR_READOUT.md) e [F4F3](M12F4F3_STATUS_READOUT.md).
 
 ## Come scegliere la rappresentazione
 
@@ -46,13 +46,13 @@ Per [B7](M12_AUDIT_DECISIONS.md) separare gli enum dalle stringhe visualizzate, 
 
 ## IlluminatedPushButton
 
-Prototipo realizzato in [F4E](M12F4E_PUSHBUTTON_LENS.md); le indicazioni sottostanti sono i criteri di progetto da verificare.
+Prototipo R3 realizzato in [F4E](M12F4E_PUSHBUTTON_LENS.md); le indicazioni sottostanti sono i criteri di progetto da verificare.
 
 Nella [demo attuale](../screenshot/controls/IlluminatedPushButton.png) la piccola spia ovale è separata dalla scritta. L'obiettivo è rendere riconoscibile la parte che si preme.
 
 - Prototipare una calotta circolare traslucida, leggermente convessa, con ghiera satinata e anello scuro incassato. Come punto di partenza, occupare il 70–80% del diametro della ghiera con la superficie colorata.
 - Illuminare l'intera calotta. A lampada spenta mantenere visibile il colore del materiale. Tenere la legenda fissa su una targhetta e verificare anche le diciture lunghe della demo.
-- Mostrare il rilievo con bordo superiore chiaro, fianco e ombra inferiore. Alla pressione far rientrare la calotta riducendo l'ombra, senza spostare ghiera, legenda o controlli vicini.
+- R3 su richiesta utente: calotta centrata, senza ombra dedicata, scala simmetrica 0,656 alla pressione; ghiera, legenda e controlli vicini fissi.
 - Conservare il contratto M12B4. Pressione momentanea, aggancio meccanico e `IsLampOn` sono indipendenti. Verificare sia agganciato con lampada spenta sia rilasciato con lampada accesa. Se il comando è inibito, evitare la corsa simulata. Preservare focus, tastiera, nome accessibile e comportamento dei comandi.
 
 ## Verifica prima di estendere il lavoro

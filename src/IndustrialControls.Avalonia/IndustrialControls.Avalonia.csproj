@@ -11,7 +11,7 @@
     <Authors>Emilie Rollandin</Authors>
     <Title>IndustrialControls.Avalonia</Title>
     <Description>Reusable Avalonia controls inspired by 1990s industrial control panels.</Description>
-    <PackageReleaseNotes>IndustrialControls.Avalonia 1.2.0-dev.1: M9 instrumentation and 5x7 LED alphabet, plus six M10 controls: BitFieldIndicator, StateTimeline, PermissivePanel, CounterDisplay, AnalysisChart and PidFaceplate; M11 IndustrialKnob with independent PV and operator requests. Development candidate; E5 cumulative validation and F4B R2 targeted tests reported passed by the user; F4C gauge comparison implemented with validation pending; final cumulative, visual and performance acceptance pending. Not a stable release.</PackageReleaseNotes>
+    <PackageReleaseNotes>IndustrialControls.Avalonia 1.2.0-dev.1: M9 instrumentation and 5x7 LED alphabet, plus six M10 controls: BitFieldIndicator, StateTimeline, PermissivePanel, CounterDisplay, AnalysisChart and PidFaceplate; M11 IndustrialKnob with independent PV and operator requests. Development candidate; E5 cumulative validation and F4B R2 targeted tests reported passed by the user; F4C through F4F3 readout revisions implemented; F4E R3 visual acceptance reported provisionally; final cumulative, visual and performance acceptance pending. Not a stable release.</PackageReleaseNotes>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
@@ -37,6 +37,9 @@
     <None Include="..\..\docs\M12F4C_GAUGE_COMPARISON.md" Pack="true" PackagePath="docs\" Link="M12F4C_GAUGE_COMPARISON.md" />
     <None Include="..\..\docs\M12F4D_RADIAL_READOUT.md" Pack="true" PackagePath="docs\" Link="M12F4D_RADIAL_READOUT.md" />
     <None Include="..\..\docs\M12F4E_PUSHBUTTON_LENS.md" Pack="true" PackagePath="docs\" Link="M12F4E_PUSHBUTTON_LENS.md" />
+    <None Include="..\..\docs\M12F4F1_VESSEL_READOUT.md" Pack="true" PackagePath="docs\" Link="M12F4F1_VESSEL_READOUT.md" />
+    <None Include="..\..\docs\M12F4F2_OPERATOR_READOUT.md" Pack="true" PackagePath="docs\" Link="M12F4F2_OPERATOR_READOUT.md" />
+    <None Include="..\..\docs\M12F4F3_STATUS_READOUT.md" Pack="true" PackagePath="docs\" Link="M12F4F3_STATUS_READOUT.md" />
     <None Include="..\..\docs\M12E_OSCILLOSCOPE_SPEC.md" Pack="true" PackagePath="docs\" Link="M12E_OSCILLOSCOPE_SPEC.md" />
     <None Include="..\..\docs\PUBLIC_API.md" Pack="true" PackagePath="docs\" Link="PUBLIC_API.md" />
     <None Include="..\..\docs\ACCESSIBILITY.md" Pack="true" PackagePath="docs\" Link="ACCESSIBILITY.md" />

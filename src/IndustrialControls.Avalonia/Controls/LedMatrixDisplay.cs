@@ -14,7 +14,7 @@ public class LedMatrixDisplay : TemplatedControl
         AvaloniaProperty.Register<LedMatrixDisplay, LedDisplayColor>(nameof(LedColor), LedDisplayColor.Red);
 
     public static readonly StyledProperty<LedMatrixSize> MatrixSizeProperty =
-        AvaloniaProperty.Register<LedMatrixDisplay, LedMatrixSize>(nameof(MatrixSize), LedMatrixSize.Font5x7);
+        AvaloniaProperty.Register<LedMatrixDisplay, LedMatrixSize>(nameof(MatrixSize), LedMatrixSize.Font7x9, coerce: (_, _) => LedMatrixSize.Font7x9);
 
     public static readonly StyledProperty<double> BrightnessProperty =
         AvaloniaProperty.Register<LedMatrixDisplay, double>(

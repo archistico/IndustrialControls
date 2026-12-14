@@ -26,6 +26,7 @@ public sealed class M12F4APaletteTests
             gauge.Value = value;
             gauge.IsAvailable = available;
             Assert.Equal(status, gauge.Status);
+            Assert.IsAssignableFrom<IImmutableBrush>(gauge.StatusBrush);
             Assert.Equal(Color.Parse(hex), ColorOf(gauge.StatusBrush));
         }
     }
@@ -40,6 +41,7 @@ public sealed class M12F4APaletteTests
         var legacy = new AlarmAnnunciator { Priority = priority };
         var backlit = new BacklitAlarmIndicator { Priority = priority };
         Assert.Equal(Color.Parse(hex), legacy.PriorityColor);
+        Assert.IsAssignableFrom<IImmutableBrush>(legacy.PriorityBrush);
         Assert.Equal(Color.Parse(hex), ColorOf(legacy.PriorityBrush));
         Assert.Equal(Color.Parse(hex), ColorOf(backlit.DisplayBrush));
     }

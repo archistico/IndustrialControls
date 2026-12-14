@@ -1,6 +1,6 @@
 # Control catalog
 
-> Baseline M12F4E. Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+> Baseline M12F4F3 R2. Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
 
 ## IndustrialDiagram
 
@@ -56,7 +56,7 @@ M10_RESEARCH.md (backlog).
 
 ## LedMatrixDisplay
 
-Display testuale industriale statico a diodi circolari, alfabeto 5×7 originale esteso in M12C5 con m/k/n/s/h e ²/³/‰/€, colore LED, luminosità e spaziatura effettiva. La cella 7×9 contiene il glifo 5×7 con bordo spento. Vedi LED_MATRIX_FONT.md.
+Display testuale industriale statico a diodi circolari, alfabeto 5×7 originale esteso in M12C5 con m/k/n/s/h e ²/³/‰/€, colore LED, luminosità e spaziatura effettiva. La cella standard 7×9 a passo fisso di 3,2 DIP contiene il glifo 5×7 con bordo spento. Vedi LED_MATRIX_FONT.md.
 
 ## LedMarqueeDisplay
 
@@ -257,7 +257,7 @@ Exact sparse intervals, bounded categorical dense bands, distinct blue crosshatc
 
 ## M10C — PermissivePanel
 
-Passive startup/running condition diagnosis. Recessed round lamps, fixed row labels, state words, crossed unknown/barred bypass, original 5×7 LED summary, host snapshot and visual-only filters. Required and advisory observations distinguished. Not a safety or authorization system. See M10_PERMISSIVE_PANEL.md.
+Passive startup/running condition diagnosis. Recessed round lamps, fixed row labels, state words, crossed unknown/barred bypass, 7×9 LED summary and three count windows, host snapshot and visual-only filters. Required and advisory observations distinguished. Not a safety or authorization system. See M10_PERMISSIVE_PANEL.md.
 
 ## M10D — CounterDisplay
 

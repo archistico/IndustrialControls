@@ -31,7 +31,14 @@ internal static class PushButtonComparison
         new("STOP", "DISABLED", IndustrialLampColor.Red, false, Enabled: false),
         new("QUALITY", "LAMP FAULT", IndustrialLampColor.Yellow, true, State: IndustrialLampState.Fault),
         new("QUALITY", "LAMP UNAVAILABLE", IndustrialLampColor.White, true, State: IndustrialLampState.Unavailable),
-        new("RUN / PAUSE", "RECORDER", IndustrialLampColor.Green, false)
+        new("RUN / PAUSE", "RECORDER", IndustrialLampColor.Green, false),
+        // Matched comparisons: identical caption, colour and size; only state varies.
+        new("ENABLE", "TOGGLE", IndustrialLampColor.Amber, false, true),
+        new("ENABLE", "TOGGLE", IndustrialLampColor.Amber, true, true),
+        new("ENABLE", "TOGGLE", IndustrialLampColor.Amber, true, true, true),
+        new("ENABLE", "TOGGLE", IndustrialLampColor.Amber, false, true, true),
+        new("ENABLE", "TOGGLE", IndustrialLampColor.Amber, true, true, Enabled: false),
+        new("ENABLE", "TOGGLE", IndustrialLampColor.Amber, false, true, Enabled: false)
     ];
 
     internal static void Run(string directory)
@@ -43,7 +50,7 @@ internal static class PushButtonComparison
         using var captures = new StreamWriter(Path.Combine(directory, "captures.csv"));
         using var geometry = new StreamWriter(Path.Combine(directory, "geometry.csv"));
         captures.WriteLine("file,page,dpi,width_px,height_px");
-        geometry.WriteLine("page,scenario,bezel_rect,cap_rect,plate_rect,cap_dx,cap_dy,light_opacity,flags");
+        geometry.WriteLine("page,scenario,bezel_rect,cap_rect,plate_rect,cap_dx,cap_dy,cap_scale,shadow_visible,light_opacity,command_status,flags");
         var size = new Size(540, 770);
         int images = 0, layouts = 0, flagged = 0;
         for (int start = 0; start < Scenarios.Length; start += 3)
@@ -52,7 +59,7 @@ internal static class PushButtonComparison
             var stack = new StackPanel { Margin = new Thickness(10), Spacing = 6 };
             var heading = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
             heading.Children.Add(Label("CLASSIC / PRE-F4E", 240));
-            heading.Children.Add(Label("INDUSTRIAL90 / M12F4E", 240));
+            heading.Children.Add(Label("INDUSTRIAL90 / M12F4E R3", 240));
             stack.Children.Add(heading);
             var pairs = new List<(IlluminatedPushButton Old, IlluminatedPushButton New, Scenario Scenario)>();
             foreach (var scenario in Scenarios.Skip(start).Take(3))
@@ -60,7 +67,7 @@ internal static class PushButtonComparison
                 var old = Create(scenario); old.Theme = classic;
                 var current = Create(scenario);
                 pairs.Add((old, current, scenario));
-                stack.Children.Add(Label($"{scenario.Caption} / {scenario.Secondary}", 510));
+                stack.Children.Add(Label($"{scenario.Caption} / {scenario.Secondary} — {(scenario.On ? "ON" : "OFF")} / {(scenario.Latched ? "LATCHED" : "RELEASED")} / {(scenario.Enabled && !scenario.Interlocked ? "AVAILABLE" : "BLOCKED")}", 510));
                 var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
                 row.Children.Add(old); row.Children.Add(current); stack.Children.Add(row);
             }
@@ -93,16 +100,16 @@ internal static class PushButtonComparison
             finally { window.Close(); }
         }
         captures.Close(); geometry.Close();
-        if (images != 12 || layouts != 12) throw new InvalidOperationException("Incomplete pushbutton comparison");
+        if (images != 18 || layouts != 18) throw new InvalidOperationException("Incomplete pushbutton comparison");
         File.WriteAllText(Path.Combine(directory, "README.txt"),
-            "Classic pre-F4E vs F4E: real Avalonia instances, same states and 240x210 DIP.\n" +
-            "12 static scenarios, 4 pages at 96/144/192 raster DPI. Geometry in control-relative DIP.\n" +
+            "Classic pre-F4E vs F4E R3: real Avalonia instances, same states and 240x210 DIP.\n" +
+            "18 static scenarios, 6 pages at 96/144/192 raster DPI. Geometry in control-relative DIP.\n" +
             "Manual live checks: hold/release, focus/keyboard, command inhibition, blinking, long captions and monitor scaling.\n" +
             "Geometry flags are diagnostic only; not a pixel or approval test.\n");
         File.WriteAllText(Path.Combine(directory, "summary.txt"),
-            $"revision=M12F4E\nimages={images}\nlayout_rows={layouts}\nflagged_layouts={flagged}\nlibrary_sha256={HashFile(typeof(IlluminatedPushButton).Assembly.Location)}\ndemo_sha256={HashFile(typeof(PushButtonComparison).Assembly.Location)}\nvisual_approval=NOT_EVALUATED\n");
+            $"revision=M12F4E-R3\nimages={images}\nlayout_rows={layouts}\nflagged_layouts={flagged}\nlibrary_sha256={HashFile(typeof(IlluminatedPushButton).Assembly.Location)}\ndemo_sha256={HashFile(typeof(PushButtonComparison).Assembly.Location)}\nvisual_approval=NOT_EVALUATED\n");
         var files = Directory.EnumerateFiles(directory).OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal).ToArray();
-        if (files.Length != 16) throw new InvalidOperationException("Unexpected comparison file count");
+        if (files.Length != 22) throw new InvalidOperationException("Unexpected comparison file count");
         File.WriteAllLines(Path.Combine(directory, "SHA256SUMS.txt"), files.Select(path => $"{HashFile(path)}  {Path.GetFileName(path)}"));
         Console.WriteLine($"{images} captures, {layouts} layout rows, {flagged} flagged: {directory}");
     }
@@ -128,13 +135,21 @@ internal static class PushButtonComparison
         var cap = At(face); var plate = At(Named("PART_CaptionPlate"));
         var light = Named("PART_CapLight");
         var dx = face.RenderTransform?.Value.M31 ?? 0; var dy = face.RenderTransform?.Value.M32 ?? 0;
+        var lens = Named("PART_PushButtonLens");
+        var scale = lens.RenderTransform?.Value.M11 ?? 1;
+        var shadow = Named("PART_CapShadow").IsVisible;
+        var status = (TextBlock)Named("PART_CommandStatus");
         var flags = new List<string>();
+        if (Math.Abs(scale - (scenario.Latched ? .656 : 1)) > .000001 || shadow || Math.Abs((lens.RenderTransform?.Value.M22 ?? 1) - scale) > .000001) flags.Add("CAP_DEPTH");
+        var expectedLight = scenario.On && scenario.State == IndustrialLampState.Normal ? 1d : 0d;
+        if (Math.Abs(light.Opacity - expectedLight) > .000001) flags.Add("OPTICAL_RANGE");
+        if (!status.IsVisible || status.Text != button.StatusText) flags.Add("COMMAND_STATUS");
         if (cap.Left < bezel.Left || cap.Top < bezel.Top || cap.Right > bezel.Right || cap.Bottom > bezel.Bottom) flags.Add("CAP_OUTSIDE_BEZEL");
         if (plate.Top < bezel.Bottom + 5.9) flags.Add("PLATE_GAP");
         if (plate.Left < 0 || plate.Right > button.Bounds.Width || plate.Bottom > button.Bounds.Height) flags.Add("PLATE_OUTSIDE");
-        if (dx != (scenario.Latched ? 1 : 0) || dy != (scenario.Latched ? 2 : 0)) flags.Add("MECHANICAL_OFFSET");
+        if (dx != 0 || dy != 0 || Math.Abs(cap.Center.X - bezel.Center.X) > .5 || Math.Abs(cap.Center.Y - bezel.Center.Y) > .5) flags.Add("MECHANICAL_OFFSET");
         string Format(Rect r) => FormattableString.Invariant($"{r.X};{r.Y};{r.Width};{r.Height}");
-        report.WriteLine(FormattableString.Invariant($"{page},{scenario.Caption} / {scenario.Secondary},{Format(bezel)},{Format(cap)},{Format(plate)},{dx},{dy},{light.Opacity},{string.Join(";", flags)}"));
+        report.WriteLine(FormattableString.Invariant($"{page},{scenario.Caption} / {scenario.Secondary},{Format(bezel)},{Format(cap)},{Format(plate)},{dx},{dy},{scale},{shadow},{light.Opacity},{status.Text},{string.Join(";", flags)}"));
         return flags.Count > 0;
     }
 }

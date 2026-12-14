@@ -4,6 +4,7 @@ using System.Threading;
 using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -16,15 +17,15 @@ public abstract class GaugeBase : TemplatedControl
     };
 
     private static readonly IBrush NormalBrush =
-        new SolidColorBrush(Industrial90Palette.Green);
+        new ImmutableSolidColorBrush(Industrial90Palette.Green);
     private static readonly IBrush CautionBrush =
-        new SolidColorBrush(Industrial90Palette.Yellow);
+        new ImmutableSolidColorBrush(Industrial90Palette.Yellow);
     private static readonly IBrush WarningBrush =
-        new SolidColorBrush(Industrial90Palette.Red);
+        new ImmutableSolidColorBrush(Industrial90Palette.Red);
     private static readonly IBrush OutOfRangeBrush =
-        new SolidColorBrush(Industrial90Palette.Magenta);
+        new ImmutableSolidColorBrush(Industrial90Palette.Magenta);
     private static readonly IBrush UnavailableBrush =
-        new SolidColorBrush(Industrial90Palette.UnavailableGray);
+        new ImmutableSolidColorBrush(Industrial90Palette.UnavailableGray);
 
     public static readonly StyledProperty<double> MinimumProperty =
         AvaloniaProperty.Register<GaugeBase, double>(

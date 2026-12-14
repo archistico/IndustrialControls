@@ -10,7 +10,7 @@ namespace IndustrialControls.Avalonia.Demo;
 
 public sealed partial class MainWindow
 {
-    internal void RenderControls(string directory)
+    internal void RenderControls(string directory, bool readouts = false, int renderDpi = 96)
     {
         Directory.CreateDirectory(directory);
         ShowActivated = false;
@@ -29,6 +29,8 @@ public sealed partial class MainWindow
         AlarmPanel.Activate("PUMP_TRIP");
         AlarmPanel.AcknowledgeAll();
 
+        using var report = readouts ? new StreamWriter(Path.Combine(directory, "geometry.tsv")) : null;
+        report?.WriteLine("Page\tPart\tWidth\tHeight\tCells\tRows\tResult\tText");
         var root = (Control)Content!;
         // Each Tag marks the example or panel to export under that control name.
         var captured = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -40,16 +42,16 @@ public sealed partial class MainWindow
                 foreach (var page in sections.Items.OfType<TabItem>())
                 {
                     sections.SelectedItem = page;
-                    CapturePage((Control)page.Content!);
+                    CapturePage((Control)page.Content!, (string)page.Header!);
                 }
             }
             else
             {
-                CapturePage((Control)family.Content!);
+                CapturePage((Control)family.Content!, (string)family.Header!);
             }
         }
 
-        void CapturePage(Control page)
+        void CapturePage(Control page, string heading)
         {
             Dispatcher.UIThread.RunJobs();
             UpdateLayout();
@@ -60,6 +62,49 @@ public sealed partial class MainWindow
                 page = (Control)viewer.Content!;
                 if (page.Bounds.Width == 0)
                     throw new InvalidOperationException($"Empty page: {viewer.Parent}");
+            }
+
+            if (readouts)
+            {
+                var dials = page.GetVisualDescendants().OfType<LedMatrixDial>()
+                    .Where(d => d.IsEffectivelyVisible).ToArray();
+                if (dials.Length == 0 && !page.GetVisualDescendants().OfType<RadialGauge>().Any()) return;
+                var title = heading.Replace(" & ", "-").Replace(", ", "-").Replace(' ', '-');
+                foreach (var marquee in page.GetVisualDescendants().OfType<LedMarqueeDisplay>())
+                    WaitForMessage(marquee);
+                UpdateLayout();
+                foreach (var dial in dials)
+                {
+                    var cells = (int)Math.Floor((dial.Bounds.Width / 3.2 + dial.CharacterSpacing + 1e-9) / (7 + dial.CharacterSpacing));
+                    var text = dial.Text.TrimEnd();
+                    var rest = text.AsSpan();
+                    var rows = 1;
+                    while (cells > 0 && rest.Length > cells)
+                    {
+                        var split = rest[..(cells + 1)].LastIndexOf(' ');
+                        rest = rest[(split > 0 ? split : cells)..].TrimStart();
+                        rows++;
+                    }
+                    var origin = dial.TranslatePoint(default, page)!.Value;
+                    var ok = dial.MatrixSize == LedMatrixSize.Font7x9 && cells > 0 && text.Length <= 200 &&
+                        dial.Bounds.Height >= 28.8 + (rows - 1) * 31 && origin.X >= -1 && origin.Y >= -1 &&
+                        origin.X + dial.Bounds.Width <= page.Bounds.Width + 1 && origin.Y + dial.Bounds.Height <= page.Bounds.Height + 1;
+                    var part = dial.Name ?? dial.TemplatedParent?.GetType().Name;
+                    report!.WriteLine(FormattableString.Invariant($"{title}\t{part}\t{dial.Bounds.Width:0.##}\t{dial.Bounds.Height:0.##}\t{cells}\t{rows}\t{(ok ? "OK" : "CHECK")}\t{text}"));
+                }
+                SaveScreenshot(page, Path.Combine(directory, title + ".png"), renderDpi);
+                var index = 0;
+                foreach (var target in page.GetVisualDescendants().OfType<Control>()
+                    .Where(c => c.IsEffectivelyVisible && c is InstrumentBezel or LedMarqueeDisplay or
+                        PermissivePanel or PidFaceplate or RadialGauge or DigitalGauge or TankDisplay or
+                        ValveIndicator or LevelMeter or IndustrialKnob or SelectorSwitch or InterlockIndicator or
+                        IndustrialToggleSwitch or IndustrialRockerSwitch or SpringReturnSwitch or SignalQualityIndicator))
+                {
+                    var path = Path.Combine(directory, "controls", $"{title}-{++index:00}-{target.GetType().Name}.png");
+                    Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                    SaveScreenshot(target, path, renderDpi);
+                }
+                return;
             }
 
             var targets = page.GetSelfAndVisualDescendants().OfType<Control>()
@@ -101,20 +146,20 @@ public sealed partial class MainWindow
             throw new InvalidOperationException("The marquee message did not enter the display.");
     }
 
-    private static void SaveScreenshot(Control target, string path)
+    private static void SaveScreenshot(Control target, string path, int renderDpi = 96)
     {
         var size = target.Bounds.Size;
         if (size.Width <= 0 || size.Height <= 0)
             throw new InvalidOperationException($"Empty screenshot: {path}");
-        var pixels = PixelSize.FromSize(size, 1);
-        var dpi = new Vector(96, 96);
-        using var content = new RenderTargetBitmap(pixels, dpi);
-        content.Render(target);
-        using var frame = new RenderTargetBitmap(pixels, dpi);
+        var pixels = PixelSize.FromSize(size, renderDpi / 96d);
+        // Scale the scene once. A high-DPI bitmap clips custom text at logical bounds.
+        using var frame = new RenderTargetBitmap(pixels, new Vector(96, 96));
         using (var context = frame.CreateDrawingContext())
         {
+            var scale = renderDpi / 96d;
+            using var transform = context.PushTransform(Matrix.CreateScale(scale, scale));
             context.FillRectangle(Brush.Parse("#1C1F21"), new Rect(size));
-            context.DrawImage(content, new Rect(size));
+            context.FillRectangle(new VisualBrush(target) { Stretch = Stretch.Fill }, new Rect(size));
         }
         frame.Save(path);
     }

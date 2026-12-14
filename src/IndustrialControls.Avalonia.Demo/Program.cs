@@ -24,13 +24,35 @@ internal static class Program
                 PushButtonComparison.Run(args[1]);
                 return;
             }
-            if (args.Length == 2 && args[0] == "--render-controls")
+            if (args.Length == 2 && args[0] == "--render-m12f4f1")
+            {
+                BuildAvaloniaApp().SetupWithoutStarting();
+                VesselComparison.Run(args[1]);
+                return;
+            }
+            if (args.Length == 2 && args[0] == "--render-m12f4f2")
+            {
+                BuildAvaloniaApp().SetupWithoutStarting();
+                OperatorReadoutComparison.Run(args[1]);
+                return;
+            }
+            if (args.Length == 2 && args[0] == "--render-m12f4f3")
+            {
+                BuildAvaloniaApp().SetupWithoutStarting();
+                StatusReadoutComparison.Run(args[1]);
+                return;
+            }
+            if ((args.Length == 2 && args[0] == "--render-controls") ||
+                (args.Length is >= 2 and <= 4 && args[0] == "--render-readouts"))
             {
                 BuildAvaloniaApp().SetupWithoutStarting();
                 var window = new MainWindow();
                 try
                 {
-                    window.RenderControls(args[1]);
+                    if (args.Length >= 3) window.Width = int.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture);
+                    var dpi = args.Length == 4 ? int.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture) : 96;
+                    if (dpi is not (96 or 144 or 192)) throw new ArgumentOutOfRangeException(nameof(dpi));
+                    window.RenderControls(args[1], args[0] == "--render-readouts", dpi);
                 }
                 finally
                 {

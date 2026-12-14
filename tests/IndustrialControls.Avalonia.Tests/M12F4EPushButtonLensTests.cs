@@ -36,9 +36,12 @@ public sealed class M12F4EPushButtonLensTests
         Assert.Equal(face.Bounds.Size, light.Bounds.Size);
         Assert.Same(lamp.InactiveBrush, material.Background);
         Assert.Same(lamp.ActiveBrush, light.Background);
-        Assert.Equal(on ? .9175 : .28, light.Opacity, 6);
-        Assert.Equal(latched ? 1d : 0d, face.RenderTransform?.Value.M31 ?? 0d, 6);
-        Assert.Equal(latched ? 2d : 0d, face.RenderTransform?.Value.M32 ?? 0d, 6);
+        Assert.Equal(on ? 1d : 0d, light.Opacity, 6);
+        Assert.Equal(latched ? .656 : 1d, lamp.RenderTransform?.Value.M11 ?? 1d, 6);
+        Assert.Equal(latched ? .656 : 1d, lamp.RenderTransform?.Value.M22 ?? 1d, 6);
+        Assert.False(Part<Border>(button, "PART_CapShadow").IsVisible);
+        Assert.Equal(0d, face.RenderTransform?.Value.M31 ?? 0d, 6);
+        Assert.Equal(0d, face.RenderTransform?.Value.M32 ?? 0d, 6);
         Assert.Equal(on, lamp.IsOn);
     }, width: 500, height: 350);
 
@@ -55,7 +58,7 @@ public sealed class M12F4EPushButtonLensTests
         Assert.Equal(state, lamp.State);
         Assert.Equal(state == IndustrialLampState.Fault, Part<Border>(lamp, "PART_FaultMarker").IsVisible);
         Assert.Equal(state == IndustrialLampState.Unavailable, Part<Border>(lamp, "PART_UnavailableMarker").IsVisible);
-        Assert.Equal(state == IndustrialLampState.Normal ? .9175 : .12, Part<Border>(lamp, "PART_CapLight").Opacity, 6);
+        Assert.Equal(state == IndustrialLampState.Normal ? 1d : 0d, Part<Border>(lamp, "PART_CapLight").Opacity, 6);
         Assert.True(button.IsLampOn);
     });
 
@@ -88,6 +91,63 @@ public sealed class M12F4EPushButtonLensTests
         host.Children.Add(lamp); window.UpdateLayout();
         Assert.DoesNotContain(lamp.GetVisualDescendants().OfType<Border>(), b => b.Name == "PART_CapMaterial");
         Assert.Equal(.9175, lamp.EffectiveOpacity, 6);
+    });
+
+    [Theory]
+    [InlineData(IndustrialLampColor.Red)]
+    [InlineData(IndustrialLampColor.Green)]
+    [InlineData(IndustrialLampColor.Amber)]
+    [InlineData(IndustrialLampColor.Yellow)]
+    [InlineData(IndustrialLampColor.Blue)]
+    [InlineData(IndustrialLampColor.White)]
+    public Task AllLensColorsUseFullOpticalRange(IndustrialLampColor color) => InWindow((window, host) =>
+    {
+        window.Styles.Add(new IndustrialControlsTheme());
+        var button = new IlluminatedPushButton { Content = "TEST", LampColor = color };
+        host.Children.Add(button); window.UpdateLayout();
+        var lamp = Part<IndustrialLamp>(button, "PART_PushButtonLens");
+        var light = Part<Border>(lamp, "PART_CapLight");
+        Assert.Equal(0d, light.Opacity, 6);
+        button.IsLampOn = true; window.UpdateLayout();
+        Assert.Equal(1d, light.Opacity, 6);
+        Assert.Same(lamp.ActiveBrush, light.Background);
+        Assert.Equal(.9175, lamp.EffectiveOpacity, 6);
+        button.IsLampOn = false; window.UpdateLayout();
+        Assert.Equal(0d, light.Opacity, 6);
+        Assert.Equal(.28, lamp.EffectiveOpacity, 6);
+    });
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public Task CommandAvailabilityDoesNotDimFeedbackOrResetLatch(bool on, bool latched) => InWindow((window, host) =>
+    {
+        window.Styles.Add(new IndustrialControlsTheme());
+        var button = new IlluminatedPushButton { Content = "ENABLE", IsLampOn = on, IsLatched = latched,
+            ActionMode = IlluminatedPushButtonMode.Toggle };
+        host.Children.Add(button); window.UpdateLayout();
+        var lamp = Part<IndustrialLamp>(button, "PART_PushButtonLens");
+        var light = Part<Border>(lamp, "PART_CapLight");
+        var status = Part<TextBlock>(button, "PART_CommandStatus");
+        Assert.Equal("COMMAND AVAILABLE", status.Text);
+        foreach (var interlock in new[] { false, true })
+        {
+            button.IsEnabled = interlock; button.IsInterlocked = interlock; window.UpdateLayout();
+            Assert.False(button.CanInvoke);
+            Assert.Equal(1d, button.Opacity, 6);
+            Assert.Equal(on ? 1d : 0d, light.Opacity, 6);
+            Assert.Equal(latched ? .656 : 1d, lamp.RenderTransform?.Value.M11 ?? 1d, 6);
+            Assert.Equal(latched ? .656 : 1d, lamp.RenderTransform?.Value.M22 ?? 1d, 6);
+            Assert.True(status.IsVisible);
+            Assert.Equal(button.StatusText, status.Text);
+            Assert.Equal(on, button.IsLampOn);
+            Assert.Equal(latched, button.IsLatched);
+        }
+        button.IsInterlocked = false; window.UpdateLayout();
+        Assert.True(button.CanInvoke);
+        Assert.Equal("COMMAND AVAILABLE", status.Text);
     });
 
     private static T Part<T>(Control parent, string name) where T : Control =>

@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased — M12F4F3 R2 (1.2.0-dev.1)
+
+- Fix reported CS0234 in M12F4F3StatusReadoutTests.cs:66 using `global::Avalonia.Controls.Shapes.Ellipse`. The three-ellipse assertion remains intact. Windows build of library, benchmarks and demo succeeded in R1; test build failed. R2 rebuild pending; production and demo sources, launchers and test counts unchanged (817 focused / 1,873 cumulative minimum).
+
+## Unreleased — M12F4F3 (1.2.0-dev.1)
+
+- Selector, interlock and quality matrix readouts with full-text fallback for unsupported/long host labels. Permissive counts split into three complete lines, existing lamps and aggregate preserved. 22 new cases, 39 focused classes / minimum 817 executions; cumulative minimum 1,873. 24 planned comparison PNGs. Runtime and visual validation pending.
+
+## Unreleased — M12F4F2 (1.2.0-dev.1)
+
+- RotaryKnob and IndustrialSlider: scoped segmented readouts, illuminated units and distinct confirmed SP/PV; unchanged mechanics, models and commands. Long composite messages retained. Slider minimum height 145 DIP. 16 new cases, 35 focused classes / 740 minimum, 1,851 cumulative minimum. 18 paired PNGs planned; F4F1–F2 validation pending.
+
+## Unreleased — M12F4F1 (1.2.0-dev.1)
+
+- F4E R3 visual acceptance provisional per user; no new explicit R3 test result. Tank/Valve external segmented readouts and two-line matrix status, preserve symbols, model and independent quality/feedback. 15 new cases; 30 classes / 599 minimum, 1,835 cumulative minimum. 24 planned comparison PNGs; F4E report corrected to R3 geometry. No runtime executed here.
+
+## Unreleased — M12F4E R3 (1.2.0-dev.1)
+
+- User reported tests passed on F4E R2 and requested three small visual refinements: centered lens in the light-gray bezel, no light shadow, and an additional 20% symmetric reduction when pressed/latched.
+- Pushbutton lens keeps the same launcher/test counts as R2 (26 focused classes / 476 minimum; cumulative minimum still 1,820). Runtime not executed here.
+
+## Unreleased — M12F4E R2 (1.2.0-dev.1)
+
+- R1 user-reported targeted tests and manual validation OK except pushbutton state visibility. R2 isolates optical full range, recessed cap/shadow and command status, without changing domain semantics or standalone lamps. Ten added cases, 476 targeted / 1,820 cumulative minimum; 18 comparison PNGs planned. R2 runtime pending.
+
 ## Unreleased — M12F4E (1.2.0-dev.1)
 
 - IlluminatedPushButton: circular 56 DIP cap, stationary 74 DIP bezel and caption plate, existing lamp palette/clock/diagnostics and M12B4 command semantics. Ten new cases, 26 focused classes / 466 minimum executions, 1,810 cumulative minimum; 12 planned comparison PNGs. Validation deferred, no new PASS.

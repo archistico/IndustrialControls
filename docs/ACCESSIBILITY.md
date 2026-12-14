@@ -31,7 +31,7 @@ and for the two cursor directions.
 - `IndustrialToggleSwitch`: standard toggle-button keyboard behavior;
 - `IndustrialRockerSwitch`: standard toggle-button keyboard behavior;
 - `SpringReturnSwitch`: hold an arrow key for the momentary command; release it to return to center;
-- `IlluminatedPushButton`: standard button keyboard behavior. M12B4: use `Title` for non-textual Content; plain string Content remains the fallback before the control-type name. Toggle help text reports mechanical latch independently from process lamp. Local/bound automation metadata retain priority. F4E keeps this contract and moves only the cap; verify live keyboard/focus, feedback diagnostics and long captions. See [F4E](M12F4E_PUSHBUTTON_LENS.md).
+- `IlluminatedPushButton`: standard button keyboard behavior. M12B4: use `Title` for non-textual Content; plain string Content remains the fallback before the control-type name. Toggle help text reports mechanical latch independently from process lamp. Local/bound automation metadata retain priority. F4E R3 keeps this contract and scales only the centered cap, with independent visible command availability and optical feedback; verify live keyboard/focus, feedback diagnostics and long captions. See [F4E](M12F4E_PUSHBUTTON_LENS.md).
 - `IndustrialDiagram`: arrows select equipment, Enter invokes details, Home
   fits the scene, plus/minus zoom and Escape clears selection. The selected
   element exposes its readout, operational state and alarm acknowledgement in
@@ -199,3 +199,9 @@ Generated help text uses DisplayStatusText and actual online/offline state. Host
 ### M12F4C — Gauge presentation
 
 Numeric and matrix rendering changes in DigitalGauge, LinearGauge and DeviationGauge (F4C) and the external RadialGauge readout (F4D). Existing host automation overrides and full formatted readout are preserved; visual overflow is not a change to the measured quantity or status. Unit is rendered inside the electronic window with the same status color family; test availability, invalid/overflow, long units and legibility at actual 100/150/200% scaling, especially DeviationGauge top margin and LinearGauge vertical spacing. See [F4C](M12F4C_GAUGE_COMPARISON.md) and [F4D](M12F4D_RADIAL_READOUT.md).
+
+F4F1: TankDisplay and ValveIndicator preserve complete formatted values, status and quality in existing metadata; the two-line electronic presentation does not alter model semantics. Verify reading at minimum dimensions and actual monitor scaling; see [F4F1](M12F4F1_VESSEL_READOUT.md).
+
+F4F2: full formatted values and operator messages remain in existing automation metadata. No changes to input, focus or feedback semantics. Check the two independent SP/PV windows and long messages at actual DPI; see [F4F2](M12F4F2_OPERATOR_READOUT.md).
+
+F4F3: full labels, reasons, source, quality and permissive counts remain in the original automation metadata. Long/unsupported host messages use complete wrapping text rather than lossy matrix conversion. Verify actual contrast and the embedded permissive panel; see [F4F3](M12F4F3_STATUS_READOUT.md).

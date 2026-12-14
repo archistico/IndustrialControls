@@ -37,7 +37,7 @@ Classificazione secondo il piano [Industrial90](M12F4_INDUSTRIAL90.md): fisso ri
 
 ## Palette — primo consolidamento
 
-Valori Color immutabili in `Industrial90Palette` (interno). Nessuna nuova risorsa XAML e nessuna condivisione aggiuntiva di brush mutabili. Si conservano tipo, durata e proprietà dei brush originali. Non accorpare giallo, ambra allarme e ambra segnale. Palette di processo, non colore semantico universale: rosso ha significati distinti secondo il controllo. I colori meccanici, gradienti, lens backing e contrasto restano quelli originali; i colori XAML, le risorse host, i renderer esclusi e il resto della palette restano da valutare in F4G. Nessun redesign e nessun cambio di testo.
+Valori Color immutabili in `Industrial90Palette` (interno). Nessuna nuova risorsa XAML e nessuna condivisione aggiuntiva di brush mutabili. I cinque brush di stato di `GaugeBase` e i quattro di priorità di `AlarmAnnunciator` sono statici e immutabili. Questo consente di leggerli anche da un thread diverso da quello che li ha creati. Le proprietà pubbliche restano di tipo `IBrush`. Non accorpare giallo, ambra allarme e ambra segnale. Palette di processo, non colore semantico universale: rosso ha significati distinti secondo il controllo. I colori meccanici, gradienti, lens backing e contrasto restano quelli originali; i colori XAML, le risorse host, i renderer esclusi e il resto della palette restano da valutare in F4G. Nessun redesign e nessun cambio di testo.
 
 | Token | ARGB opaco | Uso attuale |
 |---|---|---|
@@ -59,9 +59,9 @@ Migrazione: `GaugeBase` (5), `AlarmAnnunciator` (4), `BacklitAlarmIndicator` (5)
 | F4A | Inventario e palette a parità RGB (questo lotto) |
 | F4B | [SevenSegmentDisplay](M12F4B_SEVEN_SEGMENT.md): implementato, PASS mirato riferito; Err vs blank/trattini vs OF, segno positivo, migrazione STANDBY su matrice |
 | F4C | [Primo confronto DigitalGauge, LinearGauge e DeviationGauge](M12F4C_GAUGE_COMPARISON.md), implementato / validazione aperta |
-| F4D | [RadialGauge solo readout esterno](M12F4D_RADIAL_READOUT.md), implementato / validazione differita |
-| F4E | [IlluminatedPushButton](M12F4E_PUSHBUTTON_LENS.md), implementato / validazione differita |
-| F4F | Estensione circoscritta; approvazione del confronto differita prima del consolidamento |
+| F4D | [RadialGauge solo readout esterno](M12F4D_RADIAL_READOUT.md), incluso nel collaudo F4E R1 riferito |
+| F4E | [IlluminatedPushButton](M12F4E_PUSHBUTTON_LENS.md), R3 grafica accettata per ora |
+| F4F | [F4F1 Tank/Valve](M12F4F1_VESSEL_READOUT.md) [F4F2 Rotary/Slider](M12F4F2_OPERATOR_READOUT.md) e [F4F3](M12F4F3_STATUS_READOUT.md) implementati; collaudi aperti, prossimo F4F4 |
 | F4G | Localizzazione B7, contrasto, glifi e gate |
 
 Catture a 96/144/192 DPI con uguali dati, dimensioni e configurazioni, negative/positive, zero, assente, errore, overflow, stati lunghi. Conservare output in artifacts locale; non sostituire PNG storici. Controlli di riferimento: quadrante interno e IndustrialDiagram. Il gate grafico resta aperto.

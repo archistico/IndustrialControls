@@ -1,6 +1,6 @@
 # Roadmap
 
-**Baseline M12F4E · validazioni F4C–E differite su richiesta dell’utente.** M12A e B accettati, C–E test automatici acquisiti, F1–F4B mirati PASS riferiti. Grafica e prestazioni aperte. Minimo cumulativo atteso 1.810; esiti in [registro corrente](VALIDATION_STATUS.md). M0–M11 sono in [cronologia](DEVELOPMENT_HISTORY.md); non promuovere gli ZIP storici.
+**Baseline M12F4F3 R2 · F4E R3 accettazione grafica provvisoria; F4F1–F3 implementati; rebuild R2 dopo CS0234, collaudo aperto.** M12A e B accettati, C–E test automatici acquisiti, F1–F4B mirati PASS riferiti. Grafica e prestazioni aperte. Minimo cumulativo atteso 1.873; esiti in [registro corrente](VALIDATION_STATUS.md). M0–M11 sono in [cronologia](DEVELOPMENT_HISTORY.md); non promuovere gli ZIP storici.
 
 ## M12 — Consolidamento approvato (13/12/2026)
 
@@ -14,7 +14,7 @@ Riferimenti canonici: [registro M12](M12_AUDIT_DECISIONS.md), [audit originale C
 | M12C | Contratti grafici | C1 proprietà senza effetto e layout; C2 dial radiale e formati; C3 marquee; C4 sette segmenti; C5 glifi tecnici; C6 placard; C7 soglie Tank; C8 screen; C9 sostituito dal gate M12E5 |
 | M12D | TrendChart | D1 decimazione, gap e qualità; D2 autoscale; D3 legenda, clipping e cursore |
 | M12E | OscilloscopeDisplay | E1 specifica campionamento e modalità legacy; E2 modello temporale e buffer; E3 trigger; E4 renderer; E5 demo e benchmark eseguiti, gate automatico superato |
-| M12F | Infrastruttura comune | F1 clock; F2 macchina allarmi condivisa; F3 metadata (F1–F3 PASS riferito tramite R2); [F4 palette, localizzazione, display e pulsanti](M12F4_INDUSTRIAL90.md); F4A–B PASS riferito, F4C–E implementati, validazione differita; F5 pulizia mirata |
+| M12F | Infrastruttura comune | F1 clock; F2 macchina allarmi condivisa; F3 metadata (F1–F3 PASS riferito tramite R2); [F4 palette, localizzazione, display e pulsanti](M12F4_INDUSTRIAL90.md); F4A–B PASS riferito, F4C–E R1 collaudo riferito; R2 pulsante aperto; F5 pulizia mirata |
 | M12G | Coerenza e accessibilità | G1 diagramma; G2 interazione e incrementi; G3 revisione mirata Industrial90, testi, focus, accessibilità e DPI |
 | M12H | Prestazioni e consolidamento | H1 misure comparabili e ottimizzazioni dimostrate; H2 audit API/documentazione e gate cumulativo; H3 collaudo grafico e preparazione H4 storico (decisione release) |
 
@@ -52,10 +52,15 @@ A9: non riprodotto in M12A0 (W01–W04 PASS); nessun lotto di correzione dedicat
 |---|---|
 | F4A | Inventario e palette a parità RGB, implementato / PASS riferito |
 | F4B R2 | SevenSegmentDisplay: segno +, Err/OF/blank, niente fallback tipografico, PASS riferito |
-| F4C | [Primo confronto DigitalGauge, LinearGauge e DeviationGauge](M12F4C_GAUGE_COMPARISON.md), correzioni R3 e diagnostica R4; collaudo differito |
-| F4D | [RadialGauge solo lettura esterna](M12F4D_RADIAL_READOUT.md), implementato / validazione differita; quadranti interni e RadialGaugeDial protetti |
-| **F4E** | [IlluminatedPushButton, calotta traslucida](M12F4E_PUSHBUTTON_LENS.md), implementato / validazione differita |
-| F4F | Prossimo: estensione circoscritta per gruppi; validazioni e approvazione differite al consolidamento su richiesta del 14/12 |
+| F4C | [Primo confronto DigitalGauge, LinearGauge e DeviationGauge](M12F4C_GAUGE_COMPARISON.md), correzioni R3 e diagnostica R4; incluso nel PASS F4E R1 riferito |
+| F4D | [RadialGauge solo lettura esterna](M12F4D_RADIAL_READOUT.md), incluso nel PASS F4E R1 riferito; quadranti interni e RadialGaugeDial protetti |
+| F4E | [IlluminatedPushButton](M12F4E_PUSHBUTTON_LENS.md), R3 accettato graficamente per ora; test R3 da recuperare |
+| F4F1 | [TankDisplay e ValveIndicator](M12F4F1_VESSEL_READOUT.md), implementati; collaudo aperto |
+| F4F2 | [RotaryKnob e IndustrialSlider](M12F4F2_OPERATOR_READOUT.md), comando/feedback separati; collaudo aperto |
+| **F4F3** | [SelectorSwitch, InterlockIndicator, SignalQualityIndicator, PermissivePanel](M12F4F3_STATUS_READOUT.md), implementati; collaudo aperto |
+| F4F4 | Solo residui IndustrialKnob, PidFaceplate, BitFieldIndicator, CounterDisplay, LevelMeter |
+| F4F5 | Stati testuali residui di switch e allarmi, preservare meccanica/lenti |
+| F4F6 | Eventuali letture esterne a schermi/grafici, non i plot |
 | F4G | Localizzazione B7, contrasto, glifi, consolidamento |
 
 Prima di F4C leggere [piano Industrial90](M12F4_INDUSTRIAL90.md), [inventario](M12F4A_INVENTORY_PALETTE.md), [SevenSegmentDisplay](M12F4B_SEVEN_SEGMENT.md). Mantenere scala/barra/soglie, misura e unità; finestre numeriche stabili, stato a matrice dove previsto, segno dello scostamento. Confrontare stessi valori, dimensioni e DPI 96/144/192; Il 14/12 l’utente autorizza il rinvio delle validazioni e la prosecuzione per lotti circoscritti. Nessuna approvazione implicita; mantenere il gate grafico prima del consolidamento. Non trasformare il rinvio in redesign globale.

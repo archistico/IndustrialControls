@@ -8,7 +8,7 @@ if not "%result%"=="0" goto done
 dotnet build IndustrialControls.Avalonia.sln -c Release --no-incremental
 set "result=%ERRORLEVEL%"
 if not "%result%"=="0" goto done
-echo [M12F4E] 26 focused classes, at least 466 executions...
+echo [M12F4E] 26 focused classes, at least 476 executions...
 dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M12F4CGaugeReadoutTests --minimum-expected-tests 31
 set "result=%ERRORLEVEL%"
 if not "%result%"=="0" goto done
@@ -72,7 +72,7 @@ if not "%result%"=="0" goto done
 dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M12A2RadialGaugeBandsTests --minimum-expected-tests 33
 set "result=%ERRORLEVEL%"
 if not "%result%"=="0" goto done
-dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M12F4EPushButtonLensTests --minimum-expected-tests 10
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M12F4EPushButtonLensTests --minimum-expected-tests 20
 set "result=%ERRORLEVEL%"
 if not "%result%"=="0" goto done
 dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M12B4IlluminatedPushButtonTests --minimum-expected-tests 10

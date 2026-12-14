@@ -31,7 +31,7 @@ public sealed class M12B4IlluminatedPushButtonTests
         button.IsLatched = latched;
         button.IsLampOn = lampOn;
         window.UpdateLayout();
-        AssertInset(face, latched);
+        AssertMechanicalCue(face, lamp, latched);
         Assert.Equal(lampOn, lamp.IsOn);
         Assert.Equal(bounds, button.Bounds);
         Assert.Equal(desired, button.DesiredSize);
@@ -42,11 +42,11 @@ public sealed class M12B4IlluminatedPushButtonTests
             AutomationProperties.GetHelpText(button) ?? string.Empty);
         button.IsLampOn = !lampOn;
         window.UpdateLayout();
-        AssertInset(face, latched);
+        AssertMechanicalCue(face, lamp, latched);
         Assert.Equal(!lampOn, lamp.IsOn);
         button.IsLatched = !latched;
         window.UpdateLayout();
-        AssertInset(face, !latched);
+        AssertMechanicalCue(face, lamp, !latched);
         Assert.Equal(!lampOn, lamp.IsOn);
     });
 
@@ -69,7 +69,7 @@ public sealed class M12B4IlluminatedPushButtonTests
         var point = new Point(20, 20);
         window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
         window.UpdateLayout();
-        AssertInset(face, !interlocked);
+        AssertMechanicalCue(face, lamp, !interlocked);
         Assert.Equal(bounds, button.Bounds);
         Assert.Equal(desired, button.DesiredSize);
         Assert.Equal(faceBounds, face.Bounds);
@@ -78,7 +78,7 @@ public sealed class M12B4IlluminatedPushButtonTests
         Assert.True(lamp.IsOn);
         window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
         window.UpdateLayout();
-        AssertInset(face, false);
+        AssertMechanicalCue(face, lamp, false);
         Assert.Equal(interlocked ? 0 : 1, clicks);
         Assert.False(button.IsLatched);
         Assert.True(lamp.IsOn);
@@ -93,17 +93,17 @@ public sealed class M12B4IlluminatedPushButtonTests
         button.IsLampOn = false;
         button.IsInterlocked = true;
         window.UpdateLayout();
-        AssertInset(face, true);
+        AssertMechanicalCue(face, lamp, true);
         Assert.False(button.TryInvoke());
         Assert.True(button.IsLatched);
         Assert.False(lamp.IsOn);
         button.ActionMode = IlluminatedPushButtonMode.Momentary;
         window.UpdateLayout();
-        AssertInset(face, false);
+        AssertMechanicalCue(face, lamp, false);
         Assert.True(button.IsLatched); // presentation does not rewrite host state
         button.ActionMode = IlluminatedPushButtonMode.Toggle;
         window.UpdateLayout();
-        AssertInset(face, true);
+        AssertMechanicalCue(face, lamp, true);
     });
 
     [Fact]
@@ -116,11 +116,11 @@ public sealed class M12B4IlluminatedPushButtonTests
         button.Click += (_, _) => clicks++;
         Assert.True(button.TryInvoke());
         window.UpdateLayout();
-        AssertInset(face, true);
+        AssertMechanicalCue(face, lamp, true);
         Assert.True(lamp.IsOn);
         Assert.True(button.TryInvoke());
         window.UpdateLayout();
-        AssertInset(face, false);
+        AssertMechanicalCue(face, lamp, false);
         Assert.True(lamp.IsOn);
         Assert.Equal(2, clicks);
     });
@@ -170,9 +170,11 @@ public sealed class M12B4IlluminatedPushButtonTests
         return (button, face, lamp, sibling);
     }
 
-    private static void AssertInset(Border face, bool inset)
+    private static void AssertMechanicalCue(Border face, IndustrialLamp lamp, bool inset)
     {
-        Assert.Equal(inset ? 1d : 0d, face.RenderTransform?.Value.M31 ?? 0d, 10);
-        Assert.Equal(inset ? 2d : 0d, face.RenderTransform?.Value.M32 ?? 0d, 10);
+        Assert.Equal(0d, face.RenderTransform?.Value.M31 ?? 0d, 10);
+        Assert.Equal(0d, face.RenderTransform?.Value.M32 ?? 0d, 10);
+        Assert.Equal(inset ? .656d : 1d, lamp.RenderTransform?.Value.M11 ?? 1d, 10);
+        Assert.Equal(inset ? .656d : 1d, lamp.RenderTransform?.Value.M22 ?? 1d, 10);
     }
 }

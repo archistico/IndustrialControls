@@ -78,16 +78,16 @@ public sealed class M9LedMatrixFontTests
     }
 
     [Theory]
-    [InlineData(LedMatrixSize.Font5x7, 0)]
-    [InlineData(LedMatrixSize.Font5x7, 1)]
-    [InlineData(LedMatrixSize.Font7x9, 8)]
-    public void LayoutFitsAndKeepsSquareDotPitch(LedMatrixSize size, int spacing)
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(8)]
+    public void LayoutFitsAndKeepsSquareDotPitch(int spacing)
     {
-        var layout = LedMatrixLayout.Create(16, size, spacing, 400, 50);
+        var layout = LedMatrixLayout.CreateStandard(16, spacing, 800, 50);
         Assert.Equal(16, layout.Cells);
         Assert.False(layout.IsTruncated);
-        Assert.InRange(layout.Pitch, LedMatrixLayout.MinimumPitch, LedMatrixLayout.NominalPitch);
-        Assert.True(layout.GridColumns * layout.Pitch <= 400 + 1e-8);
+        Assert.Equal(LedMatrixLayout.NominalPitch, layout.Pitch);
+        Assert.True(layout.GridColumns * layout.Pitch <= 800 + 1e-8);
         Assert.True(layout.Rows * layout.Pitch <= 50);
     }
 
@@ -95,7 +95,7 @@ public sealed class M9LedMatrixFontTests
     public void SmallLayoutTruncatesOnlyWholeCellsWithDots()
     {
         const string text = "VALIDATION PENDING";
-        var layout = LedMatrixLayout.Create(text.Length, LedMatrixSize.Font5x7, 1, 50, 25);
+        var layout = LedMatrixLayout.CreateStandard(text.Length, 1, 110, 30);
         Assert.True(layout.IsTruncated);
         Assert.InRange(layout.Cells, 3, 5);
         Assert.Equal('.', layout.CharacterAt(text, layout.Cells - 1));
@@ -105,12 +105,12 @@ public sealed class M9LedMatrixFontTests
     [Fact]
     public void PathologicalLengthAndBoundsAreBounded()
     {
-        var layout = LedMatrixLayout.Create(int.MaxValue, LedMatrixSize.Font7x9, 8, 1e100, 1e100);
+        var layout = LedMatrixLayout.CreateStandard(int.MaxValue, 8, 1e100, 1e100);
         Assert.Equal(LedMatrixLayout.MaximumCells, layout.Cells);
         Assert.True(layout.IsTruncated);
         Assert.Equal(LedMatrixLayout.ContentColumns(200, 7, 8), layout.GridColumns);
-        Assert.Equal(0, LedMatrixLayout.Create(10, LedMatrixSize.Font5x7, 1, 0, 20).Cells);
-        Assert.Equal(0, LedMatrixLayout.Create(10, LedMatrixSize.Font5x7, 1, 100, double.NaN).Cells);
+        Assert.Equal(0, LedMatrixLayout.CreateStandard(10, 1, 0, 20).Cells);
+        Assert.Equal(0, LedMatrixLayout.CreateStandard(10, 1, 100, double.NaN).Cells);
     }
 
     [Fact]
@@ -122,12 +122,16 @@ public sealed class M9LedMatrixFontTests
         {
             var block = Assert.Single(theme.Descendants(avalonia + "ControlTheme"),
                 x => (string?)x.Attribute("TargetType") == "controls:" + name);
-            var dial = Assert.Single(block.Descendants(), x => x.Name.LocalName == "LedMatrixDial");
-            Assert.Equal(name == "LedMatrixDisplay" ? "{TemplateBinding Text}" : "{TemplateBinding DisplayText}",
-                (string?)dial.Attribute("Text"));
-            Assert.Equal("{TemplateBinding MatrixSize}", (string?)dial.Attribute("MatrixSize"));
-            Assert.Equal("{TemplateBinding CharacterSpacing}", (string?)dial.Attribute("CharacterSpacing"));
-            Assert.Equal("{TemplateBinding EffectiveOpacity}", (string?)dial.Attribute("Brightness"));
+            var dials = block.Descendants().Where(x => x.Name.LocalName == "LedMatrixDial").ToArray();
+            Assert.Equal(name == "LedMatrixDisplay" ? 2 : 1, dials.Length);
+            foreach (var dial in dials)
+            {
+                Assert.Equal(name == "LedMatrixDisplay" ? "{TemplateBinding Text}" : "{TemplateBinding DisplayText}",
+                    (string?)dial.Attribute("Text"));
+                Assert.Equal("{TemplateBinding MatrixSize}", (string?)dial.Attribute("MatrixSize"));
+                Assert.Equal("{TemplateBinding CharacterSpacing}", (string?)dial.Attribute("CharacterSpacing"));
+                Assert.Equal("{TemplateBinding EffectiveOpacity}", (string?)dial.Attribute("Brightness"));
+            }
             Assert.Empty(block.Descendants(avalonia + "TextBlock"));
         }
     }

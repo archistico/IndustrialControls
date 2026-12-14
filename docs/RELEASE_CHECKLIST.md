@@ -1,13 +1,13 @@
 # IndustrialControls.Avalonia — Release checklist
 
-Current candidate `1.2.0-dev.1`, M12F4E. This is the operational checklist, not a release approval. Results: [VALIDATION_STATUS.md](VALIDATION_STATUS.md). Historical criteria and gate records are in the individual dossiers and the source chronology.
+Current candidate `1.2.0-dev.1`, M12F4F3 R2. This is the operational checklist, not a release approval. Results: [VALIDATION_STATUS.md](VALIDATION_STATUS.md). Historical criteria and gate records are in the individual dossiers and the source chronology.
 
 ## Current prerequisites
 
 - [x] M12A/B accepted; E5 cumulative gate reported PASS (1,670 tests).
 - [x] F1–F4B targeted checks reported PASS via R2 (34 classes, minimum 556 executions, not a measured total).
-- [ ] At the next consolidation, run a fresh cumulative gate for all current changes, including the reorganized documentation assets. Minimum expected 1,810 (1,760 before F4C + 23 + 8 R3 + 9 F4D + 10 F4E); do not treat the minimum as a result.
-- [ ] F4C–E deferred checks: `scripts\validate-m12f4e.cmd` includes F4C–D; run `scripts\capture-m12f4c.cmd`, `scripts\capture-m12f4d.cmd` and `scripts\capture-m12f4e.cmd`. User authorized deferred validation; explicit visual approval remains open before consolidation.
+- [ ] At the next consolidation, run a fresh cumulative gate for all current changes, including the reorganized documentation assets. Minimum expected 1,873 (1,760 before F4C + 23 + 8 R3 + 9 F4D + 10 F4E + 10 R2 + 15 F4F1 + 16 F4F2 + 22 F4F3); do not treat the minimum as a result.
+- [ ] F4E R2 targeted PASS reported, R3 visual acceptance provisional. Run `scripts\validate-m12f4f1.cmd` (includes F4C–E and vessel regressions) and `scripts\capture-m12f4f1.cmd`; retain missing comparison evidence including `scripts\capture-m12f4e.cmd` for R3.
 - [ ] Complete C3–C8/D/E/F visual matrices, M9–M11 outstanding manual checks and Industrial90 comparisons before final consolidation; preserve protected controls and keep deferred conversion scoped.
 - [ ] Assess real measurements in M12H; compare on the same hardware/runtime/backend.
 - [ ] Complete F4C–G, F5, M12G and M12H; API review, explicit release decision H4. No automatic promotion or NuGet publication.

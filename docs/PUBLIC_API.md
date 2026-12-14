@@ -1,6 +1,6 @@
 # Public API contract
 
-> Baseline M12F4E. Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+> Baseline M12F4F3 R2. Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
 
 ## Release candidate
 
@@ -209,7 +209,7 @@ still takes priority. Toggle help text includes mechanical latch state.
 `IsLampOn` and `LampState`. Switching to Momentary does not clear IsLatched.
 The press effect is render-only and suppressed when CanInvoke is false;
 `TryInvoke`, Click, Command and existing property defaults are unchanged.
-F4E restricts the moving surface to the illuminated circular cap, with a fixed bezel and caption plate; no public property changes. See [F4E](M12F4E_PUSHBUTTON_LENS.md).
+F4E restricts the moving surface to the illuminated circular cap, with a fixed bezel and caption plate; R2 adds a deeper visual inset, full optical range and separate command status without dimming the process lamp. No public property changes. See [F4E](M12F4E_PUSHBUTTON_LENS.md).
 
 - `IsInterlocked`;
 - `InterlockReason`;
@@ -492,10 +492,10 @@ See M9_INSTRUMENTS.md and DEMO_CATALOG.md for cancellation and validation scope.
 
 ## M9J4A — dot matrix
 
-`LedMatrixDisplay` and `LedMarqueeDisplay` retain the public API and default
-properties. `MatrixSize` and `CharacterSpacing` now affect rendering. `LedMatrixDial`
-is a public template renderer, not a new instrument family. See LED_MATRIX_FONT.md
-for the repertoire, explicit fallback, bounded layout and 7×9 padded-cell contract.
+`LedMatrixDisplay`, `LedMarqueeDisplay` and `LedMatrixDial` use `Font7x9`.
+Legacy `Font5x7` assignments are coerced to `Font7x9`. Character spacing still applies.
+Industrial90 reserves 80 DIP for standalone displays. Stacked readouts share a compact
+frame with the same 3.2 DIP pitch. See [LED matrix contract](LED_MATRIX_FONT.md).
 Text and DisplayText remain unmodified. M12C5 adds case-sensitive m/k/n/s/h and ²/³/‰/€; the other 21 ASCII lowercase letters still map visually to uppercase. Existing µ/μ aliases remain identical. No new public API or complete SI unit parser. See the comparative specimen in LED_MATRIX_FONT.md.
 SevenSegmentDisplay retains its dedicated template.
 
@@ -662,3 +662,9 @@ Eight shared state colors preserve the existing RGB values, brush types, public 
 ### M12F3 — Generated automation metadata
 
 Existing attached AutomationProperties remain the public contract. Generated Name, HelpText, AutomationId, AccessibilityView and optional LiveSetting use one internal Style-priority binding each. Local values and local bindings retain priority, including null and empty strings. Host styles at equal priority obey Avalonia ordering; the registration is no longer reinserted on every measurement. Supply explicit persistent AutomationId keys for repeated or translated labels. No new public properties, no generated suffixes, no change to default ID format. See [accessibility](ACCESSIBILITY.md).
+
+F4F1: TankDisplay and ValveIndicator convert the existing external readouts only. Numeric capacity and matrix rows are presentation-only. ValveIndicator minimum height is 190 DIP with ShowPosition enabled, 145 DIP otherwise. Models and API unchanged. See [F4F1](M12F4F1_VESSEL_READOUT.md).
+
+F4F2: RotaryKnob and IndustrialSlider electronic readouts are presentation-only. Slider minimum height is 145 DIP (was 116); preserve the confirmed SP, independent PV and managed preview. See [F4F2](M12F4F2_OPERATOR_READOUT.md).
+
+F4F3: no public API changes. Selector and quality state windows, interlock count/reason and permissive detail use scoped presentation. Minimum sizes change for InterlockIndicator (518×160), SignalQualityIndicator (338×126) and PermissivePanel (460×238 DIP); check constrained hosts. See [F4F3](M12F4F3_STATUS_READOUT.md).

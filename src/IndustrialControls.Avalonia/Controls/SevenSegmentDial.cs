@@ -68,7 +68,7 @@ public sealed class SevenSegmentDial : Control
         SevenSegmentModel.ContentWidth(frame.Glyphs, SegmentSlant, CharacterSpacing) + (label is null ? 0 : 10 + label.Width);
 
     internal bool IsGaugeReadout => Classes.Contains("gauge-readout") &&
-        TemplatedParent is (DigitalGauge or LinearGauge or DeviationGauge or RadialGauge);
+        TemplatedParent is (DigitalGauge or LinearGauge or DeviationGauge or RadialGauge or TankDisplay or ValveIndicator or RotaryKnob or IndustrialSlider);
 
     internal double ReadoutWidth(SevenSegmentFrame frame, FormattedText? label) => IsGaugeReadout
         ? GaugeReadoutPresentation.ReservedWidth(Digits, SegmentSlant, CharacterSpacing) + (label is null ? 0 : 10 + label.Width)

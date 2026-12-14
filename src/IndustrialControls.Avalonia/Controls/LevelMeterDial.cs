@@ -41,7 +41,8 @@ public sealed class LevelMeterDial : Control
     private bool Vertical => Orientation == Orientation.Vertical;
     private int _lastChannelCount;
     private int Count => Math.Max(1, Readings.Count);
-    private Size NaturalSize => Vertical ? new Size(46 + Count * 106, 250) : new Size(340, 24 + Count * 70);
+    private Size NaturalSize => Vertical ? new Size(152 * Count, 194) :
+        new Size(340, Count * (LevelMeterReadouts.ChannelHeight + LevelMeterReadouts.Gap) - LevelMeterReadouts.Gap);
     static LevelMeterDial()
     {
         AffectsRender<LevelMeterDial>(ReadingsProperty, MinimumProperty, MaximumProperty, WarningThresholdProperty, ErrorThresholdProperty, UnitProperty, DecimalPlacesProperty, OrientationProperty, MeterStyleProperty, SegmentCountProperty, ShowInactiveSegmentsProperty, ShowPeakProperty);
@@ -57,51 +58,46 @@ public sealed class LevelMeterDial : Control
     public override void Render(DrawingContext context)
     {
         base.Render(context);
-        var natural = NaturalSize;
-        var scale = Math.Min(Bounds.Width / natural.Width, Bounds.Height / natural.Height);
-        if (!double.IsFinite(scale) || scale <= 0) return;
+        if (Bounds.Width <= 0 || Bounds.Height <= 0) return;
         using var clip = context.PushClip(new Rect(Bounds.Size));
-        using var fit = context.PushTransform(new Matrix(scale, 0, 0, scale, (Bounds.Width - natural.Width * scale) / 2, (Bounds.Height - natural.Height * scale) / 2));
-        if (Readings.Count == 0) { Label(context, "NO CHANNELS", new Rect(0, 0, natural.Width, natural.Height), 12, Muted); return; }
+        if (Readings.Count == 0) { Label(context, "NO CHANNELS", new Rect(Bounds.Size), 12, Muted); return; }
         var range = new LevelMeterScale(Minimum, Maximum, WarningThreshold, ErrorThreshold);
+        if (Vertical)
+        {
+            // Use the same column boundaries as the numeric and matrix readouts below.
+            var step = (Bounds.Width + LevelMeterReadouts.Gap) / Count;
+            var width = step - LevelMeterReadouts.Gap;
+            var size = new Size(152, 194);
+            var scale = Math.Min(width / size.Width, Bounds.Height / size.Height);
+            if (scale <= 0) return;
+            for (var i = 0; i < Readings.Count; i++)
+            {
+                var x = i * step + (width - size.Width * scale) / 2;
+                using var fit = context.PushTransform(new Matrix(scale, 0, 0, scale, x, (Bounds.Height - size.Height * scale) / 2));
+                var reading = Readings[i];
+                DrawBar(context, new Rect(29, 20, 42, 166), reading, range);
+                if (!string.IsNullOrEmpty(reading.Label))
+                    Label(context, reading.Label, new Rect(4, 0, 100, 18), 11, Text);
+                if (range.IsValid) DrawScale(context, range, size);
+            }
+            return;
+        }
         for (var i = 0; i < Readings.Count; i++)
         {
-            var r = Readings[i];
-            var area = Vertical ? new Rect(29 + i * 106, 20, 42, 166) : new Rect(12, 24 + i * 70, 316, 22);
-            DrawBar(context, area, r, range);
-            var statusColor = !r.Fraction.HasValue ? (r.Quality == SignalQuality.Bad ? Red : Muted) :
-                r.Status is LevelMeterStatus.Overload or LevelMeterStatus.AboveRange ? Red :
-                r.Status is LevelMeterStatus.Warning or LevelMeterStatus.BelowRange || r.Quality == SignalQuality.Uncertain ? Amber : Text;
-            if (Vertical)
-            {
-                var x = 4 + i * 106;
-                Label(context, r.Label, new Rect(x, 0, 100, 18), 11, Text);
-                Readout(context, r, new Rect(x, 192, 100, 23));
-                Label(context, LevelMeter.StatusLabel(r), new Rect(x, 219, 100, 20), 9, statusColor);
-            }
-            else
-            {
-                var y = 24 + i * 70;
-                Label(context, r.Label, new Rect(12, y - 18, 110, 17), 11, Text);
-                Label(context, LevelMeter.StatusLabel(r), new Rect(123, y - 18, 112, 17), 9, statusColor);
-                Readout(context, r, new Rect(236, y - 18, 92, 17));
-            }
+            var area = new Rect(12, (i + .5) * Bounds.Height / Count - 13, Math.Max(10, Bounds.Width - 24), 26);
+            DrawBar(context, area, Readings[i], range);
+            Label(context, Readings[i].Label, new Rect(12, area.Y - 22, area.Width, 18), 11, Text);
         }
-        if (range.IsValid) DrawScale(context, range, natural);
+        if (range.IsValid) DrawScale(context, range, Bounds.Size);
     }
-    private void Readout(DrawingContext context, LevelMeterReading r, Rect area)
-    {
-        context.DrawRectangle(Interior, Rim, area);
-        Label(context, LevelMeter.Format(r, DecimalPlaces, Unit), area, 12, Text, true);
-    }
-    private static void Label(DrawingContext context, string label, Rect area, double fontSize, IBrush brush, bool mono = false)
+    private static void Label(DrawingContext context, string label, Rect area, double fontSize, IBrush brush)
     {
         using var clip = context.PushClip(area);
         var text = new FormattedText(label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-            mono ? new Typeface(new FontFamily("Cascadia Mono,Consolas,monospace")) : Typeface.Default, fontSize, brush);
+            Typeface.Default, fontSize, brush);
         if (text.Width > area.Width - 2 && text.Width > 0)
             text = new FormattedText(label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                mono ? new Typeface(new FontFamily("Cascadia Mono,Consolas,monospace")) : Typeface.Default, Math.Max(6, fontSize * (area.Width - 2) / text.Width), brush);
+                Typeface.Default, Math.Max(6, fontSize * (area.Width - 2) / text.Width), brush);
         context.DrawText(text, new Point(area.X + Math.Max(0, (area.Width - text.Width) / 2), area.Y + (area.Height - text.Height) / 2));
     }
     private Rect Band(Rect r, double from, double to) => Vertical ? new Rect(r.X, r.Bottom - r.Height * to, r.Width, r.Height * (to - from)) :
@@ -171,10 +167,10 @@ public sealed class LevelMeterDial : Control
             }
             else
             {
-                var x = 15 + fraction * 310;
-                var y = 24 + (Readings.Count - 1) * 70 + 24;
+                var x = 15 + fraction * (natural.Width - 30);
+                var y = natural.Height * (1 - .5 / Count) + 16;
                 context.DrawLine(Tick, new Point(x, y), new Point(x, y + 5));
-                Label(context, label, new Rect(Math.Clamp(x - 27, 0, natural.Width - 54), y + 6, 54, 14), 10, Muted);
+                Label(context, label, new Rect(Math.Clamp(x - 27, 0, Math.Max(0, natural.Width - 54)), y + 6, 54, 14), 10, Muted);
             }
         }
     }

@@ -2,6 +2,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -11,7 +12,7 @@ public sealed class LedMatrixDial : Control
     public static readonly StyledProperty<string> TextProperty =
         AvaloniaProperty.Register<LedMatrixDial, string>(nameof(Text), string.Empty);
     public static readonly StyledProperty<LedMatrixSize> MatrixSizeProperty =
-        AvaloniaProperty.Register<LedMatrixDial, LedMatrixSize>(nameof(MatrixSize), LedMatrixSize.Font5x7);
+        AvaloniaProperty.Register<LedMatrixDial, LedMatrixSize>(nameof(MatrixSize), LedMatrixSize.Font7x9, coerce: (_, _) => LedMatrixSize.Font7x9);
     public static readonly StyledProperty<int> CharacterSpacingProperty =
         AvaloniaProperty.Register<LedMatrixDial, int>(nameof(CharacterSpacing), 1, validate: v => v is >= 0 and <= 8);
     public static readonly StyledProperty<IBrush> LedBrushProperty =
@@ -19,11 +20,18 @@ public sealed class LedMatrixDial : Control
     public static readonly StyledProperty<double> BrightnessProperty =
         AvaloniaProperty.Register<LedMatrixDial, double>(nameof(Brightness), .9, validate: v => v is >= 0 and <= 1);
 
-    private static readonly IBrush UnlitBrush = new SolidColorBrush(Color.Parse("#29322D"));
+    private static readonly IBrush UnlitBrush = new ImmutableSolidColorBrush(Color.Parse("#29322D"));
 
     static LedMatrixDial()
     {
-        AffectsMeasure<LedMatrixDial>(TextProperty, MatrixSizeProperty, CharacterSpacingProperty);
+        AffectsMeasure<LedMatrixDial>(MatrixSizeProperty, CharacterSpacingProperty);
+        TextProperty.Changed.AddClassHandler<LedMatrixDial>((dial, change) =>
+        {
+            // Moving a fixed-size marquee window needs only a paint pass.
+            if (dial.TemplatedParent is not LedMarqueeDisplay ||
+                (change.OldValue as string)?.Length != (change.NewValue as string)?.Length)
+                dial.InvalidateMeasure();
+        });
         AffectsRender<LedMatrixDial>(TextProperty, MatrixSizeProperty, CharacterSpacingProperty, LedBrushProperty, BrightnessProperty);
     }
 
@@ -40,34 +48,99 @@ public sealed class LedMatrixDial : Control
             ? marquee.VisibleCharacters
             : Math.Clamp(Text?.Length ?? 0, 1, LedMatrixLayout.MaximumCells);
         var columns = LedMatrixLayout.ContentColumns(cells, LedMatrixFont.Columns(MatrixSize), CharacterSpacing);
-        return new Size(Math.Min(availableSize.Width, columns * LedMatrixLayout.NominalPitch),
-            Math.Min(availableSize.Height, LedMatrixFont.Rows(MatrixSize) * LedMatrixLayout.NominalPitch));
+        var width = Math.Min(availableSize.Width, Math.Ceiling(columns * LedMatrixLayout.NominalPitch));
+        var lines = Lines(width).Length;
+        return new Size(width, Math.Min(availableSize.Height, 30 + (lines - 1) * RowStep));
+    }
+
+    // Match a 30 DIP slot and a 1 DIP gap, including wrapped static messages.
+    internal const double RowStep = 31;
+    private const double InkHeight = 9 * LedMatrixLayout.NominalPitch;
+    private string? _source;
+    private int _capacity;
+    private string[] _lines = [];
+
+    private string[] Lines(double width)
+    {
+        var text = Text ?? string.Empty;
+        var capacity = LedMatrixLayout.CreateStandard(LedMatrixLayout.MaximumCells, CharacterSpacing, width, 30).Cells;
+        if (_source == text && _capacity == capacity) return _lines;
+        _source = text;
+        _capacity = capacity;
+        if (TemplatedParent is LedMarqueeDisplay || capacity == 0 || text.AsSpan().TrimEnd().Length <= capacity)
+        {
+            if (_lines.Length != 1) _lines = new string[1];
+            _lines[0] = text;
+            return _lines;
+        }
+
+        var remaining = text.AsSpan(0, Math.Min(text.Length, LedMatrixLayout.MaximumCells)).TrimEnd();
+        var result = new List<string>();
+        while (remaining.Length > capacity)
+        {
+            var end = remaining[..(capacity + 1)].LastIndexOf(' ');
+            if (end <= 0) end = capacity;
+            result.Add(remaining[..end].ToString());
+            remaining = remaining[end..].TrimStart();
+        }
+        if (!remaining.IsEmpty) result.Add(remaining.ToString());
+        return _lines = result.ToArray();
     }
 
     public override void Render(DrawingContext context)
     {
         base.Render(context);
-        var text = Text ?? string.Empty;
-        var layout = LedMatrixLayout.Create(text.Length, MatrixSize, CharacterSpacing, Bounds.Width, Bounds.Height);
-        if (layout.Cells == 0) return;
+        var lines = Lines(Bounds.Width);
+        var rows = Math.Min(lines.Length, (int)Math.Floor((Bounds.Height + RowStep - InkHeight + 1e-9) / RowStep));
+        if (rows < 1) return;
+        var top = (Bounds.Height - (rows - 1) * RowStep - InkHeight) / 2;
+        using var clip = context.PushClip(new Rect(Bounds.Size));
+        for (var i = 0; i < rows; i++)
+        {
+            var text = lines[i];
+            var layout = LedMatrixLayout.CreateStandard(text.AsSpan().TrimEnd().Length,
+                CharacterSpacing, Bounds.Width, Bounds.Height);
+            if (layout.Cells == 0) return;
+            if (i == rows - 1 && (rows < lines.Length || Text?.Length > LedMatrixLayout.MaximumCells))
+                layout = layout with { IsTruncated = true };
+            DrawRow(context, text, layout, top + i * RowStep);
+        }
+    }
+
+    private void DrawRow(DrawingContext context, string text, LedMatrixLayout layout, double top)
+    {
         var pitch = layout.Pitch;
         var radius = pitch * .36;
-        var top = (Bounds.Height - layout.Rows * pitch) / 2;
-        using var clip = context.PushClip(new Rect(0, 0, Bounds.Width, Bounds.Height));
-        for (var row = 0; row < layout.Rows; row++)
-            for (var column = 0; column < layout.GridColumns; column++)
-                context.DrawEllipse(UnlitBrush, null, new Point((column + .5) * pitch, top + (row + .5) * pitch), radius, radius);
-
-        if (Brightness <= 0) return;
-        using var lit = context.PushOpacity(Brightness);
-        for (var cell = 0; cell < layout.Cells; cell++)
+        var spacing = layout.Columns + layout.Spacing;
+        var color = LedBrush;
+        var brightness = Brightness;
+        if (brightness is > 0 and < 1 && color is ISolidColorBrush solid)
         {
-            var glyph = LedMatrixFont.Glyph(layout.CharacterAt(text, cell));
-            var offset = cell * (layout.Columns + layout.Spacing);
-            for (var row = 0; row < layout.Rows; row++)
-                for (var column = 0; column < layout.Columns; column++)
-                    if (LedMatrixFont.IsLit(glyph, MatrixSize, column, row))
-                        context.DrawEllipse(LedBrush, null, new Point((offset + column + .5) * pitch, top + (row + .5) * pitch), radius, radius);
+            color = new ImmutableSolidColorBrush(solid.Color, solid.Opacity * brightness);
+            brightness = 1;
+        }
+        // Submit each diode once, including the unlit gutter around the 5x7 ink.
+        // A marquee changes the glyphs every tick, never the number of grid columns.
+        Span<ulong> glyphs = stackalloc ulong[layout.Cells];
+        for (var i = 0; i < glyphs.Length; i++)
+            glyphs[i] = LedMatrixFont.Glyph(layout.CharacterAt(text, i));
+
+        for (var row = 0; row < layout.Rows; row++)
+        {
+            var y = top + (row + .5) * pitch;
+            for (var column = 0; column < layout.GridColumns; column++)
+            {
+                var cell = column / spacing;
+                var lit = brightness > 0 && cell < glyphs.Length &&
+                    LedMatrixFont.IsLit(glyphs[cell], LedMatrixSize.Font7x9, column % spacing, row);
+                var point = new Point((column + .5) * pitch, y);
+                if (lit && brightness < 1)
+                {
+                    using var opacity = context.PushOpacity(brightness);
+                    context.DrawEllipse(color, null, point, radius, radius);
+                }
+                else context.DrawEllipse(lit ? color : UnlitBrush, null, point, radius, radius);
+            }
         }
     }
 }

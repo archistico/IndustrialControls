@@ -11,7 +11,7 @@ public sealed class M3ControlContractTests
 
         Assert.Equal(string.Empty, control.Text);
         Assert.Equal(LedDisplayColor.Red, control.LedColor);
-        Assert.Equal(LedMatrixSize.Font5x7, control.MatrixSize);
+        Assert.Equal(LedMatrixSize.Font7x9, control.MatrixSize);
         Assert.Equal(0.9, control.Brightness);
         Assert.Equal(1, control.CharacterSpacing);
     }

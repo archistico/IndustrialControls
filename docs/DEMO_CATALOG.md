@@ -1,6 +1,6 @@
 # Demo catalog
 
-The demo is the visual acceptance catalog for the library. Current source: M12F4E, 1.2.0-dev.1. There are 46 unique capture tags plus Catalog.png (47 PNGs retained), plus eight historical family images. The timed Scope Lab capture is present. Visual approval of the modified controls is still open; see [full visual guide](CONTROL_GUIDE.md) and [validation status](VALIDATION_STATUS.md).
+The demo is the visual acceptance catalog for the library. Current source: M12F4F3 R2, 1.2.0-dev.1. There are 46 unique capture tags plus Catalog.png (47 PNGs retained), plus eight historical family images. The timed Scope Lab capture is present. Visual approval of the modified controls is still open; see [full visual guide](CONTROL_GUIDE.md) and [validation status](VALIDATION_STATUS.md).
 
 ## Catalog navigation
 
@@ -25,7 +25,7 @@ share **Live signals**.
 
 ## M12F4C comparison
 
-Run `scripts\capture-m12f4c.cmd` for paired real Avalonia captures at 96/144/192 raster DPI. Classic F4B and Industrial90 F4C have identical data and DIP dimensions; the four configurations and 12 scenarios are defined in [F4C](M12F4C_GAUGE_COMPARISON.md). R4 additionally writes 48 layout rows, a summary with assembly hashes, and a 52-entry evidence manifest (53 files including the manifest). Layout flags are diagnostic only. Output stays in artifacts, not the historical gallery. Live monitor scaling and visual approval are separate. Run `scripts\capture-m12f4d.cmd` for the separate radial comparison (48 PNG and 48 layout rows); see [F4D](M12F4D_RADIAL_READOUT.md). Run `scripts\capture-m12f4e.cmd` for 12 paired pushbutton PNGs and 12 layout rows; see [F4E](M12F4E_PUSHBUTTON_LENS.md).
+Run `scripts\capture-m12f4c.cmd` for paired real Avalonia captures at 96/144/192 raster DPI. Classic F4B and Industrial90 F4C have identical data and DIP dimensions; the four configurations and 12 scenarios are defined in [F4C](M12F4C_GAUGE_COMPARISON.md). R4 additionally writes 48 layout rows, a summary with assembly hashes, and a 52-entry evidence manifest (53 files including the manifest). Layout flags are diagnostic only. Output stays in artifacts, not the historical gallery. Live monitor scaling and visual approval are separate. Run `scripts\capture-m12f4d.cmd` for the separate radial comparison (48 PNG and 48 layout rows); see [F4D](M12F4D_RADIAL_READOUT.md). Run `scripts\capture-m12f4e.cmd` for 18 paired pushbutton PNGs and 18 layout rows (R3 geometry); see [F4E](M12F4E_PUSHBUTTON_LENS.md). Run `scripts\capture-m12f4f1.cmd` for 24 tank/valve PNGs and 16 layout rows; see [F4F1](M12F4F1_VESSEL_READOUT.md). Run `scripts\capture-m12f4f2.cmd` for 18 paired rotary/slider PNGs and 12 layout rows; see [F4F2](M12F4F2_OPERATOR_READOUT.md). Run `scripts\capture-m12f4f3.cmd` for 24 paired status PNGs and 16 layout rows; see [F4F3](M12F4F3_STATUS_READOUT.md).
 
 ## Catalog screenshots
 
@@ -194,10 +194,10 @@ ThumbwheelSwitch 8, IndustrialSlider 15, StripChartRecorder 5. `M9CatalogGateTes
 checks public types, XML tab placement and seven ControlThemes (recorder
 is custom-rendered). See [M9_VALIDATION.md](M9_VALIDATION.md) for UI evidence.
 
-## M9J4A — dot matrix (runtime pending)
+## Dot matrix — Industrial90
 
-Lamps & LED / DOT MATRIX ALPHABET: six displays, upper-case alphabet, digits and
-ambiguous pairs, punctuation, engineering and accented symbols, 7×9 compatibility
+Lamps & LED / DOT MATRIX ALPHABET: seven rows, upper-case alphabet, digits and
+ambiguous pairs, punctuation, engineering and accented symbols, 7×9 standard
 cell, 35% brightness. Static & release: green version line and red VALIDATION
 PENDING line; both are dot matrices. Verify marquee movement, resizing and DPI.
 The model specimen in LED_MATRIX_FONT.png is not an Avalonia screenshot.
@@ -254,7 +254,7 @@ IndustrialKnob: tre operativi (SPEED SETPOINT con SET, VOLTAGE REFERENCE con ril
 
 A4: SPEED SETPOINT mostra PV indipendente e limiti 10–90%; UPDATE PV, CYCLE PV QUALITY, CYCLE SP QUALITY e TOGGLE INTERLOCK simulano input host. DISCRETE SELECTOR limita gli scatti a 1–3. Cattura locale implicata dal gate positivo riferito; PNG non ricevuto nel presente handoff. Per A5 usare `scripts\capture-m11-catalog.cmd` prima del gate: esporta tutte le immagini in evidenze, importa soltanto IndustrialKnob.png, aggiorna README e manifest. Non sovrascrivere le immagini M10 durante questa fase.
 
-M12C5: Lamps & LED → Matrix & marquee → TECHNICAL GLYPHS / CASE COMPARISON. Confrontare mA/MA, mW/MW, k/K, n/N, s/S, h/H, m², m³/h, μ/µ, ‰, € in 5×7, 7×9 e marquee. Grafica in attesa di approvazione; PNG storici invariati.
+M12C5: Lamps & LED → Matrix & marquee → TECHNICAL GLYPHS / CASE COMPARISON. Confrontare mA/MA, mW/MW, k/K, n/N, s/S, h/H, m², m³/h, μ/µ, ‰, € in 7×9 e marquee. Grafica in attesa di approvazione; PNG storici invariati.
 
 M12C6: Static & Release → Safety placards. Compare six vector icons, all five header levels, NOTICE blue/italic, visible textual labels and the unchanged fastener/layout behavior. Three added examples (NOTICE, general warning, general instruction). Visual review pending; demo subtitle identifies HMI pictograms as not certified signage.
 
@@ -265,3 +265,21 @@ Trends & Screens / Live signals: pannello DENSE TREND / PEAKS AND DROPOUTS, 2.00
 ## Scope lab (M12E5)
 
 Synthetic 1,000 Sa/s. Apply/reset commits selections and starts a fresh session; Single requires ARM SINGLE after reset. Feed 40/600 advances only sample indices. DC uses a constant +0.2 (choose it before Apply); faults omit ten indices per 200, mark Uncertain/Bad runs, and insert a spike. The legacy panel intentionally displays the same retained raw values without timing/quality. Initial fixture is 25 Hz, amplitude 0.8, 10 ms/div, rising, level 0, 50% pretrigger, Single Hold. Original Live signals scope remains legacy and its header no longer claims a trigger.
+
+## Verifica delle matrici nella demo
+
+Nei misuratori di livello verticali ogni canale occupa una colonna con scala, barra,
+valore e stato. La demo lascia vuoti i nomi dei canali verticali. Nei misuratori
+orizzontali il nome appare sopra la barra e i riquadri delle letture sono allineati.
+
+Dopo la build Release, eseguire dalla radice del progetto
+
+```powershell
+dotnet .\src\IndustrialControls.Avalonia.Demo\bin\Release\net10.0\IndustrialControls.Avalonia.Demo.dll --render-readouts artifacts\matrix-review\full-hd 1920 96
+dotnet .\src\IndustrialControls.Avalonia.Demo\bin\Release\net10.0\IndustrialControls.Avalonia.Demo.dll --render-readouts artifacts\matrix-review\4k 1920 192
+```
+
+Gli ultimi argomenti indicano la larghezza della finestra in DIP e i DPI del raster.
+Ogni cartella contiene le schermate complete, le catture dei singoli strumenti in `controls`
+e il rapporto `geometry.tsv`. Il rapporto controlla la capienza dei testi e i limiti della pagina.
+La verifica grafica e le misure di fluidità durante lo scorrimento restano distinte.

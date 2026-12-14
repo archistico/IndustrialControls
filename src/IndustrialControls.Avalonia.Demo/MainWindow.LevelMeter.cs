@@ -7,7 +7,7 @@ public sealed partial class MainWindow
 {
     private void InitializeLevelMeters()
     {
-        var peakChannel = new LevelMeterChannel { Label = "PUMP", Value = MeterDemoValue.Value };
+        var peakChannel = new LevelMeterChannel { Label = string.Empty, Value = MeterDemoValue.Value };
         MeterPeak.Channels = new() { peakChannel };
         MeterDemoValue.PropertyChanged += (_, e) =>
         {
@@ -16,9 +16,9 @@ public sealed partial class MainWindow
         };
         MeterStereo.Channels = new()
         {
-            new() { Label = "LEFT", Value = -15 }, new() { Label = "RIGHT", Value = -2 }
+            new() { Label = string.Empty, Value = -15 }, new() { Label = string.Empty, Value = -2 }
         };
-        MeterContinuous.Channels = new() { new() { Label = "FLOW", Value = 83.5 } };
+        MeterContinuous.Channels = new() { new() { Label = string.Empty, Value = 83.5 } };
         MeterQuality.Channels = new()
         {
             new() { Label = "NORMAL", Value = 42 },

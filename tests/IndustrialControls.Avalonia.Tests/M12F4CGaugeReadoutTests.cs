@@ -130,8 +130,8 @@ public sealed class M12F4CGaugeReadoutTests
     }, width: 900, height: 800);
 
     [Theory]
-    [InlineData(0, 210, 100, 8)]
-    [InlineData(0, 300, 100, 2)]
+    [InlineData(0, 300, 156, 8)]
+    [InlineData(0, 360, 160, 2)]
     [InlineData(1, 220, 84, 8)]
     [InlineData(1, 300, 84, 2)]
     [InlineData(2, 120, 180, 8)]

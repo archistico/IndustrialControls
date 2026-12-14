@@ -18,7 +18,7 @@ Fonte integrale [audit originale Claude](M12_AUDIT_CLAUDE_ORIGINAL.md), SHA-256 
 
 ## Stato delle verifiche
 
-M12A–B accettati; gate E5 cumulativo PASS riferito; F1–F4B R2 mirati PASS riferiti; F4C–E implementati, validazioni differite su richiesta dell’utente. Grafica da C3 e prestazioni aperte. Le 40 righe sottostanti mantengono rilievi, vincoli e criteri originali.
+M12A–B accettati; gate E5 cumulativo PASS riferito; F1–F4B R2 mirati PASS riferiti; F4C–E R1 test/manuale OK riferiti salvo pulsante; F4E R3 grafica accettata per ora; F4F1 da validare. Grafica da C3 e prestazioni aperte. Le 40 righe sottostanti mantengono rilievi, vincoli e criteri originali.
 
 ## Registro puntuale
 

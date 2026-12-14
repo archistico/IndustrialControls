@@ -185,7 +185,6 @@ public sealed class LedMarqueeDisplay : LedMatrixDisplay
 
     internal static int CalculateEffectiveVisibleCharacters(
         Size viewport,
-        LedMatrixSize matrixSize,
         int spacing,
         bool autoFit,
         int manualVisibleCharacters)
@@ -194,7 +193,7 @@ public sealed class LedMarqueeDisplay : LedMatrixDisplay
             viewport.Width <= 0 || viewport.Height <= 0)
             return Math.Clamp(manualVisibleCharacters, MinimumVisibleCharacters, MaximumVisibleCharacters);
 
-        var cells = LedMatrixLayout.FitCells(matrixSize, spacing, viewport.Width, viewport.Height);
+        var cells = LedMatrixLayout.CreateStandard(MaximumVisibleCharacters, spacing, viewport.Width, viewport.Height).Cells;
         return Math.Max(MinimumVisibleCharacters, cells);
     }
 
@@ -232,7 +231,7 @@ public sealed class LedMarqueeDisplay : LedMatrixDisplay
     {
         var viewport = _dial?.Bounds.Size ?? arrangedSize ?? Bounds.Size;
         var capacity = CalculateEffectiveVisibleCharacters(
-            viewport, MatrixSize, CharacterSpacing, AutoFitVisibleCharacters, VisibleCharacters);
+            viewport, CharacterSpacing, AutoFitVisibleCharacters, VisibleCharacters);
         if (EffectiveVisibleCharacters == capacity)
         {
             return;

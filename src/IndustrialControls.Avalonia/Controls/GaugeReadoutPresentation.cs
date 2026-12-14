@@ -2,7 +2,7 @@ using System;
 
 namespace IndustrialControls.Avalonia.Controls;
 
-// F4C gauges and the external F4D radial readout use this presentation policy.
+// F4C/F4D gauges and F4F1 tank/valve readouts share the fixed numeric capacity.
 internal static class GaugeReadoutPresentation
 {
     internal static int Digits(int decimals) => Math.Clamp(decimals + 5, 7, 13);

@@ -9,8 +9,8 @@ public sealed class M8RenderingPerformanceContractTests
     [InlineData(0.0, 42, true, 24, 24)]
     [InlineData(40.0, 42, true, 24, 4)]
     [InlineData(50.0, 42, true, 24, 4)]
-    [InlineData(304.0, 17.5, true, 24, 20)]
-    [InlineData(304.0, 42, true, 24, 16)]
+    [InlineData(304.0, 17.5, true, 24, 4)]
+    [InlineData(304.0, 42, true, 24, 12)]
     [InlineData(304.0, 42, false, 24, 24)]
     public void MarqueeCapacityUsesOneDeterministicLaw(
         double width,
@@ -24,7 +24,6 @@ public sealed class M8RenderingPerformanceContractTests
             LedMarqueeDisplay
                 .CalculateEffectiveVisibleCharacters(
                     new(width, height),
-                    LedMatrixSize.Font5x7,
                     1,
                     autoFit,
                     manualCapacity));

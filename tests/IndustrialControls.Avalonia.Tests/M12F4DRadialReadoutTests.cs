@@ -37,11 +37,19 @@ public sealed class M12F4DRadialReadoutTests
         Rect At(Control part) => new(part.TranslatePoint(default, gauge)!.Value, part.Bounds.Size);
         Assert.Equal(internalReadout, legacy.IsVisible);
         Assert.Equal(internalReadout, legacyStatus.IsVisible);
-        Assert.Equal(!internalReadout, face.IsVisible);
+        Assert.Equal(!internalReadout && sweep is not (180 or 360), face.IsVisible);
         Assert.Equal(new Size(210, 210), analog.Bounds.Size);
         Assert.Equal(start, analog.StartAngle);
         Assert.Equal(sweep, analog.SweepAngle);
-        Assert.Equal(internalReadout ? 272d : 294d, gauge.MinHeight);
+        if (sweep is 180 or 360)
+        {
+            Assert.False(digits.IsEffectivelyVisible);
+            Assert.False(status.IsEffectivelyVisible);
+            Assert.True(analog.HasNeedle);
+            Assert.Equal(236d, gauge.MinHeight);
+            return;
+        }
+        Assert.Equal(internalReadout ? 272d : 362d, gauge.MinHeight);
         if (internalReadout)
         {
             Assert.Equal(gauge.FormattedValue, legacy.Text);
@@ -105,7 +113,7 @@ public sealed class M12F4DRadialReadoutTests
             gauge.StartAngle = start; gauge.SweepAngle = sweep; window.UpdateLayout();
             Assert.Same(analog, Assert.Single(gauge.GetVisualDescendants().OfType<RadialGaugeDial>()));
             Assert.Equal(start == -135 && sweep == 270, legacy.IsVisible);
-            Assert.NotEqual(legacy.IsVisible, face.IsVisible);
+            Assert.False(face.IsVisible);
         }
         Assert.Equal(original, legacy.Bounds);
     }, width: 900, height: 500);

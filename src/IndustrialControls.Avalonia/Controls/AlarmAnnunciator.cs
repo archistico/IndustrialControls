@@ -2,6 +2,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.VisualTree;
 
 namespace IndustrialControls.Avalonia.Controls;
@@ -21,13 +22,13 @@ public sealed class AlarmAnnunciator : TemplatedControl
         Industrial90Palette.Red;
 
     private static readonly IBrush AdvisoryBrush =
-        new SolidColorBrush(AdvisoryColor);
+        new ImmutableSolidColorBrush(AdvisoryColor);
     private static readonly IBrush CautionBrush =
-        new SolidColorBrush(CautionColor);
+        new ImmutableSolidColorBrush(CautionColor);
     private static readonly IBrush WarningBrush =
-        new SolidColorBrush(WarningColor);
+        new ImmutableSolidColorBrush(WarningColor);
     private static readonly IBrush CriticalBrush =
-        new SolidColorBrush(CriticalColor);
+        new ImmutableSolidColorBrush(CriticalColor);
 
     public static readonly StyledProperty<string> TextProperty =
         AvaloniaProperty.Register<AlarmAnnunciator, string>(

@@ -50,10 +50,10 @@ internal static class GaugeComparison
         foreach (var kind in radial ? new[] { "RadialInternal", "RadialHalf", "RadialFull", "RadialRotated" }
                      : new[] { "DigitalGauge", "LinearGauge", "LinearGaugeVertical", "DeviationGauge" })
         {
-            var gaugeSize = radial ? new Size(300, 294) : kind switch
+            var gaugeSize = radial ? new Size(300, 362) : kind switch
             {
                 "LinearGaugeVertical" => new Size(140, 205),
-                "DigitalGauge" => new Size(300, 100),
+                "DigitalGauge" => new Size(300, 156),
                 "LinearGauge" => new Size(300, 84),
                 _ => new Size(300, 110)
             };
@@ -214,7 +214,7 @@ internal static class GaugeComparison
         var flags = new List<string>();
         if (a != oldA) flags.Add("ANALOG_LAYOUT_CHANGED");
         var inside = kind == "RadialInternal";
-        if (face.IsVisible == inside || internalValue.IsVisible != inside || internalStatus.IsVisible != inside)
+        if (face.IsVisible != (kind == "RadialRotated") || internalValue.IsVisible != inside || internalStatus.IsVisible != inside)
             flags.Add("READOUT_VISIBILITY");
         Rect? f = null, d = null, m = null;
         if (inside)

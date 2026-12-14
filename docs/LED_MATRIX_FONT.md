@@ -27,11 +27,17 @@ nessuna dipendenza aggiuntiva. Non è un file TTF/OTF.
   spenta su ogni lato; NON un secondo alfabeto a risoluzione superiore.
 - `CharacterSpacing`: colonne spente fra glifi (0–8). Diodi non accesi e fondo
   scuro visibili; colore attivo e Brightness derivano dall'API esistente.
-- Layout orizzontale, proporzioni quadrate, pitch nominale 3,2 DIP, minimo 1,5 DIP;
-  riduzione adattiva senza deformazione. Se non entra tutto, massimo 200 celle
-  visuali e puntini finali; sotto la dimensione minima non si disegna il testo.
-  L'host deve dimensionare il pannello per mostrare i messaggi essenziali.
-- Il Marquee calcola la capacità sul passo effettivo della matrice interna, fino a 3,2 DIP per punto. Conta la spaziatura solo tra celle e mantiene il limite di 4–200 caratteri. Lo scorrimento avanza di un carattere per tick.
+- La cella minima è 7×9 con passo fisso di 3,2 DIP. La griglia occupa 28,8 DIP in altezza.
+  `Font5x7` resta nel tipo pubblico per compatibilità e viene normalizzato a `Font7x9`.
+- I display autonomi Industrial90 e i marquee hanno altezza minima 80 DIP.
+  Le matrici integrate nei display numerici, nei PID, nelle manopole e negli indicatori di qualità
+  usano uno spazio di circa 30 DIP per riga, con lo stesso passo. Le righe sovrapposte
+  condividono la cornice e mantengono lo stesso passo. La distanza tra le griglie è al massimo
+  4 DIP, come il margine verticale interno. Le righe statiche lunghe vanno a capo.
+  Il renderer limita il testo a 200 celle e segnala con puntini il testo eccedente
+  quando l'altezza disponibile è insufficiente.
+- Il marquee usa una finestra di 4–200 caratteri. Conta la spaziatura solo tra celle e
+  avanza di un carattere per tick, senza rimisurare il layout quando la lunghezza resta costante.
 - Nome automation dal Text integrale; non sostituisce la verifica UIA reale.
 
 ## Architettura
