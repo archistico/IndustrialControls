@@ -63,7 +63,7 @@ public sealed class InterlockIndicator : TemplatedControl
     private bool _isPermitted;
     private string _statusText = "UNKNOWN";
     private string _countText = "— / —";
-    private IBrush _statusBrush = new SolidColorBrush(Color.Parse("#7B7F80"));
+    private IBrush _statusBrush = new SolidColorBrush(Industrial90Palette.UnavailableGray);
     private IndustrialLampColor _lampColor = IndustrialLampColor.White;
     private IndustrialLampState _lampState = IndustrialLampState.Unavailable;
     private string _displayReason = "DATA UNAVAILABLE";
@@ -185,8 +185,8 @@ public sealed class InterlockIndicator : TemplatedControl
         DisplayReason = !available
             ? (IsAvailable != false && invalid ? "INVALID PERMISSIVE COUNTS" : "DATA UNAVAILABLE")
             : IsPermitted ? "ALL PERMISSIVES SATISFIED" : Reason ?? string.Empty;
-        StatusBrush = new SolidColorBrush(Color.Parse(
-            !available ? "#7B7F80" : IsPermitted ? "#58D46C" : "#F14C4C"));
+        StatusBrush = new SolidColorBrush(
+            !available ? Industrial90Palette.UnavailableGray : IsPermitted ? Industrial90Palette.Green : Industrial90Palette.Red);
         LampColor = !available ? IndustrialLampColor.White :
             IsPermitted ? IndustrialLampColor.Green : IndustrialLampColor.Red;
         LampState = available ? IndustrialLampState.Normal : IndustrialLampState.Unavailable;

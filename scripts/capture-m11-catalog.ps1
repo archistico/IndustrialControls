@@ -8,9 +8,9 @@ New-Item -ItemType Directory -Path $staging -Force | Out-Null
 $status = Join-Path $output 'status.txt'
 Set-Content -LiteralPath $status -Value 'INCOMPLETE - M11A5 catalog capture' -Encoding UTF8
 $manifest = Join-Path $root 'SHA256SUMS.txt'
-$readmePath = Join-Path $root 'README.md'
+$galleryPath = Join-Path $root 'docs/CONTROL_GUIDE.md'
 $relativeImage = 'screenshot/controls/IndustrialKnob.png'
-$imageLink = '![IndustrialKnob - three finishes and diagnostic examples](screenshot/controls/IndustrialKnob.png)'
+$imageLink = '![IndustrialKnob - three finishes and diagnostic examples](../screenshot/controls/IndustrialKnob.png)'
 $marker = '<!-- M11A5_CAPTURE_PENDING -->'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 Push-Location $root
@@ -27,11 +27,11 @@ try {
         $paths.Add($relative)
         $originalHashes[$relative] = $expectedHash
     }
-    if (-not $paths.Contains('README.md')) { throw 'README is not tracked.' }
+    if (-not $paths.Contains('docs/CONTROL_GUIDE.md')) { throw 'Control guide is not tracked.' }
     $before = (Get-IndustrialFileSha256 -LiteralPath $manifest)
     Set-Content -LiteralPath (Join-Path $output 'input-manifest.sha256') -Value $before -Encoding UTF8
-    $readme = [IO.File]::ReadAllText($readmePath)
-    if (-not $readme.Contains($marker) -and -not $readme.Contains($imageLink)) { throw 'IndustrialKnob catalog insertion point missing.' }
+    $gallery = [IO.File]::ReadAllText($galleryPath)
+    if (-not $gallery.Contains($marker) -and -not $gallery.Contains($imageLink)) { throw 'IndustrialKnob catalog insertion point missing.' }
     [xml] $demo = Get-Content -LiteralPath 'src\IndustrialControls.Avalonia.Demo\MainWindow.axaml' -Raw -Encoding UTF8
     $tags = @($demo.SelectNodes('//*[@Tag]') | ForEach-Object { $_.GetAttribute('Tag') })
     if (($tags | Sort-Object -Unique).Count -ne $tags.Count -or $tags -notcontains 'IndustrialKnob') { throw 'Invalid or missing catalog targets.' }
@@ -51,9 +51,9 @@ try {
     foreach ($relative in $paths) {
         if ((Get-IndustrialFileSha256 -LiteralPath (Join-Path $root $relative)) -ne $originalHashes[$relative]) { throw "Source changed during capture: $relative" }
     }
-    # Keep the 44 existing catalog images; only import the new, actually rendered image.
+    # Keep every existing catalog image; only import the actually rendered IndustrialKnob image.
     Copy-Item -LiteralPath (Join-Path $staging 'IndustrialKnob.png') -Destination (Join-Path $root $relativeImage) -Force
-    if ($readme.Contains($marker)) { [IO.File]::WriteAllText($readmePath, $readme.Replace($marker, $imageLink), $utf8) }
+    if ($gallery.Contains($marker)) { [IO.File]::WriteAllText($galleryPath, $gallery.Replace($marker, $imageLink), $utf8) }
     if (-not $paths.Contains($relativeImage)) { $paths.Add($relativeImage) }
     $ordered = $paths.ToArray()
     [Array]::Sort($ordered, [StringComparer]::Ordinal)

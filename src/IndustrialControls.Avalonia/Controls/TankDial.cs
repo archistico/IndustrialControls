@@ -83,9 +83,9 @@ public sealed class TankDial : Control
             Label(context, value.ToString("F" + DecimalPlaces, CultureInfo.InvariantCulture), body.Right + 16, y, Muted, 240 - body.Right - 17);
         }
         if (reading.VisibleThresholds is not { } t) return;
-        var marks = new[] { ("HH", t.HighHigh, CriticalPen, Red), ("H", t.High, LowPen, Amber),
-            ("L", t.Low, LowPen, Amber), ("LL", t.LowLow, CriticalPen, Red) };
-        var positions = marks.Select(m => TankLevelModel.SurfaceY(body, TankLevelModel.Normalize(reading.Minimum, reading.Maximum, m.Item2))).ToArray();
+        var marks = ThresholdMarks(t);
+        if (marks.Length == 0) return;
+        var positions = marks.Select(m => TankLevelModel.SurfaceY(body, TankLevelModel.Normalize(reading.Minimum, reading.Maximum, m.Value))).ToArray();
         var labels = (double[])positions.Clone();
         for (var i = 1; i < labels.Length; i++) labels[i] = Math.Max(labels[i], labels[i - 1] + 12);
         var shift = Math.Max(0, labels[^1] - 163);
@@ -95,10 +95,20 @@ public sealed class TankDial : Control
             var labelY = labels[i] - shift;
             var y = positions[i];
             var x = body.X - 7;
-            context.DrawLine(mark.Item3, new Point(body.X - 2, y), new Point(x, y));
-            context.DrawLine(mark.Item3, new Point(x, y), new Point(x - 9, labelY));
-            Label(context, mark.Item1, x - 24, labelY, mark.Item4, 17);
+            context.DrawLine(mark.Critical ? CriticalPen : LowPen, new Point(body.X - 2, y), new Point(x, y));
+            context.DrawLine(mark.Critical ? CriticalPen : LowPen, new Point(x, y), new Point(x - 9, labelY));
+            Label(context, mark.Label, x - 24, labelY, mark.Critical ? Red : Amber, 17);
         }
+    }
+
+    internal static (string Label, double Value, bool Critical)[] ThresholdMarks(TankThresholds thresholds)
+    {
+        var marks = new List<(string Label, double Value, bool Critical)>(4);
+        if (thresholds.HighHighLimit is { } hh) marks.Add(("HH", hh, true));
+        if (thresholds.HighLimit is { } h) marks.Add(("H", h, false));
+        if (thresholds.LowLimit is { } l) marks.Add(("L", l, false));
+        if (thresholds.LowLowLimit is { } ll) marks.Add(("LL", ll, true));
+        return marks.ToArray();
     }
 
     private static void Label(DrawingContext context, string value, double x, double y, IBrush brush, double maxWidth, bool centered = false, double fontSize = 9)

@@ -21,7 +21,8 @@ public sealed class SelectorSwitch : TemplatedControl
         AvaloniaProperty.Register<SelectorSwitch, int>(
             nameof(Position),
             0,
-            validate: value => value is >= 0 and <= 4);
+            validate: value => value is >= 0 and <= 4,
+            coerce: static (control, position) => ((SelectorSwitch)control).ClampPosition(position));
 
     public static readonly StyledProperty<string> PositionLabelsProperty =
         AvaloniaProperty.Register<SelectorSwitch, string>(
@@ -108,9 +109,9 @@ public sealed class SelectorSwitch : TemplatedControl
     public int Position
     {
         get => GetValue(PositionProperty);
-        set => SetCurrentValue(
-            PositionProperty,
-            ClampPosition(value));
+        // Keep the CLR setter tolerant of integers outside the supported
+        // five-position domain, without discarding a temporarily hidden slot.
+        set => SetCurrentValue(PositionProperty, Math.Clamp(value, 0, 4));
     }
 
     public string PositionLabels
@@ -171,7 +172,10 @@ public sealed class SelectorSwitch : TemplatedControl
             return false;
         }
 
-        SetCurrentValue(PositionProperty, position);
+        // Preserve the existing styled-property validation for requests
+        // outside 0..4. Valid requests commit only a reachable position.
+        SetCurrentValue(PositionProperty,
+            position is >= 0 and <= 4 ? ClampPosition(position) : position);
         return true;
     }
 
@@ -249,39 +253,16 @@ public sealed class SelectorSwitch : TemplatedControl
 
     private void OnPositionCountChanged()
     {
-        if (NormalizePosition())
+        var previous = Position;
+        CoerceValue(PositionProperty);
+        if (previous == Position)
         {
-            return;
+            // The angle depends on the count even at an unchanged position.
+            RefreshState(true);
         }
-
-        RefreshState(true);
     }
 
-    private void OnPositionChanged()
-    {
-        if (NormalizePosition())
-        {
-            return;
-        }
-
-        RefreshState(false);
-    }
-
-    private bool NormalizePosition()
-    {
-        var normalized = ClampPosition(Position);
-
-        if (normalized == Position)
-        {
-            return false;
-        }
-
-        SetCurrentValue(
-            PositionProperty,
-            normalized);
-
-        return true;
-    }
+    private void OnPositionChanged() => RefreshState(false);
 
     private int ClampPosition(int position) =>
         Math.Clamp(

@@ -1,8 +1,12 @@
 # Public API contract
 
+> Baseline M12F4E. Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+
 ## Release candidate
 
-Version: `1.2.0-dev.1` (M12A6; A1–A3 targeted PASS reported, A4–A6 pending; historical M11A5C gate reported passed by user)
+Version: `1.2.0-dev.1` (development candidate; M12F4B R2 targeted checks reported PASS by the user; F4C pending validation; cumulative validation state in VALIDATION_STATUS.md; public member signatures unchanged, intentional seven-segment text-rendering migration).
+
+M12F1: flashing controls of the same interval on the same dispatcher share the phase; an attached control can join during the dim phase. Detached controls do not subscribe. Nominal intervals, alarm semantics and host feedback ownership remain unchanged. The PID timeout still uses its request TimeProvider. See [M12F1 shared clock](M12F1_SHARED_CLOCK.md).
 
 The following control families are release-gated:
 
@@ -27,6 +31,49 @@ Preserve legacy control types and slider `DeferOperatorCommit=false`. AlarmAnnun
 ## IndustrialLamp M12A1 (validation pending)
 
 `Fault` and `Unavailable` override lens opacity and add permanent distinct vector marks independently of `IsOn`, without writing process inputs. `Fault` is deliberately not a blinking ON lamp. `BlinkingSlow`/`BlinkingFast` keep their existing cadences and attachment behavior. `GlowIntensity` retains [0,1] and default 0.85; only the mapping below nominal glow changes. `EffectiveOpacity` is an observable visual output and may differ at low glow and Fault. Existing public names, defaults, types and colors unchanged.
+
+## OscilloscopeDisplay M12E2 (acquisition contract)
+
+See [M12E specification](M12E_OSCILLOSCOPE_SPEC.md). Additive API in the development candidate:
+
+```csharp
+scope.ConfigureTimedAcquisition(sampleRateHz: 1000);
+scope.TimebaseMilliseconds = 10;
+scope.AddTimedSample(1000, -0.2, SignalQuality.Good);
+scope.AddTimedSamples(new[] { new ScopeSample(1001, 0.2, SignalQuality.Uncertain) });
+```
+
+`AcquisitionMode` (`ScopeAcquisitionMode`, read-only direct property, default `LegacySampleIndex`) and `SampleRateHz` (`double?`, read-only direct property, null in legacy) describe the session. ConfigureTimedAcquisition throws ArgumentOutOfRangeException for invalid rates or reciprocal; every successful call starts a new session even if unchanged. `UseLegacyAcquisition()` starts an empty legacy session. `ClearSamples()` preserves mode and rate. `ScopeSample(long Index, double Value, SignalQuality Quality)` is immutable. Timed add methods return false for wrong mode, nonfinite value, undefined quality, negative, duplicate or regressive index; batch validates all before any append and processes every valid sample in order, even beyond capacity. Empty timed batch succeeds without publication; null enumerable throws. Legacy AddSample returns false in timed mode, SetSamples throws InvalidOperationException. Both raw `Samples` and `TimedSamples` are live read-only views, the latter empty in legacy; no thread safety or mutation during enumeration is guaranteed. MaxSamples trims immediately; SampleCount and LastValue refer to raw acquisition. Legacy SetSamples still discards nonfinite input and retains latest finite values; implementation now stages in bounded storage, including self-view input. E2/E3 intentionally deferred drawing the timed trace. E4 implements the separate timed renderer. UI-dispatcher mutation only; batch staging memory O(block length).
+
+## OscilloscopeDisplay M12E4 (presentation contract)
+
+No new public API. Legacy remains the default and maps by index, labels SAMPLE INDEX / NO TIMEBASE, and shows a level reference rather than a synchronized trigger. Timed selects the immutable synchronized frame when available; otherwise Roll and Auto Filling/FreeRun/BufferInsufficient may show the live window; Normal/Single without frame remain blank. Explicit CONFIG INVALID for invalid vertical scale or timed configuration. Displayed frame and raw acquisition are distinct; HISTORY marks retained frames during rearm/wait/capture or blocked state, GAP/QUALITY are frame diagnostics. Global Bad/Unavailable (or undefined) hide traces, Uncertain colors them amber. Per-sample Bad/Unavailable break lines; Good/Uncertain transition segments are amber. True time/voltage clipping, bracket samples and overflow chevrons preserve scale; the trigger time marker uses captured PretriggerFraction, never the number of plotted points. `LastValue` and `SampleCount` remain live. Labels clip to bounds at small sizes. No timers or dependency changes. Runtime and actual raster validation pending E5.
+
+## OscilloscopeDisplay M12E3 (trigger contract)
+
+| Property / method | Contract |
+|---|---|
+| `TriggerMode` | `ScopeTriggerMode` styled property: Roll default, Auto, Normal, Single; invalid enum rejected. Timed only. |
+| `TriggerEdge` | `ScopeTriggerEdge` styled property: Rising default or Falling; invalid enum rejected. |
+| `PretriggerFraction` | `double`, styled, finite 0–1 inclusive, default 0.5. |
+| `CaptureState` | `ScopeCaptureState` read-only direct property; state after last processed sample/batch or configuration action. |
+| `CapturedFrame` | `ScopeTriggerFrame?` read-only direct property; last complete synchronized snapshot, or null. |
+| `Arm()` / `Disarm()` | bool, only effective in Timed Single; true if applicable, false otherwise. Arm starts a fresh search, Disarm cancels pending capture; both retain any completed frame. |
+
+`ScopeTriggerFrame` exposes `TriggerIndex` (first index of crossing pair), `TriggerFraction` (fraction of interval from that index), `TriggerLevel`, `TriggerEdge`, `PretriggerFraction`, `SampleRateHz`, `DurationSeconds`, `Samples` (immutable read-only collection including boundary samples), `HasGaps`, `HasNonGoodQuality`, and `TryGetFraction(long index, out double fraction)` for local horizontal mapping (may lie outside [0,1]; false for invalid or nonfinite result). These are historical acquisition values; `Samples`, `TimedSamples`, `LastValue` and `SampleCount` on the control remain live raw data. Scope keeps only one captured frame, including after Single freezes. A complete window means temporal coverage, not necessarily every sample present or Good.
+
+Rising requires v0 < level <= v1; Falling requires v0 > level >= v1. Both endpoints must be consecutive Good with global Good. Crossing interpolation is not waveform synthesis. The capture waits until the posttrigger edge is bracketed and requires prehistory and capacity ceil(W*fs)+2. Auto prefers valid crossing, waits for W of acquisition time after reset/last completion then switches to free-running Roll (clears old synchronized frame); no timeout while no new input. Normal/Auto automatically rearm. Single disarms after capture, retaining the frame until replaced by a new capture or invalidated by configuration/session reset; repeated Arm cancels pending search. Configuration changes (mode/edge/level/pretrigger/timebase/capacity) invalidate candidate and frame, disarm Single, and do not clear raw data; ClearSamples or explicit mode/rate session reset clear both. Global quality change cancels pending crossing, clears previous endpoint and restarts timeout; retains historical frame and Single arm/frozen state. Vertical range and trace color do not affect trigger. Invalid level in synchronized modes, unrepresentable timebase or insufficient capacity produce explicit states. `CaptureState` may be Capturing with a historical frame; never infer freshness from non-null frame. No trigger in legacy or Roll; E4 implements actual timebase/status/quality graphics. Batch publication is not a frame event stream, only the last snapshot/state is published. UI dispatcher mutation only.
+
+```csharp
+scope.ConfigureTimedAcquisition(1000);
+scope.TimebaseMilliseconds = 1;
+scope.TriggerMode = ScopeTriggerMode.Single;
+scope.PretriggerFraction = 0.5;
+scope.TriggerLevel = 0;
+scope.Arm();
+// AddTimedSample / AddTimedSamples from host.
+// Inspect CaptureState and CapturedFrame independently of live LastValue.
+```
 
 ## Compatibility policy
 
@@ -99,6 +146,10 @@ M12A6: `HasReading` is a read-only direct property, true only when the host mark
 without changing the current value. Finite requests on a valid scale retain
 the existing clamping behavior.
 
+M12B1: `RotaryKnob` accepts wheel input only when focused, effectively enabled, not interlocked and the vertical delta is finite and nonzero. A rejected request or unused event remains unhandled for parent scrolling. A valid wheel request retains the existing one-step/clamping contract, including at the end stops. Click, keyboard, programmatic API and modifier behavior are unchanged.
+
+M12B2: `RotaryKnob.Value` and `SelectorSwitch.Position` are effective, coerced values. Host assignments through CLR setters, styled properties or OneWay bindings retain their uncoerced input across temporary range/count constraints. The effective value is recomputed when bounds/count change; it may return to the last supplied host value if the constraint is relaxed. CLR `Position` remains tolerant of integers outside 0–4 (clamped to that domain); styled validation still requires 0–4. `TrySetValue` and `Select` commit reachable values rather than latent out-of-range requests; interlock and disabled checks are unchanged. TwoWay binding can propagate effective values back to the model; retain a separate desired value in the host if that distinction matters. No new public properties or changes to binding-mode defaults.
+
 ### Operator actions
 
 The push button, toggle, rocker, knob, selector and spring-return switch
@@ -116,6 +167,8 @@ The marquee, lamp, backlit alarm and annunciator stop their animation
 timers when detached from the visual tree. On attachment they resume
 according to the current running, blinking or alarm state.
 
+M12F4C: the default DigitalGauge, LinearGauge and DeviationGauge templates render the fixed Unit inside the electronic readout window. `FormattedValue`, `FormattedDeviation`, `HasReading`, `Status`, numeric values and automation metadata are unchanged. Display capacity is presentation-only; OF does not imply a process limit. Host unavailable shows four dashes; invalid available input/scale shows Err. See [F4C](M12F4C_GAUGE_COMPARISON.md). Custom templates remain supported. F4D applies the same presentation only to the external RadialGauge readout; the original internal readout is selected by StartAngle=-135 and SweepAngle=270. See [F4D](M12F4D_RADIAL_READOUT.md).
+
 ### DeviationGauge
 
 - `Deviation`: raw `Value - Setpoint`;
@@ -131,12 +184,32 @@ that was already acknowledged clears when latching is switched off.
 return true only for a new acknowledgement. `AlarmIndicatorPanel.AcknowledgeAll()`
 counts these transitions.
 
+M12B3: `Activate`, `Clear` / `ClearCondition` and `AlarmIndicatorPanel.ClearAllConditions()`
+are host/simulation condition operations, not ordinary operator commands. For live bound
+indicators the host should publish authoritative condition updates. `ClearAllConditions()`
+changes local condition values; it does not prove that the underlying process returned.
+`AcknowledgeAll()` and `ResetAll()` preserve active conditions; reset requires return,
+latched memory and acknowledgement. These APIs and their return values are unchanged.
+Repeated `Activate()` on an active acknowledged legacy AlarmAnnunciator rearms acknowledgement;
+BacklitAlarmIndicator sets the condition true and retains acknowledgement when already active.
+M12F2 preserves this intentional legacy distinction. Both controls now delegate common decisions to the internal AlarmStateMachine without changing public properties, host operations, setter sequence, visual appearance or panel counts. The existing programmatic ACK/RESET eligibility is not gated by IsEnabled; Disabled masks presentation only. Host authorization remains external.
+
 - `HasLatchedAlarm`;
 - `VisualState`;
 - `TryAcknowledge()`;
 - `TryReset()`.
 
 ### IlluminatedPushButton
+
+M12B4: optional styled `Title` (`string?`) names the control for automation
+without changing visual `Content`. Generated name uses nonblank Title, then
+string Content, then `IlluminatedPushButton`; explicit host automation metadata
+still takes priority. Toggle help text includes mechanical latch state.
+`IsLatched` renders an inset face only in Toggle mode, independently of
+`IsLampOn` and `LampState`. Switching to Momentary does not clear IsLatched.
+The press effect is render-only and suppressed when CanInvoke is false;
+`TryInvoke`, Click, Command and existing property defaults are unchanged.
+F4E restricts the moving surface to the illuminated circular cap, with a fixed bezel and caption plate; no public property changes. See [F4E](M12F4E_PUSHBUTTON_LENS.md).
 
 - `IsInterlocked`;
 - `InterlockReason`;
@@ -232,14 +305,14 @@ edge; AcquisitionSeconds uses seconds from the common host-defined origin.
 `MajorGridSeconds` must be positive finite; requested manual grid may be
 coarsened by integer multiples for readability. Adaptive grid uses nice 1/2/5
 steps. The vertical scale is shared, with no automatic unit conversion.
-`GetEffectiveRange()` is now virtual on TimeSeriesControlBase; only the
-recorder overrides it. AutoScale=true uses finite Good/Uncertain samples of
+`GetEffectiveRange()` is now virtual on TimeSeriesControlBase; the
+recorder and (since M12D2) TrendChart override it. For the recorder, AutoScale=true uses finite Good/Uncertain samples of
 visible series within the inclusive window. The optional hold expands to the
 union immediately and contracts after observed acquisition-time delay. It is
 updated on GetEffectiveRange/render, not every incoming sample; no timer.
 Zero hold disables stabilization. Configuration/visibility/clear reset hold.
 Empty-window target is the configured range (subject to hold if enabled).
-TrendChart and OscilloscopeDisplay retain existing behavior.
+At M9I3, TrendChart retained legacy autoscale; M12D2 replaces its override only. See TrendChart M12D2 contract below. The public base implementation remains unchanged. OscilloscopeDisplay has a separate acquisition path, extended in M12E2.
 
 The earlier release-candidate-only `PaperSpeed` property was removed because it
 did not affect rendering and could mislead applications into assuming a
@@ -251,6 +324,27 @@ physical millimetre-to-time conversion.
 public properties and methods. Their shared state, interlock and deterministic
 toggle behavior is implemented by an internal helper and does not add a new
 public base class.
+
+M12B5: `IsIndeterminate` (read-only bool) is true for `IsChecked=null`.
+`IsOn` remains false for null; do not use it to identify a known OFF state.
+`StateText` is UNKNOWN for null, otherwise the configured OnCaption/OffCaption.
+The two template dials add `IsIndeterminate` (bool, default false), preserving
+standalone IsOn semantics. UNKNOWN does not assert a third mechanical position.
+
+`TryToggle()` now requests the same native click as pointer/keyboard and the
+inherited automation peer. It checks interlock, effective enabled state and
+CanExecute, preserves binding via the native ToggleButton, raises Click and
+allows the usual Command/CommandParameter execution. A handled Click suppresses
+Command as in Avalonia. The return value reports acceptance for invocation,
+not execution completion or process feedback. An ordinary IsChecked assignment
+is a state update, not an operator command. Migration: callers that previously
+used TryToggle for a silent local update must assign IsChecked (or update their
+bound source) instead. With default IsThreeState=false the native cycle is
+false -> true -> false; null -> false. With explicit IsThreeState=true it is
+false -> true -> null -> false. This intentionally aligns the old API's
+null -> true behavior and ignored IsThreeState with the existing click cycle.
+Unknown alone is not an interlock: the host may set IsInterlocked to prohibit
+operator requests while feedback is unknown. No new request/confirmation API.
 
 ### Automation IDs
 
@@ -272,6 +366,10 @@ and inherited properties remain available. Limit counts sign and decimal
 separator, not the unit. `SevenSegmentDial` follows the implementation
 renderer convention; application code should use `SevenSegmentDisplay`.
 
+M12C4: with `ShowLeadingZeros=true` and `LimitToDigits=true`, a negative formatted value reserves a character for its sign by removing a padding zero when possible. No significant digits are truncated; genuine overflow remains OF, nonfinite values Err. Unrestricted legacy formatting is unchanged. Toggling the limit reformats generated text (identified by equality with the previous generated string); a distinct manual Text override stays intact. A dash in any position uses the middle segment; placeholder frames are distinct from numeric frames internally. A single decimal point must follow a digit and not end the string. The limit includes dash/sign and decimal point, excludes the matching Unit suffix. Other text retained its fallback at M12C4 (superseded by M12F4B). No fixed-cell layout or public API addition.
+
+M12F4B: explicit leading `+` followed by a digit is supported by a dedicated vector sign cell; numeric Value formatting remains unchanged. Empty/null/whitespace input produces a blank numeric layer (`AccessibleReadout`: No data, original whitespace retained when present); dash placeholders remain segments. Explicit `Err` and `OF`, nonfinite and unrepresentable input have vector diagnostic glyphs independent of numeric capacity. Invalid input shows Err; actual overflow shows OF. The matching Unit suffix is the only typographic label in the dial. Original Text is not rewritten; HelpText is bound to AccessibleReadout by the unchanged theme. **Behavioral migration:** arbitrary messages such as STANDBY must use LedMatrixDisplay. No new public properties, no fixed-cell layout. See [F4B contract](M12F4B_SEVEN_SEGMENT.md).
+
 ## TankDisplay — M9C (unreleased)
 
 Passive level indication. Styled properties: `Minimum`, `Maximum`, `Value`,
@@ -281,6 +379,20 @@ Read-only observable properties: `Reading` (`TankReading`), `NormalizedLevel`,
 `LevelState`, `FormattedValue`, `StatusText`, `StatusBrush`.
 `NormalizedLevel` is 0–1 or NaN when no drawable measurement exists.
 `TankDial` is a template renderer. See M9_INSTRUMENTS.md for alarm and quality semantics.
+
+### M12C7 — Optional tank thresholds
+
+`TankThresholds.CreateOptional(double? lowLow = null, double? low = null, double? high = null, double? highHigh = null, double hysteresis = 0)` constructs a sparse configuration. Example:
+
+```csharp
+tank.Thresholds = TankThresholds.CreateOptional(high: 80, highHigh: 90, hysteresis: 2);
+tank.Thresholds = tank.Thresholds! with { HighHighLimit = null };
+```
+
+`LowLowLimit`, `LowLimit`, `HighLimit`, `HighHighLimit` are nullable init-only properties. Null disables the limit. The legacy `TankThresholds(double LowLow, double Low, double High, double HighHigh, double Hysteresis = 0)` constructor, double init-only properties and five-double Deconstruct remain available. On sparse records, absent legacy projections are NaN; assigning NaN explicitly is still an invalid configured limit. Use nullable properties for new integrations; do not infer presence from the legacy projection. A legacy `with { High = 80 }` enables the limit; `with { HighLimit = null }` disables it. Replace the immutable record atomically. Record equality distinguishes missing from explicit NaN. No serialization format is introduced or guaranteed (the additional public properties and NaN projections can affect reflection-based serializers).
+
+Only configured limits must be finite, in range and strictly ordered by LL/L/H/HH; no reorder. Hysteresis must be finite and nonnegative; at most half the smallest gap between adjacent configured limits when two or more exist. With zero or one configured limit there is no pairwise gap constraint. An excessively large single-limit hysteresis can require leaving the scale to clear; the host selects meaningful engineering values. Zero configured limits means no threshold alarms, not no measurement. Invalid configuration suppresses marks but preserves a drawable reading; range and quality semantics, alarm priority and FillBrush remain unchanged. The control is not a safety system.
+
 
 ## ValveIndicator — M9D (unreleased)
 
@@ -384,7 +496,7 @@ See M9_INSTRUMENTS.md and DEMO_CATALOG.md for cancellation and validation scope.
 properties. `MatrixSize` and `CharacterSpacing` now affect rendering. `LedMatrixDial`
 is a public template renderer, not a new instrument family. See LED_MATRIX_FONT.md
 for the repertoire, explicit fallback, bounded layout and 7×9 padded-cell contract.
-Text and DisplayText remain unmodified; visual lowercase is mapped to uppercase.
+Text and DisplayText remain unmodified. M12C5 adds case-sensitive m/k/n/s/h and ²/³/‰/€; the other 21 ASCII lowercase letters still map visually to uppercase. Existing µ/μ aliases remain identical. No new public API or complete SI unit parser. See the comparative specimen in LED_MATRIX_FONT.md.
 SevenSegmentDisplay retains its dedicated template.
 
 ## M10A — BitFieldIndicator
@@ -454,6 +566,14 @@ See M10_PID_FACEPLATE.md.
 
 `PidFaceplate.IsCommandEnabled` (false), `CommandRequested` (PidCommandRequest), `CommandProgress` (PidCommandProgress), `TryRequestMode`, `TryRequestSetpoint`, `TryRequestOutput`, `ResolveRequest(Guid,bool)`. Read-only `CanRequestManual/Automatic/Cascade/Setpoint/Output`, `RequestText`, `RequestDetail`, `AttemptText`, `RequestColor`, `ShowRequestStatus`. Explicit correlated acknowledgement only; Data remains host-owned. See M10_PID_FACEPLATE.md.
 
+### M12B6 — Pending request recovery
+
+`CancelPendingRequest(Guid)` returns true only for the current emitted pending ID and transitions to `PidCommandOutcome.NotConfirmed` (appended value 5; existing enum values unchanged). NotConfirmed means local waiting ended, not PLC rejection or transport cancellation. `PendingTimeout` (`TimeSpan`, styled, nonnegative, default `TimeSpan.Zero`) is captured at emission. Positive duration uses monotonic elapsed time; a correlated reply at or after the deadline is refused. No automatic retry or feedback write. Timer runs only while attached, and elapsed time is checked on reattachment, correlated resolution and a subsequent TryRequest. Detached controls do not autonomously publish timeout; the host can explicitly cancel. UI-thread API. Host must reconcile uncertain dispatch and control grants. See M10_PID_FACEPLATE.md.
+
+### M12B8 — Decimal input (B12)
+
+The built-in SP/OUT text entries accept one decimal point or comma, regardless of CurrentCulture. Both `1.234` and `1,234` mean 1.234, never 1234; enter 1234 without grouping for that value. Mixed/repeated separators, embedded whitespace, unrelated characters and nonfinite results are invalid. Leading sign, surrounding whitespace and scientific notation are retained. The input text stays on invalid parsing or rejected dispatch; `AttemptText` explains the error, and successful dispatch clears the draft as before. No new public API: programmatic double requests, readout formatting, range and grant checks, GUID, acknowledgement and Data ownership are unchanged.
+
 ## M10F4 — PidFaceplate diagnostics
 
 Styled `ShowHistory`, `HistoryData` (AnalysisChartData, ordered PV/SP/OUT IDs, optional subsets), `HistoryWindow` (closed), `ShowPermissives`, `PermissiveData`, `PermissivePhase`, `PermissiveFilter`; read-only `HistoryTitle`, `PermissivesTitle`. Both sections opt-in and passive; no implicit change to Data, grants or command progress. See M10_PID_FACEPLATE.md.
@@ -485,3 +605,60 @@ No public API changes. RadialGauge operating bands now follow GaugeBase threshol
 ## M12A4 — Indicator availability
 
 InterlockIndicator retains its existing public members. Both count defaults change from 3 to -1 (missing), with -1 now accepted as a reset-to-missing sentinel. Values below -1 remain invalid. `IsAvailable` (`bool?`, styled, default null): false forces UNKNOWN; true confirms availability only when both counts are coherent; null allows legacy inference with positive Required. Zero required/zero satisfied requires true. `DisplayReason` and `LampState` are read-only presentation properties. UNKNOWN always yields IsPermitted=false. `Reason` is not overwritten. Host must supply coherent inputs and invalidate on loss of data; separate property changes are not atomic, and IsPermitted is not a safety authorization. SignalQualityIndicator default changes from Good to Unavailable, unrecognized enum values present as Unavailable; prior explicit quality mappings preserved.
+
+### M12B7 — Configurable defaults and snap (B1)
+
+No new public API. DeviationGauge retains Minimum=-100 and Maximum=100. IndustrialSlider retains Minimum=0, Maximum=100, SmallChange=1, LargeChange=10, Focusable=true, TickFrequency=1, IsSnapToTickEnabled=true and DeferOperatorCommit=false. Default values no longer mask style setters; bindings and local values have their normal Avalonia precedence. For a 0–1 range use an explicit fractional TickFrequency (e.g. 0.125), SmallChange and LargeChange, or set IsSnapToTickEnabled=false and choose suitable increments. Keeping the unchanged default frequency of 1 in a 0–1 range intentionally leaves only the endpoints as snap targets. No automatic scaling of increments. Host Value and exact TryCommitOperatorValue are not quantized by snap; native/managed gesture paths remain unchanged.
+
+## M12C3 — Marquee capacity
+
+Industrial90 measures the inner `LedMatrixDial` named `PART_Matrix`. Custom templates can use the same name to account for padding and borders. Otherwise the arranged control size provides the viewport. The window fits whole cells at the height-limited pitch, bounded to 4–200 characters. `VisibleCharacters` supplies the preferred width, pre-layout fallback and manual capacity. A capacity change restarts scrolling with a blank window.
+
+## M12C2 — Compact dials and deviation precision
+
+Below 210 DIP, `RadialGaugeDial` scales its drawing uniformly using the shorter dimension. Labels require at least 168 DIP and minor ticks require 100 DIP. A 360° sweep draws the minimum at the shared endpoint. Both endpoints retain their original numerical mapping. Industrial90 keeps the inset readout for the default start of −135° and sweep of 270°. Other arcs place it below the dial.
+
+`DeviationGauge.FormattedDeviation` shows the raw signed difference at the requested precision. Exact and rounded zeros have no sign. The deadband still applies to the effective deviation used for the scale and status.
+
+## M12C1 — Industrial90 layout
+
+`LinearGauge.Orientation` defaults to horizontal. Vertical gauges fill from bottom to top. `ShowScale` defaults to true and controls both endpoint labels and ten equal intervals. Availability controls the reading independently of the scale.
+
+`IndustrialPanel.Depth` selects a flat, raised (default) or recessed rim. `InstrumentBezel.Shape` selects a rectangular (default), rounded or circular rim. Circular frames center the instrument in a square area. Allow enough space for the diagonal of the padded content. Null, empty and whitespace-only subtitles, bezel titles and units collapse with their spacing.
+
+### M12C6 — SafetyPlacard
+
+`Title`, `Text`, `Level`, `Icon`, `ShowFasteners`, `IconGlyph`, `HeaderBrush`, `HeaderForegroundBrush` and `BodyBrush` retain their signatures and enum values. NOTICE now uses #1D5A8A and an italic heading in Industrial90. `IconGlyph` returns the legacy Unicode text, but Industrial90 renders `SafetyPlacardPictogram` (public template helper, not a catalog instrument). All icon/level combinations remain host-controlled. No automatic substitution of title or icon when level changes. The host must select meaningful hazard levels, icons and text; NOTICE is for non-injury messages. These are HMI graphics, not certified signs.
+
+### M12C8 — IndustrialScreen
+
+`StatusText` remains the host caption (default `ONLINE`). Read-only `DisplayStatusText` follows IsOnline when the exact caption is `ONLINE`, including explicit assignments of that token; all other captions remain unchanged. Bind custom templates to DisplayStatusText for automatic behavior. `StatusBrush` remains independent of custom caption. ShowScanlines default true. No change to content or input contracts. IndustrialScreenScanlines is a template helper, not a catalog instrument.
+
+### M12D1 — TrendChart decimation and gaps
+
+`MaximumGapSeconds` (`StyledProperty<double?>`, default null) is a positive finite acquisition-seconds threshold when set. An interval strictly greater than it starts a new path; equal intervals connect. Null does not infer a sampling cadence. A backward timestamp always starts a new path; equal timestamps retain acquisition order. Both existing AddSample overloads retain acceptance rules (including out-of-order timestamps). No data is reordered, dropped from storage, or rewritten.
+
+Good and Uncertain runs are reduced per physical column to first/min/max/last source indices, deduplicated and emitted in source order. Uncertain segments and markers use amber. Bad/Unavailable and unknown quality disconnect the line; finite values retain isolated red/gray markers (unknown quality gray), not trustworthy readings. The marker count is not covered by the four-per-column bound. No cursor/autoscale/legend/clipping changes in D1. Host supplies the expected cadence or gap threshold, e.g. `MaximumGapSeconds=0.5`.
+
+### M12D2 — TrendChart autoscale
+
+`AutoScaleHoldSeconds` (`StyledProperty<double>`, default 0, finite nonnegative) controls the optional contraction delay. `AutoScale=false` retains configured `Minimum`/`Maximum`, normalized to (0,1) if invalid. `AutoScale=true` computes target bounds from all visible finite Good/Uncertain samples within the inclusive window `[LatestTimeSeconds - TimeWindowSeconds, LatestTimeSeconds]`, not decimated vertices. The common acquisition right edge remains unchanged, even if the latest sample is from a hidden or invalid-quality series. Margins: 8% on either side, or ±max(1, 5% of absolute low) when span < 1e-12; finite endpoints preserved if padding would overflow.
+
+With positive hold, an observed expansion immediately unions old and target bounds; a narrower target starts a hold on the first observation by `GetEffectiveRange()`/render. Contraction at elapsed acquisition seconds >= hold, not wall time. Repeated reads at unchanged acquisition time do not advance it. New expansion resets the delay. Empty or invalid-only visible window immediately returns configured fallback and resets hold (unlike the recorder, whose existing fallback/hold behavior stays unchanged). ClearSamples, series membership/visibility, window, capacity, manual bounds, hold and AutoScale changes reset it. No timer, sorting, buffer mutations, or per-sample full range scan. Other control families and legacy base unchanged. D3 handles legend, clipping and cursor as specified below.
+
+### M12D3 — TrendChart presentation
+
+`TimeLabelMode` (`StyledProperty<TrendTimeLabelMode>`, default `AcquisitionSeconds`) is shared by the horizontal grid and `CursorReadout`. `Relative` subtracts LatestTimeSeconds; the right edge is zero. `Clock` requires `AcquisitionTimeOrigin` (`StyledProperty<DateTimeOffset?>`, default null), the host clock instant corresponding to acquisition timestamp zero. Uses that fixed offset, not system time, timezone conversion or DST inference. Grid HH:mm:ss.fff, cursor yyyy-MM-dd HH:mm:ss.fff zzz (7 fractional digits for very small intervals). Without a valid origin or representable resulting date, fall back to acquisition seconds. Seconds retain one decimal for ordinary windows and increase precision for small grid steps. Grid avoids overlapping horizontal labels. No changes to timestamp semantics.
+
+The cursor chooses the nearest original sample in each visible channel inside the inclusive current window, first acquired wins ties (including out-of-order legacy histories); no interpolation, clamping of values, or inference of signal quality. A visible channel without a sample in that window reads NO DATA; if all channels are hidden or empty in-window, the entire readout is NO DATA. Unrecognized quality displays UNAVAILABLE. The nearest sample may be distant within the window; the readout is not an assertion that a sample was acquired at cursor time. Existing lazy/coalesced notification remains.
+
+Legend measured before plot, wraps within bounds, reserves at least 20 DIP plot height; long labels are clipped with ellipsis, omitted visible channel count +N when rows run out. Hidden channels consume no rows. Chart title, legend, axis labels, traces, markers and cursor clipped to the relevant drawing areas. For finite samples outside Y range, connected trace is clipped to its true linear intersection, not flattened to the nearest edge; edge chevrons mark retained out-of-scale vertices and invalid-quality markers, in their trace/quality colors. Original buffer, raw cursor values, decimation and autoscale unchanged; no marker count guarantee for samples not retained by decimation.
+
+
+### M12F4A — Internal palette
+
+Eight shared state colors preserve the existing RGB values, brush types, public API and theme; no new public palette customization API. See [F4A](M12F4A_INVENTORY_PALETTE.md).
+
+### M12F3 — Generated automation metadata
+
+Existing attached AutomationProperties remain the public contract. Generated Name, HelpText, AutomationId, AccessibilityView and optional LiveSetting use one internal Style-priority binding each. Local values and local bindings retain priority, including null and empty strings. Host styles at equal priority obey Avalonia ordering; the registration is no longer reinserted on every measurement. Supply explicit persistent AutomationId keys for repeated or translated labels. No new public properties, no generated suffixes, no change to default ID format. See [accessibility](ACCESSIBILITY.md).

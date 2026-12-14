@@ -59,6 +59,12 @@
     <None Include="..\..\README.md"
           Link="Assets\README.md"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\CONTROL_GUIDE.md"
+          Link="Assets\CONTROL_GUIDE.md"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\PACKAGE_USAGE.md"
+          Link="Assets\PACKAGE_USAGE.md"
+          CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\src\IndustrialControls.Avalonia\IndustrialControls.Avalonia.csproj"
           Link="Assets\IndustrialControls.Avalonia.csproj"
           CopyToOutputDirectory="PreserveNewest" />

@@ -178,7 +178,7 @@ F3 extends the passive default with opt-in request-only dispatch; see below.
 
 `IsCommandEnabled` defaults to false. Passive F2 faceplates retain their original
 layout. The command section uses five native buttons (REQ MAN/AUTO/CAS, REQ SP,
-REQ OUT), separate target text entries using invariant decimal-point notation,
+REQ OUT), separate target text entries (M12B8 accepts either decimal point or comma; see below),
 and the shared LED matrix for acknowledgement status. The readouts and mode
 lamps remain independent of requests. The status/target stay visible after
 command disablement if a request has been made. There is no draft binding to Data.
@@ -190,16 +190,15 @@ per faceplate is recommended; the library does not broker duplicate consumers.
 `TryRequestMode`, `TryRequestSetpoint`, `TryRequestOutput` return true only if
 dispatch was invoked and returned normally, not if the host accepted or applied it.
 `CommandProgress` is an immutable pair (request, outcome). Outcomes: Idle, Pending,
-Accepted, Rejected, NotDispatched. The command section is blocked while pending;
+Accepted, Rejected, NotDispatched, plus NotConfirmed since M12B6. The command section is blocked while pending;
 new Data, disablement, missing handler and access revocation do not clear pending.
-`ResolveRequest(Guid, bool)` accepts only the current emitted pending ID, once.
+`ResolveRequest(Guid, bool)` accepts only the current emitted pending ID, once, before an optional deadline.
 It can be called synchronously from the host callback or later on the UI thread.
 An accepted acknowledgement only acknowledges the host request; it does not assert
 that the requested mode/value is effective. Only independently assigned Data
-changes actual readouts/lamps. No implicit acceptance on equality and no timeout.
+changes actual readouts/lamps. No implicit acceptance on equality or timeout.
 After explicit acknowledgement the host remains responsible for blocking further
-requests when an operation is not ready. No cancellation/transport protocol,
-no persistence or retry. A callback exception propagates, leaving pending if not
+requests when an operation is not ready. M12B6 adds local cancellation and optional deadline; no transport cancellation protocol, persistence or retry. A callback exception propagates, leaving pending if not
 already resolved; the host must reconcile uncertain dispatch before acknowledging.
 
 Dispatch assesses F1 contract, opt-in, effective enabled state, handler, no pending
@@ -217,11 +216,35 @@ Demo TIC-102 enables requests and provides simulated host grant toggle, independ
 mode/quality updates, rejection, acknowledgement only, and acknowledgement plus
 feedback. The demo host revalidates the original observation/configuration identity
 and current F1 assessment before applying any simulated feedback. Other four
-instances remain passive. No PID loop, transport, tuning, timer or automatic reset.
+instances remain passive. No PID loop, transport, tuning or automatic reset.
 15 new xUnit cases prepared; one historical F2 theme assertion adapted to verify
 all new buttons are confined to the opt-in section while retaining renderer counts.
 Consumer smoke extended. Static verification only; .NET/PowerShell not available.
 F4 follows below: optional host-fed mini trend and permissive diagnostics.
+
+## M12B6 — Local recovery of uncertain requests
+
+`CancelPendingRequest(Guid)` is an explicit host-side local operation: true only for the current emitted Pending ID, leaving the original request in progress with `NotConfirmed`. Both cancellation and timeout show NOT CONFIRMED in amber, distinct from ACK REJECTED. Late replies cannot resolve a terminal or subsequent request. No Data, mode lamps, history or conditions are written by this operation. Existing grants are still assessed for new requests. A transport exception may leave a request uncertain; the host must reconcile it and revoke grants when a further operation would be unsafe.
+
+`PendingTimeout` is a nonnegative `TimeSpan`, zero by default; changing it affects only subsequent emissions. Positive durations use elapsed monotonic time from dispatch, not wall-clock time. At or after the deadline a matching acknowledgement is refused and progress becomes NotConfirmed, even before a dispatcher tick. The lazy dispatcher timer checks at intervals bounded to 1–1000 ms, while attached and waiting; scheduling delays can postpone the visible change. Detach stops the timer; reattach checks elapsed time, including detached time. Detached controls do not autonomously publish expiry; an explicit cancellation, matching acknowledgement or new TryRequest can resolve the wait. No real-time or PLC deadline guarantee. No automatic retry. APIs and host updates remain UI-thread operations.
+
+Manual validation (Diagnostics / PID faceplates, TIC-102):
+1. With NEXT REQUEST TIMEOUT: OFF, request another mode or SP. Leave pending, verify feedback stays unchanged, then HOST STOP WAITING. Check NOT CONFIRMED and request detail; verify a different subsequent request can be sent if grants allow it.
+2. Select NEXT REQUEST TIMEOUT: 5 S before emission. Issue a valid request, wait without ACK; verify automatic NOT CONFIRMED, unchanged feedback and no automatic request. Toggle timeout while pending; current duration does not change.
+3. Send a new request and use HOST ACK ONLY before its deadline; verify ACK ACCEPTED and unchanged feedback. HOST REJECT is distinct from NotConfirmed. Toggle grants and verify no new request when revoked. Late/duplicate GUID handling is covered by targeted tests.
+4. Check label fit, status contrast, keyboard focus and actual automation help. Historical PNGs are not M12B6 evidence.
+
+17 targeted cases prepared; deterministic clock tests and Headless attach/detach tests, plus consumer smoke. Actual timer delivery, compilation and visual acceptance pending.
+
+## M12B8 — Decimal target entry (B12)
+
+SP and OUT share one internal parser. One decimal point or comma is accepted independently of UI culture. No thousands/grouping separators are supported; a single separator always denotes a decimal (1,234 = 1.234, not 1234). Enter 1234 without grouping. Mixed/repeated separators, internal whitespace (including NBSP), foreign symbols, incomplete syntax and nonfinite results are rejected. Leading sign, outer whitespace and scientific notation remain supported; existing double precision and readout formatting are not changed.
+
+Both template entries advertise the two separators with placeholders, tooltips and accessible names. Invalid input sets `AttemptText` to `INVALID INPUT (DECIMAL . OR ,; NO GROUPING)` without dispatch, and retains the draft. Parsed targets still use the existing range, quality, actual mode, authorization, reentrancy and pending checks. No request or feedback mutation occurs on invalid parsing; rejected dispatch retains its existing semantics. Successful dispatch clears the draft.
+
+Manual validation (Diagnostics / PID faceplates, TIC-102): in confirmed AUTO submit SP with 75,5, then resolve/cancel the request without changing feedback and try 75.5; verify the target is equivalent. In confirmed MAN repeat with OUT 55,5 and 55.5. Verify mixed/grouped text (e.g. 1.234,56) is rejected with draft retained, and a parsed target beyond operator limits remains rejected. Confirm placeholders, tooltip, accessible names and error text fit. Do not treat ACK as new feedback.
+
+48 targeted tests: 15 valid, 25 invalid, 2 cultures and 6 Headless routed template Click tests. Initial runtime result: 42/48 passed (parser and culture), 6 Headless failures before text entry, 0 skipped. R1 loads IndustrialControlsTheme in both fixtures, without changing production or assertions. Rerun and manual acceptance pending; use `scripts\validate-m12b8.cmd`. Original log: [M12B8 tests.log](evidence/M12B8/tests.log).
 
 ## F4 — Optional recorded history and condition diagnostics
 

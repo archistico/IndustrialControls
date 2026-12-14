@@ -96,6 +96,23 @@ public sealed class RadialGaugeDial : Control
     public double WarningHigh { get => GetValue(WarningHighProperty); set => SetValue(WarningHighProperty, value); }
     public IBrush? NeedleBrush { get => GetValue(NeedleBrushProperty); set => SetValue(NeedleBrushProperty, value); }
 
+    // Scale all strokes, the counterweight and the hub together below the theme diameter.
+    internal readonly record struct DialLayout(double Diameter, double Scale)
+    {
+        public double OuterRadius => Diameter / 2 - 5;
+        public double FaceRadius => OuterRadius - 7;
+        public double BandRadius => FaceRadius - 12;
+        public double TickRadius => BandRadius - 8;
+        public double MajorInnerRadius => TickRadius - 13;
+        public double MinorInnerRadius => TickRadius - 7;
+        public double NeedleRadius => MajorInnerRadius - 8;
+        public double LabelRadius => MajorInnerRadius - 17;
+        public bool CanShowLabels => Scale >= 0.8;
+        public bool CanShowMinorTicks => Scale >= 100.0 / 210;
+    }
+
+    internal static DialLayout GetLayout(double size) => new(Math.Max(210, size), Math.Min(1, size / 210));
+
     public override void Render(DrawingContext context)
     {
         base.Render(context);
@@ -106,15 +123,9 @@ public sealed class RadialGaugeDial : Control
             return;
         }
 
-        var center = new Point(Bounds.Width / 2.0, Bounds.Height / 2.0);
-        var outerRadius = (size / 2.0) - 5.0;
-        var faceRadius = outerRadius - 7.0;
-        var bandRadius = faceRadius - 12.0;
-        var majorOuterRadius = bandRadius - 8.0;
-        var majorInnerRadius = majorOuterRadius - 13.0;
-        var minorInnerRadius = majorOuterRadius - 7.0;
-        var labelRadius = majorInnerRadius - 17.0;
-        var needleRadius = majorInnerRadius - 8.0;
+        var layout = GetLayout(size);
+        var center = new Point(Bounds.Width / (2 * layout.Scale), Bounds.Height / (2 * layout.Scale));
+        using var transform = context.PushTransform(Matrix.CreateScale(layout.Scale, layout.Scale));
 
         var darkPen = new Pen(new SolidColorBrush(Color.Parse("#090B0C")), 5);
         var edgePen = new Pen(new SolidColorBrush(Color.Parse("#6B7174")), 1);
@@ -125,8 +136,8 @@ public sealed class RadialGaugeDial : Control
         var hubBrush = new SolidColorBrush(Color.Parse("#AEB3B5"));
         var hubEdgePen = new Pen(new SolidColorBrush(Color.Parse("#111315")), 3);
 
-        context.DrawEllipse(faceBrush, darkPen, center, outerRadius, outerRadius);
-        context.DrawEllipse(null, edgePen, center, faceRadius, faceRadius);
+        context.DrawEllipse(faceBrush, darkPen, center, layout.OuterRadius, layout.OuterRadius);
+        context.DrawEllipse(null, edgePen, center, layout.FaceRadius, layout.FaceRadius);
 
         if (!InstrumentScale.IsValid(Minimum, Maximum))
         {
@@ -135,23 +146,20 @@ public sealed class RadialGaugeDial : Control
 
         if (ShowOperatingBands)
         {
-            DrawOperatingBands(context, center, bandRadius);
+            DrawOperatingBands(context, center, layout.BandRadius);
         }
 
         DrawTicksAndLabels(
             context,
             center,
-            majorOuterRadius,
-            majorInnerRadius,
-            minorInnerRadius,
-            labelRadius,
+            layout,
             scalePen,
             minorPen,
             textBrush);
 
         if (HasNeedle)
         {
-            DrawNeedle(context, center, needleRadius);
+            DrawNeedle(context, center, layout.NeedleRadius);
         }
         context.DrawEllipse(hubBrush, hubEdgePen, center, 9, 9);
         context.DrawEllipse(new SolidColorBrush(Color.Parse("#51575A")), null, center, 3, 3);
@@ -208,32 +216,30 @@ public sealed class RadialGaugeDial : Control
     private void DrawTicksAndLabels(
         DrawingContext context,
         Point center,
-        double majorOuterRadius,
-        double majorInnerRadius,
-        double minorInnerRadius,
-        double labelRadius,
+        DialLayout layout,
         Pen majorPen,
         Pen minorPen,
         IBrush textBrush)
     {
         var majorCount = Math.Max(2, MajorTickCount);
         var intervals = majorCount - 1;
-        var minorCount = Math.Max(0, MinorTicksPerInterval);
+        var minorCount = layout.CanShowMinorTicks ? Math.Max(0, MinorTicksPerInterval) : 0;
         var totalSubdivisions = intervals * (minorCount + 1);
 
-        for (var subdivision = 0; subdivision <= totalSubdivisions; subdivision++)
+        var tickCount = GetTickCount(totalSubdivisions);
+        for (var subdivision = 0; subdivision < tickCount; subdivision++)
         {
             var fraction = totalSubdivisions == 0 ? 0.0 : subdivision / (double)totalSubdivisions;
             var angle = StartAngle + (SweepAngle * fraction);
             var isMajor = subdivision % (minorCount + 1) == 0;
-            var innerRadius = isMajor ? majorInnerRadius : minorInnerRadius;
+            var innerRadius = isMajor ? layout.MajorInnerRadius : layout.MinorInnerRadius;
 
             context.DrawLine(
                 isMajor ? majorPen : minorPen,
                 Polar(center, innerRadius, angle),
-                Polar(center, majorOuterRadius, angle));
+                Polar(center, layout.TickRadius, angle));
 
-            if (!isMajor || !ShowScaleLabels)
+            if (!isMajor || !ShowScaleLabels || !layout.CanShowLabels)
             {
                 continue;
             }
@@ -251,12 +257,15 @@ public sealed class RadialGaugeDial : Control
                 10,
                 textBrush);
 
-            var position = Polar(center, labelRadius, angle);
+            var position = Polar(center, layout.LabelRadius, angle);
             context.DrawText(
                 formatted,
                 new Point(position.X - (formatted.Width / 2.0), position.Y - (formatted.Height / 2.0)));
         }
     }
+
+    // The full circle shares the minimum and maximum position. Keep the minimum label.
+    internal int GetTickCount(int subdivisions) => SweepAngle == 360 ? subdivisions : subdivisions + 1;
 
     private void DrawNeedle(DrawingContext context, Point center, double radius)
     {

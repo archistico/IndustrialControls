@@ -35,7 +35,7 @@ public sealed class SignalQualityIndicator : TemplatedControl
 
     private string _qualityText = "UNAVAILABLE";
     private IBrush _qualityBrush =
-        new SolidColorBrush(Color.Parse("#7B7F80"));
+        new SolidColorBrush(Industrial90Palette.UnavailableGray);
     private IndustrialLampColor _lampColor =
         IndustrialLampColor.Blue;
 
@@ -102,19 +102,19 @@ public sealed class SignalQualityIndicator : TemplatedControl
         {
             SignalQuality.Uncertain => (
                 "UNCERTAIN",
-                new SolidColorBrush(Color.Parse("#E3C83B")),
+                new SolidColorBrush(Industrial90Palette.SignalAmber),
                 IndustrialLampColor.Amber),
             SignalQuality.Bad => (
                 "BAD",
-                new SolidColorBrush(Color.Parse("#F14C4C")),
+                new SolidColorBrush(Industrial90Palette.Red),
                 IndustrialLampColor.Red),
             SignalQuality.Good => (
                 "GOOD",
-                new SolidColorBrush(Color.Parse("#58D46C")),
+                new SolidColorBrush(Industrial90Palette.Green),
                 IndustrialLampColor.Green),
             _ => (
                 "UNAVAILABLE",
-                new SolidColorBrush(Color.Parse("#7B7F80")),
+                new SolidColorBrush(Industrial90Palette.UnavailableGray),
                 IndustrialLampColor.Blue)
         };
 

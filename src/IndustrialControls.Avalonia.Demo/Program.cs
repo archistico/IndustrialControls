@@ -12,6 +12,18 @@ internal static class Program
     {
         try
         {
+            if (args.Length == 2 && args[0] is "--render-m12f4c" or "--render-m12f4d")
+            {
+                BuildAvaloniaApp().SetupWithoutStarting();
+                GaugeComparison.Run(args[1], radial: args[0] == "--render-m12f4d");
+                return;
+            }
+            if (args.Length == 2 && args[0] == "--render-m12f4e")
+            {
+                BuildAvaloniaApp().SetupWithoutStarting();
+                PushButtonComparison.Run(args[1]);
+                return;
+            }
             if (args.Length == 2 && args[0] == "--render-controls")
             {
                 BuildAvaloniaApp().SetupWithoutStarting();
@@ -36,6 +48,12 @@ internal static class Program
             {
                 BuildAvaloniaApp().SetupWithoutStarting();
                 StateTimelineRasterBenchmark.Run(args[1]);
+                return;
+            }
+            if (args.Length == 2 && args[0] == "--benchmark-oscilloscope")
+            {
+                BuildAvaloniaApp().SetupWithoutStarting();
+                OscilloscopeBenchmark.Run(args[1]);
                 return;
             }
             if (args.Length == 2 && args[0] == "--benchmark-strip-chart")

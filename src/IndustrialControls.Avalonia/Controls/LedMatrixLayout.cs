@@ -13,6 +13,14 @@ internal readonly record struct LedMatrixLayout(int Cells, int Columns, int Rows
     internal static int ContentColumns(int cells, int columns, int spacing) =>
         cells * columns + Math.Max(0, cells - 1) * spacing;
 
+    // Fit whole glyphs at the height-limited pitch, before text length can shrink the dots.
+    internal static int FitCells(LedMatrixSize size, int spacing, double width, double height)
+    {
+        var layout = Create(1, size, spacing, width, height);
+        if (layout.Cells == 0) return 0;
+        return (layout.GridColumns + layout.Spacing) / (layout.Columns + layout.Spacing);
+    }
+
     internal static LedMatrixLayout Create(int length, LedMatrixSize size, int spacing, double width, double height)
     {
         if (!double.IsFinite(width) || !double.IsFinite(height) || width <= 0 || height <= 0)
@@ -34,7 +42,11 @@ internal readonly record struct LedMatrixLayout(int Cells, int Columns, int Rows
         }
         if (cells <= 0) return default;
         // Draw the physical unlit grid across the panel, including inter-character columns.
-        var gridColumns = (int)Math.Min(ContentColumns(MaximumCells, columns, spacing), Math.Floor(width / pitch));
+        var maximumColumns = ContentColumns(MaximumCells, columns, spacing);
+        var gridColumns = (int)Math.Min(maximumColumns, Math.Floor(width / pitch));
+        // Division can round an exact column boundary down (e.g. 534.4 / 3.2).
+        if (gridColumns < maximumColumns && (gridColumns + 1) * pitch <= width)
+            gridColumns++;
         gridColumns = Math.Max(ContentColumns(cells, columns, spacing), gridColumns);
         return new(cells, columns, rows, spacing, gridColumns, pitch, length > cells);
     }

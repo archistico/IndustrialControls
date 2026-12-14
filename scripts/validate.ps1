@@ -1,3 +1,5 @@
+param([switch] $DetailedTests)
+
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'file-sha256.ps1')
 $root = Split-Path -Parent $PSScriptRoot
@@ -25,7 +27,7 @@ Push-Location $root
 try {
     # The catalog contract requires a genuine Avalonia capture for the new control.
     if (-not (Test-Path -LiteralPath (Join-Path $root 'screenshot\controls\IndustrialKnob.png')) -or
-        (Get-Content -LiteralPath (Join-Path $root 'README.md') -Raw -Encoding UTF8).Contains('<!-- M11A5_CAPTURE_PENDING -->')) {
+        (Get-Content -LiteralPath (Join-Path $root 'docs/CONTROL_GUIDE.md') -Raw -Encoding UTF8).Contains('<!-- M11A5_CAPTURE_PENDING -->')) {
         throw 'IndustrialKnob catalog capture missing. Run scripts\capture-m11-catalog.cmd first.'
     }
     $sourceManifest = Join-Path $root 'SHA256SUMS.txt'
@@ -40,7 +42,9 @@ try {
     Invoke-DotNet -Name 'environment' -Arguments @('--info')
     Invoke-DotNet -Name 'restore' -Arguments @('restore','IndustrialControls.Avalonia.sln','--force-evaluate')
     Invoke-DotNet -Name 'build' -Arguments @('build','IndustrialControls.Avalonia.sln','-c','Release','--no-restore','--no-incremental')
-    Invoke-DotNet -Name 'tests' -Arguments @('test','--project','tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj','-c','Release','--no-build')
+    $testArguments = @('test','--project','tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj','-c','Release','--no-build')
+    if ($DetailedTests) { $testArguments += @('--output', 'Detailed') }
+    Invoke-DotNet -Name 'tests' -Arguments $testArguments
 
     # Replace only the current candidate outputs; preserve previous evidence and versions.
     $packageDirectory = Join-Path $root 'artifacts\packages'

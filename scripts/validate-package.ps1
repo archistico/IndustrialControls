@@ -45,6 +45,13 @@ try {
         'README.md',
         'CHANGELOG.md',
         'docs/PACKAGE_USAGE.md',
+        'docs/CONTROL_GUIDE.md',
+        'docs/VALIDATION_STATUS.md',
+        'docs/M12F4B_SEVEN_SEGMENT.md',
+        'docs/M12F4C_GAUGE_COMPARISON.md',
+        'docs/M12F4D_RADIAL_READOUT.md',
+        'docs/M12F4E_PUSHBUTTON_LENS.md',
+        'docs/M12E_OSCILLOSCOPE_SPEC.md',
         'docs/PUBLIC_API.md',
         'docs/ACCESSIBILITY.md',
         'docs/DEMO_CATALOG.md',
@@ -80,6 +87,22 @@ try {
     $images = [regex]::Matches($readme, '!\[[^\]]*\]\((screenshot/controls/[^)]+\.png)\)')
     foreach ($image in $images) {
         $requiredEntries += $image.Groups[1].Value
+    }
+
+    # Full gallery moved to docs/CONTROL_GUIDE.md; retain complete package coverage.
+    $gallery = Get-Content -LiteralPath (Join-Path $root 'docs/CONTROL_GUIDE.md') -Raw -Encoding UTF8
+    $galleryImages = [regex]::Matches($gallery, '!\[[^\]]*\]\(\.\./(screenshot/controls/[^)]+\.png)\)')
+    if ($galleryImages.Count -eq 0) { throw 'Control guide has no catalog PNG references.' }
+    foreach ($image in $galleryImages) {
+        $requiredEntries += $image.Groups[1].Value
+    }
+    [xml] $demo = Get-Content -LiteralPath (Join-Path $root 'src/IndustrialControls.Avalonia.Demo/MainWindow.axaml') -Raw -Encoding UTF8
+    $tags = @($demo.SelectNodes('//*[@Tag]') | ForEach-Object { $_.GetAttribute('Tag') })
+    if (($tags | Sort-Object -Unique).Count -ne $tags.Count) { throw 'Duplicate catalog capture tags.' }
+    foreach ($tag in @($tags + 'Catalog')) {
+        $imagePath = "screenshot/controls/$tag.png"
+        if (-not $gallery.Contains("](../$imagePath)")) { throw "Control guide missing catalog image: $imagePath" }
+        $requiredEntries += $imagePath
     }
 
     foreach ($entry in $requiredEntries) {

@@ -1,5 +1,7 @@
 # Accessibility
 
+> Baseline M12F4B R2. Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+
 ## Metadata
 
 The release candidate supplies:
@@ -11,20 +13,25 @@ The release candidate supplies:
 - assertive live-region metadata for new or returned unacknowledged alarms.
 
 Set `AutomationProperties.AutomationId` to a persistent, unique key for repeated
-controls or labels that can change. Local values and bindings take precedence
-over generated IDs, names and help text. Clearing an override restores the
-current generated value. The demo uses distinct keys for each valve example
+controls or labels that can change. Local values (including explicit null or empty text) and local bindings take precedence
+over generated IDs, names and help text. Generated values use a stable Style-priority
+registration in M12F3 instead of being registered again on every change. Ordinary
+host styles applied after control construction are covered by the F3 regressions included in the reported R2 pass;
+values at equal priority still obey Avalonia ordering. Use local values/bindings when
+a deterministic explicit override is required. Clearing an override restores the
+latest generated value. IDs derived from repeated labels are not necessarily unique;
+no automatic sequence suffix is assigned. See [F3 metadata contract](M12F3_AUTOMATION_METADATA.md). The demo uses distinct keys for each valve example
 and for the two cursor directions.
 
 ## Keyboard controls
 
 - `IndustrialSlider`: standard slider keyboard behavior;
-- `RotaryKnob`: arrow keys, `Home`, `End`;
+- `RotaryKnob`: arrow keys, `Home`, `End`; wheel only with focus and a finite nonzero vertical delta, effectively enabled and not interlocked (M12B1); unused/rejected wheel events bubble to the containing scroll surface;
 - `SelectorSwitch`: arrow keys, `Home`, `End`;
 - `IndustrialToggleSwitch`: standard toggle-button keyboard behavior;
 - `IndustrialRockerSwitch`: standard toggle-button keyboard behavior;
 - `SpringReturnSwitch`: hold an arrow key for the momentary command; release it to return to center;
-- `IlluminatedPushButton`: standard button keyboard behavior.
+- `IlluminatedPushButton`: standard button keyboard behavior. M12B4: use `Title` for non-textual Content; plain string Content remains the fallback before the control-type name. Toggle help text reports mechanical latch independently from process lamp. Local/bound automation metadata retain priority. F4E keeps this contract and moves only the cap; verify live keyboard/focus, feedback diagnostics and long captions. See [F4E](M12F4E_PUSHBUTTON_LENS.md).
 - `IndustrialDiagram`: arrows select equipment, Enter invokes details, Home
   fits the scene, plus/minus zoom and Escape clears selection. The selected
   element exposes its readout, operational state and alarm acknowledgement in
@@ -51,7 +58,7 @@ M9B exposes `AccessibleReadout`: full formatted value or an
 explicit invalid/overflow message with the original Text. The Industrial90
 control theme supplies a default automation name and binds HelpText to this
 readout. Hosts can supply a specific automation name. Screen-reader and
-live-binding verification remain pending.
+live-binding verification remain pending. M12F4B: unsupported text is rendered as vector Err, but original Text is retained in AccessibleReadout; blank numeric input reports No data. Dash masks preserve their prior readout. Local host overrides remain supported; see [F4B](M12F4B_SEVEN_SEGMENT.md).
 
 ## M9C TankDisplay
 
@@ -164,7 +171,7 @@ on color alone and no command controls yet. Actual accessibility/DPI test open.
 
 ## M10F3 — PidFaceplate requests
 
-Optional native buttons and text entries with explicit names and fixed command labels; target/status words supplement LED color. Parent remains non-focusable; default hides command section. Automation help includes request state and target. Keyboard traversal, disabled controls and actual screen-reader announcement require runtime tests.
+Optional native buttons and text entries with explicit names and fixed command labels; target/status words supplement LED color. Parent remains non-focusable; default hides command section. Automation help includes request state and target. M12B6 exposes NOT CONFIRMED as explicit text (amber, not color-only); the demo host controls remain native named buttons. M12B8 SP/OUT accessible names and tooltips specify point or comma as decimal only, no grouping; invalid text has a visible AttemptText diagnostic. Keyboard traversal, disabled controls and actual screen-reader announcement require runtime tests.
 
 ## M10F4
 
@@ -182,3 +189,13 @@ See M10_VALIDATION.md (G16–G21).
 ## M12A6 — Gauge availability
 
 Unavailable gauges expose a dash and Unavailable in generated automation help text, not the retained engineering reading. Transitions into/out of Unavailable refresh metadata immediately; explicit host metadata continues to take precedence. Actual screen-reader and DPI tests remain pending.
+
+M12C6: SafetyPlacard retains separate textual title and message. Its icons are vectors, not emoji; all five header color pairs have theoretical sRGB contrast above 4.5:1. This is not a raster or accessibility certification. Supply a descriptive message and appropriate host metadata; do not rely only on color or icon.
+
+### M12C8 — IndustrialScreen
+
+Generated help text uses DisplayStatusText and actual online/offline state. Host metadata retains precedence. Scanline overlay is non-focusable and ignores hit testing. Toggle ShowScanlines off for unobscured content; verify contrast and DPI on the actual rendering.
+
+### M12F4C — Gauge presentation
+
+Numeric and matrix rendering changes in DigitalGauge, LinearGauge and DeviationGauge (F4C) and the external RadialGauge readout (F4D). Existing host automation overrides and full formatted readout are preserved; visual overflow is not a change to the measured quantity or status. Unit is rendered inside the electronic window with the same status color family; test availability, invalid/overflow, long units and legibility at actual 100/150/200% scaling, especially DeviationGauge top margin and LinearGauge vertical spacing. See [F4C](M12F4C_GAUGE_COMPARISON.md) and [F4D](M12F4D_RADIAL_READOUT.md).

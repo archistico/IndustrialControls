@@ -1,5 +1,7 @@
 # Control catalog
 
+> Baseline M12F4E. Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+
 ## IndustrialDiagram
 
 Sinottico vettoriale con nodi, gruppi, testi, connessioni configurabili, flussi
@@ -38,6 +40,7 @@ Pulsante industriale con:
 
 - lampada incorporata;
 - stato lampada separato dallo stato meccanico;
+- da M12B4 faccia incassata persistente in Toggle/IsLatched, pressione senza reflow e Title accessibile facoltativo;
 - modalità momentanea;
 - modalità toggle;
 - testo principale;
@@ -46,14 +49,14 @@ Pulsante industriale con:
 
 ## Organizzazione della demo attuale
 
-Le nove famiglie e le 31 pagine sono elencate in [DEMO_CATALOG.md](DEMO_CATALOG.md).
+Le nove famiglie, le 31 sottopagine e la vista diretta Diagram sono elencate in [DEMO_CATALOG.md](DEMO_CATALOG.md).
 Tutti i controlli descritti sotto sono presenti nella baseline sorgente; il
 gate automatico cumulativo è superato secondo conferma utente M11A5C; collaudo visivo e benchmark restano aperti. Le proposte non ancora implementate sono in
 M10_RESEARCH.md (backlog).
 
 ## LedMatrixDisplay
 
-Display testuale industriale statico a diodi circolari, alfabeto 5×7 originale, colore LED, luminosità e spaziatura effettiva. La cella 7×9 contiene il glifo 5×7 con bordo spento. Vedi LED_MATRIX_FONT.md.
+Display testuale industriale statico a diodi circolari, alfabeto 5×7 originale esteso in M12C5 con m/k/n/s/h e ²/³/‰/€, colore LED, luminosità e spaziatura effettiva. La cella 7×9 contiene il glifo 5×7 con bordo spento. Vedi LED_MATRIX_FONT.md.
 
 ## LedMarqueeDisplay
 
@@ -63,7 +66,7 @@ Display LED con finestra di caratteri e scorrimento temporizzato; usa lo stesso 
 
 Display numerico con numero di cifre, decimali, zeri iniziali e unità ingegneristica.
 M9B (accettato dall’utente): sette segmenti vettoriali, spessore/inclinazione, barre spente,
-capienza opzionale, stati OF/Err. Vedi `docs/M9_INSTRUMENTS.md` nel repository.
+capienza opzionale, stati OF/Err. M12C4 riserva il segno con limite attivo e zeri iniziali, rappresenta i trattini come barre centrali e conserva il layout variabile. M12F4B: segno + vettoriale esplicito, blank distinto da Err e OF; messaggi arbitrari su LedMatrixDisplay. Vedi [contratto F4B](M12F4B_SEVEN_SEGMENT.md) e `docs/M9_INSTRUMENTS.md` nel repository.
 
 ## AlarmAnnunciator
 
@@ -144,11 +147,11 @@ Interruttore ON/OFF a bilanciere in stile pannello industriale, con simbologia `
 
 ## TrendChart
 
-Trend multicanale con finestra temporale, griglia, legenda, cursore, auto-scaling e qualità dei campioni.
+Trend multicanale con finestra temporale, griglia, legenda, cursore, auto-scaling e qualità dei campioni. M12D1: decimazione condivisa per colonna fisica con conservazione degli estremi, interruzione per regressioni temporali e `MaximumGapSeconds` opzionale; qualità non valida senza collegamento. Autoscale, legenda e cursore restano legacy fino a D2/D3.
 
 ## OscilloscopeDisplay
 
-Oscilloscopio a singola traccia con scala verticale, trigger, base dei tempi, capacità limitata e qualità del segnale.
+Oscilloscopio a singola traccia. M12E2: acquisizione legacy per indice (default) e nuova acquisizione temporizzata con frequenza host, indice long, qualità per campione e ring limitato. Trigger e renderer temporizzato in E3/E4; il percorso legacy conserva il riferimento grafico originale.
 
 ## StripChartRecorder
 
@@ -179,7 +182,7 @@ Pannello industriale multicolonna con cornice, intestazione, fissaggi e comandi 
 
 ## SafetyPlacard
 
-Pannello statico di sicurezza con livello, icona, testo e fissaggi agli angoli.
+Pannello statico HMI con livello, icona, testo e fissaggi agli angoli. M12C6: NOTICE blu con titolo corsivo; sei pittogrammi vettoriali, indipendenti dal font. IconGlyph legacy preservato. [Tavola illustrativa](SAFETY_PLACARD_M12C6.svg); cattura catalogo precedente. Non segnaletica certificata.
 
 ## BoltedDataPlate
 
@@ -199,7 +202,7 @@ Shared keyboard-focus visual used by interactive controls.
 ## TankDisplay (M9C candidate)
 
 Indicatore passivo di altezza: cerchio o rettangolo raccordato, proporzioni
-configurabili, scala, soglie LL/L/H/HH, isteresi, qualità, valore e unità.
+configurabili, scala, soglie LL/L/H/HH facoltative singolarmente (M12C7), isteresi, qualità, valore e unità.
 Non calcola il volume e non comanda attuatori.
 
 ## ValveIndicator (M9D candidate)
@@ -276,7 +279,7 @@ buttons or controller algorithm. See M10_PID_FACEPLATE.md.
 
 ## M10F3 — PidFaceplate requests
 
-Optional operator request section, separate from fixed mode lamps and three feedback readouts. One correlated host request pending at a time; no optimistic feedback or safety logic. Native buttons, independent SP/OUT target fields, original LED summary.
+Optional operator request section, separate from fixed mode lamps and three feedback readouts. One correlated host request pending at a time; no optimistic feedback or safety logic. Native buttons, independent SP/OUT target fields, original LED summary. M12B6 adds correlated local cancellation and optional deadline (default off), showing NOT CONFIRMED without changing feedback or asserting rejection.
 
 ## M10F4 — PidFaceplate recorded history and conditions
 
@@ -287,3 +290,7 @@ Optional host-fed AnalysisChart history (independent PV/SP/OUT lanes) and Permis
 Per letture non finite, scale non valide, disponibilità dei comandi, timer, ACK,
 cursori e metadati consultare PUBLIC_API.md e M10_VALIDATION.md. Queste correzioni
 non aggiungono nuovi tipi di controllo al catalogo.
+
+### M12C8 — IndustrialScreen
+
+Static scanlines replace the uniform veil, DisplayStatusText projects the default ONLINE token into ONLINE/OFFLINE without modifying host captions. CrtTerminal is an approved future control, not part of this catalog release.

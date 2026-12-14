@@ -24,7 +24,8 @@ internal static class StripChartDecimator
     internal static StripChartRenderDiagnostics Walk(
         IReadOnlyList<SignalSample> samples,
         double windowStart, double windowEnd, int columns,
-        Action<SignalSample, bool>? visit = null, double? maximumGapSeconds = null)
+        Action<SignalSample, bool>? visit = null, double? maximumGapSeconds = null,
+        Action<SignalSample>? visitQualityBreak = null)
     {
         var span = windowEnd - windowStart;
         if (!double.IsFinite(span) || span <= 0)
@@ -99,6 +100,9 @@ internal static class StripChartDecimator
                 connected = false;
                 previousTimestamp = double.NegativeInfinity;
                 qualityBreaks++;
+                // Optional marker visitor is separate from the connected waveform.
+                // Recorder callers retain their original gap-only representation.
+                visitQualityBreak?.Invoke(sample);
                 continue;
             }
             // Legacy acquisition can still contain regressions. Split at gaps

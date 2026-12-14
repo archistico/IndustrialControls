@@ -6,14 +6,17 @@ namespace IndustrialControls.Avalonia.Tests;
 public sealed class M9LedMatrixFontTests
 {
     [Fact]
-    public void PrintableAsciiIsCoveredAndUppercaseAliasesAreStable()
+    public void PrintableAsciiIsCoveredAndRemainingUppercaseAliasesAreStable()
     {
         var fallback = LedMatrixFont.Glyph('?');
         for (var code = 32; code <= 126; code++)
         {
             var character = (char)code;
             var glyph = LedMatrixFont.Glyph(character);
-            Assert.Equal(LedMatrixFont.Glyph(char.ToUpperInvariant(character)), glyph);
+            if ("mknsh".Contains(character))
+                Assert.NotEqual(LedMatrixFont.Glyph(char.ToUpperInvariant(character)), glyph);
+            else
+                Assert.Equal(LedMatrixFont.Glyph(char.ToUpperInvariant(character)), glyph);
             Assert.True(glyph < (1UL << 35));
             if (character != '?') Assert.NotEqual(fallback, glyph);
             if (character != ' ') Assert.NotEqual(0UL, glyph);

@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace IndustrialControls.Avalonia.Controls;
@@ -92,7 +91,7 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
             nameof(DisplayForegroundBrush),
             control => control.DisplayForegroundBrush);
 
-    private readonly DispatcherTimer _blinkTimer;
+    private readonly SharedControlTimer _blinkTimer;
 
     private bool _hasLatchedAlarm;
     private bool _shouldFlash;
@@ -105,7 +104,7 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
         AlarmIndicatorVisualState.Clear;
     private IBrush _displayBrush =
         new SolidColorBrush(
-            Color.Parse("#FFB238"));
+            Industrial90Palette.AlarmAmber);
     private IBrush _displayForegroundBrush =
         new SolidColorBrush(
             Color.Parse("#111315"));
@@ -142,9 +141,9 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
 
     public BacklitAlarmIndicator()
     {
-        _blinkTimer = new DispatcherTimer();
+        _blinkTimer = new SharedControlTimer(Dispatcher, phaseAligned: true);
         _blinkTimer.Tick += OnBlinkTimerTick;
-        AttachedToVisualTree += (_, _) => UpdateBlinkSchedule(ShouldFlash);
+        AttachedToVisualTree += (_, _) => { UpdateBlinkSchedule(ShouldFlash); RefreshAppearance(); };
         DetachedFromVisualTree += (_, _) => _blinkTimer.Stop();
 
         _previousConditionActive =
@@ -276,12 +275,13 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
             value);
     }
 
+    /// <summary>Host/simulation operation: sets the process condition active.</summary>
     public void Activate() =>
         IsConditionActive = true;
 
     public bool Acknowledge()
     {
-        if (IsAcknowledged || (!IsConditionActive && !HasLatchedAlarm))
+        if (!AlarmStateMachine.CanAcknowledge(IsConditionActive, HasLatchedAlarm, IsAcknowledged))
         {
             return false;
         }
@@ -290,14 +290,13 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
         return true;
     }
 
+    /// <summary>Host/simulation operation: reports the process condition returned; not operator reset.</summary>
     public void ClearCondition() =>
         IsConditionActive = false;
 
     public bool Reset()
     {
-        if (IsConditionActive ||
-            !HasLatchedAlarm ||
-            !IsAcknowledged)
+        if (!AlarmStateMachine.CanReset(IsConditionActive, HasLatchedAlarm, IsAcknowledged))
         {
             return false;
         }
@@ -313,15 +312,13 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
         var isActive =
             IsConditionActive;
 
-        if (isActive &&
-            !_previousConditionActive)
+        var transition = AlarmStateMachine.ConditionChanged(_previousConditionActive, isActive, IsLatched);
+        if (transition == AlarmStateMachine.MemoryTransition.Latch)
         {
             HasLatchedAlarm = true;
             IsAcknowledged = false;
         }
-        else if (!isActive &&
-                 _previousConditionActive &&
-                 !IsLatched)
+        else if (transition == AlarmStateMachine.MemoryTransition.Release)
         {
             HasLatchedAlarm = false;
             IsAcknowledged = false;
@@ -340,7 +337,7 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
     private void OnAcknowledgementOrLatchingChanged()
     {
         // A returned alarm remains pending until ACK, even if latching is turned off.
-        if (!IsLatched && !IsConditionActive && HasLatchedAlarm && IsAcknowledged)
+        if (AlarmStateMachine.ShouldReleaseReturned(IsLatched, IsConditionActive, HasLatchedAlarm, IsAcknowledged))
         {
             HasLatchedAlarm = false;
             SetCurrentValue(IsAcknowledgedProperty, false);
@@ -352,56 +349,12 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
 
     private void RefreshOperationalState()
     {
-        VisualState =
-            CalculateVisualState();
-
-        StateText = VisualState switch
-        {
-            AlarmIndicatorVisualState.NewAlarm =>
-                "NEW ALARM",
-            AlarmIndicatorVisualState.AcknowledgedActive =>
-                "ACK / ACTIVE",
-            AlarmIndicatorVisualState.ReturnedUnacknowledged =>
-                "RETURNED / ACK",
-            AlarmIndicatorVisualState.ReadyToReset =>
-                "READY TO RESET",
-            AlarmIndicatorVisualState.Disabled =>
-                "UNAVAILABLE",
-            _ =>
-                "CLEAR"
-        };
-
-        UpdateBlinkSchedule(
-            VisualState is
-                AlarmIndicatorVisualState.NewAlarm or
-                AlarmIndicatorVisualState.ReturnedUnacknowledged);
+        VisualState = AlarmStateMachine.VisualState(IsEnabled, IsConditionActive, HasLatchedAlarm, IsAcknowledged);
+        StateText = AlarmStateMachine.StateText(VisualState);
+        UpdateBlinkSchedule(AlarmStateMachine.ShouldFlash(VisualState));
 
         RefreshVisualAppearance();
         RefreshAutomationMetadata();
-    }
-
-    private AlarmIndicatorVisualState CalculateVisualState()
-    {
-        if (!IsEnabled)
-        {
-            return AlarmIndicatorVisualState.Disabled;
-        }
-
-        if (IsConditionActive)
-        {
-            return IsAcknowledged
-                ? AlarmIndicatorVisualState.AcknowledgedActive
-                : AlarmIndicatorVisualState.NewAlarm;
-        }
-
-        if (HasLatchedAlarm)
-        {
-            return IsAcknowledged
-                ? AlarmIndicatorVisualState.ReadyToReset
-                : AlarmIndicatorVisualState.ReturnedUnacknowledged;
-        }
-
-        return AlarmIndicatorVisualState.Clear;
     }
 
     private void UpdateBlinkSchedule(bool shouldFlash)
@@ -412,7 +365,9 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
             _blinkPhase = true;
         }
 
+        var wasRunning = _blinkTimer.IsEnabled;
         _blinkTimer.IsEnabled = ShouldFlash && this.IsAttachedToVisualTree();
+        if (!wasRunning && _blinkTimer.IsEnabled) _blinkPhase = _blinkTimer.PhaseOn;
     }
 
     private void UpdateBlinkInterval()
@@ -420,13 +375,19 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
         _blinkTimer.Interval =
             TimeSpan.FromMilliseconds(
                 FlashIntervalMilliseconds);
+        if (_blinkTimer.IsEnabled) ApplyBlinkPhase(_blinkTimer.PhaseOn);
     }
 
     private void OnBlinkTimerTick(
         object? sender,
         EventArgs e)
     {
-        _blinkPhase = !_blinkPhase;
+        ApplyBlinkPhase(_blinkTimer.PhaseOn);
+    }
+
+    internal void ApplyBlinkPhase(bool phaseOn)
+    {
+        _blinkPhase = phaseOn;
         RefreshAppearance();
     }
 
@@ -435,13 +396,13 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
         var activeColor = Priority switch
         {
             AlarmPriority.Advisory =>
-                Color.Parse("#57A8E8"),
+                Industrial90Palette.Blue,
             AlarmPriority.Caution =>
-                Color.Parse("#F2DD4B"),
+                Industrial90Palette.Yellow,
             AlarmPriority.Critical =>
-                Color.Parse("#F14C4C"),
+                Industrial90Palette.Red,
             _ =>
-                Color.Parse("#FFB238")
+                Industrial90Palette.AlarmAmber
         };
 
         DisplayBrush =

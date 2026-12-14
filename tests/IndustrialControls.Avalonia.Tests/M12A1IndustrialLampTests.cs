@@ -1,7 +1,6 @@
 using System.Reflection;
 using Avalonia.Controls;
 using Avalonia.Media;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using IndustrialControls.Avalonia.Controls;
 using IndustrialControls.Avalonia.Themes;
@@ -80,7 +79,7 @@ public sealed class M12A1IndustrialLampTests
     {
         var lamp = new IndustrialLamp { IsOn = true, State = IndustrialLampState.BlinkingFast };
         var timer = Assert.Single(typeof(IndustrialLamp).GetFields(BindingFlags.Instance | BindingFlags.NonPublic)
-            .Select(f => f.GetValue(lamp)).OfType<DispatcherTimer>());
+            .Select(f => f.GetValue(lamp)).OfType<SharedControlTimer>());
         host.Children.Add(lamp);
         Assert.True(timer.IsEnabled);
         Assert.Equal(TimeSpan.FromMilliseconds(220), timer.Interval);

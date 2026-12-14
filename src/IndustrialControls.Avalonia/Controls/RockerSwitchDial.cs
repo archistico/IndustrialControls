@@ -12,13 +12,19 @@ public sealed class RockerSwitchDial : Control
     public static readonly StyledProperty<bool> IsOnProperty =
         AvaloniaProperty.Register<RockerSwitchDial, bool>(nameof(IsOn));
 
+    public static readonly StyledProperty<bool> IsIndeterminateProperty =
+        AvaloniaProperty.Register<RockerSwitchDial, bool>(nameof(IsIndeterminate));
+
     public static readonly StyledProperty<bool> IsInterlockedProperty =
         AvaloniaProperty.Register<RockerSwitchDial, bool>(nameof(IsInterlocked));
 
     static RockerSwitchDial()
     {
-        AffectsRender<RockerSwitchDial>(IsOnProperty, IsInterlockedProperty);
+        AffectsRender<RockerSwitchDial>(IsOnProperty, IsInterlockedProperty, IsIndeterminateProperty);
     }
+
+    /// <summary>Suppresses the asserted mechanical position when the state is unknown.</summary>
+    public bool IsIndeterminate { get => GetValue(IsIndeterminateProperty); set => SetValue(IsIndeterminateProperty, value); }
 
     public bool IsOn
     {
@@ -64,11 +70,11 @@ public sealed class RockerSwitchDial : Control
         var top = new Rect(rocker.X, rocker.Y, rocker.Width, rocker.Height / 2.0);
         var bottom = new Rect(rocker.X, rocker.Y + (rocker.Height / 2.0), rocker.Width, rocker.Height / 2.0);
 
-        context.DrawRectangle(IsOn ? activeFaceBrush : passiveFaceBrush, null, top);
-        context.DrawRectangle(IsOn ? passiveFaceBrush : activeFaceBrush, null, bottom);
+        context.DrawRectangle(IsIndeterminate ? rockerBodyBrush : IsOn ? activeFaceBrush : passiveFaceBrush, null, top);
+        context.DrawRectangle(IsIndeterminate ? rockerBodyBrush : IsOn ? passiveFaceBrush : activeFaceBrush, null, bottom);
 
-        var topInset = IsOn ? 2.0 : 8.0;
-        var bottomInset = IsOn ? 8.0 : 2.0;
+        var topInset = IsIndeterminate ? 5.0 : IsOn ? 2.0 : 8.0;
+        var bottomInset = IsIndeterminate ? 5.0 : IsOn ? 8.0 : 2.0;
 
         context.DrawRectangle(null, new Pen(new SolidColorBrush(Color.Parse("#CFD5C8")), 1),
             new Rect(top.X + 6, top.Y + topInset, top.Width - 12, top.Height - 10));
@@ -88,5 +94,13 @@ public sealed class RockerSwitchDial : Control
             new Point(bottom.Center.X, bottom.Center.Y + ((bottomInset - 5) / 2.0)),
             9,
             9);
+
+        if (IsIndeterminate)
+        {
+            // Symmetric faces, no asserted ON/OFF position; a slash denotes unknown.
+            var center = rocker.Center;
+            context.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#F1F1DF")), 3),
+                new Point(center.X - 7, center.Y + 7), new Point(center.X + 7, center.Y - 7));
+        }
     }
 }

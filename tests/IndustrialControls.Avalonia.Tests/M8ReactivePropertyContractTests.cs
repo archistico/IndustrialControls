@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Threading;
 using Avalonia;
 using Avalonia.Automation;
@@ -201,21 +200,7 @@ public sealed class M8ReactivePropertyContractTests
 
         indicator.Activate();
 
-        var tickMethod = typeof(BacklitAlarmIndicator)
-            .GetMethod(
-                "OnBlinkTimerTick",
-                BindingFlags.Instance |
-                BindingFlags.NonPublic);
-
-        Assert.NotNull(tickMethod);
-
-        tickMethod.Invoke(
-            indicator,
-            new object?[]
-            {
-                null,
-                EventArgs.Empty
-            });
+        indicator.ApplyBlinkPhase(false);
 
         Assert.Equal(
             0.24,

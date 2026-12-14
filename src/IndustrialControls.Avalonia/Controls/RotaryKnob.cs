@@ -24,7 +24,8 @@ public sealed class RotaryKnob : TemplatedControl
     public static readonly StyledProperty<double> ValueProperty =
         AvaloniaProperty.Register<RotaryKnob, double>(
             nameof(Value),
-            0.0);
+            0.0,
+            coerce: static (control, value) => ((RotaryKnob)control).ClampValue(value));
 
     public static readonly StyledProperty<double> SmallChangeProperty =
         AvaloniaProperty.Register<RotaryKnob, double>(
@@ -132,9 +133,7 @@ public sealed class RotaryKnob : TemplatedControl
     public double Value
     {
         get => GetValue(ValueProperty);
-        set => SetCurrentValue(
-            ValueProperty,
-            ClampValue(value));
+        set => SetCurrentValue(ValueProperty, value);
     }
 
     public double SmallChange
@@ -214,7 +213,9 @@ public sealed class RotaryKnob : TemplatedControl
             return false;
         }
 
-        SetCurrentValue(ValueProperty, value);
+        // An operator request commits only the reachable value, not a
+        // latent out-of-range request that could reappear on range expansion.
+        SetCurrentValue(ValueProperty, ClampValue(value));
         return true;
     }
 
@@ -253,22 +254,23 @@ public sealed class RotaryKnob : TemplatedControl
     protected override void OnPointerWheelChanged(
         PointerWheelEventArgs e)
     {
-        if (IsInterlocked || !IsEffectivelyEnabled)
+        if (e.Handled || !IsFocused || IsInterlocked || !IsEffectivelyEnabled ||
+            !double.IsFinite(e.Delta.Y) || e.Delta.Y == 0)
         {
-            e.Handled = true;
+            base.OnPointerWheelChanged(e);
             return;
         }
 
-        if (e.Delta.Y >= 0)
+        // Keep the legacy one-step-per-event contract. Do not consume a
+        // rejected request: the containing scroll surface can still use it.
+        if (e.Delta.Y > 0 ? Increase() : Decrease())
         {
-            Increase();
+            e.Handled = true;
         }
         else
         {
-            Decrease();
+            base.OnPointerWheelChanged(e);
         }
-
-        e.Handled = true;
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -311,39 +313,18 @@ public sealed class RotaryKnob : TemplatedControl
 
     private void OnRangeChanged()
     {
-        if (NormalizeValue())
+        // Avalonia retains the uncoerced input; do not overwrite it with
+        // the current effective value when the bounds change.
+        var previous = Value;
+        CoerceValue(ValueProperty);
+        if (previous.Equals(Value))
         {
-            return;
+            // Geometry/validity can change even if the reading did not.
+            RefreshState();
         }
-
-        RefreshState();
     }
 
-    private void OnValueChanged()
-    {
-        if (NormalizeValue())
-        {
-            return;
-        }
-
-        RefreshState();
-    }
-
-    private bool NormalizeValue()
-    {
-        var normalized = ClampValue(Value);
-
-        if (normalized.Equals(Value))
-        {
-            return false;
-        }
-
-        SetCurrentValue(
-            ValueProperty,
-            normalized);
-
-        return true;
-    }
+    private void OnValueChanged() => RefreshState();
 
     private double ClampValue(double value)
     {

@@ -155,6 +155,8 @@ public sealed class AlarmIndicatorPanel : TemplatedControl
             value);
     }
 
+    /// <summary>Host/simulation operation: raises a process condition by ID.</summary>
+    /// <remarks>Not an operator acknowledgement or a process command.</remarks>
     public bool Activate(string alarmId)
     {
         var indicator = Indicators.FirstOrDefault(item =>
@@ -172,6 +174,7 @@ public sealed class AlarmIndicatorPanel : TemplatedControl
         return true;
     }
 
+    /// <summary>Acknowledges eligible alarms without clearing process conditions.</summary>
     public int AcknowledgeAll()
     {
         var count = 0;
@@ -187,6 +190,11 @@ public sealed class AlarmIndicatorPanel : TemplatedControl
         return count;
     }
 
+    /// <summary>Host/simulation operation: reports all active process conditions returned.</summary>
+    /// <remarks>Call only when the host has established the conditions are clear, or in a simulation.
+    /// This method changes local condition values; it does not request or verify a field action.
+    /// Do not bind it to an ordinary operator ACK or RESET command. Prefer host condition updates
+    /// for bound live indicators. Returns the number of active conditions processed.</remarks>
     public int ClearAllConditions()
     {
         var count = 0;
@@ -205,6 +213,7 @@ public sealed class AlarmIndicatorPanel : TemplatedControl
         return count;
     }
 
+    /// <summary>Resets eligible returned, acknowledged latched alarms; active conditions are not cleared.</summary>
     public int ResetAll()
     {
         var count = 0;

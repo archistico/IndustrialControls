@@ -55,7 +55,7 @@ public sealed class SevenSegmentDisplay : LedMatrixDisplay
         ShowLeadingZerosProperty.Changed.AddClassHandler<SevenSegmentDisplay>((control, _) => control.RefreshText());
         UnitProperty.Changed.AddClassHandler<SevenSegmentDisplay>((control, _) => control.RefreshText());
         TextProperty.Changed.AddClassHandler<SevenSegmentDisplay>((control, _) => control.RefreshReadout());
-        LimitToDigitsProperty.Changed.AddClassHandler<SevenSegmentDisplay>((control, _) => control.RefreshReadout());
+        LimitToDigitsProperty.Changed.AddClassHandler<SevenSegmentDisplay>((control, _) => control.RefreshCapacity());
     }
 
     public SevenSegmentDisplay() => RefreshText();
@@ -104,20 +104,44 @@ public sealed class SevenSegmentDisplay : LedMatrixDisplay
         {
             SevenSegmentState.Invalid => "Invalid numeric value: " + Text,
             SevenSegmentState.Overflow => "Display overflow: " + Text,
+            SevenSegmentState.Missing => "No data" + (string.IsNullOrEmpty(Text) ? string.Empty : ": " + Text),
             _ => Text ?? string.Empty
         };
         SetAndRaise(AccessibleReadoutProperty, ref _accessibleReadout, readout);
     }
 
-    private void RefreshText()
+    private string FormatText(bool limit)
     {
+        var integerDigits = Math.Max(1, Digits - (DecimalPlaces > 0 ? DecimalPlaces + 1 : 0));
         var format = ShowLeadingZeros
-            ? new string('0', Math.Max(1, Digits - (DecimalPlaces > 0 ? DecimalPlaces + 1 : 0)))
+            ? new string('0', integerDigits)
               + (DecimalPlaces > 0 ? "." + new string('0', DecimalPlaces) : string.Empty)
             : "F" + DecimalPlaces.ToString(CultureInfo.InvariantCulture);
+        var number = Value.ToString(format, CultureInfo.InvariantCulture);
 
-        SetCurrentValue(TextProperty, string.Concat(Value.ToString(format, CultureInfo.InvariantCulture),
-            !string.IsNullOrEmpty(Unit) ? " " + Unit : string.Empty));
+        // In the opt-in capacity mode reserve the sign by removing only a padding
+        // zero. Never truncate a significant digit or change the legacy formatter.
+        if (limit && ShowLeadingZeros && integerDigits > 1 &&
+            number.Length > 2 && number[0] == '-' && number[1] == '0' &&
+            char.IsAsciiDigit(number[2]))
+            number = number.Remove(1, 1);
+
+        return string.Concat(number, !string.IsNullOrEmpty(Unit) ? " " + Unit : string.Empty);
+    }
+
+    private void RefreshCapacity()
+    {
+        // Reformat generated text when capacity changes, but retain a distinct
+        // manual Text override (including placeholders and diagnostic strings).
+        if (ShowLeadingZeros && string.Equals(Text, FormatText(!LimitToDigits), StringComparison.Ordinal))
+            RefreshText();
+        else
+            RefreshReadout();
+    }
+
+    private void RefreshText()
+    {
+        SetCurrentValue(TextProperty, FormatText(LimitToDigits));
         RefreshReadout();
     }
 }

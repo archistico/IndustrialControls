@@ -132,7 +132,10 @@ public sealed class M12A6GaugeAvailabilityTests
         foreach (var gauge in gauges)
         {
             AssertUnavailable(gauge);
-            Assert.Contains(gauge.GetVisualDescendants().OfType<TextBlock>(), x => x.Text == "—");
+            if (gauge is RadialGauge)
+                Assert.Contains(gauge.GetVisualDescendants().OfType<TextBlock>(), x => x.Text == "—");
+            else
+                Assert.Contains(gauge.GetVisualDescendants().OfType<SevenSegmentDial>(), x => x.Text == "----");
             Assert.DoesNotContain("42.0", AutomationProperties.GetHelpText(gauge) ?? "");
             gauge.IsAvailable = true;
         }

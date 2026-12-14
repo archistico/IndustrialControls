@@ -158,7 +158,7 @@ public sealed class M7AlarmAndStaticPanelContractTests
 
     [Theory]
     [InlineData(SafetyPlacardLevel.Information, "#FF2878A8")]
-    [InlineData(SafetyPlacardLevel.Notice, "#FF3A8A4E")]
+    [InlineData(SafetyPlacardLevel.Notice, "#FF1D5A8A")]
     [InlineData(SafetyPlacardLevel.Caution, "#FFF2DD4B")]
     [InlineData(SafetyPlacardLevel.Warning, "#FFE67E22")]
     [InlineData(SafetyPlacardLevel.Danger, "#FFB91F28")]

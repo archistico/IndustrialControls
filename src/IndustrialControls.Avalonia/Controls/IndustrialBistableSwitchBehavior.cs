@@ -5,6 +5,7 @@ namespace IndustrialControls.Avalonia.Controls;
 
 internal readonly record struct IndustrialBistableSwitchState(
     bool IsOn,
+    bool IsIndeterminate,
     string StateText,
     string StatusText);
 
@@ -22,9 +23,8 @@ internal static class IndustrialBistableSwitchBehavior
 
         return new IndustrialBistableSwitchState(
             isOn,
-            isOn
-                ? onCaption
-                : offCaption,
+            isChecked is null,
+            isChecked is null ? "UNKNOWN" : isOn ? onCaption : offCaption,
             isInterlocked
                 ? string.Concat(
                     "INTERLOCK — ",
@@ -34,7 +34,8 @@ internal static class IndustrialBistableSwitchBehavior
 
     public static bool TryToggle(
         ToggleButton control,
-        bool isInterlocked)
+        bool isInterlocked,
+        Action invokeClick)
     {
         ArgumentNullException.ThrowIfNull(control);
 
@@ -43,7 +44,8 @@ internal static class IndustrialBistableSwitchBehavior
             return false;
         }
 
-        control.SetCurrentValue(ToggleButton.IsCheckedProperty, control.IsChecked != true);
+        // Use the same routed Click/Command path and state cycle as pointer input.
+        invokeClick();
 
         return true;
     }

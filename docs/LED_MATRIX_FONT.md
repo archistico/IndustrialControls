@@ -1,4 +1,4 @@
-# Industrial90 — alfabeto matriciale LED (M9J4A)
+# Industrial90 — alfabeto matriciale LED (M9J4A, estensione M12C5)
 
 ## Scopo
 
@@ -8,17 +8,16 @@ anni Novanta. Riferimento estetico, non una funzione di sicurezza certificata.
 
 ![Specimen deterministico delle maschere](LED_MATRIX_FONT.png)
 
-La tavola è generata dalle maschere effettive del codice, non dal runtime Avalonia.
+La tavola originale M9J4A è generata dalle maschere effettive del codice, non dal runtime Avalonia.
 Non sostituisce un collaudo grafico. Alfabeto originale, nessun font esterno,
 nessuna dipendenza aggiuntiva. Non è un file TTF/OTF.
 
 ## Contratto
 
 - 5 colonne × 7 righe: 35 diodi per glifo. Un LED per cella, dischi pieni.
-- 89 glifi distinti: 26 maiuscole, 10 cifre, 32 simboli ASCII, spazio,
-  14 simboli tecnici e 6 lettere accentate italiane (À È É Ì Ò Ù).
-  Le 26 minuscole ASCII sono alias delle maiuscole, quindi tutti i 95 caratteri
-  ASCII stampabili sono rappresentabili. La proprietà Text resta invariata.
+- 98 maschere canoniche distinte: le 89 originali (26 maiuscole, 10 cifre, 32 simboli ASCII, spazio,
+  14 simboli tecnici e 6 lettere accentate italiane, À È É Ì Ò Ù), più cinque minuscole tecniche e quattro simboli nuovi.
+  m, k, n, s, h conservano la propria forma; le altre 21 minuscole ASCII restano alias delle maiuscole. Tutti i 95 caratteri ASCII stampabili sono rappresentabili; Text e DisplayText restano invariati.
 - Simboli tecnici: ° ± × ÷ Ω µ Δ ← → ↑ ↓ ≤ ≥ ≠. µ/μ, ω/Ω, δ/Δ,
   apostrofi e virgolette tipografiche, trattini lunghi, meno Unicode e spazi
   tipografici comuni hanno mapping esplicito; tab/CR/LF diventano spazi.
@@ -32,8 +31,7 @@ nessuna dipendenza aggiuntiva. Non è un file TTF/OTF.
   riduzione adattiva senza deformazione. Se non entra tutto, massimo 200 celle
   visuali e puntini finali; sotto la dimensione minima non si disegna il testo.
   L'host deve dimensionare il pannello per mostrare i messaggi essenziali.
-- Marquee: conserva il contratto di scorrimento esistente, incluso il calcolo
-  della capienza stimata; LedMatrixDial usa DisplayText, non il testo intero.
+- Il Marquee calcola la capacità sul passo effettivo della matrice interna, fino a 3,2 DIP per punto. Conta la spaziatura solo tra celle e mantiene il limite di 4–200 caratteri. Lo scorrimento avanza di un carattere per tick.
 - Nome automation dal Text integrale; non sostituisce la verifica UIA reale.
 
 ## Architettura
@@ -45,8 +43,23 @@ messaggio; un pennello spento riutilizzato e opacità unica per i LED accesi.
 Industrial90 applica il renderer a LedMatrixDisplay e LedMarqueeDisplay.
 SevenSegmentDisplay e SevenSegmentDial restano invariati.
 
+## M12C5 — confronto e perimetro
+
+![Tavola comparativa M12C4–M12C5](LED_MATRIX_FONT_M12C5.svg)
+
+Tavola derivata direttamente dai bit delle maschere; non è uno screenshot del controllo. La tavola PNG M9J4A sopra rimane il riferimento storico, non viene sovrascritta.
+
+| Input | Prima | M12C5 |
+|---|---|---|
+| mA / MA | MA / MA | mA / MA |
+| mW / MW | MW / MW | mW / MW |
+| m³/h | M?/H | m³/h |
+| k, n, s, h | K, N, S, H | glifi minuscoli distinti |
+| μ / µ | µ / µ | µ / µ (identico) |
+| ², ³, ‰, € | ? | quattro glifi distinti |
+
+Il set è deliberatamente limitato alle minuscole richieste in M14: non è un alfabeto minuscolo completo né garantisce tutte le unità SI (per esempio z in Hz resta alias Z). Non c'è parsing contestuale delle unità: le cinque lettere cambiano anche nel testo ordinario. L'host può mantenere didascalie maiuscole esplicite; nessuna trasformazione di Text. Gli esponenti occupano una cella normale, come ogni altro carattere. Nessuna modifica a renderer, pitch, spaziatura, colori, auto-fit o timer.
+
 ## Verifica
 
-17 casi xUnit predisposti in M9LedMatrixFontTests.cs. Verifiche runtime e UI
-ancora aperte; vedi UI-23..25 nella matrice M9_VALIDATION.md. RC1 archiviato,
-RC2 corrente. Nessun pacchetto pubblicato. M10A resta il prossimo sviluppo.
+`M12C5TechnicalGlyphTests.cs`: 16 nuovi casi; `M9LedMatrixFontTests.cs`: 17 regressioni (asserzione degli alias aggiornata soltanto per m/k/n/s/h); `M12C3MarqueeTests.cs`: 19 regressioni. Il launcher `scripts\validate-m12c5.cmd` esegue 52 casi. Verifiche statiche: 89 maschere precedenti identiche, nove nuove maschere distinte da quelle precedenti e fra loro, tutte in 35 bit. SDK assente, nessun risultato .NET o approvazione grafica attribuito. Demo Lamps & LED → Matrix & marquee → TECHNICAL GLYPHS / CASE COMPARISON, due dimensioni, confronto prima/dopo e scorrimento. Verifica visiva differita insieme a C3–C4; nessuna promozione di release.

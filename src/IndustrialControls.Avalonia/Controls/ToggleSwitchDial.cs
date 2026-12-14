@@ -11,6 +11,9 @@ public sealed class ToggleSwitchDial : Control
 {
     public static readonly StyledProperty<bool> IsOnProperty =
         AvaloniaProperty.Register<ToggleSwitchDial, bool>(nameof(IsOn));
+    public static readonly StyledProperty<bool> IsIndeterminateProperty =
+        AvaloniaProperty.Register<ToggleSwitchDial, bool>(nameof(IsIndeterminate));
+
     public static readonly StyledProperty<bool> IsInterlockedProperty =
         AvaloniaProperty.Register<ToggleSwitchDial, bool>(nameof(IsInterlocked));
 
@@ -30,7 +33,10 @@ public sealed class ToggleSwitchDial : Control
     private static readonly Pen FramePen = new(ShadowBrush, 4);
     private static readonly Pen InnerEdgePen = new(Solid("#969DA1"), 1);
 
-    static ToggleSwitchDial() => AffectsRender<ToggleSwitchDial>(IsOnProperty, IsInterlockedProperty);
+    static ToggleSwitchDial() => AffectsRender<ToggleSwitchDial>(IsOnProperty, IsInterlockedProperty, IsIndeterminateProperty);
+
+    /// <summary>Suppresses the asserted mechanical position when the state is unknown.</summary>
+    public bool IsIndeterminate { get => GetValue(IsIndeterminateProperty); set => SetValue(IsIndeterminateProperty, value); }
 
     public bool IsOn { get => GetValue(IsOnProperty); set => SetValue(IsOnProperty, value); }
     public bool IsInterlocked { get => GetValue(IsInterlockedProperty); set => SetValue(IsInterlockedProperty, value); }
@@ -73,14 +79,22 @@ public sealed class ToggleSwitchDial : Control
         context.DrawEllipse(PivotBrush, OutlinePen, pivot, 10, 10);
 
         // Same 12 px outline / 8 px stem used by SelectorSwitchDial.
-        var tip = new Point(75, IsOn ? 39 : 117);
-        context.DrawLine(new Pen(ShadowBrush, 12), pivot, tip);
-        context.DrawLine(new Pen(handle, 8), pivot, tip);
-        context.DrawRectangle(handle, OutlinePen, new Rect(66, IsOn ? 25 : 105, 18, 26), 4, 4);
+        if (IsIndeterminate)
+        {
+            // No fictitious third lever position: a slash overlays the unasserted pivot.
+            context.DrawLine(new Pen(OffBrush, 3), new Point(68, 87), new Point(82, 71));
+        }
+        else
+        {
+            var tip = new Point(75, IsOn ? 39 : 117);
+            context.DrawLine(new Pen(ShadowBrush, 12), pivot, tip);
+            context.DrawLine(new Pen(handle, 8), pivot, tip);
+            context.DrawRectangle(handle, OutlinePen, new Rect(66, IsOn ? 25 : 105, 18, 26), 4, 4);
+        }
 
         // Fixed position marks remain readable independently of the metal finish.
-        var onMark = !IsInterlocked && IsOn ? OnBrush : MutedBrush;
-        var offMark = !IsInterlocked && !IsOn ? OffBrush : MutedBrush;
+        var onMark = !IsInterlocked && !IsIndeterminate && IsOn ? OnBrush : MutedBrush;
+        var offMark = !IsInterlocked && !IsIndeterminate && !IsOn ? OffBrush : MutedBrush;
         context.DrawLine(new Pen(onMark, 2), new Point(113, 58), new Point(113, 66));
         context.DrawEllipse(null, new Pen(offMark, 2), new Point(37, 99), 4, 4);
     }

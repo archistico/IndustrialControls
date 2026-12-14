@@ -6,13 +6,15 @@ namespace IndustrialControls.Avalonia.Tests;
 public sealed class M8RenderingPerformanceContractTests
 {
     [Theory]
-    [InlineData(0.0, true, 24, 24)]
-    [InlineData(40.0, true, 24, 4)]
-    [InlineData(50.0, true, 24, 4)]
-    [InlineData(354.0, true, 24, 20)]
-    [InlineData(354.0, false, 24, 24)]
+    [InlineData(0.0, 42, true, 24, 24)]
+    [InlineData(40.0, 42, true, 24, 4)]
+    [InlineData(50.0, 42, true, 24, 4)]
+    [InlineData(304.0, 17.5, true, 24, 20)]
+    [InlineData(304.0, 42, true, 24, 16)]
+    [InlineData(304.0, 42, false, 24, 24)]
     public void MarqueeCapacityUsesOneDeterministicLaw(
         double width,
+        double height,
         bool autoFit,
         int manualCapacity,
         int expectedCapacity)
@@ -21,7 +23,9 @@ public sealed class M8RenderingPerformanceContractTests
             expectedCapacity,
             LedMarqueeDisplay
                 .CalculateEffectiveVisibleCharacters(
-                    width,
+                    new(width, height),
+                    LedMatrixSize.Font5x7,
+                    1,
                     autoFit,
                     manualCapacity));
     }

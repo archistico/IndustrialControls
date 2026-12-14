@@ -1,5 +1,7 @@
 # M10G — collaudo cumulativo della linea 1.2.0-dev.1
 
+> Registro storico della baseline indicata. Stato operativo corrente in [VALIDATION_STATUS.md](VALIDATION_STATUS.md); non ripetere un gate già confermato per il solo handoff.
+
 Il 13/12/2026 l’utente conferma per M11A5C: «Test passati e validato.» Gate automatico cumulativo M10/M11 superato secondo conferma utente; log finali, conteggio effettivo, hash del manifest locale post-cattura e PNG IndustrialKnob non trasmessi. Non attribuire al run finale numeri del run A5B. Collaudo visivo, benchmark e approvazione della release stabile restano aperti.
 
 La procedura automatica sottostante è storica per M10G2/G3. Per riprodurre il gate nella linea corrente seguire [M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md). Non ripetere il gate per il solo cambio chat. Le matrici manuali e i benchmark restano applicabili.

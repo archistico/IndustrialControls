@@ -1,5 +1,7 @@
 # M9 — Gate cumulativo e raccolta evidenze (M9J4A)
 
+> Registro storico della baseline indicata. Stato operativo corrente in [VALIDATION_STATUS.md](VALIDATION_STATUS.md); non ripetere un gate già confermato per il solo handoff.
+
 > Nota di stato HANDOFF R1 (13/12/2026): le indicazioni di gate aperto o test non eseguiti nelle sezioni storiche si riferiscono alla rispettiva consegna. L’utente ha confermato il gate automatico cumulativo M11A5C positivo; non certifica retroattivamente gli ZIP archiviati. Evidenze finali non ricevute. Collaudi manuali e benchmark restano aperti. Vedi [M11_VALIDATION_RECORD.md](M11_VALIDATION_RECORD.md).
 
 Stato: **predisposto, non eseguito**. RC1 M9J4 archiviato; candidato corrente M9J4A, versione 1.1.0-rc.2;

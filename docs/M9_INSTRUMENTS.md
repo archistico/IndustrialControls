@@ -94,6 +94,8 @@ test delle maschere, formato, proprietà reattive, resize e clipping.
 
 ### M9B — contratto realizzato (accettato, non release)
 
+Nota successiva M12C4: con limite e zeri iniziali attivi si riserva spazio al segno rimuovendo un solo zero di padding; senza limite vale il formato storico descritto sotto. I trattini sono ora segmenti vettoriali anche isolati o interni, non fallback tipografico. Le altre regole M9B restano valide.
+
 - Il tipo continua a ereditare LedMatrixDisplay; nessun membro precedente
   rimosso. `Text` mantiene la formattazione precedente (cultura invariant,
   incluso il formato personalizzato per gli zeri). Il valore non viene
@@ -115,9 +117,9 @@ test delle maschere, formato, proprietà reattive, resize e clipping.
 - Modello interno `SevenSegmentModel`: sette maschere a–g, punto separato
   dalla cifra, segno meno, messaggi; riconosce testo numerico invariant ed
   estrae Unit solo se coincide con il suffisso. Testo manuale non numerico
-  resta visibile con fallback tipografico, senza sostituire Text. Nessun
+  rimaneva visibile con fallback tipografico in M9B (superato da [M12F4B](M12F4B_SEVEN_SEGMENT.md): Err, blank, segno + e migrazione alla matrice). Nessun
   font è necessario per cifre, segno, punto o stati Err/OF; la sola unità
-  e il fallback testuale usano un font. `AccessibleReadout` include lo stato
+  usa oggi un font; il fallback testuale storico è stato rimosso in F4B. `AccessibleReadout` include lo stato
   in chiaro; il tema propone nome e help text automation (da provare).
 - `SevenSegmentDial` è un helper pubblico per AXAML, non un nuovo strumento.
   Sette poligoni smussati in coordinate 48×84; cache delle geometrie per
@@ -148,19 +150,18 @@ C2: direttiva dell'utente 13/12/2026: soltanto cerchio e rettangolo raccordato.
 0.35–3 (default 0.8), `CornerFraction` 0–0.5 della dimensione minore (default 0.14).
 `Material=Liquid` (default) o `Granular` (trama deterministica, superficie piana);
 `FillBrush` indipendente dallo stato. Entrambe le sagome usano clipping nativo
-Avalonia, scala graduata verticale e quattro marcatori esterni. La quota rappresenta
+Avalonia, scala graduata verticale e fino a quattro marcatori esterni. La quota rappresenta
 l'altezza del materiale, non il volume. Cornici Industrial90, colori pieni.
 
 ### Contratto delle soglie e qualità
 
-`Thresholds` è un record immutabile opzionale `TankThresholds(LL,L,H,HH,h)`;
-sostituirlo in un'unica operazione (binding a oggetto o assegnazione C#).
-`min <= LL < L < H < HH <= max`; tutti i numeri finiti. `h >= 0` e al massimo
-metà della distanza minima fra soglie adiacenti, in unità della scala.
+`Thresholds` è un record immutabile opzionale; sostituirlo in un'unica operazione.
+M12C7 conserva `TankThresholds(LL,L,H,HH,h)` e aggiunge `CreateOptional(high: 80, highHigh: 90, hysteresis: 2)` per configurazioni parziali. Le proprietà nullable `LowLowLimit`, `LowLimit`, `HighLimit`, `HighHighLimit` distinguono null (disabilitata) da NaN (invalida); le proprietà double legacy proiettano NaN per quelle assenti.
+Le soglie presenti devono essere finite, nel range e strettamente ordinate secondo LL/L/H/HH. `h` finita e >= 0, al massimo metà della distanza minima fra soglie presenti adiacenti, in unità della scala; nessun vincolo di coppia con zero/una soglia. Con una soglia l'host deve scegliere un'isteresi che consenta il rientro operativo desiderato. La configurazione vuota disabilita tutti i marcatori e gli allarmi di soglia.
 Non sono ammessi riordino, correzione o limitazione silenziosi. Configurazione
 invalida produce INVALID CONFIG, non rende i marcatori e azzera l'isteresi;
 il livello resta visibile se range e misura sono validi. `null` disabilita le soglie.
-Le quattro condizioni hanno memoria indipendente: ingresso a uguaglianza,
+Le condizioni configurate hanno memoria indipendente: ingresso a uguaglianza,
 uscita a soglia +/- h (con h=0, oltrepassare la soglia per uscire). Con misura Good,
 fuori scala prevale BELOW/ABOVE RANGE; altrimenti LL/HH precedono L/H.
 Cambio range o configurazione azzera la memoria. Uncertain conserva il valore

@@ -4,7 +4,6 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace IndustrialControls.Avalonia.Controls;
@@ -32,7 +31,7 @@ public sealed class LevelMeter : TemplatedControl
     private readonly Dictionary<LevelMeterChannel, LevelMeterPeak> _peaks = new();
     private readonly HashSet<LevelMeterChannel> _observed = new();
     private LevelMeterChannelCollection? _subscribed;
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(50) };
+    private readonly SharedControlTimer _timer;
     private bool _attached;
     private long _lastTick;
 
@@ -53,6 +52,7 @@ public sealed class LevelMeter : TemplatedControl
     public LevelMeter()
     {
         Focusable = false;
+        _timer = new SharedControlTimer(Dispatcher) { Interval = TimeSpan.FromMilliseconds(50) };
         _timer.Tick += (_, _) => { SyncClock(); Publish(); };
         SetCurrentValue(ChannelsProperty, new LevelMeterChannelCollection());
     }

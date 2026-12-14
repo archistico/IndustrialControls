@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
-using Avalonia.Threading;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
 
 namespace IndustrialControls.Avalonia.Controls;
@@ -10,12 +11,11 @@ namespace IndustrialControls.Avalonia.Controls;
 /// </summary>
 public sealed class LedMarqueeDisplay : LedMatrixDisplay
 {
-    private const double HorizontalChromeWidth = 50.0;
-    private const double EstimatedCharacterPitch = 15.2;
     private const int MinimumVisibleCharacters = 4;
-    private const int MaximumVisibleCharacters = 200;
+    private const int MaximumVisibleCharacters = LedMatrixLayout.MaximumCells;
 
-    private readonly DispatcherTimer _timer;
+    private readonly SharedControlTimer _timer;
+    private LedMatrixDial? _dial;
 
     private int _offset;
     private int _effectiveVisibleCharacters = 24;
@@ -67,6 +67,7 @@ public sealed class LedMarqueeDisplay : LedMatrixDisplay
 
     static LedMarqueeDisplay()
     {
+        AffectsArrange<LedMarqueeDisplay>(MatrixSizeProperty, CharacterSpacingProperty);
         TextProperty.Changed.AddClassHandler<LedMarqueeDisplay>(
             (control, _) => control.ResetScrollState());
 
@@ -77,10 +78,10 @@ public sealed class LedMarqueeDisplay : LedMatrixDisplay
             (control, _) => control.RefreshTimer());
 
         VisibleCharactersProperty.Changed.AddClassHandler<LedMarqueeDisplay>(
-            (control, _) => control.RefreshCapacity());
+            (control, _) => control.RefreshPreferredSize());
 
         AutoFitVisibleCharactersProperty.Changed.AddClassHandler<LedMarqueeDisplay>(
-            (control, _) => control.RefreshCapacity());
+            (control, _) => control.RefreshPreferredSize());
 
         EndPauseCharactersProperty.Changed.AddClassHandler<LedMarqueeDisplay>(
             (control, _) => control.ResetScrollState());
@@ -90,7 +91,7 @@ public sealed class LedMarqueeDisplay : LedMatrixDisplay
     {
         _effectiveVisibleCharacters = VisibleCharacters;
 
-        _timer = new DispatcherTimer();
+        _timer = new SharedControlTimer(Dispatcher);
         _timer.Tick += OnTick;
         AttachedToVisualTree += (_, _) => RefreshTimer();
         DetachedFromVisualTree += (_, _) => _timer.Stop();
@@ -159,48 +160,42 @@ public sealed class LedMarqueeDisplay : LedMatrixDisplay
     internal int CachedScrollSourceLength =>
         _scrollSource.Length;
 
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        if (_dial is not null) _dial.SizeChanged -= OnMatrixSizeChanged;
+        base.OnApplyTemplate(e);
+        _dial = e.NameScope.Find<LedMatrixDial>("PART_Matrix");
+        if (_dial is not null) _dial.SizeChanged += OnMatrixSizeChanged;
+    }
+
+    private void OnMatrixSizeChanged(object? sender, SizeChangedEventArgs e) => RefreshCapacity();
+
+    private void RefreshPreferredSize()
+    {
+        _dial?.InvalidateMeasure();
+        RefreshCapacity();
+    }
+
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var arrangedSize =
-            base.ArrangeOverride(finalSize);
-
-        ApplyEffectiveCapacity(
-            CalculateEffectiveVisibleCharacters(
-                finalSize.Width,
-                AutoFitVisibleCharacters,
-                VisibleCharacters));
-
+        var arrangedSize = base.ArrangeOverride(finalSize);
+        RefreshCapacity(arrangedSize);
         return arrangedSize;
     }
 
     internal static int CalculateEffectiveVisibleCharacters(
-        double actualWidth,
+        Size viewport,
+        LedMatrixSize matrixSize,
+        int spacing,
         bool autoFit,
         int manualVisibleCharacters)
     {
-        var normalizedManual = Math.Clamp(
-            manualVisibleCharacters,
-            MinimumVisibleCharacters,
-            MaximumVisibleCharacters);
+        if (!autoFit || !double.IsFinite(viewport.Width) || !double.IsFinite(viewport.Height) ||
+            viewport.Width <= 0 || viewport.Height <= 0)
+            return Math.Clamp(manualVisibleCharacters, MinimumVisibleCharacters, MaximumVisibleCharacters);
 
-        if (!autoFit ||
-            !double.IsFinite(actualWidth) ||
-            actualWidth <= 0)
-        {
-            return normalizedManual;
-        }
-
-        var usableWidth = Math.Max(
-            0,
-            actualWidth - HorizontalChromeWidth);
-
-        var calculated = (int)Math.Floor(
-            usableWidth / EstimatedCharacterPitch);
-
-        return Math.Clamp(
-            calculated,
-            MinimumVisibleCharacters,
-            MaximumVisibleCharacters);
+        var cells = LedMatrixLayout.FitCells(matrixSize, spacing, viewport.Width, viewport.Height);
+        return Math.Max(MinimumVisibleCharacters, cells);
     }
 
     internal void AdvanceForDiagnostics() =>
@@ -233,17 +228,11 @@ public sealed class LedMarqueeDisplay : LedMatrixDisplay
         UpdateDisplayWindow();
     }
 
-    private void RefreshCapacity()
+    private void RefreshCapacity(Size? arrangedSize = null)
     {
-        ApplyEffectiveCapacity(
-            CalculateEffectiveVisibleCharacters(
-                Bounds.Width,
-                AutoFitVisibleCharacters,
-                VisibleCharacters));
-    }
-
-    private void ApplyEffectiveCapacity(int capacity)
-    {
+        var viewport = _dial?.Bounds.Size ?? arrangedSize ?? Bounds.Size;
+        var capacity = CalculateEffectiveVisibleCharacters(
+            viewport, MatrixSize, CharacterSpacing, AutoFitVisibleCharacters, VisibleCharacters);
         if (EffectiveVisibleCharacters == capacity)
         {
             return;

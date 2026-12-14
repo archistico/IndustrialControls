@@ -56,6 +56,7 @@ public sealed class M8FinalApiReleaseGateContractTests
         var readme =
             ReadAsset(
                 "README.md");
+        var gallery = ReadAsset("CONTROL_GUIDE.md");
 
         Assert.DoesNotContain(
             "PaperSpeed",
@@ -67,11 +68,13 @@ public sealed class M8FinalApiReleaseGateContractTests
 
         Assert.Contains(
             "TimeWindowSeconds",
-            readme);
+            gallery);
 
         Assert.Contains(
             "MajorGridSeconds",
-            readme);
+            gallery);
+        Assert.DoesNotContain("PaperSpeed", gallery);
+        Assert.DoesNotContain("PaperSpeed", ReadAsset("PACKAGE_USAGE.md"));
     }
 
     [Fact]
@@ -128,17 +131,13 @@ public sealed class M8FinalApiReleaseGateContractTests
             new IndustrialToggleSwitch();
 
         Assert.True(
-            IndustrialBistableSwitchBehavior.TryToggle(
-                toggle,
-                false));
+            toggle.TryToggle());
 
         Assert.True(
             toggle.IsChecked);
 
-        Assert.False(
-            IndustrialBistableSwitchBehavior.TryToggle(
-                toggle,
-                true));
+        toggle.IsInterlocked = true;
+        Assert.False(toggle.TryToggle());
 
         Assert.True(
             toggle.IsChecked);

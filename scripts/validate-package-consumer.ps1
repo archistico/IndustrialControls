@@ -153,8 +153,19 @@ if (!diagram.SelectElement("pump") || diagram.GetConnectionRoute("flow").Count !
 // M9: exercise every new or extended instrument through the packaged public API.
 var digits = new SevenSegmentDisplay { Value = 12.5, Unit = "V" };
 if (!digits.AccessibleReadout.Contains("12.5", StringComparison.Ordinal)) return 10;
+digits.Text = "+12.5 V";
+if (digits.AccessibleReadout != "+12.5 V") return 96;
+digits.Text = "STANDBY";
+if (digits.Text != "STANDBY" || digits.AccessibleReadout != "Invalid numeric value: STANDBY") return 97;
+digits.Text = "";
+if (digits.AccessibleReadout != "No data") return 98;
 var tank = new TankDisplay { Minimum = 0, Maximum = 100, Value = 50 };
 if (tank.NormalizedLevel != .5) return 11;
+tank.Thresholds = TankThresholds.CreateOptional(high: 80, highHigh: 90, hysteresis: 2);
+tank.Value = 85;
+if (tank.LevelState != TankLevelState.High || tank.Thresholds?.LowLimit != null) return 50;
+tank.Thresholds = new TankThresholds(10, 20, 80, 90, 2);
+if (tank.LevelState != TankLevelState.High) return 51;
 var valve = new ValveIndicator { State = ValveState.Open, Position = 100 };
 if (valve.Reading.DisplayState != ValveState.Open) return 12;
 valve.StateQuality = SignalQuality.Unavailable;
@@ -186,6 +197,46 @@ if (!batch.IsAccepted || batch.RetainedCount != 2 || trace.Samples.Count != 2) r
 if (recorder.AddSamplesMicroseconds(trace, new MicrosecondSignalSample[] { new(0, 99) }).IsAccepted ||
     trace.Samples.Count != 2) return 21;
 Console.WriteLine("M9 PUBLIC API SMOKE PASSED: 8 instruments");
+var trendGap = new TrendChart();
+if (trendGap.MaximumGapSeconds != null) return 80;
+trendGap.MaximumGapSeconds = .5;
+var trendTrace = trendGap.AddSeries("FLOW", "%", Colors.Green);
+if (!trendGap.AddSample(trendTrace, 2, 20) || !trendGap.AddSample("FLOW", 1, 10) ||
+    trendTrace.Samples.Count != 2 || trendGap.LatestTimeSeconds != 2 || trendGap.MaximumGapSeconds != .5) return 81;
+trendGap.MaximumGapSeconds = null;
+if (trendGap.MaximumGapSeconds != null || trendTrace.Samples.Count != 2) return 82;
+Console.WriteLine("M12D1 PUBLIC API SMOKE PASSED: TrendChart gap configuration");
+var trendAuto = new TrendChart { AutoScale = true, TimeWindowSeconds = 10 };
+var autoTrace = trendAuto.AddSeries("AUTO", "%", Colors.Green);
+if (trendAuto.AutoScaleHoldSeconds != 0) return 83;
+trendAuto.AddSample(autoTrace, 0, 1000);
+trendAuto.AddSample(autoTrace, 11, 50);
+if (trendAuto.GetEffectiveRange() != (47.5, 52.5)) return 84;
+trendAuto.AutoScaleHoldSeconds = 5;
+if (trendAuto.AutoScaleHoldSeconds != 5 || autoTrace.Samples.Count != 2) return 85;
+Console.WriteLine("M12D2 PUBLIC API SMOKE PASSED: TrendChart window autoscale and hold");
+if (trendAuto.TimeLabelMode != TrendTimeLabelMode.AcquisitionSeconds || trendAuto.AcquisitionTimeOrigin != null) return 86;
+trendAuto.CursorFraction = 0;
+trendAuto.TimeLabelMode = TrendTimeLabelMode.Relative;
+if (!trendAuto.CursorReadout.StartsWith("-10.0 s", StringComparison.Ordinal) || !trendAuto.CursorReadout.Contains("AUTO: 50 %")) return 87;
+trendAuto.TimeLabelMode = TrendTimeLabelMode.Clock;
+trendAuto.AcquisitionTimeOrigin = new DateTimeOffset(2026, 12, 14, 23, 59, 59, TimeSpan.Zero);
+if (!trendAuto.CursorReadout.StartsWith("2026-12-15 00:00:00.000 +00:00", StringComparison.Ordinal) || autoTrace.Samples.Count != 2) return 88;
+Console.WriteLine("M12D3 PUBLIC API SMOKE PASSED: TrendChart cursor window and explicit clock origin");
+var scopeSmoke = new OscilloscopeDisplay { TimebaseMilliseconds = 1, MaxSamples = 16 };
+if (scopeSmoke.AcquisitionMode != ScopeAcquisitionMode.LegacySampleIndex || !scopeSmoke.AddSample(.25)) return 89;
+scopeSmoke.ConfigureTimedAcquisition(1000);
+scopeSmoke.TriggerMode = ScopeTriggerMode.Single;
+if (!scopeSmoke.Arm() || scopeSmoke.AddSample(1)) return 90;
+for (var i = 0; i < 17; i++)
+    if (!scopeSmoke.AddTimedSample(i, i < 11 ? -1 : 1, SignalQuality.Good)) return 91;
+var scopeFrame = scopeSmoke.CapturedFrame;
+if (scopeFrame is null || scopeSmoke.CaptureState != ScopeCaptureState.SingleHold || scopeFrame.TriggerIndex != 10 || scopeFrame.TriggerFraction != .5 || !scopeFrame.TryGetFraction(10, out var scopeFraction) || Math.Abs(scopeFraction - .45) > 1e-12) return 92;
+for (var i = 17; i < 50; i++) if (!scopeSmoke.AddTimedSample(i, 2)) return 93;
+if (!ReferenceEquals(scopeFrame, scopeSmoke.CapturedFrame) || scopeSmoke.LastValue != 2 || scopeSmoke.SampleCount != 16 || scopeSmoke.TimedSamples[0].Index != 34) return 94;
+scopeSmoke.UseLegacyAcquisition();
+if (scopeSmoke.SampleCount != 0 || scopeSmoke.CapturedFrame != null || scopeSmoke.SampleRateHz != null) return 95;
+Console.WriteLine("M12E5 PUBLIC API SMOKE PASSED: Oscilloscope timed Single and legacy");
 var bits = new BitFieldIndicator { BitCount = 64, Value = (1UL << 63) | 1UL, ValidMask = ulong.MaxValue };
 if (bits.HexText != "0x8000000000000001" || bits.Readings[0].State != BitFieldState.On) return 25;
 bits.ValidMask &= ~(1UL << 63);
@@ -283,6 +334,11 @@ pid.ShowHistory = pid.ShowPermissives = true;
 if (!ReferenceEquals(pid.HistoryData, analysis.Data) || !ReferenceEquals(pid.PermissiveData, permissives.Data) ||
     !ReferenceEquals(pidFeedback, pid.Data) || pidProgress != pid.CommandProgress || !pid.AutomaticOn) return 44;
 Console.WriteLine("M10F4 PUBLIC API SMOKE PASSED: PID history and diagnostic separation");
+if (pid.PendingTimeout != System.TimeSpan.Zero || !pid.TryRequestMode(PidOperatingMode.Manual)) return 48;
+var cancelledPidId = pid.CommandProgress.Request!.Id;
+if (!pid.CancelPendingRequest(cancelledPidId) || pid.CommandProgress.Outcome != PidCommandOutcome.NotConfirmed ||
+    pid.ResolveRequest(cancelledPidId, true) || !ReferenceEquals(pidFeedback, pid.Data) || !pid.AutomaticOn || !pid.CanRequestManual) return 49;
+Console.WriteLine("M12B6 PUBLIC API SMOKE PASSED: PID local cancellation");
 
 var industrialKnob = new IndustrialKnob
 {

@@ -29,8 +29,14 @@ public sealed class IndustrialScreen : ContentControl
         AvaloniaProperty.RegisterDirect<IndustrialScreen, IBrush>(
             nameof(StatusBrush), control => control.StatusBrush);
 
+    public static readonly DirectProperty<IndustrialScreen, string> DisplayStatusTextProperty =
+        AvaloniaProperty.RegisterDirect<IndustrialScreen, string>(
+            nameof(DisplayStatusText), control => control.DisplayStatusText);
+
+    private string _displayStatusText = "ONLINE";
+
     private IBrush _statusBrush =
-        new SolidColorBrush(Color.Parse("#58D46C"));
+        new SolidColorBrush(Industrial90Palette.Green);
 
     static IndustrialScreen()
     {
@@ -50,6 +56,7 @@ public sealed class IndustrialScreen : ContentControl
         set => SetValue(TitleProperty, value);
     }
 
+    /// <summary>Host caption; the exact legacy default ONLINE follows IsOnline in DisplayStatusText.</summary>
     public string StatusText
     {
         get => GetValue(StatusTextProperty);
@@ -68,6 +75,13 @@ public sealed class IndustrialScreen : ContentControl
         set => SetValue(ShowScanlinesProperty, value);
     }
 
+    /// <summary>Effective caption for the built-in template and generated accessibility metadata.</summary>
+    public string DisplayStatusText
+    {
+        get => _displayStatusText;
+        private set => SetAndRaise(DisplayStatusTextProperty, ref _displayStatusText, value);
+    }
+
     public IBrush StatusBrush
     {
         get => _statusBrush;
@@ -79,13 +93,17 @@ public sealed class IndustrialScreen : ContentControl
 
     private void RefreshState()
     {
+        DisplayStatusText = StatusText == "ONLINE"
+            ? (IsOnline ? "ONLINE" : "OFFLINE")
+            : StatusText;
+
         StatusBrush = new SolidColorBrush(
-            Color.Parse(IsOnline ? "#58D46C" : "#F14C4C"));
+            IsOnline ? Industrial90Palette.Green : Industrial90Palette.Red);
 
         IndustrialAutomationMetadata.Apply(
             this,
             Title,
-            string.Concat(StatusText, "; ", IsOnline ? "online" : "offline"),
+            string.Concat(DisplayStatusText, "; ", IsOnline ? "online" : "offline"),
             "IndustrialScreen");
     }
 }

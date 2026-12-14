@@ -40,35 +40,45 @@ public sealed class SevenSegmentDial : Control
 
     private double _geometryThickness = -1;
     private StreamGeometry[] _geometry = [];
-    private (string? Text, string? Unit, int Digits, bool Limit) _frameKey;
+    private StreamGeometry? _positiveGeometry;
+    private (string? Text, string? Unit, int Digits, bool Limit, bool Gauge) _frameKey;
     private SevenSegmentFrame? _frame;
 
-    private SevenSegmentFrame Frame()
+    internal SevenSegmentFrame Frame()
     {
-        var key = (Text, Unit, Digits, LimitToDigits);
+        var key = (Text, Unit, Digits, LimitToDigits, IsGaugeReadout);
         if (_frame is null || key != _frameKey)
         {
             _frameKey = key;
-            _frame = SevenSegmentModel.Create(Text, Unit, Digits, LimitToDigits);
+            var frame = SevenSegmentModel.Create(Text, Unit, Digits, LimitToDigits);
+            // Gauge adapters supply the number without a suffix. Keep the configured
+            // unit on the illuminated face even for placeholders and diagnostics.
+            _frame = IsGaugeReadout ? frame with { Unit = Unit ?? string.Empty } : frame;
         }
         return _frame;
     }
 
     private FormattedText? Label(SevenSegmentFrame frame) =>
-        (frame.State == SevenSegmentState.LegacyText ? frame.FallbackText : frame.Unit) is { Length: > 0 } text
+        frame.Unit is { Length: > 0 } text
             ? new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                Typeface.Default, frame.State == SevenSegmentState.LegacyText ? 48 : 24, LedBrush)
+                Typeface.Default, IsGaugeReadout ? 32 : 24, LedBrush)
             : null;
 
     private double NaturalWidth(SevenSegmentFrame frame, FormattedText? label) =>
-        frame.State == SevenSegmentState.LegacyText ? label?.Width ?? 0 :
-            SevenSegmentModel.ContentWidth(frame.Glyphs, SegmentSlant, CharacterSpacing) + (label is null ? 0 : 10 + label.Width);
+        SevenSegmentModel.ContentWidth(frame.Glyphs, SegmentSlant, CharacterSpacing) + (label is null ? 0 : 10 + label.Width);
+
+    internal bool IsGaugeReadout => Classes.Contains("gauge-readout") &&
+        TemplatedParent is (DigitalGauge or LinearGauge or DeviationGauge or RadialGauge);
+
+    internal double ReadoutWidth(SevenSegmentFrame frame, FormattedText? label) => IsGaugeReadout
+        ? GaugeReadoutPresentation.ReservedWidth(Digits, SegmentSlant, CharacterSpacing) + (label is null ? 0 : 10 + label.Width)
+        : NaturalWidth(frame, label);
 
     protected override Size MeasureOverride(Size availableSize)
     {
         var frame = Frame();
         var label = Label(frame);
-        return new Size(Math.Min(availableSize.Width, NaturalWidth(frame, label) * .5), Math.Min(availableSize.Height, Math.Max(SevenSegmentModel.Height, label?.Height ?? 0) * .5));
+        return new Size(Math.Min(availableSize.Width, ReadoutWidth(frame, label) * .5), Math.Min(availableSize.Height, Math.Max(SevenSegmentModel.Height, label?.Height ?? 0) * .5));
     }
 
     public override void Render(DrawingContext context)
@@ -77,7 +87,8 @@ public sealed class SevenSegmentDial : Control
         if (Bounds.Width <= 0 || Bounds.Height <= 0) return;
         var frame = Frame();
         var label = Label(frame);
-        var width = NaturalWidth(frame, label);
+        var contentWidth = NaturalWidth(frame, label);
+        var width = ReadoutWidth(frame, label);
         if (width <= 0) return;
         var height = Math.Max(SevenSegmentModel.Height, label?.Height ?? 0);
         var scale = Math.Min(Bounds.Width / width, Bounds.Height / height);
@@ -85,32 +96,31 @@ public sealed class SevenSegmentDial : Control
         using var clip = context.PushClip(new Rect(0, 0, Bounds.Width, Bounds.Height));
         using var fit = context.PushTransform(new Matrix(scale, 0, 0, scale,
             Bounds.Width - width * scale, (Bounds.Height - height * scale) / 2));
-        if (frame.State == SevenSegmentState.LegacyText)
-        {
-            if (label is not null)
-            {
-                using var opacity = context.PushOpacity(Brightness);
-                context.DrawText(label, new Point(0, (height - label.Height) / 2));
-            }
-            return;
-        }
         EnsureGeometry();
-        double x = 0;
+        double x = IsGaugeReadout ? Math.Max(0, width - contentWidth) : 0;
         var y = (height - SevenSegmentModel.Height) / 2;
         foreach (var glyph in frame.Glyphs)
         {
             using (context.PushTransform(new Matrix(1, 0, -SegmentSlant, 1, x + SevenSegmentModel.Height * SegmentSlant, y)))
             {
-                if (ShowInactiveSegments)
+                if (glyph.PositiveSign)
                 {
-                    using var dim = context.PushOpacity(.12 * Brightness);
-                    for (var i = 0; i < _geometry.Length; i++)
-                        if ((glyph.Mask & (1 << i)) == 0) context.DrawGeometry(LedBrush, null, _geometry[i]);
+                    using var signOpacity = context.PushOpacity(Brightness);
+                    context.DrawGeometry(LedBrush, null, _positiveGeometry!);
                 }
-                using var lit = context.PushOpacity(Brightness);
-                for (var i = 0; i < _geometry.Length; i++)
-                    if ((glyph.Mask & (1 << i)) != 0) context.DrawGeometry(LedBrush, null, _geometry[i]);
-                if (glyph.DecimalPoint) context.DrawEllipse(LedBrush, null, new Point(53, 78), 3.5, 3.5);
+                else
+                {
+                    if (ShowInactiveSegments)
+                    {
+                        using var dim = context.PushOpacity(.12 * Brightness);
+                        for (var i = 0; i < _geometry.Length; i++)
+                            if ((glyph.Mask & (1 << i)) == 0) context.DrawGeometry(LedBrush, null, _geometry[i]);
+                    }
+                    using var lit = context.PushOpacity(Brightness);
+                    for (var i = 0; i < _geometry.Length; i++)
+                        if ((glyph.Mask & (1 << i)) != 0) context.DrawGeometry(LedBrush, null, _geometry[i]);
+                    if (glyph.DecimalPoint) context.DrawEllipse(LedBrush, null, new Point(53, 78), 3.5, 3.5);
+                }
             }
             x += SevenSegmentModel.CellWidth(SegmentSlant, glyph.DecimalPoint) + SevenSegmentModel.Gap(CharacterSpacing);
         }
@@ -124,17 +134,20 @@ public sealed class SevenSegmentDial : Control
     private void EnsureGeometry()
     {
         if (_geometryThickness == SegmentThickness) return;
-        _geometry = Array.ConvertAll(SevenSegmentModel.Polygons(SegmentThickness), points =>
-        {
-            var geometry = new StreamGeometry();
-            using (var builder = geometry.Open())
-            {
-                builder.BeginFigure(points[0], true);
-                for (var i = 1; i < points.Length; i++) builder.LineTo(points[i]);
-                builder.EndFigure(true);
-            }
-            return geometry;
-        });
+        _geometry = Array.ConvertAll(SevenSegmentModel.Polygons(SegmentThickness), CreateGeometry);
+        _positiveGeometry = CreateGeometry(SevenSegmentModel.PositivePolygon(SegmentThickness));
         _geometryThickness = SegmentThickness;
+    }
+
+    private static StreamGeometry CreateGeometry(Point[] points)
+    {
+        var geometry = new StreamGeometry();
+        using (var builder = geometry.Open())
+        {
+            builder.BeginFigure(points[0], true);
+            for (var i = 1; i < points.Length; i++) builder.LineTo(points[i]);
+            builder.EndFigure(true);
+        }
+        return geometry;
     }
 }

@@ -1,0 +1,243 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:IndustrialControls.Avalonia.Controls" x:CompileBindings="False">
+<ControlTheme x:Key="ClassicLinearGauge" TargetType="controls:LinearGauge">
+  <Setter Property="MinWidth" Value="220" />
+  <Setter Property="MinHeight" Value="84" />
+  <Setter Property="Template">
+    <ControlTemplate>
+      <Grid RowDefinitions="Auto,*" RowSpacing="6">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{TemplateBinding Title}" FontSize="11" FontWeight="Bold"
+                     Foreground="{DynamicResource Industrial90.TextBrush}" />
+          <TextBlock Grid.Column="1" Text="{TemplateBinding FormattedValue}"
+                     FontFamily="Cascadia Mono,Consolas,monospace"
+                     FontWeight="Bold" Foreground="{TemplateBinding StatusBrush}" />
+        </Grid>
+        <DockPanel Grid.Row="1" Name="PART_Meter">
+          <Grid Name="PART_Scale" DockPanel.Dock="Bottom" Margin="7,2,7,0"
+                IsVisible="{TemplateBinding ShowScale}">
+            <TickBar Name="PART_Ticks" Minimum="0" Maximum="100" TickFrequency="10"
+                     Placement="Bottom" Height="6" VerticalAlignment="Top"
+                     Fill="{DynamicResource Industrial90.EdgeLightBrush}" />
+            <TextBlock Name="PART_Minimum" Text="{TemplateBinding Minimum}" FontSize="9"
+                       Margin="0,7,0,0" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                       Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+            <TextBlock Name="PART_Maximum" Text="{TemplateBinding Maximum}" FontSize="9"
+                       Margin="0,7,0,0" HorizontalAlignment="Right" VerticalAlignment="Top"
+                       Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+          </Grid>
+          <Border Background="#111415" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
+                  BorderThickness="3" Padding="4">
+            <Grid Name="PART_Track" Background="#252A2C">
+              <ProgressBar x:Name="PART_ReadingBar" Minimum="0" Maximum="100" Value="{TemplateBinding Percentage}"
+                           IsVisible="{TemplateBinding HasReading}"
+                           HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                           Foreground="{TemplateBinding StatusBrush}"
+                           Background="#252A2C" />
+              <TextBlock x:Name="PART_NoReading" Text="NO DATA"
+                         IsVisible="{Binding !HasReading, RelativeSource={RelativeSource TemplatedParent}}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="10"
+                         Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+            </Grid>
+          </Border>
+        </DockPanel>
+      </Grid>
+    </ControlTemplate>
+  </Setter>
+  <Style Selector="^[Orientation=Horizontal] /template/ Grid#PART_Track">
+    <Setter Property="Height" Value="22" />
+  </Style>
+  <Style Selector="^[Orientation=Horizontal] /template/ DockPanel#PART_Meter">
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="MinHeight" Value="36" />
+  </Style>
+  <Style Selector="^[Orientation=Vertical]">
+    <Setter Property="MinWidth" Value="120" />
+    <Setter Property="MinHeight" Value="180" />
+  </Style>
+  <Style Selector="^[Orientation=Vertical] /template/ DockPanel#PART_Meter">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="^[Orientation=Vertical] /template/ ProgressBar#PART_ReadingBar">
+    <Setter Property="Orientation" Value="Vertical" />
+  </Style>
+  <Style Selector="^[Orientation=Vertical] /template/ Grid#PART_Track">
+    <Setter Property="Width" Value="54" />
+  </Style>
+  <Style Selector="^[Orientation=Vertical] /template/ Grid#PART_Scale">
+    <Setter Property="DockPanel.Dock" Value="Right" />
+    <Setter Property="Margin" Value="2,7,0,7" />
+  </Style>
+  <Style Selector="^[Orientation=Vertical] /template/ TickBar#PART_Ticks">
+    <Setter Property="Placement" Value="Right" />
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="Width" Value="6" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="^[Orientation=Vertical] /template/ TextBlock#PART_Minimum, ^[Orientation=Vertical] /template/ TextBlock#PART_Maximum">
+    <Setter Property="Margin" Value="9,0,0,0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+</ControlTheme>
+
+<ControlTheme x:Key="ClassicDigitalGauge" TargetType="controls:DigitalGauge">
+  <Setter Property="MinWidth" Value="210" />
+  <Setter Property="MinHeight" Value="100" />
+  <Setter Property="Template">
+    <ControlTemplate>
+      <StackPanel Spacing="6">
+        <TextBlock Text="{TemplateBinding Title}" FontSize="11" FontWeight="Bold"
+                   Foreground="{DynamicResource Industrial90.TextBrush}" />
+        <Border Background="#060806" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
+                BorderThickness="5" CornerRadius="3" Padding="14,10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{TemplateBinding FormattedValue}"
+                       FontFamily="Cascadia Mono,Consolas,monospace"
+                       FontSize="27" FontWeight="Bold" LetterSpacing="2"
+                       Foreground="{TemplateBinding StatusBrush}" />
+            <TextBlock Grid.Column="1" Text="{TemplateBinding Status}"
+                       VerticalAlignment="Bottom" FontSize="9"
+                       Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+          </Grid>
+        </Border>
+      </StackPanel>
+    </ControlTemplate>
+  </Setter>
+</ControlTheme>
+
+<ControlTheme x:Key="ClassicDeviationGauge" TargetType="controls:DeviationGauge">
+  <Setter Property="MinWidth" Value="260" />
+  <Setter Property="MinHeight" Value="110" />
+  <Setter Property="Template">
+    <ControlTemplate>
+      <StackPanel Spacing="7">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{TemplateBinding Title}" FontSize="11" FontWeight="Bold"
+                     Foreground="{DynamicResource Industrial90.TextBrush}" />
+          <TextBlock Grid.Column="1" Name="PART_DeviationReadout" Text="{TemplateBinding FormattedDeviation}"
+                     MinWidth="100" TextAlignment="Right"
+                     FontFamily="Cascadia Mono,Consolas,monospace"
+                     FontWeight="Bold" Foreground="{TemplateBinding StatusBrush}" />
+        </Grid>
+        <Grid RowDefinitions="38,18">
+          <Border Background="#111415" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
+                  BorderThickness="3" />
+          <controls:DeviationGaugeDial Grid.RowSpan="2" Height="56" IsHitTestVisible="False"
+              Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+              EffectiveDeviation="{TemplateBinding EffectiveDeviation}" Deadband="{TemplateBinding Deadband}"
+              Status="{TemplateBinding Status}" StatusBrush="{TemplateBinding StatusBrush}" />
+        </Grid>
+      </StackPanel>
+    </ControlTemplate>
+  </Setter>
+</ControlTheme>
+<ControlTheme x:Key="ClassicRadialGauge" TargetType="controls:RadialGauge">
+  <Setter Property="MinWidth" Value="220" />
+  <Setter Property="MinHeight" Value="272" />
+  <Setter Property="Template">
+    <ControlTemplate>
+      <StackPanel Spacing="5">
+        <TextBlock Text="{TemplateBinding Title}" HorizontalAlignment="Center"
+                   FontSize="12" FontWeight="Bold"
+                   Foreground="{DynamicResource Industrial90.TextBrush}" />
+        <controls:RadialGaugeDial Width="210" Height="210" HorizontalAlignment="Center"
+                                  Minimum="{TemplateBinding Minimum}"
+                                  Maximum="{TemplateBinding Maximum}"
+                                  Value="{TemplateBinding Value}"
+                                  IsAvailable="{TemplateBinding HasReading}"
+                                  StartAngle="{TemplateBinding StartAngle}"
+                                  SweepAngle="{TemplateBinding SweepAngle}"
+                                  MajorTickCount="{TemplateBinding MajorTickCount}"
+                                  MinorTicksPerInterval="{TemplateBinding MinorTicksPerInterval}"
+                                  ScaleDecimalPlaces="{TemplateBinding ScaleDecimalPlaces}"
+                                  ShowScaleLabels="{TemplateBinding ShowScaleLabels}"
+                                  ShowOperatingBands="{TemplateBinding ShowOperatingBands}"
+                                  CautionLow="{TemplateBinding CautionLow}"
+                                  CautionHigh="{TemplateBinding CautionHigh}"
+                                  WarningLow="{TemplateBinding WarningLow}"
+                                  WarningHigh="{TemplateBinding WarningHigh}"
+                                  NeedleBrush="{TemplateBinding StatusBrush}" />
+        <StackPanel Name="PART_RadialReadout" HorizontalAlignment="Center" Margin="0,0,0,8">
+          <TextBlock Text="{TemplateBinding FormattedValue}"
+                     HorizontalAlignment="Center" FontSize="18" FontWeight="Bold"
+                     Foreground="{TemplateBinding StatusBrush}" />
+          <TextBlock Text="{TemplateBinding Status}"
+                     HorizontalAlignment="Center" FontSize="9"
+                     Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+        </StackPanel>
+      </StackPanel>
+    </ControlTemplate>
+  </Setter>
+  <Style Selector="^[StartAngle=-135][SweepAngle=270] /template/ StackPanel#PART_RadialReadout">
+    <Setter Property="Margin" Value="0,-64,0,8" />
+  </Style>
+</ControlTheme>
+<ControlTheme x:Key="ClassicIlluminatedPushButton" TargetType="controls:IlluminatedPushButton">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="FocusAdorner" Value="{StaticResource Industrial90.FocusAdorner}" />
+    <Setter Property="MinWidth" Value="132" />
+    <Setter Property="MinHeight" Value="150" />
+    <Setter Property="Padding" Value="12" />
+    <Setter Property="Background" Value="{DynamicResource Industrial90.PanelBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Industrial90.EdgeDarkBrush}" />
+    <Setter Property="BorderThickness" Value="3" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="4"
+                Padding="{TemplateBinding Padding}">
+          <Border Name="PART_ButtonFace"
+                  BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}"
+                  BorderThickness="1"
+                  CornerRadius="2"
+                  Padding="10">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto"
+                  RowSpacing="6">
+              <controls:IndustrialLamp Grid.Row="0"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Width="52"
+                                       Height="52"
+                                       Shape="Round"
+                                       ShowLabel="False"
+                                       IsOn="{TemplateBinding IsLampOn}"
+                                       LampColor="{TemplateBinding LampColor}"
+                                       State="{TemplateBinding LampState}" />
+
+              <ContentPresenter Grid.Row="1"
+                                Content="{TemplateBinding Content}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="16"
+                                FontWeight="Bold"
+                                Foreground="{TemplateBinding CaptionForeground}" />
+
+              <TextBlock Grid.Row="2"
+                         Text="{TemplateBinding SecondaryCaption}"
+                         HorizontalAlignment="Center"
+                         TextAlignment="Center"
+                         FontSize="9"
+                         Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+
+              <TextBlock Grid.Row="3"
+                         Text="{TemplateBinding StatusText}"
+                         IsVisible="{TemplateBinding IsInterlocked}"
+                         HorizontalAlignment="Center"
+                         TextAlignment="Center"
+                         TextWrapping="Wrap"
+                         FontSize="8"
+                         FontWeight="Bold"
+                         Foreground="{TemplateBinding StatusBrush}" />
+            </Grid>
+          </Border>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  
+</ResourceDictionary>

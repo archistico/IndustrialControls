@@ -9,9 +9,9 @@ namespace IndustrialControls.Avalonia.Controls;
 public sealed class TankDisplay : TemplatedControl
 {
     private static readonly IBrush Muted = new SolidColorBrush(Color.Parse("#A8ADA8"));
-    private static readonly IBrush Normal = new SolidColorBrush(Color.Parse("#58D46C"));
-    private static readonly IBrush Caution = new SolidColorBrush(Color.Parse("#E3C83B"));
-    private static readonly IBrush Warning = new SolidColorBrush(Color.Parse("#F14C4C"));
+    private static readonly IBrush Normal = new SolidColorBrush(Industrial90Palette.Green);
+    private static readonly IBrush Caution = new SolidColorBrush(Industrial90Palette.SignalAmber);
+    private static readonly IBrush Warning = new SolidColorBrush(Industrial90Palette.Red);
     public static readonly StyledProperty<double> MinimumProperty = AvaloniaProperty.Register<TankDisplay, double>(nameof(Minimum), 0.0);
     public static readonly StyledProperty<double> MaximumProperty = AvaloniaProperty.Register<TankDisplay, double>(nameof(Maximum), 100.0);
     public static readonly StyledProperty<double> ValueProperty = AvaloniaProperty.Register<TankDisplay, double>(nameof(Value), double.NaN);

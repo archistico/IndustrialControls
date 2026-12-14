@@ -29,6 +29,13 @@ internal static class StripChartAxes
 
     internal static (double Minimum, double Maximum) WindowRange(
         IReadOnlyList<SignalTraceSeries> series, double start, double end, double minimum, double maximum)
+        => WindowRange(series, start, end, minimum, maximum, out _);
+
+    // Preserve the recorder's existing target policy; TrendChart also needs to know
+    // whether the target represents measurements or merely the configured fallback.
+    internal static (double Minimum, double Maximum) WindowRange(
+        IReadOnlyList<SignalTraceSeries> series, double start, double end, double minimum, double maximum,
+        out bool hasUsableSamples)
     {
         var low = double.PositiveInfinity;
         var high = double.NegativeInfinity;
@@ -45,7 +52,8 @@ internal static class StripChartAxes
                 high = Math.Max(high, sample.Value);
             }
         }
-        if (!double.IsFinite(low) || !double.IsFinite(high)) return Normalize(minimum, maximum);
+        hasUsableSamples = double.IsFinite(low) && double.IsFinite(high);
+        if (!hasUsableSamples) return Normalize(minimum, maximum);
         var span = high - low;
         var padding = span < 1e-12 ? Math.Max(1, Math.Abs(low) * .05) : span * .08;
         var paddedLow = low - padding;

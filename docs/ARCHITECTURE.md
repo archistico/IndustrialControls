@@ -1,5 +1,7 @@
 # Architecture
 
+> Baseline M12F4E. Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+
 ## Obiettivo
 
 `IndustrialControls.Avalonia` è una libreria UI autonoma. Non contiene logica applicativa, servizi, ViewModel specifici o dipendenze dalla demo.
@@ -14,10 +16,73 @@
 - Le API pubbliche devono restare coerenti fra le famiglie di controlli.
 - I rendering ad alta densità useranno `DrawingContext`, non migliaia di elementi visuali.
 
-## Direttive M12 approvate (da implementare)
+## Direttive M12 e componenti condivisi
 
-Vedi [registro M12](M12_AUDIT_DECISIONS.md). Condividere internamente la macchina a stati degli allarmi mantenendo i due tipi pubblici, e il clock per dispatcher con ciclo di vita controllato. Separare proprietà host, richieste e feedback, preservare binding e contratti legacy; non introdurre logica PLC o safety. L'oscilloscopio richiede modello temporale esplicito, trigger effettivo e modalità legacy dichiarata. Palette/testi semantici inizialmente a parità grafica; cache vettoriali misurate. Queste direttive non descrivono funzionalità già implementate.
+Vedi [registro M12](M12_AUDIT_DECISIONS.md). Separare proprietà host, richieste e feedback, preservare binding e contratti legacy; non introdurre logica PLC o safety. Clock, macchina allarmi, metadata e modello temporale dell'oscilloscopio sono implementati; la revisione Industrial90 prosegue per lotti, palette e testi semantici inizialmente a parità grafica, cache vettoriali misurate. Lo stato corrente non è duplicato qui: vedi VALIDATION_STATUS.md.
 
+## M12F4E — Pushbutton lens
+
+Tema interno dedicato alla calotta, riuso IndustrialLamp e del clock esistente. Ghiera e targhetta fisse; trasformazione M12B4 solo sulla calotta. Nessuna modifica alle classi di dominio. Vedi [F4E](M12F4E_PUSHBUTTON_LENS.md).
+
+## M12F4C — Gauge readout
+
+Tre ControlTheme F4C e la lettura esterna del RadialGauge F4D usano un adattatore interno (`GaugeReadoutPresentation`) e il percorso riservato di SevenSegmentDial. Le proprietà di dominio e le geometrie delle barre sono immutate; la capacità del display è separata dai limiti di processo. Confronto con template F4B congelati nella demo, non nella libreria. Vedi [contratto F4C](M12F4C_GAUGE_COMPARISON.md) e [F4D](M12F4D_RADIAL_READOUT.md).
+
+## M12F4B R2 — Segment readout and palette
+
+[SevenSegmentDisplay](M12F4B_SEVEN_SEGMENT.md) usa un modello vettoriale senza fallback tipografico della misura: Err per sintassi non supportata e non finiti, OF per overflow, blank per testo assente (overlay PID/IndustrialKnob), maschere a trattini preservate, segno + in cella dedicata. `Text` e `AccessibleReadout` conservano il dato. Per messaggi usare LedMatrixDisplay; nessun cambio delle firme pubbliche. [Palette F4A](M12F4A_INVENTORY_PALETTE.md): otto valori Color, 32 riferimenti a parità RGB e tipo di brush. Tema e renderer esclusi preservati. La geometria delle finestre dei gauge è descritta nel dossier F4C.
+
+## M12F3 — Metadata di automazione
+
+`IndustrialAutomationMetadata` conserva una sola registrazione osservabile per proprietà a priorità Style, pubblica solo valori cambiati e ripropone l’ultimo valore dopo la rimozione di un override; protezione da refresh annidati. Valori locali e binding locali mantengono precedenza; nessuna garanzia assoluta fra valori alla stessa priorità Style. Gli ID generati restano non univoci per titoli uguali: host assegna chiavi stabili esplicite. Nessun nuovo timer o API. Vedi [contratto F3](M12F3_AUTOMATION_METADATA.md).
+
+## M12F2 — Macchina a stati allarmi condivisa
+
+`AlarmStateMachine` è un insieme interno di regole pure: input di condizione/ACK/latching/enable → transizione memoria o stato derivato. Le proprietà Avalonia sono l’unica fonte dello stato; ciascun adattatore conserva il precedente valore della condizione e pubblica gli effetti nello stesso ordine del codice F1. Non è introdotto un secondo modello mutable. Nessuna modifica dei setter, delle chiamate host, della politica di Activate ripetuto, dei pannelli, delle opacità o dello scheduler. Vedi [contratto F2](M12F2_ALARM_STATE.md).
+
+## M12F1 — Clock condiviso
+
+`SharedDispatcherClock`: un solo DispatcherTimer nativo per dispatcher quando vi sono sottoscrizioni; `SharedControlTimer` conserva le cadenze nominali e l’eligibilità dei sette controlli. Lampade e due annunciatori condividono la fase a parità di intervallo anche dopo attach differito: un nuovo lampeggio può iniziare attenuato. Tick monotoni, niente recupero a raffica, snapshot riutilizzato e verifica delle iscrizioni durante callback reentranti. Marquee, LevelMeter, IndustrialDiagram e PID conservano la propria semantica temporale; TimeProvider del PID, clock elapsed e tempo acquisizione restano distinti. Non vi sono riferimenti attivi del clock ai controlli dopo Stop/Detach. Vedi [contratto F1](M12F1_SHARED_CLOCK.md).
+
+## M12E5 — Oscilloscopio: integrazione e collaudo
+
+La demo usa soltanto API pubbliche e input sintetico indicizzato sul dispatcher UI; nessun nuovo timer né dipendenza produttiva. Il benchmark separa acquisizione completa (incluso metadata refresh) e raster detached; i due costi non sono sommabili come FPS live. Consumer indipendente verifica cattura immutabile e reset esplicito legacy. Vedi [registro E5](M12E_VALIDATION.md).
+
+## M12E4 — Oscilloscopio: renderer
+
+`GetTimedPresentation` seleziona in sola lettura frame, finestra live ammessa o vista vuota. `ScopeTraceProjection` riusa `StripChartDecimator.ColumnCount` e `StripChartAxes.Fraction`, ma richiede un walk specifico con adiacenza long esatta e campioni di bracketing fuori finestra; non modifica gli algoritmi condivisi. Walk O(N), scratch O(1), primo/min/max/ultimo per colonna e run omogeneo, due bucket distinti per i bordi. Clipping temporale prima di quello verticale, interpolazione solo tra vertici collegabili; penne cache con brush immutabili, nessuna allocazione di collezioni per campione. Il renderer non aggiorna la macchina a stati; legenda di acquisizione e metadata distinguono storico e live. Legacy conserva X per indice, corregge clipping e non dichiara ms/div. Gate E5 PASS riferito; verifica visiva e misure aperte.
+
+## M12E3 — Oscilloscopio: trigger
+
+`ScopeTriggerEngine` è una macchina indipendente dal renderer, chiamata dopo l'append raw per ogni campione validato (anche in batch più lunghi del ring). `ScopeTriggerSettings` è una configurazione value-type letta una volta per batch. Crossing su coppie consecutive Good, con differenza di indice long e interpolazione normalizzata solo quando la differenza di valori eccede double. Per campione O(1), salvo completamento della cattura: ricerca binaria dei bordi del ring O(log N) e copia dei soli campioni necessari O(N) al massimo. Un solo `ScopeTriggerFrame` interno immutabile (array protetto da vista read-only), snapshot indipendente dal ring con campioni di bracketing, qualità e gap. Nessun timer, nessun accesso al renderer, nessuna ricostruzione retroattiva. Il controllo pubblica lo stato e l'ultimo frame una volta per append/batch insieme ai metadata; eventuali frame precedenti non pubblicati nello stesso batch non sono eventi garantiti. `CaptureState` separa la sincronizzazione dalla qualità globale. Il renderer E4 sceglie frame o Roll, applica clipping e decimazione e distingue HOLD da cattura corrente. I frame trattenuti da un consumer esterno restano validi; la libreria mantiene un solo snapshot oltre al ring. Vedi contratto E3 nella [specifica](M12E_OSCILLOSCOPE_SPEC.md).
+
+## M12E2 — Oscilloscopio: acquisizione
+
+[Specifica M12E](M12E_OSCILLOSCOPE_SPEC.md): separare acquisizione, buffer indicizzato, macchina trigger, frame immutabile e renderer; tempo relativo calcolato prima della conversione a double. Trigger sui campioni originali, non sul rendering. E2 implementa `ScopeRing<T>` dedicato a entrambe le modalità, vista raw live, `ScopeSample`, `ScopeTimebase`/`ScopeTimeWindow` con riferimento long locale. Append O(1) a capacità stabile, resize O(N), batch O(N) con staging di validazione O(N) e un solo aggiornamento metadata/render. Il modello non tocca `BoundedSampleCollection` o gli altri controlli. `AppendTimedValidated` integra ora E3 per ogni campione accettato. E4 renderer implementato, E5 demo e gate. Timed non usa il renderer legacy.
+
+## M12B8 — Parsing degli input PID
+
+`PidFaceplate.TryParseTarget` è un helper interno puro per i due campi di testo: entrambi i separatori sono esclusivamente decimali, nessun raggruppamento e nessuna interpretazione dipendente dalla cultura. Accetta la sintassi float legacy (segno, esponente, spazi esterni) con token ASCII e risultato finito. Non esegue il comando né valuta i limiti: SubmitEntry passa il valore al medesimo percorso TryRequest, che conserva tutte le verifiche di autorizzazione, range e correlazione. I readout restano invariant e Data rimane host-owned.
+
+## M12B7 — Default e precedenza degli stili
+
+I default di range di DeviationGauge e quelli di snap di IndustrialSlider sono metadata delle styled property; non vengono scritti come valori locali dal costruttore. Lo slider eredita i default RangeBase/Slider invariati. Configurazioni host tramite stile, binding o valore locale seguono le normali priorità Avalonia. Nessun algoritmo di snap adattivo; input gestito e nativo invariati.
+
+## M12B6 — Ciclo di vita richieste PID
+
+PidFaceplate mantiene una sola richiesta emessa in attesa. Il terminale NotConfirmed libera l'attesa locale senza scrivere Data o asserire un esito PLC. CancelPendingRequest e ResolveRequest verificano il GUID corrente; il controllo non cancella il trasporto, non ritenta e non concede permessi. La durata PendingTimeout viene acquisita all'emissione; TimeProvider.GetElapsedTime evita dipendenze dall'orologio civile. DispatcherTimer lazy e solo in visual tree; arresto su completamento e detach, verifica elapsed su attach, ACK corrispondente e nuovo TryRequest. Il clock manuale interno consente test deterministici; futura condivisione del clock resta M12F1.
+
+## M12B5 — Bistabili: stato e comando
+
+IndustrialBistableSwitchBehavior calcola IsOn, IsIndeterminate, StateText e StatusText. Il helper TryToggle riceve il delegate OnClick del controllo, usa OperatorCommand e lascia ad Avalonia il ciclo IsChecked, il routed Click e Command. Il peer ereditato usa il medesimo OnClick; non duplicare RaiseEvent/Execute. Assegnazioni host restano aggiornamenti di stato. Null è sconosciuto, non OFF; i dial distinguono la condizione con una barra diagonale e senza posizione meccanica asserita. Il contratto IsThreeState resta quello ereditato, nessuna posizione meccanica aggiuntiva. Dettagli di migrazione in PUBLIC_API.
+
+## M12B4 — Stato meccanico pulsante
+
+IlluminatedPushButton separa il latch meccanico (Toggle e IsLatched, pseudo-classe `:latched`), la pressione transitoria (`:pressed` ammesso solo con CanInvoke), e la lampada di processo. Il template trasla la faccia interna con RenderTransform senza cambiare layout. `Title` alimenta IndustrialAutomationMetadata senza sovrascrivere metadata host; non viene usato come contenuto visuale. Nessuna modifica al percorso TryInvoke.
+
+## M12B2 — Coercizione non distruttiva
+
+RotaryKnob e SelectorSwitch delegano al property store Avalonia la separazione fra input host e valore effettivo. Il change handler dei limiti richiama CoerceValue e aggiorna la rappresentazione anche quando il valore non cambia. Le azioni operatore conservano il clamp immediato per evitare richieste latenti al fine corsa. Non duplicare il valore host in campi privati né sostituire i binding con scritture locali. Un binding TwoWay rimane bidirezionale e può propagare i valori effettivi.
 
 ## Progetti
 
@@ -56,7 +121,7 @@ del cursore sono reattive; le proprietà Automation fornite localmente o tramite
 binding prevalgono sui valori generati. I contratti di dettaglio sono in
 PUBLIC_API.md; i test e la matrice di accettazione in M10_VALIDATION.md.
 
-Il catalogo demo è a due livelli (9 famiglie, 31 pagine). L'esportatore in
+Il catalogo demo è a due livelli (9 famiglie, 31 sottopagine più la pagina diretta Diagram). L'esportatore in
 `MainWindow.Screenshots.cs` usa il vero albero visuale e i Tag degli esempi;
 non appartiene all'API della libreria.
 
@@ -92,7 +157,7 @@ L'applicazione chiama esplicitamente:
 - `SetSeriesVisibility`;
 - `ClearSamples`.
 
-`TrendChart` e `StripChartRecorder` condividono il modello delle serie, ma mantengono renderer distinti. `OscilloscopeDisplay` usa un buffer a singola traccia ottimizzato per finestre dense.
+`TrendChart` e `StripChartRecorder` condividono il modello delle serie e, da M12D1, il percorso di decimazione `StripChartDecimator.Walk`, mantenendo renderer distinti. `OscilloscopeDisplay` usa un buffer a singola traccia ottimizzato per finestre dense.
 
 La demo genera segnali sintetici tramite `DispatcherTimer`; questa dipendenza resta confinata nel progetto Demo.
 
@@ -107,6 +172,14 @@ La demo genera segnali sintetici tramite `DispatcherTimer`; questa dipendenza re
 - `VisualState` è uno stato derivato per il renderer.
 
 `AlarmIndicatorPanel` è un `Panel` di layout, non un archivio applicativo degli allarmi. Può ospitare indicatori dichiarati direttamente in XAML e offre operazioni collettive deterministiche.
+
+M12B3 — ownership: il panel aggrega condizioni, memoria e ACK; non comanda il PLC.
+`Activate` e `ClearAllConditions` sono operazioni host/simulazione; in un impianto reale
+l'host pubblica i rientri effettivi. ACK e RESET non cancellano condizioni attive.
+Una scrittura locale può alterare la condizione visualizzata anche se il valore sorgente
+OneWay non cambia: preservare il binding non equivale a garantire il dato di processo.
+Da M12F2 le regole comuni sono condivise, ma i due tipi pubblici restano distinti; la riattivazione ripetuta a condizione
+attiva già riconosciuta conserva la semantica diversa (vedi PUBLIC_API e registro M12).
 
 `SafetyPlacard` e `BoltedDataPlate` sono controlli statici: non avviano timer e non contengono logica di processo.
 
@@ -253,3 +326,35 @@ La disponibilità esplicita dell’host e la coerenza dei conteggi precedono la 
 ## M12A6 — Disponibilità della misura
 
 GaugeBase separates numerical validity from availability (`HasReading = valid && IsAvailable`). Numerical projections remain backward compatible; all Industrial90 gauge templates consume presentation availability instead of interpreting stored measurements as live. DeviationGauge masks its own formatted value and retains raw deviation; RadialGaugeDial gates only the needle, preserving scale; LinearGauge swaps the live bar for a NO DATA legend. Availability transitions refresh automation metadata immediately. No timestamp inference or process safety logic.
+
+### M12C4 — SevenSegmentDisplay
+
+`SevenSegmentDisplay.FormatText` mantiene il formato invariant legacy; solo con limite e padding attivi rimuove uno zero iniziale non significativo per riservare il segno. `SevenSegmentModel.Create` distingue internamente `Placeholder` da `Numeric`, senza attribuire una lettura a un trattino. Il renderer esistente usa le maschere vettoriali in entrambi i casi; nessuna modifica a geometria, cache o template. CounterDisplay, PID e IndustrialKnob conservano i contratti numerici.
+
+### M12C5 — Technical dot-matrix glyphs
+
+Only the internal `LedMatrixFont.Glyph` repertoire changes. Nine masks extend the original 89 without changing any existing mask. Both matrix controls share the unchanged dial, layout and 7×9 padding; `Text`/`DisplayText`, scrolling and auto-fit remain unchanged. See [comparative specimen](LED_MATRIX_FONT.md).
+
+### M12C6 — SafetyPlacard pictograms
+
+`SafetyPlacardPictogram` renders six icons in normalized 62×62 geometry, fitted and centered within bounds. AffectsRender on Icon, no timer or input. Shapes and marks use vector geometry and immutable brushes; no glyph lookup. Unsupported enum values fall back to general warning, as before. Industrial90 binds Icon directly, preserves the 62 DIP slot, title, body and fasteners. The legacy IconGlyph property remains independent of the renderer for custom templates.
+
+### M12C7 — Sparse Tank thresholds
+
+`TankThresholds` keeps one nullable backing value per limit; legacy double projections and the nullable init properties share storage. `TankLevelModel` validates present thresholds in canonical order, evaluates only present alarm bits, and returns the same coherent `TankReading`. `TankDial.ThresholdMarks` filters absent limits and preserves descending marker order; the empty case returns before label placement. FillBrush is host-owned and unchanged.
+
+### M12C8 — Screen overlay
+
+IndustrialScreen remains a ContentControl. DisplayStatusText is a derived direct property; host caption binding is not rewritten. IndustrialScreenScanlines draws bounded rectangles over the content area, never intercepting pointer input. No timers, shaders, Skia dependency or raster cache. Future CrtTerminal remains separate: [preliminary plan](CRT_TERMINAL_PLAN.md).
+
+### M12D1 — Decimazione condivisa
+
+Il walker lavora sul buffer bounded senza copiare né ordinare la storia: finestra inclusiva, colonne fisiche da larghezza DIP × RenderScaling, primo/min/max/ultimo per bucket e run omogeneo, indici in ordine di acquisizione. Il callback di discontinuità qualità è facoltativo e separato dal callback delle linee; StripChartRecorder non lo usa e conserva il contratto originario. TrendChart lo usa per marker Bad/Unavailable finiti, con fallback grigio per enum non riconosciute. I gap temporali espliciti e le regressioni di timestamp interrompono prima del bucket; qualità Uncertain resta ambra. Complessità O(N), memoria ausiliaria O(1), fino a quattro vertici per colonna per run, non limite globale in presenza di molte discontinuità. Nessuna nuova dipendenza o modifica alla base.
+
+### M12D2 — Autoscale condiviso, contratto circoscritto
+
+TrendChart ridefinisce GetEffectiveRange senza modificare TimeSeriesControlBase. Condivide WindowRange (overload interno con presenza di misure) e StripChartRangeHold con StripChartRecorder; l’overload precedente delega al nuovo senza mutare il comportamento del recorder. Il range è calcolato prima della decimazione, con una scansione O(N), memoria ausiliaria O(1), sul buffer originale; non si calcola per ogni acquisizione. La proiezione Y usa Fraction e l’interpolazione delle etichette evita overflow per estremi finiti opposti. La contrazione ritardata è opt-in e avanza solo con LatestTimeSeconds. Finestra senza misure utilizzabili: fallback manuale immediato in TrendChart, azzeramento hold. Nessun timer o dipendenza aggiuntiva.
+
+### M12D3 — Presentazione TrendChart
+
+`BuildLegend` misura testi, pianifica righe e +N prima di costruire il plot; il rendering riusa il piano e applica clip locali. `TryClipSegment` calcola l’intersezione Y sui valori originali, con frazione normalizzata robusta agli estremi finiti; due endpoint fuori dallo stesso lato non generano linea al bordo. Chevron sui vertici conservati e marker qualità fuori scala; penne riutilizzate. `NearestVisibleSample` usa scansione lineare sul buffer non ordinato (compatibilità D1); nessuna copia o interpolazione. `FormatTime` condivide il formato griglia/cursore, origine esplicita, senza timer. Restano da misurare costi di layout e renderer in H1. Nessuna modifica alle classi base o StripChartRecorder.

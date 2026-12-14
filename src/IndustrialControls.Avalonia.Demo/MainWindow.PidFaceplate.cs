@@ -56,6 +56,17 @@ public sealed partial class MainWindow
             if (PidAutomatic.CommandProgress.Request is { } request)
                 PidAutomatic.ResolveRequest(request.Id, false);
         };
+        PidHostCancel.Click += (_, _) =>
+        {
+            if (PidAutomatic.CommandProgress.Request is { } request)
+                PidAutomatic.CancelPendingRequest(request.Id);
+        };
+        PidHostTimeout.Click += (_, _) =>
+        {
+            PidAutomatic.PendingTimeout = PidAutomatic.PendingTimeout == TimeSpan.Zero ? TimeSpan.FromSeconds(5) : TimeSpan.Zero;
+            PidHostTimeout.Content = PidAutomatic.PendingTimeout == TimeSpan.Zero
+                ? "NEXT REQUEST TIMEOUT: OFF" : "NEXT REQUEST TIMEOUT: 5 S";
+        };
         PidHostAccept.Click += (_, _) => Accept(true);
         PidHostAckOnly.Click += (_, _) => Accept(false);
         void Accept(bool updateFeedback)

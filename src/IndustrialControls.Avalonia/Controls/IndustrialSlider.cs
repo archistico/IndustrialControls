@@ -70,6 +70,11 @@ public sealed partial class IndustrialSlider : Slider
 
     static IndustrialSlider()
     {
+        // RangeBase already supplies 0–100, SmallChange=1 and LargeChange=10;
+        // Slider supplies Focusable=true. Keep the industrial snap defaults
+        // at metadata priority so application styles can override them.
+        TickFrequencyProperty.OverrideDefaultValue<IndustrialSlider>(1.0);
+        IsSnapToTickEnabledProperty.OverrideDefaultValue<IndustrialSlider>(true);
         // Coercion preserves the host's local value/style/binding while blocking input.
         IsEnabledProperty.OverrideMetadata<IndustrialSlider>(new(coerce: (o, v) =>
             v && !((IndustrialSlider)o).IsInterlocked && !((IndustrialSlider)o).IsReadOnly));
@@ -99,13 +104,6 @@ public sealed partial class IndustrialSlider : Slider
 
     public IndustrialSlider()
     {
-        Focusable = true;
-        Minimum = 0;
-        Maximum = 100;
-        SmallChange = 1;
-        LargeChange = 10;
-        TickFrequency = 1;
-        IsSnapToTickEnabled = true;
         RefreshState();
         InitializeOperatorInput();
     }

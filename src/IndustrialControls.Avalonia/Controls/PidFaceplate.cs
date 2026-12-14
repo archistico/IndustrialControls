@@ -62,7 +62,13 @@ public sealed partial class PidFaceplate : TemplatedControl
         IsCommandEnabledProperty.Changed.AddClassHandler<PidFaceplate>((c, _) => c.Refresh());
         IsEffectivelyEnabledProperty.Changed.AddClassHandler<PidFaceplate>((c, _) => c.Refresh());
     }
-    public PidFaceplate() { Focusable = false; Refresh(); }
+    public PidFaceplate() : this(TimeProvider.System) { }
+    internal PidFaceplate(TimeProvider requestClock)
+    {
+        _requestClock = requestClock;
+        Focusable = false;
+        Refresh();
+    }
     public string Title { get => GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public PidSnapshot Data { get => GetValue(DataProperty); set => SetValue(DataProperty, value); }
     public PidFaceplateConfiguration Configuration { get => GetValue(ConfigurationProperty); set => SetValue(ConfigurationProperty, value); }

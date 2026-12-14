@@ -37,6 +37,10 @@ public sealed class IndustrialToggleSwitch : ToggleButton
             nameof(IsOn),
             control => control.IsOn);
 
+    public static readonly DirectProperty<IndustrialToggleSwitch, bool> IsIndeterminateProperty =
+        AvaloniaProperty.RegisterDirect<IndustrialToggleSwitch, bool>(
+            nameof(IsIndeterminate), control => control.IsIndeterminate);
+
     public static readonly DirectProperty<IndustrialToggleSwitch, string> StateTextProperty =
         AvaloniaProperty.RegisterDirect<IndustrialToggleSwitch, string>(
             nameof(StateText),
@@ -48,6 +52,7 @@ public sealed class IndustrialToggleSwitch : ToggleButton
             control => control.StatusText);
 
     private bool _isOn;
+    private bool _isIndeterminate;
     private string _stateText = "OFF";
     private string _statusText = "SWITCHING AVAILABLE";
 
@@ -113,6 +118,13 @@ public sealed class IndustrialToggleSwitch : ToggleButton
             value);
     }
 
+    /// <summary>True when IsChecked is null; IsOn alone cannot distinguish OFF from unknown.</summary>
+    public bool IsIndeterminate
+    {
+        get => _isIndeterminate;
+        private set => SetAndRaise(IsIndeterminateProperty, ref _isIndeterminate, value);
+    }
+
     public string StateText
     {
         get => _stateText;
@@ -131,10 +143,13 @@ public sealed class IndustrialToggleSwitch : ToggleButton
             value);
     }
 
+    /// <summary>Requests a normal click, including the inherited state cycle and routed command.
+    /// A true result means accepted for invocation, not confirmed by the process.</summary>
     public bool TryToggle() =>
         IndustrialBistableSwitchBehavior.TryToggle(
             this,
-            IsInterlocked);
+            IsInterlocked,
+            OnClick);
 
     protected override void OnClick()
     {
@@ -158,6 +173,7 @@ public sealed class IndustrialToggleSwitch : ToggleButton
                 OperatorCommand.CanInvoke(this, IsInterlocked));
 
         IsOn = state.IsOn;
+        IsIndeterminate = state.IsIndeterminate;
         StateText = state.StateText;
         StatusText = state.StatusText;
 

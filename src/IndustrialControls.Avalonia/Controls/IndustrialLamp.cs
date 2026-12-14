@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace IndustrialControls.Avalonia.Controls;
@@ -13,7 +12,7 @@ namespace IndustrialControls.Avalonia.Controls;
 /// </summary>
 public sealed class IndustrialLamp : TemplatedControl
 {
-    private readonly DispatcherTimer _blinkTimer;
+    private readonly SharedControlTimer _blinkTimer;
     private bool _blinkPhase = true;
 
     public static readonly StyledProperty<bool> IsOnProperty =
@@ -82,7 +81,7 @@ public sealed class IndustrialLamp : TemplatedControl
 
     public IndustrialLamp()
     {
-        _blinkTimer = new DispatcherTimer
+        _blinkTimer = new SharedControlTimer(Dispatcher, phaseAligned: true)
         {
             Interval = TimeSpan.FromMilliseconds(650)
         };
@@ -169,6 +168,7 @@ public sealed class IndustrialLamp : TemplatedControl
                 ? TimeSpan.FromMilliseconds(220)
                 : TimeSpan.FromMilliseconds(650);
             _blinkTimer.IsEnabled = this.IsAttachedToVisualTree();
+            if (_blinkTimer.IsEnabled) _blinkPhase = _blinkTimer.PhaseOn;
         }
 
         RefreshVisualState();
@@ -176,7 +176,7 @@ public sealed class IndustrialLamp : TemplatedControl
 
     private void OnBlinkTimerTick(object? sender, EventArgs e)
     {
-        _blinkPhase = !_blinkPhase;
+        _blinkPhase = _blinkTimer.PhaseOn;
         RefreshVisualState();
     }
 

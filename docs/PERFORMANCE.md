@@ -1,6 +1,18 @@
 # Performance and memory
 
+> Baseline M12F4B R2. Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+
 > Nota di stato HANDOFF R1 (13/12/2026): le indicazioni di gate aperto o test non eseguiti nelle sezioni storiche si riferiscono alla rispettiva consegna. L’utente ha confermato il gate automatico cumulativo M11A5C positivo; non certifica retroattivamente gli ZIP archiviati. Evidenze finali non ricevute. Collaudi manuali e benchmark restano aperti. Vedi [M11_VALIDATION_RECORD.md](M11_VALIDATION_RECORD.md).
+
+## M12E5 — Oscilloscope diagnostic benchmark
+
+The [M12E5 run](M12E_VALIDATION.md) on 14 December 2026 recorded all 33 configurations. Performance review is pending.
+
+`scripts\benchmark-oscilloscope.cmd` (also part of the E5 gate): for 512/4096/65536 capacity, prefill and then overwrite one capacity of indexed samples, single versus batch, with identical pre-generated blocks. Stopwatch elapsed, per-sample cost and current-thread managed allocation include acquisition validation and metadata updates, not fixture generation. Raster: 960×420 DIP, 96/144/192 bitmap DPI, legacy/roll/single-hold, three warmup and ten measured renders per configuration; window contains capacity/2 sample intervals for timed paths. Output 6 acquisition CSV rows, 27 raster CSV rows, 27 PNGs and runtime environment, in artifacts only. Detached platform raster diagnostic, not live compositor, monitor DPI, GPU or end-to-end frame rate. Managed allocations exclude native/other-thread allocations. No timing threshold or speedup claim before real measurements. Rerun on the same machine and backend for comparison; review software and actual monitor scaling separately.
+
+## M12E2 — Planned oscilloscope measurements
+
+See [M12E specification](M12E_OSCILLOSCOPE_SPEC.md), T24. Pre-E2 oscilloscope used List.RemoveRange on a full buffer; E2 uses bounded ring append and batch metadata coalescing. Batch validation stages the entire block. Measure rather than assume faster. Compare single/batch ingestion and raster rendering for 512/4096/65536 samples on the same machine and runtime; report allocations, density, DPI/backend and frame cost. No new timing results in E2.
 
 ## Bounded buffers
 
@@ -220,3 +232,8 @@ notifications are reactive and coalesced in the presentation regression suite.
 No actual latency, allocation or raster measurements are supplied for this
 baseline. Use the existing benchmark commands and preserve run-specific CSV/PNG
 evidence; see M10_VALIDATION.md.
+
+
+### M12F3
+
+Generated automation metadata retains one observable property-store registration per field instead of creating/discarding a style registration on each value change. Equal values are ignored; overridden values can be updated while not effective and replayed on resubscription. Existing semantic refresh timing and text formatting are retained (including scope acquisition); reduction in allocations and CPU cost has not been measured. Compare with E5 in M12H; do not infer runtime gains from the static change alone.

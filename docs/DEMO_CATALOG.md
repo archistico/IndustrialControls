@@ -1,6 +1,6 @@
 # Demo catalog
 
-The demo is the visual acceptance catalog for the library. Current source: M11A5C / HANDOFF R1, 1.2.0-dev.1; 9 families, 31 pages (including the direct Diagram page), 44 current catalog PNGs and 8 historical overview PNGs. The user reports the cumulative automated gate passed; the actual locally generated IndustrialKnob PNG and final logs were not supplied. The handoff retains the 44 pre-capture PNGs, not the 45-image post-capture tree. Visual acceptance remains open.
+The demo is the visual acceptance catalog for the library. Current source: M12F4E, 1.2.0-dev.1. There are 46 unique capture tags plus Catalog.png (47 PNGs retained), plus eight historical family images. The timed Scope Lab capture is present. Visual approval of the modified controls is still open; see [full visual guide](CONTROL_GUIDE.md) and [validation status](VALIDATION_STATUS.md).
 
 ## Catalog navigation
 
@@ -15,7 +15,7 @@ Each example page scrolls independently. The diagram uses its own zoom and pan c
 | Diagnostics | Bit fields · Permissives · PID faceplates |
 | Gauges | Radial · Linear, digital & deviation · Tanks · Valves · Level meters |
 | Operator Controls | Sliders & knob · Slider feedback · Operator commit · Switches & interlocks · Maintained switches · Thumbwheels |
-| Trends & Screens | Live signals · Recorder samples · Scale & axes · State timeline · Signal analysis |
+| Trends & Screens | Live signals · Scope lab · Recorder samples · Scale & axes · State timeline · Signal analysis |
 | Alarm Indicators | Alarm sequence · Annunciators |
 | Static & Release | Safety placards · Data plates · Build info |
 
@@ -23,7 +23,11 @@ The interlock buttons on **Switches & interlocks** also affect **Sliders & knob*
 and the START button on **Lamps & buttons**. The trend controls and live recorder
 share **Live signals**.
 
-## README screenshots
+## M12F4C comparison
+
+Run `scripts\capture-m12f4c.cmd` for paired real Avalonia captures at 96/144/192 raster DPI. Classic F4B and Industrial90 F4C have identical data and DIP dimensions; the four configurations and 12 scenarios are defined in [F4C](M12F4C_GAUGE_COMPARISON.md). R4 additionally writes 48 layout rows, a summary with assembly hashes, and a 52-entry evidence manifest (53 files including the manifest). Layout flags are diagnostic only. Output stays in artifacts, not the historical gallery. Live monitor scaling and visual approval are separate. Run `scripts\capture-m12f4d.cmd` for the separate radial comparison (48 PNG and 48 layout rows); see [F4D](M12F4D_RADIAL_READOUT.md). Run `scripts\capture-m12f4e.cmd` for 12 paired pushbutton PNGs and 12 layout rows; see [F4E](M12F4E_PUSHBUTTON_LENS.md).
+
+## Catalog screenshots
 
 For a fresh pre-capture M11A5C/HANDOFF extraction requiring validation use `scripts\capture-m11-catalog.cmd` before validation. The raw exporter below is for a deliberate full refresh; it does not update the manifest. Run from the repository root on Windows.
 
@@ -35,7 +39,7 @@ The exporter selects each page in an off-screen window, populates the live trend
 and captures the example marked by each `Tag` in `MainWindow.axaml`. Use the
 control type name as its image name. Place the tag on the enclosing panel to
 capture related variants together. The catalog preview and operator commit
-example have additional images. The original eight images in the parent directory are retained as historical references. There are 44 distinct tagged targets plus Catalog.png (45 expected captures; 44 PNGs retained before the new capture); OperatorCommit.png is one of the tagged targets. The exporter renders at 96 DPI, does not certify real-monitor scaling or interaction, and rejects duplicate tags.
+example have additional images. The original eight images in the parent directory are retained as historical references. The current catalog has 46 unique tags plus Catalog.png (47 captures); OperatorCommit.png is one of the tagged targets. The full gallery is CONTROL_GUIDE.md, not the root README. The exporter renders at 96 DPI, does not certify real-monitor scaling or interaction, and rejects duplicate tags.
 
 ## Startup diagnostics
 
@@ -51,7 +55,7 @@ terminating.
 
 ## Acceptance gate
 
-- open all nine families and all 31 pages;
+- open all nine families, all 31 nested pages and the direct Diagram view (32 views);
 - verify scrolling and resizing;
 - operate keyboard-focusable controls;
 - apply and clear operator interlocks;
@@ -67,6 +71,7 @@ terminating.
 - open Alarm Indicators / Annunciators and verify that the lenses remain circular;
 - verify the neutral grey/black annunciator palette;
 - move the pointer over buttons, knobs and switches and verify the hand cursor.
+- M12B4: Lamps & LED / Lamps & buttons / MECHANICAL STATE / PROCESS LAMP: initial latch with lamp off and release with lamp on. Toggle each and ensure the lamp does not change; compare bounds of the control and neighboring elements during press/release, including START when interlocked. Check 100%, 125% and 150% DPI; inspect accessible name of the complex Content example (Remote selection). Historical PNGs are not M12B4 evidence.
 
 
 ## M9B — vector seven-segment (visual style accepted by user)
@@ -77,6 +82,8 @@ Check resize, DPI 100/125/150/200%, segment geometry, unit spacing, brightness,
 status legibility, live binding and the unchanged matrix/marquee.
 
 ## M9C — TankDisplay (visual acceptance pending)
+
+M12C7: Gauges → Tanks → OPTIONAL LEVEL LIMITS adds H/HH only, LL only and no limits. Existing capture tag remains unchanged; compare the new examples manually.
 
 Gauges / TANK DISPLAYS: circle, vertical rounded rectangle, horizontal granular
 rounded rectangle, shared level slider; empty, full, uncertain and unavailable.
@@ -234,7 +241,7 @@ empty feedback. Buttons outside the control are test-host inputs only.
 
 ## M10F3 — PidFaceplate requests
 
-TIC-102: enable requests, simulate grants, revoke pending grants, acknowledge only, acknowledge with separate new feedback, reject. Four other faceplates retain passive examples. Runtime verification pending.
+TIC-102: enable requests, simulate grants, revoke pending grants, acknowledge only, acknowledge with separate new feedback, reject. Four other faceplates retain passive examples. M12B6: HOST STOP WAITING (local GUID cancellation), NEXT REQUEST TIMEOUT: OFF / 5 S (applies to next emission). Check NOT CONFIRMED independently of mode/feedback; see M10_PID_FACEPLATE.md for manual procedure. Runtime verification pending.
 
 ## M10F4 / G
 
@@ -246,3 +253,15 @@ La pagina esistente **Operator Controls / Sliders & knob** include sei
 IndustrialKnob: tre operativi (SPEED SETPOINT con SET, VOLTAGE REFERENCE con rilascio diretto, DISCRETE SELECTOR a scatti) e tre diagnostici passivi. La checkbox HOST SIMULATOR consente di applicare o ignorare le richieste, con log testuale. In A2B il display è separato dalla scala e SPEED SETPOINT usa un arco di 330° per la verifica visiva. Il pannello dei sei esempi ha Tag="IndustrialKnob". Restano 31 pagine; 44 immagini M10 presenti, 45 attese dopo la cattura A5.
 
 A4: SPEED SETPOINT mostra PV indipendente e limiti 10–90%; UPDATE PV, CYCLE PV QUALITY, CYCLE SP QUALITY e TOGGLE INTERLOCK simulano input host. DISCRETE SELECTOR limita gli scatti a 1–3. Cattura locale implicata dal gate positivo riferito; PNG non ricevuto nel presente handoff. Per A5 usare `scripts\capture-m11-catalog.cmd` prima del gate: esporta tutte le immagini in evidenze, importa soltanto IndustrialKnob.png, aggiorna README e manifest. Non sovrascrivere le immagini M10 durante questa fase.
+
+M12C5: Lamps & LED → Matrix & marquee → TECHNICAL GLYPHS / CASE COMPARISON. Confrontare mA/MA, mW/MW, k/K, n/N, s/S, h/H, m², m³/h, μ/µ, ‰, € in 5×7, 7×9 e marquee. Grafica in attesa di approvazione; PNG storici invariati.
+
+M12C6: Static & Release → Safety placards. Compare six vector icons, all five header levels, NOTICE blue/italic, visible textual labels and the unchanged fastener/layout behavior. Three added examples (NOTICE, general warning, general instruction). Visual review pending; demo subtitle identifies HMI pictograms as not certified signage.
+
+### M12D1 — Dense trend
+
+Trends & Screens / Live signals: pannello DENSE TREND / PEAKS AND DROPOUTS, 2.000 campioni, picchi 95 e 5 a 4,13 e 6,27 s, vuoto fra 9,99 e 35 s, soglia 0,5 s, run incerto ambra e marker Bad/Unavailable isolati. Verificare che nessuna linea attraversi il vuoto, che entrambi i picchi restino visibili e che la qualità sia distinguibile anche restringendo la finestra o variando DPI. Esempio non taggato per non alterare il set di cattura catalogo; verifica manuale pendente.
+
+## Scope lab (M12E5)
+
+Synthetic 1,000 Sa/s. Apply/reset commits selections and starts a fresh session; Single requires ARM SINGLE after reset. Feed 40/600 advances only sample indices. DC uses a constant +0.2 (choose it before Apply); faults omit ten indices per 200, mark Uncertain/Bad runs, and insert a spike. The legacy panel intentionally displays the same retained raw values without timing/quality. Initial fixture is 25 Hz, amplitude 0.8, 10 ms/div, rising, level 0, 50% pretrigger, Single Hold. Original Live signals scope remains legacy and its header no longer claims a trigger.

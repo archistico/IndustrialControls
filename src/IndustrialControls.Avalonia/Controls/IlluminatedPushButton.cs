@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -10,10 +11,10 @@ namespace IndustrialControls.Avalonia.Controls;
 public sealed class IlluminatedPushButton : Button
 {
     private static readonly IBrush AvailableStatusBrush =
-        new SolidColorBrush(Color.Parse("#A8ADA8"));
+        new ImmutableSolidColorBrush(Color.Parse("#A8ADA8"));
 
     private static readonly IBrush InterlockedStatusBrush =
-        new SolidColorBrush(Color.Parse("#F2DD4B"));
+        new ImmutableSolidColorBrush(Color.Parse("#F2DD4B"));
 
     public static readonly StyledProperty<bool> IsLampOnProperty =
         AvaloniaProperty.Register<IlluminatedPushButton, bool>(
@@ -37,6 +38,10 @@ public sealed class IlluminatedPushButton : Button
     public static readonly StyledProperty<bool> IsLatchedProperty =
         AvaloniaProperty.Register<IlluminatedPushButton, bool>(
             nameof(IsLatched));
+
+    /// <summary>Explicit accessible name, independent of the visual Content.</summary>
+    public static readonly StyledProperty<string?> TitleProperty =
+        AvaloniaProperty.Register<IlluminatedPushButton, string?>(nameof(Title));
 
     public static readonly StyledProperty<string?> SecondaryCaptionProperty =
         AvaloniaProperty.Register<IlluminatedPushButton, string?>(
@@ -86,6 +91,15 @@ public sealed class IlluminatedPushButton : Button
         InterlockReasonProperty.Changed.AddClassHandler<IlluminatedPushButton>(
             (control, _) => control.RefreshInterlockState());
 
+        ActionModeProperty.Changed.AddClassHandler<IlluminatedPushButton>(
+            (control, _) => control.RefreshMechanicalState());
+
+        IsLatchedProperty.Changed.AddClassHandler<IlluminatedPushButton>(
+            (control, _) => control.RefreshMechanicalState());
+
+        TitleProperty.Changed.AddClassHandler<IlluminatedPushButton>(
+            (control, _) => control.RefreshAutomationMetadata());
+
         ContentProperty.Changed.AddClassHandler<IlluminatedPushButton>(
             (control, _) => control.RefreshAutomationMetadata());
 
@@ -97,6 +111,7 @@ public sealed class IlluminatedPushButton : Button
     {
         Focusable = true;
         RefreshInterlockState();
+        RefreshMechanicalState();
     }
 
     public bool IsLampOn
@@ -123,10 +138,18 @@ public sealed class IlluminatedPushButton : Button
         set => SetValue(ActionModeProperty, value);
     }
 
+    /// <summary>Mechanical toggle state; independent of the process lamp.</summary>
     public bool IsLatched
     {
         get => GetValue(IsLatchedProperty);
         set => SetValue(IsLatchedProperty, value);
+    }
+
+    /// <summary>Optional accessible title. Does not replace the displayed Content.</summary>
+    public string? Title
+    {
+        get => GetValue(TitleProperty);
+        set => SetValue(TitleProperty, value);
     }
 
     public string? SecondaryCaption
@@ -227,12 +250,38 @@ public sealed class IlluminatedPushButton : Button
             PseudoClasses.Remove(":interlocked");
         }
 
+        if (CanInvoke)
+        {
+            PseudoClasses.Remove(":command-unavailable");
+        }
+        else
+        {
+            PseudoClasses.Add(":command-unavailable");
+        }
+
+        RefreshAutomationMetadata();
+    }
+
+    private void RefreshMechanicalState()
+    {
+        if (ActionMode == IlluminatedPushButtonMode.Toggle && IsLatched)
+        {
+            PseudoClasses.Add(":latched");
+        }
+        else
+        {
+            PseudoClasses.Remove(":latched");
+        }
+
         RefreshAutomationMetadata();
     }
 
     private void RefreshAutomationMetadata()
     {
-        var name = Content?.ToString();
+        var name = !string.IsNullOrWhiteSpace(Title) ? Title : Content as string;
+        var mechanicalStatus = ActionMode == IlluminatedPushButtonMode.Toggle
+            ? IsLatched ? "; MECHANICAL LATCHED" : "; MECHANICAL RELEASED"
+            : string.Empty;
 
         IndustrialAutomationMetadata.Apply(
             this,
@@ -243,7 +292,8 @@ public sealed class IlluminatedPushButton : Button
                     SecondaryCaption)
                     ? string.Empty
                     : "; ",
-                StatusText),
+                StatusText,
+                mechanicalStatus),
             "IlluminatedPushButton");
     }
 }

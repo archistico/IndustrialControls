@@ -1,5 +1,174 @@
 # Changelog
 
+## Unreleased — M12F4E (1.2.0-dev.1)
+
+- IlluminatedPushButton: circular 56 DIP cap, stationary 74 DIP bezel and caption plate, existing lamp palette/clock/diagnostics and M12B4 command semantics. Ten new cases, 26 focused classes / 466 minimum executions, 1,810 cumulative minimum; 12 planned comparison PNGs. Validation deferred, no new PASS.
+
+## Unreleased — M12F4D (1.2.0-dev.1)
+
+- External radial readout only: segmented value, illuminated unit and matrix status; legacy internal readout preserved by the existing arc rule. Nine new cases, 21 focused classes / 419 minimum executions, 1,800 cumulative minimum. Separate radial capture with internal reference. User authorized deferring F4C–D validations; no new PASS or visual approval.
+
+## Unreleased — M12F4C R4 (1.2.0-dev.1)
+
+- Demo-only capture diagnostics: 48 arranged-layout rows, flags, assembly fingerprints and 52-entry manifest. R3 library, test suite and existing images unchanged. No new runtime results; 377 targeted / 1,791 cumulative minimum unchanged. Visual approval pending.
+
+## Unreleased — M12F4C R3 (1.2.0-dev.1)
+
+- Fix gauge-only unit frame (numeric adapter strips suffix); preserve autonomous renderer behavior. Constrain display width, reserve DeviationGauge margin and isolate LinearGauge track. Eight new geometric tests at minimum/capture dimensions; 31 F4C cases, 377 targeted minimum, 1,791 cumulative minimum. Initial F4C tests passed per user; 48 captures received, two original evidence images retained. R2/R3 runtime and visual approval pending. No change outside the three gauge themes and scoped segment path.
+
+## Unreleased — M12F4C R2 (1.2.0-dev.1)
+
+- Ported gauge units inside the electronic readout window for DigitalGauge, LinearGauge and DeviationGauge.
+- Increased DeviationGauge header spacing to restore top margin above the segmented readout.
+- Adjusted LinearGauge vertical readout placement to avoid overlap with the track area.
+- Updated targeted tests and canonical documentation for the revised visual contract.
+
+- F4C: separate numeric segment windows and fixed Unit for three gauges; DigitalGauge status matrix. Classic baseline templates retained in demo only, real comparison launcher (48 expected PNG), same data/DIP sizes. No model/API or excluded template changes. 23 new cases, 19 focused classes / minimum 369 executions; cumulative minimum 1,783. SDK absent in preparation environment; runtime and graphic approval pending.
+
+## Unreleased — M12F4B R2 HANDOFF R1 (1.2.0-dev.1)
+
+- 14/12/2026: utente conferma «test passati» dopo R2; il launcher include F1–F4B, 34 classi, minimo 556 esecuzioni. Non disponibili log e totale effettivo. E5 resta ultimo gate cumulativo riferito (1.670); minimo atteso 1.760. Nessuna approvazione grafica implicita.
+- README ridotto ad abstract con immagini reali; galleria completa ed esempi in docs/CONTROL_GUIDE.md, guida in PACKAGE_USAGE.md, stato unico in VALIDATION_STATUS.md, vecchi riepiloghi consolidati nella cronologia. Contratti di package/test asset e cattura adeguati, senza riduzione dei casi. Nessun cambiamento runtime; collaudo del nuovo packaging pendente. Prossimo F4C.
+
+*Le voci sottostanti descrivono lo stato dei singoli incrementi alle rispettive consegne; per quello corrente consultare docs/VALIDATION_STATUS.md.*
+
+## Unreleased — M12F4B R2 (1.2.0-dev.1)
+
+- User R1 log: source checks, Release clean and production library build succeeded; test compilation failed on xUnit2031, with no tests run. Replace the single filtered Assert.Single call with its predicate overload; no assertion removed, no analyzer suppression, no production changes. Retain the R1 clean rebuild launcher (34 classes, 556 executions). R2 runtime pending, expected cumulative minimum 1,760.
+
+## Unreleased — M12F4B R1 (1.2.0-dev.1)
+
+- R1: user-reported CS0117/CS1061 before tests. Source archive contains all three members; local cause unconfirmed. Launcher checks declarations, cleans Release outputs, forces a non-incremental build of the test project and its project reference, then runs the same 34 classes with `--no-build` (segment suites first). No production or test changes. Fresh extraction recommended; runtime gate remains open, no new PASS.
+
+## Unreleased — M12F4B (1.2.0-dev.1)
+
+- SevenSegmentDisplay/Dial: replace typography fallback with vector Err; blank remains blank (PID/knob overlay), preserve dash masks, explicit Err/OF and opt-in capacity. A dedicated vector plus cell accepts explicit leading +; original Text and accessible diagnostic remain available. No public member removed; arbitrary messages migrate to LedMatrixDisplay. Demo and consumer extended; M9/C4 expectations updated, no cases deleted. 27 new cases, 556 targeted executions expected, cumulative minimum 1,760. Runtime and visual approval pending; F2 user-reported PASS.
+
+## Unreleased — M12F4A (1.2.0-dev.1)
+
+- Inventory of fixed legends and electronic readouts; F4A–G sequence recorded. Eight internal Industrial90 state colors, identical RGB and brush semantics. 19 new cases, no runtime result. F2 user-reported PASS; F1 coverage not independently confirmed; F3 pending. Expected cumulative minimum 1,733.
+
+## Unreleased — M12F3 (1.2.0-dev.1)
+
+- B6: stable generated automation bindings at Style priority, replay latest hidden value, skip equal changes, guard nested refreshes. Local values and local bindings remain authoritative; ordinary host styles applied after construction covered by regression, same-priority ordering not redefined. Generated ID spelling unchanged and not guaranteed unique; explicit persistent host IDs recommended. No visual or public API changes. 13 new cases; F3 launcher 269 executions including 256 regressions. F1–F3 pending: 44 new cases; expected cumulative minimum 1,714. E5 reported PASS retained. No release promotion.
+
+## Unreleased — M12F2 (1.2.0-dev.1)
+
+- Shared internal pure alarm state rules for AlarmAnnunciator and BacklitAlarmIndicator, preserving their public API, property publication order, host condition ownership, ACK/RESET, repeated Activate difference and separate appearance. Clock, panels, palette and theme unchanged. 12 new tests, 214 regression executions (226 total in F2 launcher). At F2 delivery: 31 new cases pending; subsequently F2 tests OK reported by user, minimum expected cumulative 1,701. User E5 PASS preserved. No release promotion.
+
+## Unreleased — M12F1 (1.2.0-dev.1)
+
+- M4: one shared deadline scheduler per owning dispatcher, seven logical timers, same-interval blink synchronization, monotonic phase, idle native driver stopped, no catch-up bursts. Existing nominal intervals and PID TimeProvider preserved. Four historical white-box test classes adapted; 19 new cases, 156 regression executions, no runtime result yet. E5 user-baseline PASS preserved; no release promotion.
+
+## Unreleased — M12E5 (1.2.0-dev.1)
+
+- Scope lab: deterministic indexed feed, configurable mode and waveform, explicit arm/disarm, raw Legacy comparison, DC/gaps/quality/spikes. Independent NuGet consumer exercises frozen Single and explicit legacy reset. Seven new acceptance cases. Unified gate expects at least 1,670 tests, 631 targeted across 30 classes, 47 catalog PNGs; benchmark records six ingestion and 27 detached raster configurations. Original E5 delivery changed no library production code. User local baseline subsequently corrected immutable OscilloscopeDisplay pens and nullable xUnit data; documented gate passed 1,670 tests, zero failed/skipped; 47 catalog captures and 33 benchmark scenarios. Visual and performance review remain open; no release promotion.
+
+## Unreleased — M12E4 (1.2.0-dev.1)
+
+- A6 timed rendering: fixed time window and immutable synchronized frames, true clipping in both axes, integer-adjacent physical-column first/min/max/last decimation with boundary samples, quality runs, overflow and actual trigger marker, explicit legacy index/reference labels and live/history metadata. No changes to acquisition, trigger, public API, demo or theme. 32 targeted cases and 115 regressions, runtime deferred; minimum cumulative expected 1,663.
+
+## Unreleased — M12E3 (1.2.0-dev.1)
+
+- A6 trigger state machine on each validated raw indexed sample: Rising/Falling, exact fractional crossing, bounded immutable synchronized window with pre/posttrigger and gap/quality flags. Roll default; Auto acquisition-time free run, Normal automatic rearm, Single explicit arm/disarm and frozen frame. Configuration/session and quality transitions reset candidate; preserve raw acquisition. Timed rendering remains pending E4, legacy renderer and demo unchanged. 55 new cases and 60 regression executions; runtime deferred. Minimum cumulative expected 1,631.
+
+## Unreleased — M12E2 (1.2.0-dev.1)
+
+- A6 acquisition foundation: bounded circular storage for both paths, explicit timed sessions, indexed immutable samples and quality, atomic validation of blocks, local timebase and Roll window. Legacy renderer unchanged; timed drawing deliberately pending E4, trigger pending E3. 32 targeted cases and 28 regression executions, runtime deferred.
+
+## Unreleased — M12E1 (1.2.0-dev.1)
+
+- A6 specification only: timed and sample-index legacy paths, host-declared frequency/index, real timebase, trigger modes, capacity, gap/quality and bounded acquisition/frame contract. 24 planned acceptance scenarios; no production, demo, script or test changes. Deferred runtime count unchanged (minimum cumulative 1,544). Next E2.
+
+## Unreleased — M12D3 (1.2.0-dev.1)
+
+- M9/B13 (TrendChart portion): measured multiline legend with +N overflow and text ellipsis, real clipped intersections and edge chevrons instead of clamped plateaus. Cursor restricted to visible-window raw samples, explicit per-channel NO DATA, configurable acquisition/relative/host-anchored clock labels. 26 new cases, 91 regression executions, consumer smoke and demo. Runtime/visual validation deferred; next E1. RotaryKnob increment portion remains G2.
+
+## Unreleased — M12D2 (1.2.0-dev.1)
+
+- M8: TrendChart window-only autoscale and optional acquisition-time contraction hold (default zero), sharing the recorder range helpers without changing its behavior or the base contract. Empty/invalid-only window immediately uses configured fallback and resets hold. Safe vertical mapping for extreme finite endpoints, demo comparison, 28 new cases and 63 regressions, consumer smoke. C4–C8/D1–D2 runtime and C3–C8/D1–D2 visual reviews deferred; next D3.
+
+## Unreleased — M12D1 (1.2.0-dev.1)
+
+- M7: reuse physical-column first/min/max/last decimation in TrendChart; preserve peaks and acquisition order, split backward time and optional explicit temporal gaps. Retain disconnected invalid-quality markers, uncertain runs and singleton points. Add MaximumGapSeconds (null default), dense demo, 21 targeted cases and 70 historical regressions in launcher; package consumer smoke extended. M12C/D1 validation deferred; autoscale, clipping, legend and cursor follow in D2/D3.
+
+## Unreleased — M12C9 (1.2.0-dev.1)
+
+- Consolidation only: add cumulative gate and visual matrix; capture 46 PNGs into local evidence without overwriting tracked catalog images, require at least 1,469 successful tests and all 430 targeted M12A–C cases. No runtime or test source changes. C4–C8 tests and C3–C8 visual review deferred; next M12D1, no release promotion.
+
+## Unreleased — M12C8 (1.2.0-dev.1)
+
+- B11: add DisplayStatusText; the legacy ONLINE token follows IsOnline without writing host bindings. Preserve custom captions and status colors. Replace uniform veil with static noninteractive scanlines. Three demo examples and 15 targeted cases; 17 M6 regressions retained. Record approved post-M12H CrtTerminal plan, no new terminal implementation. C4–C8 runtime and C3–C8 visual checks deferred.
+
+## Unreleased — M12C7 (1.2.0-dev.1)
+
+- B9: independent optional tank limits through additive nullable factory and properties. Preserve legacy constructor, double properties and deconstruction; explicit NaN remains invalid. Validate only present limits and their gaps, draw only configured marks, preserve fill and quality semantics. Add three demo examples, 32 tests and package consumer coverage. C4–C7 runtime and C3–C7 visual checks deferred.
+
+## Unreleased — M12C6 (1.2.0-dev.1)
+
+- M17: change NOTICE header to blue and italic, render all six placard icons with passive vector geometry instead of font glyphs. Preserve IconGlyph legacy and host-owned title, text, level and icon. Add three demo examples, 13 new tests and update one historical NOTICE palette expectation; 26 M7 regressions retained. HMI-only symbols, not certified signage. C4–C6 runtime and C3–C6 visual review deferred.
+
+## Unreleased — M12C5 (1.2.0-dev.1)
+
+- M14: add separate 5×7 masks for m/k/n/s/h and ²/³/‰/€; preserve all 89 original masks, µ/μ aliases, remaining uppercase aliases and 7×9 padded-cell geometry. Add comparative SVG, five demo examples and 16 new tests; adapt the historical ASCII alias assertion without removing coverage. C4–C5 runtime and C3–C5 visual approval deferred.
+
+## Unreleased — M12C4 (1.2.0-dev.1)
+
+- M13: reserve sign capacity only when leading zeros and LimitToDigits are enabled; remove padding only, preserve significant digits and unrestricted legacy formatting. Render dash placeholders as vector segments, retain decimal and unit capacity rules, fallback text and Err/OF. Add 29 targeted cases, reclassify one historical single-dash vector without reducing test count, add four demo examples. C4 runtime and C3–C4 visual approval pending. Exclude generated artifacts from delivery archives.
+
+## Unreleased — M12C3 (1.2.0-dev.1)
+
+- Fit the marquee window to the matrix viewport, cell dimensions and spacing. Keep intrinsic width independent of the scrolling window.
+
+## Unreleased — M12C2 (1.2.0-dev.1)
+
+- Scale compact radial dials, omit the repeated full-circle endpoint and move the readout below custom arcs. Preserve decimal precision for zero and near-zero deviations.
+
+## Unreleased — M12C1 (1.2.0-dev.1)
+
+- Implement LinearGauge orientation and optional ticks, panel depth and bezel geometry in Industrial90. Collapse blank panel subtitles and bezel titles and units.
+
+## Unreleased — M12B9 (1.2.0-dev.1)
+
+- Use immutable status brushes for IlluminatedPushButton across dispatchers. Include the IndustrialKnob capture and verify cumulative MTP counts and PID package consumer results with `scripts/validate-m12b9.cmd`.
+
+## Unreleased — M12B8 R1 (1.2.0-dev.1)
+
+- B8 run: 42/48 passed, 6 template failures, 0 skipped. Load IndustrialControlsTheme in both Headless fixtures before creating PidFaceplate; production code and assertions unchanged. Original log retained in docs/evidence/M12B8/tests.log; R1 rerun pending.
+
+## Unreleased — M12B8 (1.2.0-dev.1)
+
+- B12: SP/OUT text accepts either decimal separator with one culture-independent meaning, never grouping. Reject mixed/repeated separators, internal whitespace, malformed/nonfinite input. Preserve sign, exponent, numeric API and request/feedback contracts. Update input hints, accessible names and diagnostic; retain invalid drafts. 48 targeted cases prepared; B1–B8 pending (166 cases).
+
+## Unreleased — M12B7 (1.2.0-dev.1)
+
+- B1: move DeviationGauge limits and IndustrialSlider snap defaults to Avalonia metadata; inherit unchanged RangeBase and Slider defaults. Styles and bindings can override constructor defaults; local values retain priority. No automatic snap resolution, input rewrite or change to DeferOperatorCommit=false. Add fractional styled demo and 12 targeted cases. B1–B7 pending (118 cases).
+
+## Unreleased — M12B6 (1.2.0-dev.1)
+
+- M15: add CancelPendingRequest(Guid), NotConfirmed and optional PendingTimeout (zero by default). Preserve numeric enum values and exact correlation, feedback ownership, existing acknowledgement semantics before the deadline and host-side grants. Capture duration at emission, check monotonic elapsed time, stop dispatcher timer on detach or completion; reattach checks elapsed time. No transport cancellation, automatic retry or inferred rejection. Add 17 targeted tests, consumer smoke and two demo host actions. B1–B6 pending (106 cases).
+
+## Unreleased — M12B5 (1.2.0-dev.1)
+
+- M6: Toggle/Rocker TryToggle now uses native OnClick, including inherited IsThreeState cycle, routed Click and Command. Null becomes UNKNOWN, with neutral dial and no asserted lever position. New read-only IsIndeterminate; IsOn remains false for null. Intentional behavior change: null -> false in the native cycle, rather than null -> true in the old TryToggle; Command may now execute. Host assignments remain non-command updates. Preserve native handled-click suppression. Existing internal-helper regression adapted to the public method, preserving assertions. 34 targeted cases and two demo examples. B1–B5 pending (89 cases).
+
+## Unreleased — M12B4 (1.2.0-dev.1)
+
+- M5/B3: independent mechanical Toggle latch rendered as an inset face; transient press uses the same fixed render transform without Padding changes and is suppressed when CanInvoke is false. Add optional Title for accessible name, retain text Content fallback and host overrides. Existing command semantics and lamp feedback unchanged. Two demo examples and ten targeted regressions. B1–B4 runtime pending (55 cases).
+
+## Unreleased — M12B3 (1.2.0-dev.1)
+
+- M2 not reproduced in A0; preserve executable behavior and existing binding tests. M3: document host/simulation ownership of alarm condition methods and distinguish demo RAISE/CLEAR from ACK/RESET with SIMULATE captions. Preserve API and templates. Add five targeted tests including legacy/backlit repeated activation characterization for M12F2. B1–B3 validation pending (45 cases).
+
+## Unreleased — M12B2 (1.2.0-dev.1)
+
+- M1: RotaryKnob and SelectorSwitch use native Avalonia coercion instead of destructive normalization; host assignments can recover after temporary constraints, operator actions still commit only reachable values. Preserve CLR selector tolerance and existing styled validation. A TwoWay binding can write effective values back to the host. Add 27 targeted cases; B1 and B2 runtime validation pending. No theme, demo or public signature changes.
+
+## Unreleased — M12B1 (1.2.0-dev.1)
+
+- M12A7 R1 cumulative gate reported passed (run 20261214-002817-3abf59d7, wrapper 20261214-002808-fdb461be); explicit global visual approval received. Raw logs, counts, skip summary and real PNGs not supplied.
+- A4: RotaryKnob wheel requires focus, finite nonzero vertical delta, effective enabled state, no interlock and an accepted request; otherwise leave event unhandled. Preserve legacy step/clamp, click, keyboard and public API. Add 13 targeted Headless cases and validation launcher; runtime and manual interaction pending. No theme or demo changes.
+
 ## Unreleased — M12A7 R1 (1.2.0-dev.1)
 
 - Fix two xUnit2031 build errors in M12A6GaugeAvailabilityTests by using the predicate overload of Assert.Single. Same assertions, no analyzer suppression, no production or gate changes. User reported 2 errors and 0 warnings on the M12A7 cumulative build; no cumulative tests executed. Rerun M12A7 gate from fresh R1 extraction.

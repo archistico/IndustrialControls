@@ -1,11 +1,13 @@
-# M12A7 R1 — Registro di consolidamento e collaudo
+# M12A7 R1 — Registro di consolidamento e collaudo (accettato)
 
-14/12/2026 — M12A7 R1: la compilazione cumulativa M12A7 (run `20261214-002623-cd00b503`, wrapper `20261214-002609-7fd65276`) si è interrotta con 2 errori xUnit2031 e 0 avvisi, secondo il log comunicato dall’utente. Nessun test cumulativo eseguito. Corrette esclusivamente le due chiamate `Assert.Single` in M12A6GaugeAvailabilityTests passando il predicato direttamente; stessi filtri e stessa cardinalità. Nessuna modifica produttiva, nessuna soppressione degli analyzer. Rieseguire `scripts\validate-m12a7.cmd` da una nuova estrazione R1; conservare le evidenze del run fallito. PNG reali del run non acquisiti; nessun nuovo PASS attribuito.
+> Registro storico della baseline indicata. Stato operativo corrente in [VALIDATION_STATUS.md](VALIDATION_STATUS.md); non ripetere un gate già confermato per il solo handoff.
+
+Run storico fallito, 14/12/2026 — M12A7: la compilazione cumulativa M12A7 (run `20261214-002623-cd00b503`, wrapper `20261214-002609-7fd65276`) si è interrotta con 2 errori xUnit2031 e 0 avvisi, secondo il log comunicato dall’utente. Nessun test cumulativo eseguito. Corrette esclusivamente le due chiamate `Assert.Single` in M12A6GaugeAvailabilityTests passando il predicato direttamente; stessi filtri e stessa cardinalità. Nessuna modifica produttiva, nessuna soppressione degli analyzer. R1 ha corretto il blocco; conservare le evidenze del run fallito.
 
 
 Versione `1.2.0-dev.1`; baseline applicativa M12A6, consegna M12A7 di consolidamento. Sorgenti produttivi, tema e demo identici a M12A6; R1 corregge due asserzioni di test senza alterarne la semantica. Nessuna promozione di versione. Il comando dell'utente di continuare autorizza la preparazione del gate, non costituisce un nuovo PASS.
 
-## Stato in ingresso
+## Stato in ingresso (storico, prima del gate)
 
 | Incremento | Casi mirati previsti | Ultimo esito documentato |
 |---|---:|---|
@@ -46,7 +48,7 @@ Le catture automatiche sono a 96 DPI, non dimostrano il comportamento interattiv
 
 ## Matrice manuale M12A — demo isolata
 
-Avviare `dotnet run --project src\IndustrialControls.Avalonia.Demo -c Release`. Eseguire i casi con la demo, mai su un impianto reale. Per ciascun ID registrare PASS / FAIL / N/V (non verificato), eventuale nota e screenshot reale, se applicabile. Tutti i casi sotto sono inizialmente pendenti. Usare le prove già eseguite W01–W04 come evidenza storica; non ripeterle per la sola consegna documentale.
+Avviare `dotnet run --project src\IndustrialControls.Avalonia.Demo -c Release`. Eseguire i casi con la demo, mai su un impianto reale. Per ciascun ID registrare PASS / FAIL / N/V (non verificato), eventuale nota e screenshot reale, se applicabile. Matrice originaria; approvazione globale utente ricevuta il 14/12/2026, senza risultati granulari per ogni fattore DPI. Usare le prove già eseguite W01–W04 come evidenza storica; non ripeterle per la sola consegna documentale.
 
 | ID | Area / pagina | Azione e risultato atteso |
 |---|---|---|
@@ -75,9 +77,16 @@ I colori/marker M12A1, il contrasto M12A3 e la geometria M12A5 richiedono approv
 
 Gate cumulativo effettivamente riuscito (build senza errori, suite completa con zero fail e zero skipped, pack e consumer riusciti), nessuna regressione nota aperta del perimetro, approvazione delle verifiche grafiche A1–A6 e registrazione degli esiti. Qualunque N/V deve restare esplicito, con decisione sul suo eventuale rinvio; non dichiarare collaudo completo senza tale decisione. Se emergono difetti, correggerli in un incremento M12A7 Rn prima di M12B1. H2 storico, H3 benchmark, H4 release e i rilievi M12B–M12H restano aperti. Quattro nuovi controlli approvati solo dopo M12H.
 
-### Esito corrente
+### Esito finale riferito dall'utente — 14/12/2026
 
-- Gate automatico M12A7: **non eseguito** nell'ambiente di preparazione (SDK .NET e Windows PowerShell assenti).
-- Catture reali M12A7: non eseguite.
-- Verifiche manuali V01–V18: pendenti.
-- M12B1: bloccato fino all'accettazione M12A.
+14/12/2026 — M12A7 R1 accettato: il log comunicato riporta `1.2.0-dev.1 VALIDATION PASSED`, `M12A7 AUTOMATED COMMANDS EXIT 0`, consumer e smoke API M9–M11 riusciti. Run gate `20261214-002817-3abf59d7`, wrapper `20261214-002808-fdb461be`. L’utente approva tutti i gruppi grafici M12A. I 112 casi mirati sono inclusi nel gate; totali effettivi della suite e numero di skipped non presenti nell’estratto. Log integrali, manifest post-cattura e PNG reali non ricevuti; restano evidenze locali. M12A chiuso per accettazione utente; non ripetere il gate per il solo avanzamento.
+
+Estratto terminale ricevuto:
+
+```text
+PACKAGE CONSUMER PASSED: 1.2.0-dev.1
+1.2.0-dev.1 VALIDATION PASSED
+M12A7 AUTOMATED COMMANDS EXIT 0 (manual visual approval pending)
+```
+
+Successiva conferma utente: «approvato tutto, continua», in risposta alla checklist visiva dei sette gruppi. Approvazione complessiva registrata, nessun risultato individuale DPI inventato. Il gate è accettato secondo il log comunicato; nessun conteggio complessivo o zero skipped dichiarato senza riepilogo. La cattura, richiesta dal wrapper, è riuscita secondo l'esito complessivo; i PNG originali non sono stati trasmessi. Il pacchetto di sviluppo mantiene le immagini pre-cattura. M12B1 sbloccato. H1/H2 storico, H3 e H4 restano aperti.

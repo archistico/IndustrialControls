@@ -1,4 +1,3 @@
-using System.Reflection;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -74,14 +73,17 @@ public sealed class M12A3BacklitAlarmTests
         }
         Check(AlarmIndicatorVisualState.Clear, .18, false, false);
         alarm.Activate();
+        // Activation joins the dispatcher phase, which may currently be dim.
+        // Exercise the lit and dim presentations explicitly; shared phase is tested by F1.
+        alarm.ApplyBlinkPhase(true);
         Check(AlarmIndicatorVisualState.NewAlarm, 1, true, true);
-        Tick(alarm);
+        alarm.ApplyBlinkPhase(false);
         Check(AlarmIndicatorVisualState.NewAlarm, .24, false, true);
-        Tick(alarm);
+        alarm.ApplyBlinkPhase(true);
         Check(AlarmIndicatorVisualState.NewAlarm, 1, true, true);
         alarm.ClearCondition();
         Check(AlarmIndicatorVisualState.ReturnedUnacknowledged, 1, true, true);
-        Tick(alarm);
+        alarm.ApplyBlinkPhase(false);
         Check(AlarmIndicatorVisualState.ReturnedUnacknowledged, .24, false, true);
         Assert.True(alarm.Acknowledge());
         Check(AlarmIndicatorVisualState.ReadyToReset, .52, true, false);
@@ -101,7 +103,7 @@ public sealed class M12A3BacklitAlarmTests
     {
         var alarm = new BacklitAlarmIndicator();
         alarm.Activate();
-        Tick(alarm);
+        alarm.ApplyBlinkPhase(false);
         alarm.Priority = AlarmPriority.Critical;
         alarm.Text = "UPDATED";
         alarm.SecondaryText = "UPDATED CHANNEL";
@@ -116,10 +118,6 @@ public sealed class M12A3BacklitAlarmTests
             Color.Parse("#262B2E"), alarm.EffectiveOpacity,
             Assert.IsType<SolidColorBrush>(alarm.DisplayForegroundBrush).Color) >= 4.5);
     }
-
-    private static void Tick(BacklitAlarmIndicator alarm) =>
-        typeof(BacklitAlarmIndicator).GetMethod("OnBlinkTimerTick", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .Invoke(alarm, new object?[] { null, EventArgs.Empty });
 
     private static double Contrast(Color lens, Color backing, double opacity, Color ink)
     {

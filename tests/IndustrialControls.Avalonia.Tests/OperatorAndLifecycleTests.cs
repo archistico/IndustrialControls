@@ -6,7 +6,6 @@ using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media;
-using Avalonia.Threading;
 using IndustrialControls.Avalonia.Controls;
 
 namespace IndustrialControls.Avalonia.Tests;
@@ -203,7 +202,7 @@ public sealed class OperatorAndLifecycleTests
         Control[] controls = [marquee, lamp, alarm, annunciator];
         var timers = controls.Select(c => Assert.Single(c.GetType()
             .GetFields(BindingFlags.Instance | BindingFlags.NonPublic)
-            .Select(f => f.GetValue(c)).OfType<DispatcherTimer>())).ToArray();
+            .Select(f => f.GetValue(c)).OfType<SharedControlTimer>())).ToArray();
         Assert.All(timers, t => Assert.False(t.IsEnabled));
         host.Children.AddRange(controls);
         window.UpdateLayout();

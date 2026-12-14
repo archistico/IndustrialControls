@@ -34,10 +34,13 @@ public sealed class DeviationGauge : GaugeBase
 
     private double _deviation;
     private double _effectiveDeviation;
-    private string _formattedDeviation = "+0.0";
+    private string _formattedDeviation = "0.0";
 
     static DeviationGauge()
     {
+        // Metadata defaults allow styles and bindings to configure the scale.
+        MinimumProperty.OverrideDefaultValue<DeviationGauge>(-100.0);
+        MaximumProperty.OverrideDefaultValue<DeviationGauge>(100.0);
         MinimumProperty.Changed.AddClassHandler<DeviationGauge>(
             (control, _) => control.RefreshDeviation());
         MaximumProperty.Changed.AddClassHandler<DeviationGauge>(
@@ -56,8 +59,6 @@ public sealed class DeviationGauge : GaugeBase
 
     public DeviationGauge()
     {
-        Minimum = -100;
-        Maximum = 100;
         RefreshDeviation();
     }
 
@@ -115,19 +116,8 @@ public sealed class DeviationGauge : GaugeBase
         Deviation = Value - Setpoint;
         EffectiveDeviation = ApplyDeadband(Deviation);
 
-        var integerPattern = "0";
-        var decimalPattern = DecimalPlaces > 0
-            ? "." + new string('0', DecimalPlaces)
-            : string.Empty;
-
-        var format = string.Concat(
-            "+",
-            integerPattern,
-            decimalPattern,
-            ";-",
-            integerPattern,
-            decimalPattern,
-            ";0");
+        var pattern = DecimalPlaces == 0 ? "0" : "0." + new string('0', DecimalPlaces);
+        var format = $"+{pattern};-{pattern};{pattern}";
 
         FormattedDeviation = IsAvailable && double.IsFinite(EffectiveDeviation) && InstrumentScale.IsValid(Minimum, Maximum)
             ? Deviation.ToString(format, CultureInfo.InvariantCulture)

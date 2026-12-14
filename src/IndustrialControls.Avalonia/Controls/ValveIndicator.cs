@@ -26,7 +26,7 @@ public sealed class ValveIndicator : TemplatedControl
     public static readonly DirectProperty<ValveIndicator, string> PositionTextProperty = AvaloniaProperty.RegisterDirect<ValveIndicator, string>(nameof(PositionText), c => c.PositionText);
     public static readonly DirectProperty<ValveIndicator, string> PositionStatusTextProperty = AvaloniaProperty.RegisterDirect<ValveIndicator, string>(nameof(PositionStatusText), c => c.PositionStatusText);
     public static readonly DirectProperty<ValveIndicator, IBrush> StatusBrushProperty = AvaloniaProperty.RegisterDirect<ValveIndicator, IBrush>(nameof(StatusBrush), c => c.StatusBrush);
-    private static readonly IBrush Muted = new SolidColorBrush(Color.Parse("#A8ADA8")), Green = new SolidColorBrush(Color.Parse("#58D46C")), Amber = new SolidColorBrush(Color.Parse("#E3C83B")), Red = new SolidColorBrush(Color.Parse("#F14C4C"));
+    private static readonly IBrush Muted = new SolidColorBrush(Color.Parse("#A8ADA8")), Green = new SolidColorBrush(Industrial90Palette.Green), Amber = new SolidColorBrush(Industrial90Palette.SignalAmber), Red = new SolidColorBrush(Industrial90Palette.Red);
     private ValveReading _reading = ValveIndicatorModel.Evaluate(ValveState.Unknown, SignalQuality.Good, double.NaN, SignalQuality.Good, false, 1);
     private string _statusText = "UNKNOWN", _positionText = "-- %", _positionStatusText = "NO POSITION";
     private IBrush _statusBrush = Muted;

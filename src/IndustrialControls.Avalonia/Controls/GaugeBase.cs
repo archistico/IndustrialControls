@@ -16,15 +16,15 @@ public abstract class GaugeBase : TemplatedControl
     };
 
     private static readonly IBrush NormalBrush =
-        new SolidColorBrush(Color.Parse("#58D46C"));
+        new SolidColorBrush(Industrial90Palette.Green);
     private static readonly IBrush CautionBrush =
-        new SolidColorBrush(Color.Parse("#F2DD4B"));
+        new SolidColorBrush(Industrial90Palette.Yellow);
     private static readonly IBrush WarningBrush =
-        new SolidColorBrush(Color.Parse("#F14C4C"));
+        new SolidColorBrush(Industrial90Palette.Red);
     private static readonly IBrush OutOfRangeBrush =
-        new SolidColorBrush(Color.Parse("#D04ADF"));
+        new SolidColorBrush(Industrial90Palette.Magenta);
     private static readonly IBrush UnavailableBrush =
-        new SolidColorBrush(Color.Parse("#7B7F80"));
+        new SolidColorBrush(Industrial90Palette.UnavailableGray);
 
     public static readonly StyledProperty<double> MinimumProperty =
         AvaloniaProperty.Register<GaugeBase, double>(

@@ -25,6 +25,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        InitializeScopeLab();
         foreach (var knob in new[] { KnobSpeedDemo, KnobVoltageDemo, KnobDiscreteDemo })
         {
             knob.ValueRequested += (_, request) =>
@@ -58,6 +59,9 @@ public sealed partial class MainWindow : Window
         var tankThresholds = new TankThresholds(10, 20, 80, 90, 2);
         foreach (var tank in new[] { TankCircular, TankVertical, TankHorizontal })
             tank.Thresholds = tankThresholds;
+        TankHighOnly.Thresholds = TankThresholds.CreateOptional(high: 80, highHigh: 90, hysteresis: 2);
+        TankLowOnly.Thresholds = TankThresholds.CreateOptional(lowLow: 10, hysteresis: 2);
+        TankNoLimits.Thresholds = TankThresholds.CreateOptional();
         TankDemoLevel.PropertyChanged += (_, e) =>
         {
             if (e.Property != RangeBase.ValueProperty) return;
@@ -79,6 +83,47 @@ public sealed partial class MainWindow : Window
             "FREQUENCY Δ",
             "Hz",
             Color.Parse("#E3C83B"));
+
+        var dense = DenseTrend.AddSeries("DENSE", "%", Color.Parse("#58D46C"));
+        for (var index = 0; index < 2000; index++)
+        {
+            var time = index < 1000 ? index * 0.01 : 35 + (index - 1000) * 0.01;
+            var value = index == 413 ? 95 : index == 627 ? 5 : 50 + 4 * Math.Sin(time * 2);
+            var quality = index switch
+            {
+                1250 => SignalQuality.Bad,
+                1750 => SignalQuality.Unavailable,
+                >= 1450 and <= 1550 => SignalQuality.Uncertain,
+                _ => SignalQuality.Good
+            };
+            DenseTrend.AddSample(dense, time, value, quality);
+        }
+
+        foreach (var chart in new[] { WindowAutoTrend, HoldAutoTrend })
+        {
+            var trace = chart.AddSeries("LEVEL", "%", Color.Parse("#58D46C"));
+            chart.AddSample(trace, 0, 1000);
+            chart.AddSample(trace, 1, 50);
+            _ = chart.GetEffectiveRange(); // establish the previously displayed range
+            chart.AddSample(trace, 11, 48);
+            chart.AddSample(trace, 12, 52);
+            chart.AddSample(trace, 14, 50);
+            _ = chart.GetEffectiveRange(); // first observation of contraction
+        }
+
+        PresentationTrend.AcquisitionTimeOrigin = new DateTimeOffset(2026, 12, 14, 23, 59, 50, TimeSpan.FromHours(1));
+        var presentationColors = new[] { "#58D46C", "#57A8E8", "#E3C83B", "#C98BE6", "#D9B18A", "#7FD4D4", "#EC87A1", "#A8ADA8" };
+        for (var channel = 0; channel < presentationColors.Length; channel++)
+        {
+            var trace = PresentationTrend.AddSeries(channel == 7 ? "OLD CHANNEL" : $"PROCESS {channel + 1}", "%", Color.Parse(presentationColors[channel]));
+            if (channel == 7) { PresentationTrend.AddSample(trace, 0, 42); continue; }
+            for (var i = 0; i <= 20; i++)
+            {
+                var time = 10 + i * .5;
+                var value = channel == 0 ? 50 + 85 * Math.Sin(i * .35) : 14 + channel * 9 + 3 * Math.Sin(i * .25 + channel);
+                PresentationTrend.AddSample(trace, time, value);
+            }
+        }
 
         _levelSeries = Recorder.AddSeries(
             "DRUM LEVEL",

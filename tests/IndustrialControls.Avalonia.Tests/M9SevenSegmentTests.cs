@@ -67,15 +67,25 @@ public sealed class M9SevenSegmentTests
     [InlineData("STANDBY")]
     [InlineData("12..3")]
     [InlineData("1.2.3")]
-    [InlineData("-")]
     [InlineData("12.")]
     [InlineData("12 rpm")]
     [InlineData("")]
-    public void UnsupportedTextRemainsIntact(string text)
+    public void UnsupportedTextUsesSegmentsAndPreservesOriginal(string text)
     {
         var frame = SevenSegmentModel.Create(text, "kV", 2, true);
-        Assert.Equal(SevenSegmentState.LegacyText, frame.State);
-        Assert.Equal(text, frame.FallbackText);
+        Assert.Equal(text.Length == 0 ? SevenSegmentState.Missing : SevenSegmentState.Invalid, frame.State);
+        Assert.Equal(text.Length == 0 ? Array.Empty<byte>() : new byte[] { 0x79, 0x50, 0x50 }, frame.Glyphs.Select(g => g.Mask));
+        var display = new SevenSegmentDisplay { Text = text };
+        Assert.Equal(text, display.Text);
+        Assert.Equal(text.Length == 0 ? "No data" : "Invalid numeric value: " + text, display.AccessibleReadout);
+    }
+
+    [Fact]
+    public void SingleHyphenUsesMiddleSegmentInsteadOfLegacyFallback()
+    {
+        var frame = SevenSegmentModel.Create("-", "kV", 2, true);
+        Assert.Equal(SevenSegmentState.Placeholder, frame.State);
+        Assert.Equal(new SevenSegmentGlyph(0x40), Assert.Single(frame.Glyphs));
     }
 
     [Fact]
@@ -122,7 +132,7 @@ public sealed class M9SevenSegmentTests
         display.Value = double.NaN;
         Assert.StartsWith("Invalid numeric value: ", display.AccessibleReadout);
         display.Text = "STANDBY";
-        Assert.Equal("STANDBY", display.AccessibleReadout);
+        Assert.Equal("Invalid numeric value: STANDBY", display.AccessibleReadout);
     }
 
     [Fact]

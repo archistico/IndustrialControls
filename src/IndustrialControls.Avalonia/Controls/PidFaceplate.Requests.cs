@@ -3,11 +3,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 
 namespace IndustrialControls.Avalonia.Controls;
 
 public enum PidCommandKind { Mode, Setpoint, Output }
-public enum PidCommandOutcome { Idle, Pending, Accepted, Rejected, NotDispatched }
+public enum PidCommandOutcome { Idle, Pending, Accepted, Rejected, NotDispatched, NotConfirmed }
 
 /// <summary>Correlated host request. Observation and configuration are the exact inputs used for assessment.</summary>
 public sealed class PidCommandRequest : EventArgs
@@ -35,6 +36,7 @@ public sealed record PidCommandProgress(PidCommandRequest? Request, PidCommandOu
 public sealed partial class PidFaceplate
 {
     public static readonly StyledProperty<bool> IsCommandEnabledProperty = AvaloniaProperty.Register<PidFaceplate, bool>(nameof(IsCommandEnabled));
+    public static readonly StyledProperty<TimeSpan> PendingTimeoutProperty = AvaloniaProperty.Register<PidFaceplate, TimeSpan>(nameof(PendingTimeout), TimeSpan.Zero, validate: v => v >= TimeSpan.Zero);
     public static readonly DirectProperty<PidFaceplate, PidCommandProgress> CommandProgressProperty = AvaloniaProperty.RegisterDirect<PidFaceplate, PidCommandProgress>(nameof(CommandProgress), c => c.CommandProgress);
     public static readonly DirectProperty<PidFaceplate, string> RequestTextProperty = AvaloniaProperty.RegisterDirect<PidFaceplate, string>(nameof(RequestText), c => c.RequestText);
     public static readonly DirectProperty<PidFaceplate, bool> ShowRequestStatusProperty = AvaloniaProperty.RegisterDirect<PidFaceplate, bool>(nameof(ShowRequestStatus), c => c.ShowRequestStatus);
@@ -52,11 +54,18 @@ public sealed partial class PidFaceplate
     private LedDisplayColor _requestColor = LedDisplayColor.Green;
     private bool _canRequestManual, _canRequestAutomatic, _canRequestCascade, _canRequestSetpoint, _canRequestOutput;
     private bool _dispatching, _emitted, _resolving, _showRequestStatus;
+    private readonly TimeProvider _requestClock;
+    private SharedControlTimer? _pendingTimer;
+    private bool _requestAttached;
+    private long _emittedAt;
+    private TimeSpan _activeTimeout;
     private EventHandler<PidCommandRequest>? _commandRequested;
     private Button? _manual, _automatic, _cascade, _setpoint, _output;
     private TextBox? _setpointEntry, _outputEntry;
 
     public bool IsCommandEnabled { get => GetValue(IsCommandEnabledProperty); set => SetValue(IsCommandEnabledProperty, value); }
+    /// <summary>Optional local acknowledgement deadline, captured at emission. Zero disables it.</summary>
+    public TimeSpan PendingTimeout { get => GetValue(PendingTimeoutProperty); set => SetValue(PendingTimeoutProperty, value); }
     public PidCommandProgress CommandProgress => _commandProgress;
     public string RequestText => _requestText;
     public bool ShowRequestStatus => _showRequestStatus;
@@ -93,6 +102,7 @@ public sealed partial class PidFaceplate
 
     private bool Dispatch(PidCommandKind kind, PidOperatingMode? mode, double? target)
     {
+        if (!_dispatching && !_resolving && !_refreshing) CheckPendingTimeout();
         if (!CanStart) return false;
         var handler = _commandRequested!;
         var request = new PidCommandRequest(kind, mode, target, Data, Configuration);
@@ -111,7 +121,10 @@ public sealed partial class PidFaceplate
                 Publish(new(request, PidCommandOutcome.NotDispatched));
                 return false;
             }
+            _emittedAt = _requestClock.GetTimestamp();
+            _activeTimeout = PendingTimeout;
             _emitted = true;
+            SyncPendingTimer();
             handler(this, request);
             return true;
         }
@@ -127,16 +140,71 @@ public sealed partial class PidFaceplate
         }
     }
 
-    /// <summary>Resolve only the dispatched pending ID; does not write Data. Call on the UI thread.</summary>
+    /// <summary>Resolve only the dispatched pending ID before its optional deadline; does not write Data. Call on the UI thread.</summary>
     public bool ResolveRequest(Guid id, bool accepted)
     {
-        var progress = CommandProgress;
-        if (!_emitted || progress.Outcome != PidCommandOutcome.Pending || progress.Request is not { } request || request.Id != id)
-            return false;
+        if (!IsPendingId(id) || CheckPendingTimeout()) return false;
+        return FinishPendingRequest(id, accepted ? PidCommandOutcome.Accepted : PidCommandOutcome.Rejected);
+    }
+
+    /// <summary>Stop waiting locally for the dispatched pending ID. Does not cancel transport or imply PLC rejection. Call on the UI thread.</summary>
+    public bool CancelPendingRequest(Guid id) => FinishPendingRequest(id, PidCommandOutcome.NotConfirmed);
+
+    private bool IsPendingId(Guid id) => _emitted && CommandProgress.Outcome == PidCommandOutcome.Pending &&
+        CommandProgress.Request?.Id == id;
+
+    private bool FinishPendingRequest(Guid id, PidCommandOutcome outcome)
+    {
+        if (!IsPendingId(id)) return false;
+        var request = CommandProgress.Request!;
         _resolving = true;
         _emitted = false;
-        try { Publish(new(request, accepted ? PidCommandOutcome.Accepted : PidCommandOutcome.Rejected)); return true; }
+        _activeTimeout = TimeSpan.Zero;
+        SyncPendingTimer();
+        try { Publish(new(request, outcome)); return true; }
         finally { _resolving = false; Refresh(); }
+    }
+
+    // Monotonic elapsed time, not wall-clock time or a count of dispatcher ticks.
+    internal bool CheckPendingTimeout()
+    {
+        if (!_emitted || _activeTimeout == TimeSpan.Zero ||
+            CommandProgress is not { Outcome: PidCommandOutcome.Pending, Request: { } request } ||
+            _requestClock.GetElapsedTime(_emittedAt) < _activeTimeout) return false;
+        return FinishPendingRequest(request.Id, PidCommandOutcome.NotConfirmed);
+    }
+
+    private void SyncPendingTimer()
+    {
+        if (!_requestAttached || !_emitted || _activeTimeout == TimeSpan.Zero)
+        {
+            _pendingTimer?.Stop();
+            return;
+        }
+        if (_pendingTimer is null)
+        {
+            _pendingTimer = new SharedControlTimer(Dispatcher);
+            _pendingTimer.Tick += (_, _) => CheckPendingTimeout();
+        }
+        _pendingTimer.Interval = TimeSpan.FromMilliseconds(Math.Clamp(_activeTimeout.TotalMilliseconds, 1, 1000));
+        _pendingTimer.Start();
+    }
+
+    internal bool IsPendingTimerRunning => _pendingTimer?.IsEnabled == true;
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _requestAttached = true;
+        CheckPendingTimeout();
+        SyncPendingTimer();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _requestAttached = false;
+        SyncPendingTimer();
+        base.OnDetachedFromVisualTree(e);
     }
 
     private void Publish(PidCommandProgress progress)
@@ -175,7 +243,8 @@ public sealed partial class PidFaceplate
         var status = progress.Outcome switch
         {
             PidCommandOutcome.Pending => "PENDING", PidCommandOutcome.Accepted => "ACK ACCEPTED",
-            PidCommandOutcome.Rejected => "ACK REJECTED", PidCommandOutcome.NotDispatched => "NOT SENT", _ => "NO REQUEST"
+            PidCommandOutcome.Rejected => "ACK REJECTED", PidCommandOutcome.NotDispatched => "NOT SENT",
+            PidCommandOutcome.NotConfirmed => "NOT CONFIRMED", _ => "NO REQUEST"
         };
         SetAndRaise(RequestTextProperty, ref _requestText, status);
         var detail = progress.Request is { } req ? req.Kind switch
@@ -187,7 +256,7 @@ public sealed partial class PidFaceplate
         SetAndRaise(RequestDetailProperty, ref _requestDetail, detail);
         SetAndRaise(RequestColorProperty, ref _requestColor, progress.Outcome switch
         {
-            PidCommandOutcome.Pending => LedDisplayColor.Amber,
+            PidCommandOutcome.Pending or PidCommandOutcome.NotConfirmed => LedDisplayColor.Amber,
             PidCommandOutcome.Rejected or PidCommandOutcome.NotDispatched => LedDisplayColor.Red,
             _ => LedDisplayColor.Green
         });
@@ -219,11 +288,34 @@ public sealed partial class PidFaceplate
     private void CascadeClicked(object? sender, RoutedEventArgs e) { TryRequestMode(PidOperatingMode.Cascade); e.Handled = true; }
     private void SetpointClicked(object? sender, RoutedEventArgs e) { SubmitEntry(_setpointEntry, true); e.Handled = true; }
     private void OutputClicked(object? sender, RoutedEventArgs e) { SubmitEntry(_outputEntry, false); e.Handled = true; }
+    /// <summary>Parse a finite operator target with either decimal separator, never grouping.</summary>
+    internal static bool TryParseTarget(string? text, out double value)
+    {
+        value = 0;
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        var token = text.Trim();
+        var separators = 0;
+        foreach (var ch in token)
+        {
+            if (ch is '.' or ',')
+            {
+                if (++separators > 1) return false;
+            }
+            else if (!char.IsAsciiDigit(ch) && ch is not ('+' or '-' or 'e' or 'E'))
+                return false;
+        }
+        // Both separators always mean decimal, independent of UI culture. Never allow thousands.
+        if (!double.TryParse(token.Replace(',', '.'), NumberStyles.Float,
+            CultureInfo.InvariantCulture, out var parsed) || !double.IsFinite(parsed)) return false;
+        value = parsed;
+        return true;
+    }
+
     private void SubmitEntry(TextBox? entry, bool setpoint)
     {
         if (!CanStart) return;
-        if (!double.TryParse(entry?.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || !double.IsFinite(value))
-        { SetAttempt("INVALID INPUT (USE DECIMAL POINT)"); return; }
+        if (!TryParseTarget(entry?.Text, out var value))
+        { SetAttempt("INVALID INPUT (DECIMAL . OR ,; NO GROUPING)"); return; }
         if (setpoint ? TryRequestSetpoint(value) : TryRequestOutput(value))
             if (entry is not null) entry.Text = "";
     }

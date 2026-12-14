@@ -6,8 +6,52 @@ public enum TankShape { Circle, RoundedRectangle }
 public enum TankMaterial { Liquid, Granular }
 public enum TankLevelState { Unknown, Normal, LowLow, Low, High, HighHigh, BelowRange, AboveRange, InvalidConfiguration }
 
-/// <summary>Four thresholds in engineering units. Replace the entire record to update atomically.</summary>
-public sealed record TankThresholds(double LowLow, double Low, double High, double HighHigh, double Hysteresis = 0);
+/// <summary>Optional level thresholds in engineering units. Replace the entire record to update atomically.</summary>
+public sealed record TankThresholds
+{
+    private double? _lowLow, _low, _high, _highHigh;
+
+    /// <summary>Legacy constructor: all four thresholds are configured, including invalid non-finite inputs.</summary>
+    public TankThresholds(double LowLow, double Low, double High, double HighHigh, double Hysteresis = 0)
+        : this((double?)LowLow, Low, High, HighHigh, Hysteresis) { }
+
+    private TankThresholds(double? lowLow, double? low, double? high, double? highHigh, double hysteresis)
+    {
+        _lowLow = lowLow; _low = low; _high = high; _highHigh = highHigh;
+        Hysteresis = hysteresis;
+    }
+
+    /// <summary>Creates independent optional thresholds. Null disables the corresponding threshold; NaN is invalid.</summary>
+    public static TankThresholds CreateOptional(double? lowLow = null, double? low = null,
+        double? high = null, double? highHigh = null, double hysteresis = 0)
+        => new(lowLow, low, high, highHigh, hysteresis);
+
+    /// <summary>Legacy projection; NaN when LL is absent. Assigning a value enables LL.</summary>
+    public double LowLow { get => _lowLow ?? double.NaN; init => _lowLow = value; }
+    /// <summary>Legacy projection; NaN when L is absent. Assigning a value enables L.</summary>
+    public double Low { get => _low ?? double.NaN; init => _low = value; }
+    /// <summary>Legacy projection; NaN when H is absent. Assigning a value enables H.</summary>
+    public double High { get => _high ?? double.NaN; init => _high = value; }
+    /// <summary>Legacy projection; NaN when HH is absent. Assigning a value enables HH.</summary>
+    public double HighHigh { get => _highHigh ?? double.NaN; init => _highHigh = value; }
+    /// <summary>Configured LL threshold, or null when disabled.</summary>
+    public double? LowLowLimit { get => _lowLow; init => _lowLow = value; }
+    /// <summary>Configured L threshold, or null when disabled.</summary>
+    public double? LowLimit { get => _low; init => _low = value; }
+    /// <summary>Configured H threshold, or null when disabled.</summary>
+    public double? HighLimit { get => _high; init => _high = value; }
+    /// <summary>Configured HH threshold, or null when disabled.</summary>
+    public double? HighHighLimit { get => _highHigh; init => _highHigh = value; }
+    /// <summary>Shared non-negative hysteresis in engineering units.</summary>
+    public double Hysteresis { get; init; }
+
+    /// <summary>Legacy five-value deconstruction; absent limits project to NaN.</summary>
+    public void Deconstruct(out double LowLow, out double Low, out double High, out double HighHigh, out double Hysteresis)
+    {
+        LowLow = this.LowLow; Low = this.Low; High = this.High; HighHigh = this.HighHigh;
+        Hysteresis = this.Hysteresis;
+    }
+}
 
 /// <summary>Coherent read-only snapshot for bindings and template rendering. Level is height, not volume.</summary>
 public sealed record TankReading(double Minimum, double Maximum, double Value, SignalQuality Quality,
@@ -24,12 +68,20 @@ internal static class TankLevelModel
     internal static bool ValidRange(double min, double max) => double.IsFinite(min) && double.IsFinite(max)
         && max > min && double.IsFinite(max - min);
 
-    internal static bool ValidThresholds(double min, double max, TankThresholds t) =>
-        ValidRange(min, max) && double.IsFinite(t.LowLow) && double.IsFinite(t.Low) &&
-        double.IsFinite(t.High) && double.IsFinite(t.HighHigh) && double.IsFinite(t.Hysteresis) &&
-        min <= t.LowLow && t.LowLow < t.Low && t.Low < t.High && t.High < t.HighHigh && t.HighHigh <= max &&
-        t.Hysteresis >= 0 && t.Hysteresis <= Math.Min(t.Low - t.LowLow,
-            Math.Min(t.High - t.Low, t.HighHigh - t.High)) / 2;
+    internal static bool ValidThresholds(double min, double max, TankThresholds t)
+    {
+        if (!ValidRange(min, max) || !double.IsFinite(t.Hysteresis) || t.Hysteresis < 0) return false;
+        double? previous = null;
+        bool Check(double? candidate)
+        {
+            if (candidate is not { } limit) return true;
+            if (!double.IsFinite(limit) || limit < min || limit > max) return false;
+            if (previous is { } p && (limit <= p || t.Hysteresis > (limit - p) / 2)) return false;
+            previous = limit;
+            return true;
+        }
+        return Check(t.LowLowLimit) && Check(t.LowLimit) && Check(t.HighLimit) && Check(t.HighHighLimit);
+    }
 
     internal static TankReading Evaluate(double min, double max, double value, SignalQuality quality,
         TankThresholds? thresholds, ref TankAlarmBits active)
@@ -47,10 +99,10 @@ internal static class TankLevelModel
             {
                 var previous = active;
                 active = TankAlarmBits.None;
-                if (Low(value, t.LowLow, t.Hysteresis, previous.HasFlag(TankAlarmBits.LowLow))) active |= TankAlarmBits.LowLow;
-                if (Low(value, t.Low, t.Hysteresis, previous.HasFlag(TankAlarmBits.Low))) active |= TankAlarmBits.Low;
-                if (High(value, t.High, t.Hysteresis, previous.HasFlag(TankAlarmBits.High))) active |= TankAlarmBits.High;
-                if (High(value, t.HighHigh, t.Hysteresis, previous.HasFlag(TankAlarmBits.HighHigh))) active |= TankAlarmBits.HighHigh;
+                if (t.LowLowLimit is { } lowLowLimit && Low(value, lowLowLimit, t.Hysteresis, previous.HasFlag(TankAlarmBits.LowLow))) active |= TankAlarmBits.LowLow;
+                if (t.LowLimit is { } lowLimit && Low(value, lowLimit, t.Hysteresis, previous.HasFlag(TankAlarmBits.Low))) active |= TankAlarmBits.Low;
+                if (t.HighLimit is { } highLimit && High(value, highLimit, t.Hysteresis, previous.HasFlag(TankAlarmBits.High))) active |= TankAlarmBits.High;
+                if (t.HighHighLimit is { } highHighLimit && High(value, highHighLimit, t.Hysteresis, previous.HasFlag(TankAlarmBits.HighHigh))) active |= TankAlarmBits.HighHigh;
             }
             else active = TankAlarmBits.None;
             state = value < min ? TankLevelState.BelowRange : value > max ? TankLevelState.AboveRange :

@@ -2,7 +2,7 @@ using System;
 
 namespace IndustrialControls.Avalonia.Controls;
 
-/// <summary>Original Industrial90 5×7 dot alphabet. Bit 4 of each row is the leftmost diode.</summary>
+/// <summary>Industrial90 5×7 dot alphabet with selected technical lowercase glyphs. Bit 4 of each row is the leftmost diode.</summary>
 internal static class LedMatrixFont
 {
     internal const int BaseColumns = 5;
@@ -13,6 +13,8 @@ internal static class LedMatrixFont
         // Preserve engineering symbols and normalize common typographic aliases.
         character = character switch
         {
+            // These SI letters have their own masks; retain legacy uppercase aliases elsewhere.
+            'm' or 'k' or 'n' or 's' or 'h' => character,
             'μ' or 'µ' => 'µ',
             'ω' => 'Ω',
             'δ' => 'Δ',
@@ -113,6 +115,15 @@ internal static class LedMatrixFont
             'Ì' => 0x388423888UL, // 08 04 0E 04 04 04 0E
             'Ò' => 0x3A318B888UL, // 08 04 0E 11 11 11 0E
             'Ù' => 0x3A318C488UL, // 08 04 11 11 11 11 0E
+            'm' => 0x56B5AE800UL, // 00 00 1A 15 15 15 15
+            'k' => 0x4A98A4A10UL, // 10 10 12 14 18 14 12
+            'n' => 0x46318F800UL, // 00 00 1E 11 11 11 11
+            's' => 0x782E83C00UL, // 00 00 0F 10 0E 01 1E
+            'h' => 0x46318FA10UL, // 10 10 1E 11 11 11 11
+            '²' => 0x000E4384EUL, // 0E 02 0E 08 0E 00 00
+            '³' => 0x000E1384EUL, // 0E 02 0E 02 0E 00 00
+            '‰' => 0x6F6820B38UL, // 18 19 02 04 08 1B 1B
+            '€' => 0x1D1E47907UL, // 07 08 1E 08 1E 08 07
             _ => 0x10041062EUL // unsupported character: visible question mark
         };
     }

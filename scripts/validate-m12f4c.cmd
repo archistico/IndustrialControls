@@ -1,0 +1,71 @@
+@echo off
+setlocal
+pushd "%~dp0.." || exit /b 1
+echo [M12F4C] Clean non-incremental Release build (includes demo comparison)...
+dotnet clean IndustrialControls.Avalonia.sln -c Release
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet build IndustrialControls.Avalonia.sln -c Release --no-incremental
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+echo [M12F4C] 19 focused classes, at least 377 executions...
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M12F4CGaugeReadoutTests --minimum-expected-tests 31
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M12A5DeviationGaugeTests --minimum-expected-tests 26
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M12A6GaugeAvailabilityTests --minimum-expected-tests 10
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M12C1VisualContractTests --minimum-expected-tests 8
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M12C2GaugeTests --minimum-expected-tests 20
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M4GaugeContractTests --minimum-expected-tests 13
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M12F4BSevenSegmentTests --minimum-expected-tests 27
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M9SevenSegmentTests --minimum-expected-tests 39
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M12C4SevenSegmentTests --minimum-expected-tests 29
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M12F4APaletteTests --minimum-expected-tests 19
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M12F3AutomationMetadataTests --minimum-expected-tests 13
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M10PidFaceplatePresentationTests --minimum-expected-tests 15
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M11IndustrialKnobPresentationTests --minimum-expected-tests 19
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M11IndustrialKnobFeedbackTests --minimum-expected-tests 24
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M9LedMatrixFontTests --minimum-expected-tests 17
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.IndustrialDiagramTests --minimum-expected-tests 16
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M10CounterDisplayTests --minimum-expected-tests 25
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M12C5TechnicalGlyphTests --minimum-expected-tests 16
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+dotnet test --project tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release --no-build --filter-class IndustrialControls.Avalonia.Tests.M8ReleaseContractTests --minimum-expected-tests 10
+set "result=%ERRORLEVEL%"
+if not "%result%"=="0" goto done
+:done
+popd
+exit /b %result%

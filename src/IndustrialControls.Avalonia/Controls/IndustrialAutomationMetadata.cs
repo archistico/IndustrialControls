@@ -22,9 +22,12 @@ internal static class IndustrialAutomationMetadata
         ArgumentException.ThrowIfNullOrWhiteSpace(automationPrefix);
 
         var state = States.GetOrCreateValue(element);
+        var revision = ++state.Revision;
         var normalizedName = NormalizeName(name, element.GetType().Name);
         state.Name.Update(element, AutomationProperties.NameProperty, normalizedName);
+        if (state.Revision != revision) return;
         state.HelpText.Update(element, AutomationProperties.HelpTextProperty, NormalizeOptionalText(helpText));
+        if (state.Revision != revision) return;
 
         if (state.AutomationPrefix != automationPrefix || state.AutomationName != normalizedName)
         {
@@ -32,6 +35,7 @@ internal static class IndustrialAutomationMetadata
             state.AutomationName = normalizedName;
             state.AutomationId.Update(element, AutomationProperties.AutomationIdProperty,
                 CreateAutomationId(automationPrefix, normalizedName));
+            if (state.Revision != revision) return;
         }
 
         state.AccessibilityView.Update(element, AutomationProperties.AccessibilityViewProperty, AccessibilityView.Control);
@@ -118,32 +122,69 @@ internal static class IndustrialAutomationMetadata
         return builder.ToString();
     }
 
-    // Style priority keeps local values and bindings in charge. Install the next
-    // default before removing its predecessor to avoid a transient empty value.
-    private struct GeneratedValue<T>
+    // Keep the original style-priority registration in place. Replacing it on
+    // every reading would change its relative order against other style values.
+    // Avalonia can unsubscribe a hidden binding: replay the latest generated
+    // value when it becomes effective again. No timer or global subscription.
+    private sealed class GeneratedValue<T> : IObservable<T>
     {
-        private IDisposable? _registration;
-        private T? _value;
+        private bool _initialized;
+        private T _value = default!;
+        private event Action<T>? Changed;
 
         public void Update(StyledElement owner, StyledProperty<T> property, T value)
         {
-            if (_registration is not null && EqualityComparer<T>.Default.Equals(_value, value))
+            if (_initialized)
+            {
+                if (EqualityComparer<T>.Default.Equals(_value, value)) return;
+                _value = value;
+                Changed?.Invoke(value);
                 return;
+            }
 
-            var previous = _registration;
             _value = value;
-            _registration = owner.SetValue(property, value, BindingPriority.Style);
-            previous?.Dispose();
+            _initialized = true;
+            // The property store owns this binding for the lifetime of the element.
+            owner.Bind<T>(property, (IObservable<T>)this, BindingPriority.Style);
+        }
+
+        public IDisposable Subscribe(IObserver<T> observer)
+        {
+            ArgumentNullException.ThrowIfNull(observer);
+            Action<T> callback = observer.OnNext;
+            Changed += callback;
+            try
+            {
+                observer.OnNext(_value);
+                return new Subscription(this, callback);
+            }
+            catch
+            {
+                Changed -= callback;
+                throw;
+            }
+        }
+
+        private sealed class Subscription(GeneratedValue<T> source, Action<T> callback) : IDisposable
+        {
+            private GeneratedValue<T>? _source = source;
+            public void Dispose()
+            {
+                if (_source is not { } current) return;
+                _source = null;
+                current.Changed -= callback;
+            }
         }
     }
 
     private sealed class MetadataState
     {
-        public GeneratedValue<string?> Name;
-        public GeneratedValue<string?> HelpText;
-        public GeneratedValue<string?> AutomationId;
-        public GeneratedValue<AccessibilityView> AccessibilityView;
-        public GeneratedValue<AutomationLiveSetting> LiveSetting;
+        public readonly GeneratedValue<string?> Name = new();
+        public readonly GeneratedValue<string?> HelpText = new();
+        public readonly GeneratedValue<string?> AutomationId = new();
+        public readonly GeneratedValue<AccessibilityView> AccessibilityView = new();
+        public readonly GeneratedValue<AutomationLiveSetting> LiveSetting = new();
+        public long Revision;
         public string? AutomationPrefix;
         public string? AutomationName;
     }

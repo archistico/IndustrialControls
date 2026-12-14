@@ -5,7 +5,7 @@ using Avalonia.Media;
 namespace IndustrialControls.Avalonia.Controls;
 
 /// <summary>
-/// Pannello statico di sicurezza con icona, testo e viti agli angoli.
+/// Pannello statico HMI con icona, testo e viti agli angoli; non è segnaletica certificata.
 /// </summary>
 public sealed class SafetyPlacard : TemplatedControl
 {
@@ -93,6 +93,7 @@ public sealed class SafetyPlacard : TemplatedControl
         set => SetValue(ShowFastenersProperty, value);
     }
 
+    /// <summary>Glifo Unicode legacy per template personalizzati; Industrial90 usa pittogrammi vettoriali.</summary>
     public string IconGlyph
     {
         get => _iconGlyph;
@@ -144,7 +145,7 @@ public sealed class SafetyPlacard : TemplatedControl
         var headerColor = Level switch
         {
             SafetyPlacardLevel.Information => Color.Parse("#2878A8"),
-            SafetyPlacardLevel.Notice => Color.Parse("#3A8A4E"),
+            SafetyPlacardLevel.Notice => Color.Parse("#1D5A8A"),
             SafetyPlacardLevel.Caution => Color.Parse("#F2DD4B"),
             SafetyPlacardLevel.Danger => Color.Parse("#B91F28"),
             _ => Color.Parse("#E67E22")

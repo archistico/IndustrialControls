@@ -25,7 +25,7 @@ public sealed partial class IndustrialDiagram : Control
     public static readonly StyledProperty<ICommand?> ElementInvokedCommandProperty = AvaloniaProperty.Register<IndustrialDiagram, ICommand?>(nameof(ElementInvokedCommand));
     public static readonly StyledProperty<IDiagramSymbolRenderer?> SymbolRendererProperty = AvaloniaProperty.Register<IndustrialDiagram, IDiagramSymbolRenderer?>(nameof(SymbolRenderer));
 
-    private readonly DispatcherTimer _animationTimer;
+    private readonly SharedControlTimer _animationTimer;
     private readonly Stopwatch _animationClock = new();
     private DiagramDocument? _subscribedDocument;
     private long _routeRevision = -1;
@@ -59,7 +59,7 @@ public sealed partial class IndustrialDiagram : Control
         Focusable = true;
         ClipToBounds = true;
         LostFocus += (_, _) => EndDrag();
-        _animationTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
+        _animationTimer = new SharedControlTimer(Dispatcher) { Interval = TimeSpan.FromMilliseconds(40) };
         _animationTimer.Tick += (_, _) =>
         {
             var now = _animationClock.Elapsed.TotalSeconds;

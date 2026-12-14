@@ -58,6 +58,8 @@ public sealed class StableReleaseContractTests
             ReadAsset(
                 "README.md");
 
+        var usage = ReadAsset("PACKAGE_USAGE.md");
+
         var checklist =
             ReadAsset(
                 "RELEASE_CHECKLIST.md");
@@ -68,11 +70,14 @@ public sealed class StableReleaseContractTests
 
         Assert.Contains(
             "--version 1.2.0-dev.1",
-            readme);
+            usage);
+        Assert.Contains("1.2.0-dev.1", readme);
+        Assert.Contains("](docs/PACKAGE_USAGE.md)", readme);
 
         Assert.DoesNotContain(
             "--version 1.0.0-rc.9",
-            readme);
+            usage);
+        Assert.DoesNotContain("--version 1.0.0-rc.9", readme);
 
         Assert.Contains(
             "IndustrialControls.Avalonia.1.2.0-dev.1.nupkg",
@@ -94,6 +99,9 @@ public sealed class StableReleaseContractTests
             ReadAsset(
                 "README.md");
 
+        var gallery = ReadAsset("CONTROL_GUIDE.md");
+        Assert.Contains("](docs/CONTROL_GUIDE.md)", readme);
+        Assert.Contains("](screenshot/controls/Catalog.png)", readme);
         var demo = XDocument.Parse(ReadAsset("DemoMainWindow.axaml"));
         XNamespace controls = "using:IndustrialControls.Avalonia.Controls";
         var controlNames = demo.Descendants()
@@ -109,7 +117,7 @@ public sealed class StableReleaseContractTests
         foreach (var name in targets.Append("Catalog"))
         {
             var screenshot = $"{name}.png";
-            Assert.Contains($"](screenshot/controls/{screenshot})", readme);
+            Assert.Contains($"](../screenshot/controls/{screenshot})", gallery);
             var path = Path.Combine(AppContext.BaseDirectory, "Assets", "screenshot", "controls", screenshot);
 
             Assert.True(
@@ -155,6 +163,8 @@ public sealed class StableReleaseContractTests
         Assert.DoesNotContain(
             "PaperSpeed",
             readme);
+        Assert.DoesNotContain("PaperSpeed", ReadAsset("CONTROL_GUIDE.md"));
+        Assert.DoesNotContain("PaperSpeed", ReadAsset("PACKAGE_USAGE.md"));
     }
 
     private static string ReadAsset(string fileName)

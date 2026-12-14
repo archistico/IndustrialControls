@@ -35,7 +35,10 @@ public sealed class LedMatrixDial : Control
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var cells = Math.Clamp(Text?.Length ?? 0, 1, LedMatrixLayout.MaximumCells);
+        // An auto-sized marquee must not feed its fitted window back into its preferred width.
+        var cells = TemplatedParent is LedMarqueeDisplay { AutoFitVisibleCharacters: true } marquee
+            ? marquee.VisibleCharacters
+            : Math.Clamp(Text?.Length ?? 0, 1, LedMatrixLayout.MaximumCells);
         var columns = LedMatrixLayout.ContentColumns(cells, LedMatrixFont.Columns(MatrixSize), CharacterSpacing);
         return new Size(Math.Min(availableSize.Width, columns * LedMatrixLayout.NominalPitch),
             Math.Min(availableSize.Height, LedMatrixFont.Rows(MatrixSize) * LedMatrixLayout.NominalPitch));

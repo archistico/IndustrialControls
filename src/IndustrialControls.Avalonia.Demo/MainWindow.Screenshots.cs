@@ -69,8 +69,11 @@ public sealed partial class MainWindow
                 var name = (string)target.Tag!;
                 if (!captured.Add(name))
                     throw new InvalidOperationException($"Duplicate screenshot target: {name}");
-                if (target is LedMarqueeDisplay marquee)
-                    WaitForMessage(marquee);
+                if (name == nameof(LedMarqueeDisplay))
+                {
+                    foreach (var marquee in target.GetSelfAndVisualDescendants().OfType<LedMarqueeDisplay>())
+                        WaitForMessage(marquee);
+                }
                 SaveScreenshot(target, Path.Combine(directory, name + ".png"));
                 if (name == nameof(TankDisplay))
                     SaveScreenshot(root, Path.Combine(directory, "Catalog.png"));
@@ -81,19 +84,20 @@ public sealed partial class MainWindow
     private static void WaitForMessage(LedMarqueeDisplay marquee)
     {
         // The text enters from the right, so the first frame contains only blank cells.
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(6));
+        var prefix = marquee.Text[..Math.Min(marquee.Text.Length, marquee.EffectiveVisibleCharacters)];
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(12));
         marquee.ScrollIntervalMilliseconds = 40;
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(20) };
         timer.Tick += (_, _) =>
         {
-            if (!marquee.DisplayText.StartsWith(' '))
+            if (marquee.DisplayText.StartsWith(prefix, StringComparison.Ordinal))
                 timeout.Cancel();
         };
         timer.Start();
         Dispatcher.UIThread.MainLoop(timeout.Token);
         timer.Stop();
         marquee.IsRunning = false;
-        if (string.IsNullOrWhiteSpace(marquee.DisplayText))
+        if (string.IsNullOrWhiteSpace(marquee.DisplayText) || !marquee.DisplayText.StartsWith(prefix, StringComparison.Ordinal))
             throw new InvalidOperationException("The marquee message did not enter the display.");
     }
 
