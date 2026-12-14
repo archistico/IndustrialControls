@@ -1,6 +1,6 @@
 # Project handoff — indice canonico
 
-**Baseline:** M12F4F3 R2, 14/12/2026, `1.2.0-dev.1`, C#/.NET 10, Avalonia 12.0.5. F4E R3 grafica accettata per ora; F4F1–F3 implementati; R2 corregge CS0234 nei test F4F3, rebuild e collaudi aperti. Prossimo F4F4 dopo verifica; gate cumulativo ancora aperto.
+**Baseline:** M12F4F3 R5 — revisione utente 7×9 del 15/12/2026, `1.2.0-dev.1`, C#/.NET 10, Avalonia 12.0.5. Matrici approvate dall’utente; 1.885/1.885 test Release, zero ignorati, riportati nel registro ricevuto (log originale non allegato). R3/R4 precedenti superate. Consolidamento esclusivamente documentale; F4F4 solo residui dopo inventario, nessun redesign delle matrici.
 
 ## Come orientarsi
 

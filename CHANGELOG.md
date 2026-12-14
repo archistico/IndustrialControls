@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — M12F4F3 R5 (1.2.0-dev.1)
+
+- Adopt user-supplied 7×9 matrix revision, visually accepted on 15/12/2026; supersedes assistant R3/R4. Compact embedded rows, fixed pitch, adaptive permissive details, channel-aligned level readouts, radial half/full dial-only and capture audit. Received register reports 1,885/1,885 Release tests, zero skipped; original log not attached. Focused launcher: 40 classes / 829 minimum. This handoff changes documentation and manifest only; all user code, tests, scripts and images preserved.
+
 ## Unreleased — M12F4F3 R2 (1.2.0-dev.1)
 
 - Fix reported CS0234 in M12F4F3StatusReadoutTests.cs:66 using `global::Avalonia.Controls.Shapes.Ellipse`. The three-ellipse assertion remains intact. Windows build of library, benchmarks and demo succeeded in R1; test build failed. R2 rebuild pending; production and demo sources, launchers and test counts unchanged (817 focused / 1,873 cumulative minimum).

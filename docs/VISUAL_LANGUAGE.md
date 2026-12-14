@@ -133,7 +133,7 @@ Black alpha 26/255, one DIP thick every four DIP; no uniform white veil. For ext
 
 ### M12F4C — Gauge electronic readouts
 
-Numeric windows with fixed scale at fixed configuration, internally backlit Unit inside the electronic window, DigitalGauge and external RadialGauge state in the original 5×7 circular-dot alphabet; internal radial readout unchanged. Existing bars, scales, palette and internal diagnostic legends remain unchanged. Proposed sizes/capacity and real comparison procedure: [F4C](M12F4C_GAUGE_COMPARISON.md) and [F4D](M12F4D_RADIAL_READOUT.md); visual approval pending.
+Numeric windows with fixed scale at fixed configuration, internally backlit Unit inside the electronic window, DigitalGauge status uses the current 7×9 standard; half/full scale radial show only the dial; internal radial readout preserved. Existing bars, scales, palette and internal diagnostic legends remain unchanged. Proposed sizes/capacity and real comparison procedure: [F4C](M12F4C_GAUGE_COMPARISON.md) and [F4D](M12F4D_RADIAL_READOUT.md); visual approval pending.
 
 ### M12F4F1 — Tank e Valve
 
@@ -145,4 +145,4 @@ Finestre a segmenti separate (SP verde, PV azzurro), unità interna. Titolo e le
 
 ### M12F4F3 — Indicatori di stato
 
-Finestre a matrice 7×9 per selezione, interlock e qualità con cornice compatta condivisa. I testi host non rappresentabili sono conservati integralmente. PermissivePanel mantiene spie e riepilogo, dettaglio affiancato o su tre righe bianche nel PID. Vedere [F4F3](M12F4F3_STATUS_READOUT.md).
+Finestre a matrice 7×9 per selezione, interlock e qualità con cornice compatta condivisa. I testi host non rappresentabili sono conservati integralmente. PermissivePanel mantiene spie e riepilogo, dettaglio affiancato o su tre righe bianche nel PID. Vedere [F4F3](M12F4F3_STATUS_READOUT.md). La revisione utente R5 approvata prevale: passo 3,2 DIP, slot integrato circa 30 DIP, cornice condivisa, margini/interlinea effettivi fino a 4 DIP secondo il [contratto font](LED_MATRIX_FONT.md). Non modificare la resa approvata senza richiesta esplicita.

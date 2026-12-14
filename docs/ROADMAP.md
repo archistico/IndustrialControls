@@ -1,6 +1,6 @@
 # Roadmap
 
-**Baseline M12F4F3 R2 · F4E R3 accettazione grafica provvisoria; F4F1–F3 implementati; rebuild R2 dopo CS0234, collaudo aperto.** M12A e B accettati, C–E test automatici acquisiti, F1–F4B mirati PASS riferiti. Grafica e prestazioni aperte. Minimo cumulativo atteso 1.873; esiti in [registro corrente](VALIDATION_STATUS.md). M0–M11 sono in [cronologia](DEVELOPMENT_HISTORY.md); non promuovere gli ZIP storici.
+**Baseline M12F4F3 R5 · revisione utente 7×9 approvata graficamente; 1.885/1.885 test Release riportati nel pacchetto ricevuto.** F4E R3 accettazione grafica provvisoria. Prestazioni live e gate package ancora aperti. Esiti in [registro corrente](VALIDATION_STATUS.md). M0–M11 sono in [cronologia](DEVELOPMENT_HISTORY.md); non promuovere gli ZIP storici.
 
 ## M12 — Consolidamento approvato (13/12/2026)
 
@@ -57,8 +57,8 @@ A9: non riprodotto in M12A0 (W01–W04 PASS); nessun lotto di correzione dedicat
 | F4E | [IlluminatedPushButton](M12F4E_PUSHBUTTON_LENS.md), R3 accettato graficamente per ora; test R3 da recuperare |
 | F4F1 | [TankDisplay e ValveIndicator](M12F4F1_VESSEL_READOUT.md), implementati; collaudo aperto |
 | F4F2 | [RotaryKnob e IndustrialSlider](M12F4F2_OPERATOR_READOUT.md), comando/feedback separati; collaudo aperto |
-| **F4F3** | [SelectorSwitch, InterlockIndicator, SignalQualityIndicator, PermissivePanel](M12F4F3_STATUS_READOUT.md), implementati; collaudo aperto |
-| F4F4 | Solo residui IndustrialKnob, PidFaceplate, BitFieldIndicator, CounterDisplay, LevelMeter |
+| **F4F3 R5** | [Revisione utente 7×9](M12F4F3_STATUS_READOUT.md): nuova baseline grafica; PASS Release riportato; misure live aperte |
+| F4F4 | Inventario dei soli residui di IndustrialKnob, PidFaceplate, BitFieldIndicator, CounterDisplay, LevelMeter; nessuna modifica alle matrici già approvate senza richiesta esplicita |
 | F4F5 | Stati testuali residui di switch e allarmi, preservare meccanica/lenti |
 | F4F6 | Eventuali letture esterne a schermi/grafici, non i plot |
 | F4G | Localizzazione B7, contrasto, glifi, consolidamento |

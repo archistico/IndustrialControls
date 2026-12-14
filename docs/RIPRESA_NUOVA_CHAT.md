@@ -1,4 +1,4 @@
-# Ripresa nuova chat — M12F4F3 R2
+# Ripresa nuova chat — M12F4F3 R5
 
 ## Ingresso
 
@@ -9,19 +9,19 @@
 
 ## Baseline e prossima attività
 
-L’utente ha riferito PASS F4E R2 e il 14/12 ha accettato per ora la grafica F4E R3, autorizzando la prosecuzione. Nessuna nuova conferma esplicita dei test R3. E5 resta ultimo gate cumulativo confermato 1.670; minimo atteso F4F3 1.873.
+Il 15/12 l’utente consegna la revisione 7×9 e conferma che i matrix display sono a posto. Il registro ricevuto riporta 1.885/1.885 test Release, zero ignorati; log originale non allegato. Nessun nuovo test eseguito qui. Launcher `scripts\validate-m12f4f3.cmd`: 40 classi, minimo 829. R3/R4 assistente sono superate; il piano di rollback non è più attivo.
 
-**M12F4F3 R2**: correzione CS0234 (qualificazione globale Ellipse nel test), rebuild da eseguire. SelectorSwitch, InterlockIndicator, SignalQualityIndicator, PermissivePanel; 22 nuovi casi, 39 classi / minimo 817 (include F4F1–F2). Dossier [F4F3](M12F4F3_STATUS_READOUT.md), launcher `scripts\validate-m12f4f3.cmd` e `scripts\capture-m12f4f3.cmd`. F4F1–F3 da collaudare, nessuna promozione; successivo F4F4 solo residui IndustrialKnob, PidFaceplate, BitFieldIndicator, CounterDisplay e LevelMeter. Non anticipare F4G o F5.
+**M12F4F3 R5** identifica questa baseline con solo consolidamento documentale. Sorgenti e test ricevuti preservati integralmente. Il contratto attuale è [LED_MATRIX_FONT.md](LED_MATRIX_FONT.md) e [F4F3](M12F4F3_STATUS_READOUT.md). Prima di F4F4 inventariare soltanto i residui, non cambiare geometria, passo, renderer, margini o palette delle matrici approvate. Nessuna promozione.
 
 ## Vincoli permanenti
 
 - C#/Avalonia indipendente da demo, PLC e NuclearReactorSimulator; nessun algoritmo PID o logica safety implicita. Host responsabile di autorizzazioni, interlock, feedback e conferma; qualità distinta dal valore, zero distinto dal dato mancante.
-- Industrial90: strumenti fisici leggibili, niente neon decorativo; lampadine come indicatori senza cifra 0/1 dinamica sotto LED; alfabeto circolare 5×7 approvato e glifi aggiuntivi preservati. Serigrafia leggibile a strumento spento, letture elettroniche a segmenti/matrice. Proteggere IndustrialDiagram, RadialGaugeDial e quadranti con valore interno.
+- Industrial90: strumenti fisici leggibili, niente neon decorativo; lampadine come indicatori senza cifra 0/1 dinamica sotto LED; matrici 7×9 a passo 3,2 DIP, maschere 5×7 originali preservate, geometria e margini della revisione utente protetti. Serigrafia leggibile a strumento spento, letture elettroniche a segmenti/matrice. Proteggere IndustrialDiagram, RadialGaugeDial e quadranti con valore interno.
 - IndustrialKnob distinto da RotaryKnob: tre finiture, display separato 20 DIP dall'intera scala, cornice autonoma centrata; PV indipendente facoltativo, anteprima ambra, SET facoltativo; nessuna scrittura automatica di Value. Fine corsa senza rollover, tacche indipendenti dagli scatti.
-- Preservare API legacy, default `DeferOperatorCommit=false`, richiesta e feedback separati, ACK/RESET e latch/lampada indipendenti. Oscilloscopio legacy per indice default e Timed opt-in; tempo acquisizione distinto dal clock UI e dal TimeProvider PID.
+- Preservare API legacy (Font5x7 resta nel tipo ma viene normalizzato a Font7x9 nella baseline utente), default `DeferOperatorCommit=false`, richiesta e feedback separati, ACK/RESET e latch/lampada indipendenti. Oscilloscopio legacy per indice default e Timed opt-in; tempo acquisizione distinto dal clock UI e dal TimeProvider PID.
 - Versione 1.2.0-dev.1; niente pubblicazione o promozione prima di H4 esplicito. Solo cinque nuovi strumenti approvati dopo M12H (CommandConfirmButton, KeySwitch, StackLight, EquipmentIndicator, CrtTerminal); SixteenSegmentDisplay e altri candidati non approvati.
 - ZIP integrale con unica radice, manifest, sorgenti, test, script, documenti canonici, screenshot reali ed evidenze selezionate; senza artifacts/bin/obj/.vs/TestResults. Non indebolire i test. Distinguere verifiche statiche/Python, .NET e approvazione visiva. README breve e visuale, dettagli nelle pagine dedicate; aggiornare in sede, non duplicare storia.
 
 ## Messaggio pronto per una nuova chat
 
-Riprendiamo IndustrialControls da **M12F4F3 R2**. R1: build dei test bloccata da CS0234, corretto in R2; rieseguire il launcher prima di F4F4. Verifica manifest, CRC e unica radice IndustrialControls-main; leggi i documenti canonici indicati sopra. E5 1.670 PASS, F4E R2 test passati riferiti; F4E R3 grafica accettata per ora. Minimo cumulativo 1.873 non ancora eseguito. F4F1–F3 da validare, prossimo F4F4. Preservare tutti i vincoli, README breve e ZIP integrale autosufficiente.
+Riprendiamo IndustrialControls da **M12F4F3 R5**, revisione utente delle matrici del 15/12/2026. Verifica manifest, CRC e radice unica; leggi documenti canonici. 1.885/1.885 test Release riportati nel registro ricevuto, log non allegato; matrici accettate dall’utente. Non ripristinare R2, R3 o R4. Prossimo F4F4: solo inventario e interventi residui, senza modificare renderer e resa già approvati. Conservare tutti i vincoli e ZIP integrale autosufficiente.

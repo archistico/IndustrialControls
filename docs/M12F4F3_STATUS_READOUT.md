@@ -1,6 +1,6 @@
 # M12F4F3 — Selezione, interlock, qualità e permissivi
 
-**14/12/2026 — R2, correzione compilazione dei test; collaudo aperto.** Baseline F4F2 verificata. F4E R3 accettato graficamente per ora; test F4F1–F3 differiti. Stato corrente nel [registro](VALIDATION_STATUS.md).
+**15/12/2026 — R5, revisione utente 7×9 approvata graficamente.** Il codice ricevuto sostituisce le revisioni R3/R4 dell’assistente; stato corrente nel [registro](VALIDATION_STATUS.md). Le sezioni R2 sotto sono storiche.
 
 ## Revisione 7×9
 
@@ -16,8 +16,10 @@ su righe distinte, con i dettagli completi nel tooltip. Le scale radiali a 180°
 mostrano il solo quadrante. I misuratori di livello hanno un numero a sette segmenti e
 una riga di stato per canale. I controlli interattivi mantengono i comandi e le legende meccaniche.
 
-Il launcher mirato include 40 classi e almeno 828 esecuzioni. Le istruzioni per generare
+Il launcher mirato include 40 classi e almeno 829 esecuzioni. Le istruzioni per generare
 le catture per pagina e per strumento sono nel [catalogo demo](DEMO_CATALOG.md).
+
+La resa ricevuta è il riferimento da proteggere. Il renderer usa slot da 30 DIP, passo 3,2 DIP e RowStep 31 DIP per testo a capo; non reintrodurre il margine da 80 DIP per ogni riga. I display autonomi mantengono 80 DIP minimi. `Font5x7` è coerced a `Font7x9`. Conservare il layout adattivo dei permissivi (`PermissiveDetailPanel`), le abbreviazioni e la disposizione per canale del LevelMeter. Nessuna cache geometrica R3 è stata reintrodotta.
 
 ## Contratto grafico storico R2
 
@@ -32,11 +34,11 @@ I testi pubblici e i metadata accessibili non cambiano. La presentazione riserva
 
 Il riepilogo PermissivePanel usa ancora SummaryText e SummaryColor direttamente; la stringa DetailText è suddivisa nei cinque campi esistenti, senza ricalcolare i conteggi. Le tre righe mantengono anche il separatore interno a ogni coppia. I conteggi massimi sono limitati dal modello a 256 osservazioni; se un futuro testo non rispetta questo formato/capacità si torna al testo integrale. I singoli stati nelle righe di PermissivePanelDial restano tipografici e le spie conservano la resa precedente; non si aggiungono cifre sotto le lampade. Filtro e fase non autorizzano comandi, il bypass resta una condizione riferita dall'host. `InterlockIndicator` mantiene distinti 0 / 0 esplicitamente disponibile e — / — non disponibile.
 
-## Geometria
+## Geometria storica R2
 
 SelectorSwitch resta 260 × 326 DIP minimi; le finestre stanno sotto il dial da 250 × 210. InterlockIndicator conserva larghezza 330 ma altezza minima 188 (prima 150), SignalQualityIndicator 250 × 96 (prima altezza 88). PermissivePanel passa da 240 a 280 DIP minimi in larghezza e ad altezza minima 180 DIP per preservare almeno una riga di osservazioni, summary 44 DIP, dettaglio 3 × 14 DIP più distacchi e cornice. La demo dell'esempio vuoto passa da 145 a 180 DIP. Il PidFaceplate ospita il medesimo PermissivePanel a 220 DIP: verificare anche la sua resa, pur senza modificare direttamente il suo template. Nessuna modifica alle altre dimensioni/template.
 
-## Collaudo
+## Collaudo storico R2
 
 `validate-m12f4f3.cmd`: 35 classi / 740 minimi F4F2 + M12A4IndicatorAvailabilityTests (14), M10PermissivePanelTests (24), M6TrendAndScreenContractTests (17) + 22 nuovi casi F4F3 = 39 classi / minimo 817 esecuzioni. Minimo cumulativo atteso 1.873 (=1.851+22), non un PASS. Le regressioni coprono font/capacità, selezione, posizione invariata e fallback, quattro qualità, permesso/blocco/zero/assenza, conteggi e filtro, capacità massima dello snapshot e pannello vuoto alle dimensioni minime. Nessun test precedente modificato.
 
