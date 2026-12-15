@@ -41,6 +41,7 @@
     <None Include="..\..\docs\M12F4F2_OPERATOR_READOUT.md" Pack="true" PackagePath="docs\" Link="M12F4F2_OPERATOR_READOUT.md" />
     <None Include="..\..\docs\M12F4F3_STATUS_READOUT.md" Pack="true" PackagePath="docs\" Link="M12F4F3_STATUS_READOUT.md" />
     <None Include="..\..\docs\M12F4G1_READOUT_RESOURCES.md" Pack="true" PackagePath="docs\" Link="M12F4G1_READOUT_RESOURCES.md" />
+    <None Include="..\..\docs\M12F4G2A_VESSEL_RESOURCES.md" Pack="true" PackagePath="docs\" Link="M12F4G2A_VESSEL_RESOURCES.md" />
     <None Include="..\..\docs\M12E_OSCILLOSCOPE_SPEC.md" Pack="true" PackagePath="docs\" Link="M12E_OSCILLOSCOPE_SPEC.md" />
     <None Include="..\..\docs\PUBLIC_API.md" Pack="true" PackagePath="docs\" Link="PUBLIC_API.md" />
     <None Include="..\..\docs\ACCESSIBILITY.md" Pack="true" PackagePath="docs\" Link="ACCESSIBILITY.md" />

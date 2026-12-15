@@ -1,6 +1,6 @@
 # Registro corrente di validazione
 
-**15/12/2026 — M12F4G1 R2, correzione test visibilità e risorse testuali elementari; F4F6 test OK riferiti; renderer R5 protetto. Versione 1.2.0-dev.1.** Questo registro prevale sulle diciture storiche di preparazione, non sostituisce le evidenze originali.
+**15/12/2026 — M12F4G2A, stati tank/valvole; F4G1 R2 PASS riferito; renderer R5 protetto. Versione 1.2.0-dev.1.** Questo registro prevale sulle diciture storiche di preparazione, non sostituisce le evidenze originali.
 
 | Area | Esito automatico | Grafica / evidenza |
 |---|---|---|
@@ -33,7 +33,12 @@
 | M12F4F6 | Utente: «test ok»; launcher previsto 50 classi / minimo 990; nessun log o totale. Cumulativo atteso 1.900. | Solo testata IndustrialScreen; catture da eseguire. |
 | M12F4G1 | 11 nuovi casi; 51 classi / minimo 1.001; cumulativo atteso 1.911. Non eseguito qui. | Risorse neutre e chiarimento assistivo ACK; template invariati. |
 | M12F4G1 R1, run riferito | M12F4F5SwitchAlarmReadoutTests: 5/6, 1 fallito, 0 ignorati; riga 56 IsVisible | Nessuna nuova evidenza grafica; il launcher non è PASS. |
-| M12F4G1 R2 | Corretto e rafforzato lo stesso caso; minimi invariati; riesecuzione aperta | Sorgenti produttivi, template e demo invariati. |
+| M12F4G1 R2 | Corretto e rafforzato lo stesso caso; minimi invariati; utente «Tutti i test sono passati» 15/12, nessun log o totale | Sorgenti produttivi, template e demo invariati. |
+| M12F4G2A | 13 nuovi casi; 52 classi / minimo 1.014; cumulativo atteso 1.924. Non eseguito qui. | Tre binding tipizzati, 23 chiavi neutre; geometria R5 invariata. |
+
+## Ordine operativo vigente (15/12)
+
+L'utente anticipa M13–M17 e rinvia i residui M12F4G2B–H a dopo CRT11. F4G2A resta baseline produttiva e richiede il gate mirato prima di M13A1. Nessun nuovo caso o PASS nel riordino; minimo cumulativo atteso 1.924 invariato fino al prossimo incremento. README ampliato con riferimenti a PNG storici e script di refresh in staging; nessuna nuova cattura eseguita qui. Validazione grafica e pack restano aperti.
 
 ## Provenienza e limiti
 

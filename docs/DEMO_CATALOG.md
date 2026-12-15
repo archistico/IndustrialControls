@@ -1,6 +1,6 @@
 # Demo catalog
 
-The demo is the visual acceptance catalog for the library. Current source: M12F4G1 R2 (demo and R5 renderer unchanged from F4F6), 1.2.0-dev.1. There are 46 unique capture tags plus Catalog.png (47 PNGs retained), plus eight historical family images. The timed Scope Lab capture is present. User confirms matrix displays are visually correct; retained images are historical, not new R5 captures. Other manual checks and live performance remain open; see [full visual guide](CONTROL_GUIDE.md) and [validation status](VALIDATION_STATUS.md).
+The demo is the visual acceptance catalog for the library. Current source: M12F4G2A (demo and R5 renderer unchanged from F4F6), 1.2.0-dev.1. There are 46 unique capture tags plus Catalog.png (47 PNGs retained), plus eight historical family images. The timed Scope Lab capture is present. User confirms matrix displays are visually correct; PNGs without a recorded refresh remain historical, not new R5 captures. The root README caption identifies its capture provenance. Other manual checks and live performance remain open; see [full visual guide](CONTROL_GUIDE.md) and [validation status](VALIDATION_STATUS.md).
 
 ## Catalog navigation
 
@@ -29,17 +29,31 @@ Run `scripts\capture-m12f4c.cmd` for paired real Avalonia captures at 96/144/192
 
 ## Catalog screenshots
 
-For a fresh pre-capture M11A5C/HANDOFF extraction requiring validation use `scripts\capture-m11-catalog.cmd` before validation. The raw exporter below is for a deliberate full refresh; it does not update the manifest. Run from the repository root on Windows.
+### README refresh (15/12/2026)
+
+The README now links to 16 PNGs: Catalog, Scope Lab and the 14 requested controls. Before the first refresh, the existing files are genuine historical captures, not images of the current candidate. The following Windows procedure replaces only those 16 after visual review. It does not modify any renderer or demo source. Use a fresh extraction and .NET 10; do not overlay older source packages.
 
 ```powershell
-dotnet run --project src/IndustrialControls.Avalonia.Demo -c Release -- --render-controls screenshot/controls
+.\scripts\refresh-readme.cmd
 ```
 
-The exporter selects each page in an off-screen window, populates the live trend
-and captures the example marked by each `Tag` in `MainWindow.axaml`. Use the
-control type name as its image name. Place the tag on the enclosing panel to
-capture related variants together. The catalog preview and operator commit
-example have additional images. The original eight images in the parent directory are retained as historical references. The current catalog has 46 unique tags plus Catalog.png (47 captures); OperatorCommit.png is one of the tagged targets. The full gallery is CONTROL_GUIDE.md, not the root README. The exporter renders at 96 DPI, does not certify real-monitor scaling or interaction, and rejects duplicate tags.
+This runs the existing real Avalonia exporter into a new `artifacts/readme-capture/<run>/controls` directory at 96 raster DPI, verifies the exact set of 46 tags plus Catalog, decodes PNGs to check dimensions and records their SHA-256 hashes and the input source manifest hash. The command prints the absolute run path and creates `readme-captures.zip` with the selected images and hashes for review/sharing. No source file or screenshot is replaced during capture. Inspect the 16 selected captures, including compact matrix rows, layout, clipping and colors. If satisfactory, apply **that exact run**:
+
+```powershell
+.\scripts\refresh-readme.cmd -Apply "artifacts/readme-capture/<run>"
+```
+
+Replace `<run>` with the actual directory printed by capture. Apply verifies the source manifest and the capture hashes again, refuses stale or incomplete runs, backs up the old PNGs and README under the run's `backup` directory, copies just the README images, updates the README caption and regenerates the source manifest. The other catalog PNGs and eight family screenshots remain historical; the final full catalog refresh is part of M12H. Visual acceptance, actual monitor DPI, 4K performance and manual interaction remain separate. If a capture is defective, do not apply it; provide the run ZIP and observations. After import, keep the modified source package or send the capture ZIP for consolidation in the next handoff.
+
+### Raw catalog exporter (historical / technical)
+
+`capture-m11-catalog.cmd` is retained for its original IndustrialKnob-only import. For deliberate raw export, use a staging directory, not the tracked screenshot directory:
+
+```powershell
+dotnet run --project src/IndustrialControls.Avalonia.Demo -c Release -- --render-controls artifacts/catalog-preview
+```
+
+The exporter selects each page in an off-screen window, populates the live trend and captures the example marked by each `Tag` in `MainWindow.axaml`. A tag on an enclosing panel captures related variants together. Catalog.png is generated separately. The current gallery contains 46 unique tags plus Catalog.png (47 PNGs); OperatorCommit.png is tagged. The full gallery is CONTROL_GUIDE.md. The raw exporter does not update the manifest or certify visual acceptance.
 
 ## Startup diagnostics
 

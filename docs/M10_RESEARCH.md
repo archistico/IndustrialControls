@@ -78,7 +78,7 @@ seguente ordine di pianificazione (ordine adottato dalla lista utente):
 I sei nomi e la loro precedenza rispetto al resto della shortlist sono approvati.
 Le sottofasi, le API, i dettagli grafici e i criteri numerici sono proposte da
 approfondire, non decisioni già approvate. CircularBargraph, CompassDisplay,
-StackLight ed EquipmentIndicator restano nel backlog, non cancellati. Aggiornamento 13/12/2026: approvati esplicitamente insieme a CommandConfirmButton e KeySwitch, ma solo dopo la chiusura M12H. La roadmap corrente prevale; gli altri candidati restano non approvati.
+StackLight ed EquipmentIndicator restano nel backlog, non cancellati. Aggiornamento 13/12/2026: approvati esplicitamente insieme a CommandConfirmButton e KeySwitch, originariamente dopo M12H; il 15/12 sono stati anticipati a M13–M17. La roadmap corrente prevale; gli altri candidati restano non approvati.
 Gli ID della shortlist originale sono storici e non sono gli ID della roadmap.
 
 **Prerequisito:** M9J2–J5 e accettazione cumulativa M9. La selezione non avvia

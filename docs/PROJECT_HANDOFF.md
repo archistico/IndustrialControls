@@ -1,6 +1,6 @@
 # Project handoff — indice canonico
 
-**Baseline:** M12F4G1 R2, 15/12/2026, `1.2.0-dev.1`, C#/.NET 10, Avalonia 12.0.5. Renderer R5 utente protetto; 1.885/1.885 Release riportati nel registro ricevuto. F4F6 test OK riferiti senza log o totale; F4G1 11 regressioni nuove da eseguire, minimo cumulativo 1.911 non PASS. R1: F4F5 classe 5/6 nel run riferito, fallimento IsVisible. R2 corregge e rinforza il solo test; rilanciare F4G1 prima di F4G2.
+**Baseline:** M12F4G2A, 15/12/2026, `1.2.0-dev.1`, C#/.NET 10, Avalonia 12.0.5. R5 utente protetta. F4G1 R2 PASS riferito, 51 classi / 1.001 minimi, senza log/totale; ultimo totale Release riportato 1.885. F4G2A tank/valvole, 13 nuovi casi; 52 classi / 1.014 minimi, cumulativo atteso 1.924. Riorganizzazione 15/12: gate mirato F4G2A, poi M13A1; M12 residuo sospeso fino a CRT11. README ampliato e refresh PNG predisposto, catture non eseguite qui. Roadmap macro/meso/micro canonica.
 
 ## Come orientarsi
 
@@ -8,7 +8,8 @@
 |---|---|
 | [RIPRESA_NUOVA_CHAT.md](RIPRESA_NUOVA_CHAT.md) | Procedura di ingresso, vincoli e prompt di ripresa |
 | [VALIDATION_STATUS.md](VALIDATION_STATUS.md) | Unica fonte dello stato corrente di collaudo e provenienza degli esiti |
-| [ROADMAP.md](ROADMAP.md) | Sequenza M12A–H, F4A–G, cinque controlli futuri approvati |
+| [ROADMAP.md](ROADMAP.md) | Piano macro/meso/micro, dipendenze, criteri di uscita e cinque controlli M13–M17 anticipati |
+| [M12F4G2A_VESSEL_RESOURCES.md](M12F4G2A_VESSEL_RESOURCES.md) | Stati tipizzati tank/valvole, parità inglese e gate |
 | [M12_AUDIT_DECISIONS.md](M12_AUDIT_DECISIONS.md) / [originale](M12_AUDIT_CLAUDE_ORIGINAL.md) | Decisioni approvate, 40 rilievi e criteri; fonte integra |
 | [M12F4_INDUSTRIAL90.md](M12F4_INDUSTRIAL90.md), [inventario](M12F4A_INVENTORY_PALETTE.md), [segmenti](M12F4B_SEVEN_SEGMENT.md) | Contratto estetico e migrazione; obbligatori per F4C |
 | [M12F4C_GAUGE_COMPARISON.md](M12F4C_GAUGE_COMPARISON.md) | Contratto e confronto reale riproducibile dei tre gauge |
@@ -29,7 +30,7 @@
 | [README](../README.md), [CONTROL_GUIDE.md](CONTROL_GUIDE.md), [PACKAGE_USAGE.md](PACKAGE_USAGE.md), [CONTROL_CATALOG.md](CONTROL_CATALOG.md), [DEMO_CATALOG.md](DEMO_CATALOG.md) | Presentazione breve, galleria/esempi, integrazione, inventario tecnico e navigazione |
 | [PROCESS_DIAGRAM.md](PROCESS_DIAGRAM.md) | Contratto sinottici |
 | [M11_INDUSTRIAL_KNOB.md](M11_INDUSTRIAL_KNOB.md) | Display 20 DIP, geometria e richieste |
-| [CRT_TERMINAL_PLAN.md](CRT_TERMINAL_PLAN.md) | Specifica preliminare, differita dopo M12H |
+| [CRT_TERMINAL_PLAN.md](CRT_TERMINAL_PLAN.md) | Specifica preliminare M17, CRT01–CRT11 |
 | [CHANGELOG](../CHANGELOG.md), [DEVELOPMENT_HISTORY.md](DEVELOPMENT_HISTORY.md) | Cronologia, non istruzioni correnti |
 
 ## Dossier conservati per riferimento
@@ -37,7 +38,7 @@
 - Validazioni e matrici originali: [M9](M9_VALIDATION.md), [M10](M10_VALIDATION.md), [M11](M11_VALIDATION_RECORD.md), [M12A](M12A_VALIDATION.md), [M12B](M12B_VALIDATION.md), [M12C](M12C_VALIDATION.md), [M12E](M12E_VALIDATION.md).
 - Contratti M9/M10: [M9 instruments](M9_INSTRUMENTS.md), [M9 audit](M9J_AUDIT.md), [M10 research](M10_RESEARCH.md), [BitField](M10_BIT_FIELD.md), [StateTimeline](M10_STATE_TIMELINE.md), [PermissivePanel](M10_PERMISSIVE_PANEL.md), [CounterDisplay](M10_COUNTER_DISPLAY.md), [AnalysisChart](M10_ANALYSIS_CHART.md), [PidFaceplate](M10_PID_FACEPLATE.md).
 - [Audit integrazione NuclearReactorSimulator](NUCLEAR_REACTOR_SIMULATOR_INTEGRATION_AUDIT.md): caso applicativo, non dipendenza della libreria. Le candidature non approvate restano tali.
-- `docs/evidence/` contiene soltanto l'evidenza originale selezionata già disponibile. `screenshot/` contiene 47 catture per controllo e 8 immagini storiche di famiglia. Non sostituirle con illustrazioni o presunte catture nuove.
+- `docs/evidence/` contiene soltanto l'evidenza originale selezionata già disponibile. `screenshot/` contiene 47 catture per controllo e 8 immagini storiche di famiglia. Non sostituirle con illustrazioni o presunte catture nuove. Refresh README reale secondo DEMO_CATALOG.md.
 
 ## Manutenzione documentale
 

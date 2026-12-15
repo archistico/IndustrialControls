@@ -1,6 +1,6 @@
 # Control catalog
 
-> Baseline M12F4G1 R2 (renderer R5 protetto; risorse testuali elementari). Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+> Baseline M12F4G2A (renderer R5 protetto; risorse testuali elementari). Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
 
 ## IndustrialDiagram
 

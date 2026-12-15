@@ -33,6 +33,27 @@ internal static class ReadoutStrings
     internal static string Level(LevelMeterStatus state, CultureInfo? culture = null) =>
         Caption("Level." + (Enum.IsDefined(state) ? state.ToString() : nameof(LevelMeterStatus.Unavailable)), 13, culture);
 
+    internal static string Tank(TankLevelState state, CultureInfo? culture = null) =>
+        Caption("Tank." + (Enum.IsDefined(state) ? state.ToString() : nameof(TankLevelState.Unknown)), 14, culture);
+
+    internal static string Valve(ValveState state, CultureInfo? culture = null) =>
+        Caption("Valve." + (Enum.IsDefined(state) ? state.ToString() : nameof(ValveState.Unknown)), 7, culture);
+
+    internal static string ValvePosition(ValvePositionStatus state, bool mismatch, CultureInfo? culture = null) =>
+        Caption("ValvePosition." + (state == ValvePositionStatus.Valid && mismatch ? "Mismatch" :
+            Enum.IsDefined(state) ? state.ToString() : nameof(ValvePositionStatus.Unavailable)), 20, culture);
+
+    internal static string ValveCompactPosition(ValveReading reading, CultureInfo? culture = null) =>
+        reading.PositionStatus switch
+        {
+            ValvePositionStatus.Valid when reading.EndpointMismatch => Caption("ValvePosition.CompactMismatch", 12, culture),
+            ValvePositionStatus.Uncertain => Quality(SignalQuality.Uncertain, culture),
+            ValvePositionStatus.Unavailable when reading.PositionQuality is SignalQuality.Bad or SignalQuality.Unavailable => Quality(reading.PositionQuality, culture),
+            ValvePositionStatus.BelowRange when reading.PositionQuality == SignalQuality.Uncertain => Caption("ValvePosition.CompactLowUncertain", 12, culture),
+            ValvePositionStatus.AboveRange when reading.PositionQuality == SignalQuality.Uncertain => Caption("ValvePosition.CompactHighUncertain", 12, culture),
+            _ => Caption("ValvePosition." + (Enum.IsDefined(reading.PositionStatus) ? reading.PositionStatus.ToString() : nameof(ValvePositionStatus.Unavailable)), 12, culture)
+        };
+
     internal static string AlarmDescription(AlarmIndicatorVisualState state, CultureInfo? culture = null) =>
         state == AlarmIndicatorVisualState.ReturnedUnacknowledged
             ? Resources.GetString("Alarm.ReturnedDescription", culture ?? CultureInfo.CurrentUICulture)

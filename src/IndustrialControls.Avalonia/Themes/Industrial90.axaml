@@ -631,7 +631,7 @@
           </Border>
           <Border Grid.Row="3" Name="PART_TankStatusWindow" Background="#060806" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}" BorderThickness="1" Padding="2,1" ClipToBounds="True">
             <Grid RowDefinitions="30,30" RowSpacing="1">
-              <controls:LedMatrixDial CharacterSpacing="0" Brightness="1" Name="PART_TankStatusPrimary" Text="{TemplateBinding StatusText, Converter={x:Static controls:ThemeConverters.TankStatusPrimary}}"
+              <controls:LedMatrixDial CharacterSpacing="0" Brightness="1" Name="PART_TankStatusPrimary" Text="{TemplateBinding Reading, Converter={x:Static controls:ThemeConverters.TankStatusPrimary}}"
                   LedBrush="{TemplateBinding StatusBrush}" IsHitTestVisible="False" />
               <controls:LedMatrixDial CharacterSpacing="0" Brightness="1" Grid.Row="1" Name="PART_TankStatusSecondary" Text="{TemplateBinding Quality, Converter={x:Static controls:ThemeConverters.TankStatusSecondary}}"
                   LedBrush="{DynamicResource Industrial90.MutedTextBrush}" IsHitTestVisible="False" />
@@ -670,12 +670,12 @@
                 BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}" BorderThickness="1" Padding="2,1" ClipToBounds="True">
               <StackPanel Spacing="1">
                 <controls:LedMatrixDial Name="PART_ValveStatePrimary" Height="30" CharacterSpacing="0" Brightness="1"
-                    Text="{TemplateBinding StatusText, Converter={x:Static controls:ThemeConverters.ValveState}}"
+                    Text="{TemplateBinding Reading, Converter={x:Static controls:ThemeConverters.ValveState}}"
                     LedBrush="{TemplateBinding StatusBrush}" IsHitTestVisible="False" />
                 <StackPanel Name="PART_ValvePositionGroup" IsVisible="{TemplateBinding ShowPosition}">
                   <Border Name="PART_ValvePositionWindow" ToolTip.Tip="{TemplateBinding PositionStatusText}">
                     <controls:LedMatrixDial Name="PART_ValvePositionPrimary" Height="30" CharacterSpacing="0" Brightness="1"
-                        Text="{TemplateBinding PositionStatusText, Converter={x:Static controls:ThemeConverters.ValvePosition}}"
+                        Text="{TemplateBinding Reading, Converter={x:Static controls:ThemeConverters.ValvePosition}}"
                         LedBrush="{DynamicResource Industrial90.MutedTextBrush}" IsHitTestVisible="False" />
                   </Border>
                 </StackPanel>

@@ -55,6 +55,7 @@ try {
         'docs/M12F4F2_OPERATOR_READOUT.md',
         'docs/M12F4F3_STATUS_READOUT.md',
         'docs/M12F4G1_READOUT_RESOURCES.md',
+        'docs/M12F4G2A_VESSEL_RESOURCES.md',
         'docs/M12E_OSCILLOSCOPE_SPEC.md',
         'docs/PUBLIC_API.md',
         'docs/ACCESSIBILITY.md',

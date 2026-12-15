@@ -83,14 +83,8 @@ public sealed class TankDisplay : TemplatedControl
         LevelState = reading.State;
         var numeric = reading.HasLevel ? Value.ToString("F" + DecimalPlaces, CultureInfo.InvariantCulture) : "--";
         FormattedValue = string.IsNullOrWhiteSpace(Unit) ? numeric : numeric + " " + Unit;
-        var status = reading.State switch
-        {
-            TankLevelState.LowLow => "LL — LOW LOW", TankLevelState.Low => "L — LOW",
-            TankLevelState.HighHigh => "HH — HIGH HIGH", TankLevelState.High => "H — HIGH",
-            TankLevelState.BelowRange => "BELOW RANGE", TankLevelState.AboveRange => "ABOVE RANGE",
-            TankLevelState.InvalidConfiguration => "INVALID CONFIG", TankLevelState.Normal => "NORMAL", _ => "UNKNOWN"
-        };
-        StatusText = Quality == SignalQuality.Good ? status : status + " / " + Quality.ToString().ToUpperInvariant();
+        var status = ReadoutStrings.Tank(reading.State);
+        StatusText = Quality == SignalQuality.Good ? status : status + " / " + ReadoutStrings.Quality(Quality);
         StatusBrush = reading.State switch
         {
             TankLevelState.LowLow or TankLevelState.HighHigh or TankLevelState.BelowRange or TankLevelState.AboveRange or TankLevelState.InvalidConfiguration => Warning,

@@ -23,20 +23,10 @@ internal static class ThemeConverters
     public static readonly FuncValueConverter<string?, string> RotaryReadoutNumber = new(OperatorReadoutPresentation.RotaryNumber);
     public static readonly FuncValueConverter<string?, string> SliderFeedbackNumber = new(OperatorReadoutPresentation.FeedbackNumber);
 
-    public static readonly FuncValueConverter<string?, string> TankStatusPrimary = new(text => VesselReadoutPresentation.Lines(text, 14).Primary);
-    public static readonly FuncValueConverter<SignalQuality, string> TankStatusSecondary = new(quality => quality.ToString().ToUpperInvariant());
-    public static readonly FuncValueConverter<string?, string> ValvePosition = new(text => text switch
-    {
-        "ENDPOINT MISMATCH" => "MISMATCH",
-        "UNCERTAIN POSITION" => "UNCERTAIN",
-        "NO POSITION / UNAVAILABLE" => "UNAVAILABLE",
-        "NO POSITION / BAD" => "BAD",
-        "BELOW RANGE / UNCERTAIN" => "LOW / UNC",
-        "ABOVE RANGE / UNCERTAIN" => "HIGH / UNC",
-        "NO POSITION / UNCERTAIN" => "NO POSITION",
-        _ => text ?? string.Empty
-    });
-    public static readonly FuncValueConverter<string?, string> ValveState = new(text => (text ?? "").Split(" / ")[0]);
+    public static readonly FuncValueConverter<TankReading, string> TankStatusPrimary = new(reading => reading is null ? string.Empty : ReadoutStrings.Tank(reading.State).PadRight(14));
+    public static readonly FuncValueConverter<SignalQuality, string> TankStatusSecondary = new(quality => ReadoutStrings.Quality(quality));
+    public static readonly FuncValueConverter<ValveReading, string> ValvePosition = new(reading => reading is null ? string.Empty : ReadoutStrings.ValveCompactPosition(reading));
+    public static readonly FuncValueConverter<ValveReading, string> ValveState = new(reading => reading is null ? string.Empty : ReadoutStrings.Valve(reading.DisplayState));
     public static readonly FuncValueConverter<string?, bool> StatusFits11 = new(text => StatusReadoutPresentation.Fits(text, 11));
     public static readonly FuncValueConverter<string?, string> StatusPad11 = new(text => StatusReadoutPresentation.Pad(text, 11));
     public static readonly FuncValueConverter<string?, bool> StatusFallback11 = new(text => !StatusReadoutPresentation.Fits(text, 11));

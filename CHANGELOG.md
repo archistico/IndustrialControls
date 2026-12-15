@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Roadmap revision / M12F4G2A (1.2.0-dev.1)
+
+- User prioritizes the five approved new controls M13–M17 before resuming the remaining M12 localization and full-catalog consolidation. Preserve existing IDs and explicit H4 decision; focused F4G2A baseline gate still pending. Expand README to 16 real-capture references and add staged capture/import script; existing PNGs remain historical until actual refresh. Production, demo sources, and tests unchanged.
+
+## Unreleased — M12F4G2A (1.2.0-dev.1)
+
+- F4G1 R2 all tests reported passed, no log/count. Vessel captions from typed readings rather than English string parsing; 23 neutral keys, three template bindings only, no geometry change. 13 new cases; 52 focused classes / 1,014 minimum, cumulative minimum 1,924. Roadmap expanded into macro/meso/micro with dependencies and exit gates. Runtime validation pending.
+
 ## Unreleased — M12F4G1 R2 (1.2.0-dev.1)
 
 - Reported F4F5 class failure (5/6): test checked local visibility on a dial hidden by its parent. Assert effective visibility and verify fallback/matrix/fallback transition without changing production or case counts. Re-run pending.

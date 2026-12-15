@@ -1,6 +1,6 @@
 # Architecture
 
-> Baseline M12F4G1 R2 (renderer R5 protetto; risorse testuali elementari). Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+> Baseline M12F4G2A (renderer R5 protetto; risorse testuali elementari). Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
 
 ## Obiettivo
 
@@ -362,3 +362,7 @@ TrendChart ridefinisce GetEffectiveRange senza modificare TimeSeriesControlBase.
 ### M12F4G1 — Testi di stato
 
 ReadoutStrings risolve le chiavi di quattro famiglie enum con ResourceManager e catalogo neutro. I caption non determinano transizioni di processo. Nessun cambio dei renderer; per perimetro e fallback vedere [F4G1](M12F4G1_READOUT_RESOURCES.md).
+
+### M12F4G2A — Stati vessel tipizzati
+
+Tre TemplateBinding leggono gli snapshot TankReading/ValveReading invece dei testi completi. Risorse per stato esteso e abbreviazioni, con qualità indipendente; nessuna modifica al modello. [Contratto](M12F4G2A_VESSEL_RESOURCES.md).

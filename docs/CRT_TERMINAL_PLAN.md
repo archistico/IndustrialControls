@@ -1,6 +1,6 @@
 # CrtTerminal — piano preliminare approvato (14/12/2026)
 
-Stato: quinto nuovo strumento della tranche successiva all’accettazione M12H, insieme a CommandConfirmButton, KeySwitch, StackLight ed EquipmentIndicator. Nessuna implementazione o dipendenza anticipata. Separato da IndustrialScreen, che rimane ContentControl generico. Obiettivo: console testuale per diagnostica, log, dati operativi; non terminale di sistema, non comunicazione PLC autonoma.
+Stato: M17, quinto nuovo strumento approvato, dopo M16C2 e prima della ripresa M12. La decisione del 15/12 modifica il precedente ordine post-M12H; nessuna implementazione o dipendenza prima del proprio lotto. Separato da IndustrialScreen, che rimane ContentControl generico. Obiettivo: console testuale per diagnostica, log, dati operativi; non terminale di sistema, non comunicazione PLC autonoma.
 
 ## Vincoli concordati e proposte da precisare
 
@@ -28,4 +28,4 @@ Stato: quinto nuovo strumento della tranche successiva all’accettazione M12H, 
 | CRT10 | Fallback, accessibilità, preferenza riduzione animazioni, disposal e rendering software |
 | CRT11 | Demo, screenshot reali, benchmark, test cumulativi, consumer e approvazione |
 
-Nessun nuovo controllo prima di M12H. Nessuna promozione di release automatica. Nessun effetto di interferenza o persistenza da introdurre senza nuova approvazione.
+M17 segue M16 e precede la ripresa M12; CRT01–CRT11 invariati. Nessuna promozione di release automatica. Nessun effetto di interferenza o persistenza da introdurre senza nuova approvazione.

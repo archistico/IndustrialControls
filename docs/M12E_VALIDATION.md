@@ -53,6 +53,6 @@ Vedi [PERFORMANCE.md](PERFORMANCE.md). Registrate 6 misure di acquisizione e 27 
 
 ## Passo successivo (storico alla chiusura E5)
 
-M12F1 clock condiviso è stato successivamente implementato e incluso nel PASS mirato R2; non introdurre nuovi controlli prima di M12H. CrtTerminal e gli altri quattro strumenti approvati rimangono pianificati post-M12H.
+M12F1 clock condiviso è stato successivamente implementato e incluso nel PASS mirato R2; la precedente pianificazione post-M12H è stata superata dalla decisione utente 15/12: soli cinque strumenti M13–M17, poi ripresa M12.
 
 Stato corrente: [registro](VALIDATION_STATUS.md), prossimo [M12F4C](ROADMAP.md).

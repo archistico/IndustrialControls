@@ -67,20 +67,14 @@ public sealed class ValveIndicator : TemplatedControl
     {
         var reading = ValveIndicatorModel.Evaluate(State, StateQuality, Position, PositionQuality, CheckEndPositions, EndpointTolerance);
         Reading = reading;
-        StatusText = reading.DisplayState.ToString().ToUpperInvariant() + (StateQuality == SignalQuality.Good ? "" : " / " + StateQuality.ToString().ToUpperInvariant());
+        StatusText = ReadoutStrings.Valve(reading.DisplayState) + (StateQuality == SignalQuality.Good ? "" : " / " + ReadoutStrings.Quality(StateQuality));
         StatusBrush = StateQuality == SignalQuality.Bad ? Red : StateQuality == SignalQuality.Unavailable ? Muted :
             reading.DisplayState == ValveState.Fault ? Red : StateQuality == SignalQuality.Uncertain ? Amber :
             reading.DisplayState == ValveState.Open ? Green : reading.DisplayState == ValveState.Transit ? Amber : Muted;
         PositionText = ValveIndicatorModel.PositionText(reading, DecimalPlaces);
-        var text = reading.PositionStatus switch
-        {
-            ValvePositionStatus.Valid => reading.EndpointMismatch ? "ENDPOINT MISMATCH" : "POSITION",
-            ValvePositionStatus.Uncertain => "UNCERTAIN POSITION",
-            ValvePositionStatus.BelowRange => "BELOW RANGE", ValvePositionStatus.AboveRange => "ABOVE RANGE",
-            _ => "NO POSITION"
-        };
+        var text = ReadoutStrings.ValvePosition(reading.PositionStatus, reading.EndpointMismatch);
         if (PositionQuality != SignalQuality.Good && reading.PositionStatus != ValvePositionStatus.Uncertain)
-            text += " / " + PositionQuality.ToString().ToUpperInvariant();
+            text += " / " + ReadoutStrings.Quality(PositionQuality);
         PositionStatusText = text;
         IndustrialAutomationMetadata.Apply(this, Title, StatusText + (ShowPosition ? "; " + PositionText + "; " + PositionStatusText : ""), "ValveIndicator");
     }

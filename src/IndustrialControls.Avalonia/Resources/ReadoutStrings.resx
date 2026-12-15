@@ -81,4 +81,73 @@
   <data name="Alarm.ReturnedDescription" xml:space="preserve">
     <value>Process condition returned to normal; acknowledgement still required.</value>
   </data>
+  <data name="Tank.Unknown" xml:space="preserve">
+    <value>UNKNOWN</value>
+  </data>
+  <data name="Tank.Normal" xml:space="preserve">
+    <value>NORMAL</value>
+  </data>
+  <data name="Tank.LowLow" xml:space="preserve">
+    <value>LL — LOW LOW</value>
+  </data>
+  <data name="Tank.Low" xml:space="preserve">
+    <value>L — LOW</value>
+  </data>
+  <data name="Tank.High" xml:space="preserve">
+    <value>H — HIGH</value>
+  </data>
+  <data name="Tank.HighHigh" xml:space="preserve">
+    <value>HH — HIGH HIGH</value>
+  </data>
+  <data name="Tank.BelowRange" xml:space="preserve">
+    <value>BELOW RANGE</value>
+  </data>
+  <data name="Tank.AboveRange" xml:space="preserve">
+    <value>ABOVE RANGE</value>
+  </data>
+  <data name="Tank.InvalidConfiguration" xml:space="preserve">
+    <value>INVALID CONFIG</value>
+  </data>
+  <data name="Valve.Unknown" xml:space="preserve">
+    <value>UNKNOWN</value>
+  </data>
+  <data name="Valve.Closed" xml:space="preserve">
+    <value>CLOSED</value>
+  </data>
+  <data name="Valve.Open" xml:space="preserve">
+    <value>OPEN</value>
+  </data>
+  <data name="Valve.Transit" xml:space="preserve">
+    <value>TRANSIT</value>
+  </data>
+  <data name="Valve.Fault" xml:space="preserve">
+    <value>FAULT</value>
+  </data>
+  <data name="ValvePosition.Valid" xml:space="preserve">
+    <value>POSITION</value>
+  </data>
+  <data name="ValvePosition.Unavailable" xml:space="preserve">
+    <value>NO POSITION</value>
+  </data>
+  <data name="ValvePosition.Uncertain" xml:space="preserve">
+    <value>UNCERTAIN POSITION</value>
+  </data>
+  <data name="ValvePosition.BelowRange" xml:space="preserve">
+    <value>BELOW RANGE</value>
+  </data>
+  <data name="ValvePosition.AboveRange" xml:space="preserve">
+    <value>ABOVE RANGE</value>
+  </data>
+  <data name="ValvePosition.Mismatch" xml:space="preserve">
+    <value>ENDPOINT MISMATCH</value>
+  </data>
+  <data name="ValvePosition.CompactMismatch" xml:space="preserve">
+    <value>MISMATCH</value>
+  </data>
+  <data name="ValvePosition.CompactLowUncertain" xml:space="preserve">
+    <value>LOW / UNC</value>
+  </data>
+  <data name="ValvePosition.CompactHighUncertain" xml:space="preserve">
+    <value>HIGH / UNC</value>
+  </data>
 </root>

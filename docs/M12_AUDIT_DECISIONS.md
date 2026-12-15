@@ -16,6 +16,8 @@ Fonte integrale [audit originale Claude](M12_AUDIT_CLAUDE_ORIGINAL.md), SHA-256 
 10. Approvare CrtTerminal per la tranche post-M12H (14/12/2026); [piano preliminare](CRT_TERMINAL_PLAN.md), nessuna interferenza o persistenza dei fosfori.
 
 
+11. Decisione utente 15/12/2026: anticipare i cinque controlli già approvati (M13–M17) e sospendere M12 dopo F4G2A; riprendere localizzazione e consolidamento di tutto il catalogo dopo M17. Questa modifica sostituisce il solo vincolo temporale delle decisioni 8–10; perimetro, sicurezza, stile e gate H4 invariati. Sequenza e micro nel [piano vigente](ROADMAP.md).
+
 ## Stato delle verifiche
 
 M12A–B accettati; gate E5 cumulativo PASS riferito; F1–F4B R2 mirati PASS riferiti; F4C–E R1 test/manuale OK riferiti salvo pulsante; F4E R3 grafica accettata per ora; F4F1 da validare. Grafica da C3 e prestazioni aperte. Le 40 righe sottostanti mantengono rilievi, vincoli e criteri originali.
@@ -56,7 +58,7 @@ M12A–B accettati; gate E5 cumulativo PASS riferito; F1–F4B R2 mirati PASS ri
 | B4 | M12C2 | Implementato; test e grafica C1–C2 approvati riferiti | No duplicato 360°; posizione valore coerente con arco. | Sweep 360 e altri angoli, catture. |
 | B5 | M12A1 | Gate e visivo approvati (M12A7 R1) | ON/OFF/Unavailable distinguibili senza imporre minimo GlowIntensity. | Glow 0/nominale, qualità, pattern. |
 | B6 | M12F3 | Implementato; F3 PASS riferito tramite R2, accessibilità/prestazioni aperte | Registrazione osservabile stabile a Style, override host, ID espliciti; no suffissi instabili. | 13 casi, inclusi style/binding/local values, riattivazione fallback, titoli uguali. |
-| B7 | M12F4 | F4A palette e F4B implementati; F4G1 risorse elementari implementate; F4G2–G3 aperti | Separare enum e testo, inglese predefinito. Vedi [piano Industrial90](M12F4_INDUSTRIAL90.md). | Stati e risorse sostituibili, nessun cambio enum. |
+| B7 | M12F4 | F4A palette e F4B implementati; F4G1 R2 PASS riferito; F4G2A implementato; F4G2B–E/G3 aperti | Separare enum e testo, inglese predefinito. Vedi [piano Industrial90](M12F4_INDUSTRIAL90.md). | Stati e risorse sostituibili, nessun cambio enum. |
 | B8 | M12A4 | Gate e visivo approvati (M12A7 R1) | Conteggi incoerenti non validi, niente Reason obsoleto in permitted. | Conteggi negativi/eccessivi, motivazioni, stato unknown. |
 | B9 | M12C7 | Implementato; gate E5 PASS riferito, grafica aperta | Soglie nullable additive; API legacy e validazione preservate. | 32 nuovi casi, 38 M9; grafica e consumer pendenti. |
 | B10 | M12C1 | Implementato; test e grafica C1–C2 approvati riferiti | Titoli/sottotitoli/unità vuoti non occupano spazio. | Layout con/senza testi. |
@@ -84,7 +86,7 @@ M12A–B accettati; gate E5 cumulativo PASS riferito; F1–F4B R2 mirati PASS ri
 
 Il clock e la macchina a stati comune sono parte del consolidamento. Le seguenti proposte rimangono da progettare/approvare separatamente: Lamp Test (solo ottico), isteresi GaugeBase (opzionale), direzione scala invertita esplicita, staleness (timestamp/qualità host), stati Shelved/Suppressed/OutOfService/First-Out, ampliamento ICommand/MVVM, ItemsSource/ItemTemplate allarmi, Density, nuovi font/temi, guardia autoclose/timeout, conferma aggiuntiva legacy, ScrollMode e celle fisse display. Test comportamentali di contratto e coerenza retroattiva M9+ fanno parte del lavoro M12 senza cancellare API.
 
-Nuovi strumenti approvati ma differiti a dopo M12H: CommandConfirmButton, KeySwitch, StackLight, EquipmentIndicator e CrtTerminal. AnalogIndicator, AlarmControlStation, LinkStatusIndicator, VotingDisplay 2oo3, AlarmSummary/AlarmJournal, NumericEntry e gli altri candidati M10_RESEARCH rimangono proposte. Nessun voto safety autonomo o comunicazione PLC autonoma.
+Nuovi strumenti approvati, ora anticipati a M13–M17 dalla decisione 11: CommandConfirmButton, KeySwitch, StackLight, EquipmentIndicator e CrtTerminal. AnalogIndicator, AlarmControlStation, LinkStatusIndicator, VotingDisplay 2oo3, AlarmSummary/AlarmJournal, NumericEntry e gli altri candidati M10_RESEARCH rimangono proposte. Nessun voto safety autonomo o comunicazione PLC autonoma.
 
 ## M12A0 — Riproduzione diagnostica A9 e M2 (13/12/2026)
 
