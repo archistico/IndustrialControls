@@ -38,7 +38,7 @@
 
 ## Ordine operativo vigente (15/12)
 
-L'utente anticipa M13–M17 e rinvia i residui M12F4G2B–H a dopo CRT11. F4G2A resta baseline produttiva e richiede il gate mirato prima di M13A1. Nessun nuovo caso o PASS nel riordino; minimo cumulativo atteso 1.924 invariato fino al prossimo incremento. README ampliato con riferimenti a PNG storici e script di refresh in staging; nessuna nuova cattura eseguita qui. Validazione grafica e pack restano aperti.
+L'utente anticipa M13–M17 e rinvia i residui M12F4G2B–H a dopo CRT11. F4G2A resta baseline produttiva e richiede il gate mirato prima di M13A1. Nessun nuovo caso o PASS nel riordino; minimo cumulativo atteso 1.924 invariato fino al prossimo incremento. README ampliato con riferimenti a PNG storici e script di refresh in staging; R2 corregge il preflight dopo errore riferito dall’utente: selezione dal Markdown, controllo dei nomi e confronto degli insiemi senza dipendenza dall’ordine. Dopo R2 l’utente ha inviato le catture reali: 47 PNG aggiornati, 16/16 hash di revisione verificati e coincidenti con il catalogo completo, hash del manifest sorgente esatto. Importazione e provenienza documentate in DEMO_CATALOG.md. Nessuna esecuzione .NET locale o nuovo PASS attribuito; validazione grafica completa, gate mirato F4G2A e pack restano aperti.
 
 ## Provenienza e limiti
 

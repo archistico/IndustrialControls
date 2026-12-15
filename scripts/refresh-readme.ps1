@@ -1,15 +1,11 @@
-param([string] $Apply)
+param([string] $Apply, [switch] $CheckOnly)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'file-sha256.ps1')
 $root = Split-Path -Parent $PSScriptRoot
 $manifest = Join-Path $root 'SHA256SUMS.txt'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
-$selected = @('Catalog','SevenSegmentDisplay','IndustrialDiagram','LedMatrixDisplay','RadialGauge',
-    'SafetyPlacard','BoltedDataPlate','AlarmIndicatorPanel','PidFaceplate','TankDisplay','ValveIndicator',
-    'LevelMeter','IndustrialKnob','IndustrialScreen','StateTimeline','OscilloscopeTimedLab')
-$names = @($selected | ForEach-Object { "${_}.png" })
 $readmePath = Join-Path $root 'README.md'
-$captionPattern = '(?m)^\*Catture reali (?:storiche; aggiornamento alla baseline corrente da eseguire|aggiornate il [0-9-]+; riferimento sorgente [a-f0-9]{64})[^\r\n]*\*$'
+$captionPattern = '(?m)^\*Catture reali (?:storiche; aggiornamento alla baseline corrente da eseguire|aggiornate il [0-9-]+; riferimento sorgente [a-f0-9]{64})[^\r\n]*\*(?=\r?$)'
 function Hash([string] $Path) { Get-IndustrialFileSha256 -LiteralPath $Path }
 function Write-Text([string] $Path, [string] $Text) { [IO.File]::WriteAllText($Path, $Text, $utf8) }
 function Read-Hashes([string] $Path) {
@@ -32,9 +28,35 @@ function Write-Hashes([string] $Path, [string] $Directory, [string[]] $Paths) {
     $lines = foreach ($relative in $Paths) { "$(Hash (Join-Path $Directory $relative))  $relative" }
     Write-Text $Path (($lines -join "`n") + "`n")
 }
+# Read the Markdown selection directly, without pipeline enumeration of MatchCollection
+# or a second manually maintained list. Use indexed matches on Windows PowerShell 5.1.
+function Get-ReadmeImageNames([string] $Markdown) {
+    $imageMatches = [regex]::Matches($Markdown, '!\[[^\]\r\n]*\]\(([^)\r\n]+)\)')
+    $result = New-Object 'System.Collections.Generic.List[string]'
+    for ($i = 0; $i -lt $imageMatches.Count; $i++) {
+        $reference = $imageMatches[$i].Groups[1].Value
+        $pathMatch = [regex]::Match($reference, '^screenshot/controls/([A-Za-z0-9][A-Za-z0-9_-]*\.png)$')
+        if (-not $pathMatch.Success) { throw "Invalid README image reference: $reference" }
+        $name = $pathMatch.Groups[1].Value
+        if ($result.Contains($name)) { throw "Duplicate README image: $name" }
+        $result.Add($name)
+    }
+    if ($result.Count -eq 0) { throw 'No catalog PNG references found in README.md.' }
+    return $result.ToArray()
+}
+# Exact membership and count, independent of order and Compare-Object pipeline behavior.
+function Assert-ExactFileSet([string[]] $Expected, [string[]] $Actual, [string] $Label) {
+    $missing = @()
+    $unexpected = @()
+    foreach ($name in $Expected) { if ($Actual -cnotcontains $name) { $missing += $name } }
+    foreach ($name in $Actual) { if ($Expected -cnotcontains $name) { $unexpected += $name } }
+    if ($Expected.Length -ne $Actual.Length -or $missing.Length -ne 0 -or $unexpected.Length -ne 0) {
+        throw "$Label mismatch: expected $($Expected.Length), actual $($Actual.Length); missing [$($missing -join ', ')]; unexpected [$($unexpected -join ', ')]"
+    }
+}
 function Check-Pngs([string] $Directory, [string[]] $Expected) {
     $actual = @(Get-ChildItem -LiteralPath $Directory -File | ForEach-Object { $_.Name })
-    if (Compare-Object -ReferenceObject $Expected -DifferenceObject $actual) { throw 'Unexpected capture file set.' }
+    Assert-ExactFileSet -Expected $Expected -Actual $actual -Label 'Capture PNG file set'
     Add-Type -AssemblyName System.Drawing
     foreach ($name in $Expected) {
         $file = Join-Path $Directory $name
@@ -60,15 +82,28 @@ try {
     }
     $sourceHash = Hash $manifest
     $readme = [IO.File]::ReadAllText($readmePath)
-    $links = @([regex]::Matches($readme, '!\[[^\]]*\]\(screenshot/controls/([^/)]+\.png)\)') | ForEach-Object { $_.Groups[1].Value })
-    if (($links | Sort-Object -Unique).Count -ne $links.Count -or (Compare-Object $names $links)) { throw 'README image references do not match the refresh selection.' }
+    [string[]] $names = @(Get-ReadmeImageNames $readme)
     if ([regex]::Matches($readme,$captionPattern).Count -ne 1) { throw 'README capture caption missing or ambiguous.' }
     foreach ($name in $names) { if (-not $sourceHashes.ContainsKey("screenshot/controls/$name")) { throw "Untracked README image: $name" } }
     [xml] $demo = Get-Content -LiteralPath 'src/IndustrialControls.Avalonia.Demo/MainWindow.axaml' -Raw -Encoding UTF8
-    $tags = @($demo.SelectNodes('//*[@Tag]') | ForEach-Object { $_.GetAttribute('Tag') })
-    if (($tags | Sort-Object -Unique).Count -ne $tags.Count -or $tags -contains 'Catalog') { throw 'Duplicate or reserved screenshot tags.' }
-    $expected = @($tags + 'Catalog' | ForEach-Object { "${_}.png" })
-    foreach ($name in $names) { if ($expected -notcontains $name) { throw "Missing demo target: $name" } }
+    $tagNodes = $demo.SelectNodes('//*[@Tag]')
+    $targets = New-Object 'System.Collections.Generic.List[string]'
+    $targets.Add('Catalog.png')
+    foreach ($node in $tagNodes) {
+        $tag = $node.GetAttribute('Tag')
+        if ($tag -cnotmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$') { throw "Invalid demo screenshot tag: $tag" }
+        $name = $tag + '.png'
+        if ($targets.Contains($name)) { throw "Duplicate or reserved demo screenshot tag: $tag" }
+        $targets.Add($name)
+    }
+    [string[]] $expected = $targets.ToArray()
+    foreach ($name in $names) { if ($expected -cnotcontains $name) { throw "Missing demo target for README image: $name" } }
+    Write-Host "Preflight OK: $($sourceHashes.Count) source hashes; $($names.Length) README images; $($expected.Length) catalog targets."
+    if ($CheckOnly) {
+        if ($Apply) { throw 'Use -CheckOnly or -Apply, not both.' }
+        foreach ($name in $names) { Write-Host "  $name" }
+        return
+    }
     if (-not $Apply) {
         $run = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [Guid]::NewGuid().ToString('N').Substring(0,8)
         $output = Join-Path $root "artifacts/readme-capture/$run"
@@ -91,7 +126,7 @@ try {
             Copy-Item -LiteralPath (Join-Path $output 'input-manifest.sha256') -Destination $review
             Compress-Archive -Path (Join-Path $review '*') -DestinationPath (Join-Path $output 'readme-captures.zip')
             Write-Text $status 'CAPTURED - validated file set; visual review and explicit apply pending'
-            Write-Host "Captured $($expected.Count) PNGs; review 16 README images: $review"
+            Write-Host "Captured $($expected.Count) PNGs; review $($names.Length) README images: $review"
             Write-Host "Review ZIP: $(Join-Path $output 'readme-captures.zip')"
             Write-Host "After visual review: .\scripts\refresh-readme.cmd -Apply `"$output`""
         } catch { Write-Text $status "FAILED - $($_.Exception.Message)"; throw }
@@ -106,7 +141,7 @@ try {
     if ([IO.File]::ReadAllText((Join-Path $output 'input-manifest.sha256')).Trim() -ne $sourceHash) { throw 'Stale capture: source manifest changed; capture again.' }
     $staging = Join-Path $output 'controls'
     $captureHashes = Read-Hashes (Join-Path $output 'captures.sha256')
-    if (Compare-Object $expected @($captureHashes.Keys)) { throw 'Capture manifest file set mismatch.' }
+    Assert-ExactFileSet -Expected $expected -Actual @($captureHashes.Keys) -Label 'Capture manifest file set'
     Check-Hashes $captureHashes $staging
     Check-Pngs $staging $expected
     $backup = Join-Path $output 'backup'
@@ -131,7 +166,7 @@ try {
         }
         Copy-Item -LiteralPath $newManifest -Destination $manifest -Force
         Write-Text (Join-Path $output 'output-manifest.sha256') ((Hash $manifest) + "`n")
-        Write-Text $status 'APPLIED - 16 README PNGs; user initiated after review; no runtime validation implied'
+        Write-Text $status "APPLIED - $($names.Length) README PNGs; user initiated after review; no runtime validation implied"
         Write-Host 'README capture refresh applied; source manifest updated.'
     } catch {
         foreach ($name in $names) { Copy-Item -LiteralPath (Join-Path $backup $name) -Destination (Join-Path $root "screenshot/controls/$name") -Force }

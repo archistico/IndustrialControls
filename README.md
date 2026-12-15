@@ -46,4 +46,4 @@ Libreria C# per Avalonia ispirata ai pannelli di comando industriali degli anni 
 
 [Catalogo completo e screenshot](docs/CONTROL_GUIDE.md) · [Installazione e primo esempio](docs/PACKAGE_USAGE.md) · [API](docs/PUBLIC_API.md) · [Demo](docs/DEMO_CATALOG.md)
 
-*Catture reali storiche; aggiornamento alla baseline corrente da eseguire con `scripts\refresh-readme.cmd` (vedi [procedura](docs/DEMO_CATALOG.md)).*
+*Catture reali aggiornate il 2026-12-15; riferimento sorgente f0cf97be79c85097ceb2999117542c1beff88ce01be99c9ac2b3d5405f7ef5e0; [procedura](docs/DEMO_CATALOG.md).*

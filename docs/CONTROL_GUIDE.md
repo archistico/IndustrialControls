@@ -2,7 +2,7 @@
 
 [← Progetto](../README.md) · [Installazione](PACKAGE_USAGE.md) · [API](PUBLIC_API.md) · [Mappa della demo](DEMO_CATALOG.md)
 
-Questa pagina raccoglie tutti gli screenshot reali disponibili e gli esempi di utilizzo prima presenti nel README. Le immagini rappresentano le catture disponibili, non la prova visiva della baseline corrente: alcune precedono le correzioni M12. Scope Lab è la cattura temporizzata locale M12E5.
+Questa pagina raccoglie gli esempi di utilizzo e tutte le 47 catture reali del catalogo, aggiornate il 15/12/2026 dalla demo M12F4G2A e ricevute dall’utente. Il README ne presenta una selezione di 16. Scope Lab mostra l’acquisizione temporizzata. Provenienza e verifiche in [DEMO_CATALOG.md](DEMO_CATALOG.md); le immagini non sostituiscono il collaudo funzionale, il confronto multi-DPI o l’accettazione grafica completa.
 
 ## Anteprima del catalogo
 
@@ -60,7 +60,7 @@ Proprietà comuni:
 
 #### InstrumentBezel
 
-![Cornici rettangolari, arrotondate e circolari](../screenshot/controls/InstrumentBezel.png)
+![Cornici per strumenti con letture elettroniche](../screenshot/controls/InstrumentBezel.png)
 
 Cornice per uno strumento o un piccolo gruppo di indicatori.
 
@@ -449,7 +449,7 @@ binding quando cambia lo stato di un indicatore o la raccolta viene modificata.
 
 ### Gauge
 
-M12F4C: [confronto in validazione](M12F4C_GAUGE_COMPARISON.md) di DigitalGauge, LinearGauge e DeviationGauge. [F4D](M12F4D_RADIAL_READOUT.md): solo lettura radiale esterna. Le catture sotto sono storiche e non dimostrano ancora la nuova resa.
+M12F4C: [confronto in validazione](M12F4C_GAUGE_COMPARISON.md) di DigitalGauge, LinearGauge e DeviationGauge. [F4D](M12F4D_RADIAL_READOUT.md): solo lettura radiale esterna. Le catture sotto sono aggiornate a M12F4G2A; i confronti storici dei dossier rimangono separati e i gate visivi specifici restano aperti.
 
 Tutti i gauge condividono le proprietà:
 

@@ -1,6 +1,6 @@
 # Demo catalog
 
-The demo is the visual acceptance catalog for the library. Current source: M12F4G2A (demo and R5 renderer unchanged from F4F6), 1.2.0-dev.1. There are 46 unique capture tags plus Catalog.png (47 PNGs retained), plus eight historical family images. The timed Scope Lab capture is present. User confirms matrix displays are visually correct; PNGs without a recorded refresh remain historical, not new R5 captures. The root README caption identifies its capture provenance. Other manual checks and live performance remain open; see [full visual guide](CONTROL_GUIDE.md) and [validation status](VALIDATION_STATUS.md).
+The demo is the visual acceptance catalog for the library. Current source: M12F4G2A (demo and R5 renderer unchanged from F4F6), 1.2.0-dev.1. There are 46 unique capture tags plus Catalog.png (47 PNGs refreshed on 15/12/2026 from user-supplied exports), plus eight historical family images. The timed Scope Lab capture is present. User confirms the R5 matrix displays are visually correct. The root README caption and the record below identify the current gallery provenance; the new captures are not a full visual acceptance gate. Other manual checks and live performance remain open; see [full visual guide](CONTROL_GUIDE.md) and [validation status](VALIDATION_STATUS.md).
 
 ## Catalog navigation
 
@@ -31,7 +31,7 @@ Run `scripts\capture-m12f4c.cmd` for paired real Avalonia captures at 96/144/192
 
 ### README refresh (15/12/2026)
 
-The README now links to 16 PNGs: Catalog, Scope Lab and the 14 requested controls. Before the first refresh, the existing files are genuine historical captures, not images of the current candidate. The following Windows procedure replaces only those 16 after visual review. It does not modify any renderer or demo source. Use a fresh extraction and .NET 10; do not overlay older source packages.
+The README links to 16 PNGs: Catalog, Scope Lab and the 14 requested controls. The complete gallery and README were refreshed on 15/12/2026 (see import record below). For future updates, capture from the current source, not a previous revision. The following Windows procedure replaces only the PNGs referenced by README.md after visual review (currently 16). R2 derives this selection directly from the Markdown image references rather than maintaining a second list. Preflight checks duplicate names, exact demo targets, tracked PNGs, source hashes and unexpected project files; `scripts\refresh-readme.cmd -CheckOnly` runs only these checks and lists the selected images. Capture and import compare file sets independent of order. It does not modify any renderer or demo source. Use a fresh extraction and .NET 10; do not overlay older source packages.
 
 ```powershell
 .\scripts\refresh-readme.cmd
@@ -43,7 +43,15 @@ This runs the existing real Avalonia exporter into a new `artifacts/readme-captu
 .\scripts\refresh-readme.cmd -Apply "artifacts/readme-capture/<run>"
 ```
 
-Replace `<run>` with the actual directory printed by capture. Apply verifies the source manifest and the capture hashes again, refuses stale or incomplete runs, backs up the old PNGs and README under the run's `backup` directory, copies just the README images, updates the README caption and regenerates the source manifest. The other catalog PNGs and eight family screenshots remain historical; the final full catalog refresh is part of M12H. Visual acceptance, actual monitor DPI, 4K performance and manual interaction remain separate. If a capture is defective, do not apply it; provide the run ZIP and observations. After import, keep the modified source package or send the capture ZIP for consolidation in the next handoff.
+Replace `<run>` with the actual directory printed by capture. Apply verifies the source manifest and the capture hashes again, refuses stale or incomplete runs, backs up the old PNGs and README under the run's `backup` directory, copies just the README images, updates the README caption and regenerates the source manifest. This local apply command updates only README images; for a full gallery refresh also provide the entire controls export for verified integration, as recorded below. The eight family screenshots outside screenshot/controls are historical and remain unchanged. Repeat the full catalog refresh after new controls and at M12H. Visual acceptance, actual monitor DPI, 4K performance and manual interaction remain separate. If a capture is defective, do not apply it; provide the run ZIP and observations. After import, keep the modified source package or send the capture ZIP for consolidation in the next handoff.
+
+### Complete gallery import — 15/12/2026
+
+- Source: M12F4G2A ROADMAP README R2, `1.2.0-dev.1`. Input `SHA256SUMS.txt` SHA-256: `f0cf97be79c85097ceb2999117542c1beff88ce01be99c9ac2b3d5405f7ef5e0`; exact match to `input-manifest.sha256` supplied in the review ZIP.
+- `readme-captures.zip` SHA-256: `82e11302e33979d8aa20c7720f8d020638794de14f7dd36e53753793515d21c9`. Verified CRC, 16/16 supplied capture hashes and exact equality to the corresponding PNGs in the full export.
+- `controls.zip` SHA-256: `6139202190c24030c801bc953babbe5f9a8ecf413de18bd87ee70cea9681e017`. Verified CRC, exact 47-file catalog set (46 tags + Catalog), PNG decoding and dimensions, and visual thumbnail inspection. The 31 additional PNGs have no separately supplied capture manifest; their hashes are recorded in the new package manifest.
+- Replaced all 47 tracked `screenshot/controls/*.png` byte for byte with the received captures; README (16 references) and CONTROL_GUIDE (47 references) share these files. All 47 differ from the prior gallery. No recompression, synthetic screenshots or modifications to the renderer/demo. Eight historical family images retained.
+- Imported at the user's request; not a new local .NET test run, multi-DPI comparison, performance measurement or explicit acceptance of every control. The F4G2A focused gate still precedes M13A1.
 
 ### Raw catalog exporter (historical / technical)
 

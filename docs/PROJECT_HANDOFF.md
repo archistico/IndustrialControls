@@ -1,6 +1,6 @@
 # Project handoff — indice canonico
 
-**Baseline:** M12F4G2A, 15/12/2026, `1.2.0-dev.1`, C#/.NET 10, Avalonia 12.0.5. R5 utente protetta. F4G1 R2 PASS riferito, 51 classi / 1.001 minimi, senza log/totale; ultimo totale Release riportato 1.885. F4G2A tank/valvole, 13 nuovi casi; 52 classi / 1.014 minimi, cumulativo atteso 1.924. Riorganizzazione 15/12: gate mirato F4G2A, poi M13A1; M12 residuo sospeso fino a CRT11. README ampliato e refresh PNG predisposto, catture non eseguite qui. Roadmap macro/meso/micro canonica.
+**Baseline:** M12F4G2A, 15/12/2026, `1.2.0-dev.1`, C#/.NET 10, Avalonia 12.0.5. R5 utente protetta. F4G1 R2 PASS riferito, 51 classi / 1.001 minimi, senza log/totale; ultimo totale Release riportato 1.885. F4G2A tank/valvole, 13 nuovi casi; 52 classi / 1.014 minimi, cumulativo atteso 1.924. Riorganizzazione 15/12: gate mirato F4G2A, poi M13A1; M12 residuo sospeso fino a CRT11. README e catalogo aggiornati con 47 PNG reali ricevuti dall’utente il 15/12, 16/16 hash di revisione verificati; provenienza in DEMO_CATALOG.md. Nessun nuovo PASS automatico. Roadmap macro/meso/micro canonica.
 
 ## Come orientarsi
 
@@ -38,7 +38,7 @@
 - Validazioni e matrici originali: [M9](M9_VALIDATION.md), [M10](M10_VALIDATION.md), [M11](M11_VALIDATION_RECORD.md), [M12A](M12A_VALIDATION.md), [M12B](M12B_VALIDATION.md), [M12C](M12C_VALIDATION.md), [M12E](M12E_VALIDATION.md).
 - Contratti M9/M10: [M9 instruments](M9_INSTRUMENTS.md), [M9 audit](M9J_AUDIT.md), [M10 research](M10_RESEARCH.md), [BitField](M10_BIT_FIELD.md), [StateTimeline](M10_STATE_TIMELINE.md), [PermissivePanel](M10_PERMISSIVE_PANEL.md), [CounterDisplay](M10_COUNTER_DISPLAY.md), [AnalysisChart](M10_ANALYSIS_CHART.md), [PidFaceplate](M10_PID_FACEPLATE.md).
 - [Audit integrazione NuclearReactorSimulator](NUCLEAR_REACTOR_SIMULATOR_INTEGRATION_AUDIT.md): caso applicativo, non dipendenza della libreria. Le candidature non approvate restano tali.
-- `docs/evidence/` contiene soltanto l'evidenza originale selezionata già disponibile. `screenshot/` contiene 47 catture per controllo e 8 immagini storiche di famiglia. Non sostituirle con illustrazioni o presunte catture nuove. Refresh README reale secondo DEMO_CATALOG.md.
+- `docs/evidence/` contiene soltanto l'evidenza originale selezionata già disponibile. `screenshot/` contiene 47 catture per controllo e 8 immagini storiche di famiglia. Non sostituirle con illustrazioni o presunte catture nuove. Galleria corrente importata da catture M12F4G2A; procedura e provenienza in DEMO_CATALOG.md.
 
 ## Manutenzione documentale
 

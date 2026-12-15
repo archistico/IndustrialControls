@@ -209,7 +209,7 @@ Dopo CRT11 riprendere M12F4G2B; F4G2E include anche i nuovi controlli. F4G3, F5,
 
 ### Aggiornamento README e galleria — preparazione prima di M13
 
-README resta un abstract visuale con Catalog, i 14 controlli richiesti e Scope Lab. Il refresh usa il renderer Avalonia reale (`scripts\refresh-readme.cmd`, vedi [DEMO_CATALOG.md](DEMO_CATALOG.md)); cattura in staging e sostituzione solo dopo verifica visuale. Le immagini storiche rimangono tali finché il refresh non viene eseguito. Non è un gate M12H, non modifica la libreria e non sostituisce il collaudo grafico. Ripetere dopo nuovi controlli e a fine M12H.
+README resta un abstract visuale con Catalog, i 14 controlli richiesti e Scope Lab. Il refresh usa il renderer Avalonia reale (`scripts\refresh-readme.cmd`, vedi [DEMO_CATALOG.md](DEMO_CATALOG.md)); cattura in staging e sostituzione solo dopo verifica visuale. Refresh iniziale completato il 15/12/2026: 47 PNG reali importati, 16 nel README; provenienza in DEMO_CATALOG.md. Le otto immagini di famiglia fuori dalla galleria restano storiche. Non è un gate M12H, non modifica la libreria e non sostituisce il collaudo grafico. Ripetere dopo nuovi controlli e a fine M12H.
 
 ### Regole di tracciamento per ogni micro
 

@@ -22,7 +22,8 @@ Sequence revised by user on 15/12: focused F4G2A baseline gate → M13–M17 (ea
 - [ ] Assess real measurements in M12H; compare on the same hardware/runtime/backend.
 - [ ] After M17, complete remaining F4C–G, F5, M12G and M12H across all controls; API review, explicit release decision H4. No automatic promotion or NuGet publication.
 
-- [ ] Refresh README captures using `scripts\refresh-readme.cmd`; visually review staging before applying. Historical PNGs are not new acceptance evidence.
+- [x] Initial README and full gallery refresh for M12F4G2A (47 user-supplied PNGs, 16 README references, provenance in DEMO_CATALOG.md). No full visual acceptance implied.
+- [ ] Repeat screenshot refresh after M13–M17 and at M12H; visually review staging before applying.
 
 ## Automated candidate gate
 

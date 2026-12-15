@@ -1,3 +1,0 @@
-PASS 10000/10000 randomized integer range/permission scenarios (seed 20261213)
-PASS 40/40 exhaustive numeric mode/grant combinations
-Reference Python only; no C# compilation, xUnit, Avalonia or PLC execution.

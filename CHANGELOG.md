@@ -2,6 +2,10 @@
 
 ## Unreleased — Roadmap revision / M12F4G2A (1.2.0-dev.1)
 
+- Gallery refresh: import 47 real M12F4G2A demo PNGs provided by the user, including 16/16 verified README captures; record source identity and validation limits. Preserve code, templates, tests, scripts, roadmap sequence and eight historical family screenshots.
+
+- README refresh R2: fix reported selection preflight failure by deriving image names directly from README.md, explicitly checking exact demo targets and capture file sets. Optional `-CheckOnly`; dynamic image count. No runtime, demo, test, roadmap or PNG changes.
+
 - User prioritizes the five approved new controls M13–M17 before resuming the remaining M12 localization and full-catalog consolidation. Preserve existing IDs and explicit H4 decision; focused F4G2A baseline gate still pending. Expand README to 16 real-capture references and add staged capture/import script; existing PNGs remain historical until actual refresh. Production, demo sources, and tests unchanged.
 
 ## Unreleased — M12F4G2A (1.2.0-dev.1)
