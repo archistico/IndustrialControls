@@ -4,8 +4,6 @@ Libreria C# per Avalonia ispirata ai pannelli di comando industriali degli anni 
 
 **.NET 10 · Avalonia 12 · MIT** · `1.2.0-dev.1` (versione di sviluppo)
 
-![Catalogo Industrial90](screenshot/controls/Catalog.png)
-
 ### Display e strumenti
 
 ![SevenSegmentDisplay](screenshot/controls/SevenSegmentDisplay.png)
