@@ -1,6 +1,6 @@
 # Roadmap
 
-**Baseline M12F4F3 R5 · revisione utente 7×9 approvata graficamente; 1.885/1.885 test Release riportati nel pacchetto ricevuto.** F4E R3 accettazione grafica provvisoria. Prestazioni live e gate package ancora aperti. Esiti in [registro corrente](VALIDATION_STATUS.md). M0–M11 sono in [cronologia](DEVELOPMENT_HISTORY.md); non promuovere gli ZIP storici.
+**Baseline M12F4G1 R2 (renderer R5 protetto; F4F6 test OK riferiti) · revisione utente 7×9 approvata graficamente; 1.885/1.885 test Release riportati nel pacchetto ricevuto.** F4E R3 accettazione grafica provvisoria. Prestazioni live e gate package ancora aperti. Minimo cumulativo atteso 1.911; esiti in [registro corrente](VALIDATION_STATUS.md). M0–M11 sono in [cronologia](DEVELOPMENT_HISTORY.md); non promuovere gli ZIP storici.
 
 ## M12 — Consolidamento approvato (13/12/2026)
 
@@ -58,10 +58,12 @@ A9: non riprodotto in M12A0 (W01–W04 PASS); nessun lotto di correzione dedicat
 | F4F1 | [TankDisplay e ValveIndicator](M12F4F1_VESSEL_READOUT.md), implementati; collaudo aperto |
 | F4F2 | [RotaryKnob e IndustrialSlider](M12F4F2_OPERATOR_READOUT.md), comando/feedback separati; collaudo aperto |
 | **F4F3 R5** | [Revisione utente 7×9](M12F4F3_STATUS_READOUT.md): nuova baseline grafica; PASS Release riportato; misure live aperte |
-| F4F4 | Inventario dei soli residui di IndustrialKnob, PidFaceplate, BitFieldIndicator, CounterDisplay, LevelMeter; nessuna modifica alle matrici già approvate senza richiesta esplicita |
-| F4F5 | Stati testuali residui di switch e allarmi, preservare meccanica/lenti |
-| F4F6 | Eventuali letture esterne a schermi/grafici, non i plot |
-| F4G | Localizzazione B7, contrasto, glifi, consolidamento |
+| F4F4 | [Verifica conservativa dei cinque strumenti](M12F4F4_READOUT_REVIEW.md) completata staticamente; nessuna modifica produttiva; 5 regressioni incluse nel launcher F4F5 |
+| F4F5 | [Stati residui di switch e allarmi](M12F4F5_SWITCH_ALARM_READOUT.md), due template aggiornati; PASS riferito, grafica aperta |
+| F4F6 | [Cornice IndustrialScreen](M12F4F6_SCREEN_READOUT.md), soli stati brevi in matrice; renderer grafici protetti; test OK riferiti |
+| F4G1 | [Risorse testuali elementari](M12F4G1_READOUT_RESOURCES.md), implementato; R2 corregge il test di visibilità F4F5, collaudo aperto |
+| F4G2 | Testi composti e separazione dai parser inglesi |
+| F4G3 | Contrasto, glifi, parità grafica e gate di consolidamento |
 
 Prima di F4C leggere [piano Industrial90](M12F4_INDUSTRIAL90.md), [inventario](M12F4A_INVENTORY_PALETTE.md), [SevenSegmentDisplay](M12F4B_SEVEN_SEGMENT.md). Mantenere scala/barra/soglie, misura e unità; finestre numeriche stabili, stato a matrice dove previsto, segno dello scostamento. Confrontare stessi valori, dimensioni e DPI 96/144/192; Il 14/12 l’utente autorizza il rinvio delle validazioni e la prosecuzione per lotti circoscritti. Nessuna approvazione implicita; mantenere il gate grafico prima del consolidamento. Non trasformare il rinvio in redesign globale.
 

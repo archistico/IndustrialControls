@@ -1,6 +1,6 @@
 # Project handoff — indice canonico
 
-**Baseline:** M12F4F3 R5 — revisione utente 7×9 del 15/12/2026, `1.2.0-dev.1`, C#/.NET 10, Avalonia 12.0.5. Matrici approvate dall’utente; 1.885/1.885 test Release, zero ignorati, riportati nel registro ricevuto (log originale non allegato). R3/R4 precedenti superate. Consolidamento esclusivamente documentale; F4F4 solo residui dopo inventario, nessun redesign delle matrici.
+**Baseline:** M12F4G1 R2, 15/12/2026, `1.2.0-dev.1`, C#/.NET 10, Avalonia 12.0.5. Renderer R5 utente protetto; 1.885/1.885 Release riportati nel registro ricevuto. F4F6 test OK riferiti senza log o totale; F4G1 11 regressioni nuove da eseguire, minimo cumulativo 1.911 non PASS. R1: F4F5 classe 5/6 nel run riferito, fallimento IsVisible. R2 corregge e rinforza il solo test; rilanciare F4G1 prima di F4G2.
 
 ## Come orientarsi
 
@@ -12,6 +12,10 @@
 | [M12_AUDIT_DECISIONS.md](M12_AUDIT_DECISIONS.md) / [originale](M12_AUDIT_CLAUDE_ORIGINAL.md) | Decisioni approvate, 40 rilievi e criteri; fonte integra |
 | [M12F4_INDUSTRIAL90.md](M12F4_INDUSTRIAL90.md), [inventario](M12F4A_INVENTORY_PALETTE.md), [segmenti](M12F4B_SEVEN_SEGMENT.md) | Contratto estetico e migrazione; obbligatori per F4C |
 | [M12F4C_GAUGE_COMPARISON.md](M12F4C_GAUGE_COMPARISON.md) | Contratto e confronto reale riproducibile dei tre gauge |
+| [M12F4G1_READOUT_RESOURCES.md](M12F4G1_READOUT_RESOURCES.md) | Risorse neutre, semantica ACK e localizzazione residua |
+| [M12F4F6_SCREEN_READOUT.md](M12F4F6_SCREEN_READOUT.md) | Cornice schermo e protezione renderer grafici |
+| [M12F4F5_SWITCH_ALARM_READOUT.md](M12F4F5_SWITCH_ALARM_READOUT.md) | Stati residui di interruttori e allarmi; protezione lenti |
+| [M12F4F4_READOUT_REVIEW.md](M12F4F4_READOUT_REVIEW.md) | Verifica conservativa dei cinque strumenti e regressioni di composizione |
 | [M12F4F3_STATUS_READOUT.md](M12F4F3_STATUS_READOUT.md) | Stati a matrice, fallback e conteggi permissivi |
 | [M12F4F2_OPERATOR_READOUT.md](M12F4F2_OPERATOR_READOUT.md) | Rotary/slider: SP, PV, preview e confronto |
 | [M12F4F1_VESSEL_READOUT.md](M12F4F1_VESSEL_READOUT.md) | Tank/Valve: letture, qualità, geometria e confronto |

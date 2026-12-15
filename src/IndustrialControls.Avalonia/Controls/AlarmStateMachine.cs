@@ -48,16 +48,8 @@ internal static class AlarmStateMachine
         return AlarmIndicatorVisualState.Clear;
     }
 
-    /// <summary>Legacy English labels; localization is outside F2.</summary>
-    internal static string StateText(AlarmIndicatorVisualState state) => state switch
-    {
-        AlarmIndicatorVisualState.NewAlarm => "NEW ALARM",
-        AlarmIndicatorVisualState.AcknowledgedActive => "ACK / ACTIVE",
-        AlarmIndicatorVisualState.ReturnedUnacknowledged => "RETURNED / ACK",
-        AlarmIndicatorVisualState.ReadyToReset => "READY TO RESET",
-        AlarmIndicatorVisualState.Disabled => "UNAVAILABLE",
-        _ => "CLEAR"
-    };
+    /// <summary>Localized presentation caption; state transitions remain independent.</summary>
+    internal static string StateText(AlarmIndicatorVisualState state) => ReadoutStrings.Alarm(state);
 
     /// <summary>Only pending acknowledgement states request a visual flash.</summary>
     internal static bool ShouldFlash(AlarmIndicatorVisualState state) =>

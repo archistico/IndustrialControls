@@ -1,14 +1,19 @@
 # IndustrialControls.Avalonia — Release checklist
 
-Current candidate `1.2.0-dev.1`, M12F4F3 R5. This is the operational checklist, not a release approval. Results: [VALIDATION_STATUS.md](VALIDATION_STATUS.md). Historical criteria and gate records are in the individual dossiers and the source chronology.
+Current candidate `1.2.0-dev.1`, M12F4G1 R2 (R5 renderer preserved). This is the operational checklist, not a release approval. Results: [VALIDATION_STATUS.md](VALIDATION_STATUS.md). Historical criteria and gate records are in the individual dossiers and the source chronology.
 
 ## Current prerequisites
 
 - [x] M12A/B accepted; E5 cumulative gate reported PASS (1,670 tests).
 - [x] F1–F4B targeted checks reported PASS via R2 (34 classes, minimum 556 executions, not a measured total).
-- [ ] At the next consolidation, run a fresh cumulative gate for all current changes, including the reorganized documentation assets. Minimum expected 1,885 (1,873 R2 + 12 user matrix cases). Received validation register reports 1,885 Release tests passed, zero skipped; original log not attached. Full package gate remains separate.
+- [ ] At the next consolidation, run a fresh cumulative gate for all current changes, including the reorganized documentation assets. Minimum expected 1,911 (1,885 R5 + 5 F4F4 + 6 F4F5 + 4 F4F6 + 11 F4G1 cases). Received validation register reports 1,885 Release tests passed, zero skipped; original log not attached. Full package gate remains separate.
 - [ ] F4E R2 targeted PASS reported, R3 visual acceptance provisional. Run `scripts\validate-m12f4f1.cmd` (includes F4C–E and vessel regressions) and `scripts\capture-m12f4f1.cmd`; retain missing comparison evidence including `scripts\capture-m12f4e.cmd` for R3.
 - [x] User matrix revision accepted visually (15/12); preserve its appearance and layout.
+- [x] F4F5 tests reported passed by user (no log or count supplied; expected launcher 48 classes, minimum 971).
+- [ ] Inspect maintained switches and legacy annunciators, including wrapped states and constrained hosts. Backlit lenses and renderer unchanged.
+- [x] F4F6 tests reported OK by user (no log or count supplied; expected launcher 50 classes, minimum 990).
+- [ ] Inspect screen header at narrow/wide sizes and after resize. All plot renderers unchanged.
+- [ ] F4G1: run `scripts\validate-m12f4g1.cmd` (51 classes, minimum 1,001); neutral resources, fallback, alarm metadata; R2 switch effective visibility and round-trip fallback regression. Complete F4G2–G3 before closing B7.
 - [ ] Complete remaining C3–C8/D/E/F visual matrices, M9–M11 outstanding manual checks and Industrial90 comparisons before final consolidation; preserve protected controls and keep deferred conversion scoped.
 - [ ] Assess real measurements in M12H; compare on the same hardware/runtime/backend.
 - [ ] Complete F4C–G, F5, M12G and M12H; API review, explicit release decision H4. No automatic promotion or NuGet publication.

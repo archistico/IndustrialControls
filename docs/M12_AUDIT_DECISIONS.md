@@ -56,7 +56,7 @@ M12A–B accettati; gate E5 cumulativo PASS riferito; F1–F4B R2 mirati PASS ri
 | B4 | M12C2 | Implementato; test e grafica C1–C2 approvati riferiti | No duplicato 360°; posizione valore coerente con arco. | Sweep 360 e altri angoli, catture. |
 | B5 | M12A1 | Gate e visivo approvati (M12A7 R1) | ON/OFF/Unavailable distinguibili senza imporre minimo GlowIntensity. | Glow 0/nominale, qualità, pattern. |
 | B6 | M12F3 | Implementato; F3 PASS riferito tramite R2, accessibilità/prestazioni aperte | Registrazione osservabile stabile a Style, override host, ID espliciti; no suffissi instabili. | 13 casi, inclusi style/binding/local values, riattivazione fallback, titoli uguali. |
-| B7 | M12F4 | F4A palette e F4B implementati; localizzazione F4G aperta | Separare enum e testo, inglese predefinito. Vedi [piano Industrial90](M12F4_INDUSTRIAL90.md). | Stati e risorse sostituibili, nessun cambio enum. |
+| B7 | M12F4 | F4A palette e F4B implementati; F4G1 risorse elementari implementate; F4G2–G3 aperti | Separare enum e testo, inglese predefinito. Vedi [piano Industrial90](M12F4_INDUSTRIAL90.md). | Stati e risorse sostituibili, nessun cambio enum. |
 | B8 | M12A4 | Gate e visivo approvati (M12A7 R1) | Conteggi incoerenti non validi, niente Reason obsoleto in permitted. | Conteggi negativi/eccessivi, motivazioni, stato unknown. |
 | B9 | M12C7 | Implementato; gate E5 PASS riferito, grafica aperta | Soglie nullable additive; API legacy e validazione preservate. | 32 nuovi casi, 38 M9; grafica e consumer pendenti. |
 | B10 | M12C1 | Implementato; test e grafica C1–C2 approvati riferiti | Titoli/sottotitoli/unità vuoti non occupano spazio. | Layout con/senza testi. |

@@ -101,19 +101,19 @@ public sealed class SignalQualityIndicator : TemplatedControl
         (QualityText, QualityBrush, LampColor) = Quality switch
         {
             SignalQuality.Uncertain => (
-                "UNCERTAIN",
+                ReadoutStrings.Quality(SignalQuality.Uncertain),
                 new SolidColorBrush(Industrial90Palette.SignalAmber),
                 IndustrialLampColor.Amber),
             SignalQuality.Bad => (
-                "BAD",
+                ReadoutStrings.Quality(SignalQuality.Bad),
                 new SolidColorBrush(Industrial90Palette.Red),
                 IndustrialLampColor.Red),
             SignalQuality.Good => (
-                "GOOD",
+                ReadoutStrings.Quality(SignalQuality.Good),
                 new SolidColorBrush(Industrial90Palette.Green),
                 IndustrialLampColor.Green),
             _ => (
-                "UNAVAILABLE",
+                ReadoutStrings.Quality(SignalQuality.Unavailable),
                 new SolidColorBrush(Industrial90Palette.UnavailableGray),
                 IndustrialLampColor.Blue)
         };

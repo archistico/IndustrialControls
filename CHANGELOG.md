@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased — M12F4G1 R2 (1.2.0-dev.1)
+
+- Reported F4F5 class failure (5/6): test checked local visibility on a dial hidden by its parent. Assert effective visibility and verify fallback/matrix/fallback transition without changing production or case counts. Re-run pending.
+
+## Unreleased — M12F4G1 (1.2.0-dev.1)
+
+- F4F6 tests reported OK by user, no log/count. Embedded neutral English resources for 22 elemental state captions; clarify returned alarm acknowledgement in automation help, no changes to templates, enum, renderer or mechanics. 11 new cases, 51 focused classes / 1,001 minimum, cumulative minimum 1,911. F4G2 composite strings and F4G3 visual/package gate remain open. No .NET run here.
+
+## Unreleased — M12F4F6 (1.2.0-dev.1)
+
+- F4F5 tests reported passed by user; no log or actual count. F4F6 changes only IndustrialScreen header status with width-aware short 7x9 caption and full text fallback. Chart renderers and R5 matrix renderer unchanged. Four new cases, 50 focused classes / 990 minimum, cumulative minimum 1,900. Runtime and visual validation pending.
+
+## Unreleased — M12F4F5 (1.2.0-dev.1)
+
+- Maintained switch state/status and legacy annunciator state use compact R5 7×9 matrix rows. Only two production themes changed; preserve backlit alarm lenses, all mechanics, renderer, demo and existing tests. Six new cases, 48 focused classes / 971 minimum, cumulative minimum 1,896; runtime and graphic review pending. Next F4F6.
+
+## Unreleased — M12F4F4 (1.2.0-dev.1)
+
+- Conservative review of IndustrialKnob, PidFaceplate, BitFieldIndicator, CounterDisplay and LevelMeter; retain user R5 production and demo byte-for-byte. Five protection cases (three source composition checks, two headless UI checks), 41 focused classes / 834 minimum, 1,890 cumulative minimum. No new runtime results. Next F4F5.
+
 ## Unreleased — M12F4F3 R5 (1.2.0-dev.1)
 
 - Adopt user-supplied 7×9 matrix revision, visually accepted on 15/12/2026; supersedes assistant R3/R4. Compact embedded rows, fixed pitch, adaptive permissive details, channel-aligned level readouts, radial half/full dial-only and capture audit. Received register reports 1,885/1,885 Release tests, zero skipped; original log not attached. Focused launcher: 40 classes / 829 minimum. This handoff changes documentation and manifest only; all user code, tests, scripts and images preserved.

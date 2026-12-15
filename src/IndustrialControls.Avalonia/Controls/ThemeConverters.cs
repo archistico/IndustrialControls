@@ -54,6 +54,23 @@ internal static class ThemeConverters
     public static readonly FuncValueConverter<string?, string> PermissiveDetail2 = new(text => StatusReadoutPresentation.Detail(text, 1));
     public static readonly FuncValueConverter<string?, string> PermissiveDetail3 = new(text => StatusReadoutPresentation.Detail(text, 2));
 
+    // Keep the screen header compact. Only short, representable status captions
+    // use the matrix, with enough space left for the title. No layout compression.
+    public static readonly IMultiValueConverter ScreenStatusMatrix = new ScreenStatusConverter(true);
+    public static readonly IMultiValueConverter ScreenStatusText = new ScreenStatusConverter(false);
+
+    private sealed class ScreenStatusConverter(bool matrix) : IMultiValueConverter
+    {
+        public object Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
+        {
+            var useMatrix = values.Count == 2 && values[0] is string text &&
+                values[1] is double width && double.IsFinite(width) && width >= 360 &&
+                !string.IsNullOrWhiteSpace(text) && text == text.ToUpperInvariant() &&
+                StatusReadoutPresentation.Fits(text, 7);
+            return matrix ? useMatrix : !useMatrix;
+        }
+    }
+
     private sealed class GaugeNumberConverter : IMultiValueConverter
     {
         public object Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)

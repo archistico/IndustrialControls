@@ -205,3 +205,5 @@ F4F1: TankDisplay and ValveIndicator preserve complete formatted values, status 
 F4F2: full formatted values and operator messages remain in existing automation metadata. No changes to input, focus or feedback semantics. Check the two independent SP/PV windows and long messages at actual DPI; see [F4F2](M12F4F2_OPERATOR_READOUT.md).
 
 F4F3: full labels, reasons, source, quality and permissive counts remain in the original automation metadata. Long/unsupported host messages use complete wrapping text rather than lossy matrix conversion. Verify actual contrast and the embedded permissive panel; see [F4F3](M12F4F3_STATUS_READOUT.md).
+
+F4G1: per ReturnedUnacknowledged entrambi gli adattatori allarme aggiungono al metadata assistivo la descrizione del rientro con ACK ancora necessario. La dicitura visiva RETURNED / ACK e le precedenze host rimangono invariate. [Contratto](M12F4G1_READOUT_RESOURCES.md).

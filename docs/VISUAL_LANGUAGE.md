@@ -146,3 +146,7 @@ Finestre a segmenti separate (SP verde, PV azzurro), unità interna. Titolo e le
 ### M12F4F3 — Indicatori di stato
 
 Finestre a matrice 7×9 per selezione, interlock e qualità con cornice compatta condivisa. I testi host non rappresentabili sono conservati integralmente. PermissivePanel mantiene spie e riepilogo, dettaglio affiancato o su tre righe bianche nel PID. Vedere [F4F3](M12F4F3_STATUS_READOUT.md). La revisione utente R5 approvata prevale: passo 3,2 DIP, slot integrato circa 30 DIP, cornice condivisa, margini/interlinea effettivi fino a 4 DIP secondo il [contratto font](LED_MATRIX_FONT.md). Non modificare la resa approvata senza richiesta esplicita.
+
+### M12F4F6 — Cornice schermi
+
+La sola lettura esterna IndustrialScreen usa una riga 7×9 da 30 DIP per stati brevi rappresentabili in massimo sette celle, quando lo schermo è largo almeno 360 DIP. In caso contrario conserva il testo tipografico completo. Titolo, contenuto, grafici e scanlines restano distinti; nessuna alterazione ai renderer interni. Vedi [F4F6](M12F4F6_SCREEN_READOUT.md).

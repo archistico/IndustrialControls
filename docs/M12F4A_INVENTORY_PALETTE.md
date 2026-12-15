@@ -61,8 +61,9 @@ Migrazione: `GaugeBase` (5), `AlarmAnnunciator` (4), `BacklitAlarmIndicator` (5)
 | F4C | [Primo confronto DigitalGauge, LinearGauge e DeviationGauge](M12F4C_GAUGE_COMPARISON.md), implementato / validazione aperta |
 | F4D | [RadialGauge solo readout esterno](M12F4D_RADIAL_READOUT.md), incluso nel collaudo F4E R1 riferito |
 | F4E | [IlluminatedPushButton](M12F4E_PUSHBUTTON_LENS.md), R3 grafica accettata per ora |
-| F4F | [F4F1 Tank/Valve](M12F4F1_VESSEL_READOUT.md) [F4F2 Rotary/Slider](M12F4F2_OPERATOR_READOUT.md) e [F4F3](M12F4F3_STATUS_READOUT.md) implementati; collaudi aperti, prossimo F4F4 |
-| F4G | Localizzazione B7, contrasto, glifi e gate |
+| F4F | [F4F1 Tank/Valve](M12F4F1_VESSEL_READOUT.md) [F4F2 Rotary/Slider](M12F4F2_OPERATOR_READOUT.md) e [F4F3](M12F4F3_STATUS_READOUT.md) implementati; R5 utente accettata, [F4F4](M12F4F4_READOUT_REVIEW.md) e [F4F5](M12F4F5_SWITCH_ALARM_READOUT.md) predisposti; prossimo F4F6 |
+| F4G1 | [Risorse testuali elementari](M12F4G1_READOUT_RESOURCES.md), implementato |
+| F4G2–G3 | Testi composti, contrasto, glifi e gate |
 
 Catture a 96/144/192 DPI con uguali dati, dimensioni e configurazioni, negative/positive, zero, assente, errore, overflow, stati lunghi. Conservare output in artifacts locale; non sostituire PNG storici. Controlli di riferimento: quadrante interno e IndustrialDiagram. Il gate grafico resta aperto.
 

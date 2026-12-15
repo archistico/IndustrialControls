@@ -1,6 +1,6 @@
 # Architecture
 
-> Baseline M12F4F3 R5 (revisione utente 7×9). Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+> Baseline M12F4G1 R2 (renderer R5 protetto; risorse testuali elementari). Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
 
 ## Obiettivo
 
@@ -358,3 +358,7 @@ TrendChart ridefinisce GetEffectiveRange senza modificare TimeSeriesControlBase.
 ### M12D3 — Presentazione TrendChart
 
 `BuildLegend` misura testi, pianifica righe e +N prima di costruire il plot; il rendering riusa il piano e applica clip locali. `TryClipSegment` calcola l’intersezione Y sui valori originali, con frazione normalizzata robusta agli estremi finiti; due endpoint fuori dallo stesso lato non generano linea al bordo. Chevron sui vertici conservati e marker qualità fuori scala; penne riutilizzate. `NearestVisibleSample` usa scansione lineare sul buffer non ordinato (compatibilità D1); nessuna copia o interpolazione. `FormatTime` condivide il formato griglia/cursore, origine esplicita, senza timer. Restano da misurare costi di layout e renderer in H1. Nessuna modifica alle classi base o StripChartRecorder.
+
+### M12F4G1 — Testi di stato
+
+ReadoutStrings risolve le chiavi di quattro famiglie enum con ResourceManager e catalogo neutro. I caption non determinano transizioni di processo. Nessun cambio dei renderer; per perimetro e fallback vedere [F4G1](M12F4G1_READOUT_RESOURCES.md).

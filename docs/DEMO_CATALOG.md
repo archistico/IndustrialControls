@@ -1,6 +1,6 @@
 # Demo catalog
 
-The demo is the visual acceptance catalog for the library. Current source: M12F4F3 R5 (user matrix revision), 1.2.0-dev.1. There are 46 unique capture tags plus Catalog.png (47 PNGs retained), plus eight historical family images. The timed Scope Lab capture is present. User confirms matrix displays are visually correct; retained images are historical, not new R5 captures. Other manual checks and live performance remain open; see [full visual guide](CONTROL_GUIDE.md) and [validation status](VALIDATION_STATUS.md).
+The demo is the visual acceptance catalog for the library. Current source: M12F4G1 R2 (demo and R5 renderer unchanged from F4F6), 1.2.0-dev.1. There are 46 unique capture tags plus Catalog.png (47 PNGs retained), plus eight historical family images. The timed Scope Lab capture is present. User confirms matrix displays are visually correct; retained images are historical, not new R5 captures. Other manual checks and live performance remain open; see [full visual guide](CONTROL_GUIDE.md) and [validation status](VALIDATION_STATUS.md).
 
 ## Catalog navigation
 

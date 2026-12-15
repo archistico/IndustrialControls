@@ -16,14 +16,7 @@ internal static class GaugeReadoutPresentation
         return formatted;
     }
 
-    internal static string MatrixStatus(GaugeStatus status) => (status switch
-    {
-        GaugeStatus.Normal => "NORMAL",
-        GaugeStatus.Caution => "CAUTION",
-        GaugeStatus.Warning => "WARNING",
-        GaugeStatus.OutOfRange => "OUT OF RANGE",
-        _ => "UNAVAILABLE"
-    }).PadRight(12);
+    internal static string MatrixStatus(GaugeStatus status) => ReadoutStrings.Gauge(status).PadRight(12);
 
     internal static double ReservedWidth(int digits, double slant, int spacing) =>
         digits * SevenSegmentModel.CellWidth(slant, false) +

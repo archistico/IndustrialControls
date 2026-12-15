@@ -1,6 +1,6 @@
 # M12F4 — Serigrafie, display e pulsanti illuminati
 
-**Piano di lavoro · 14 dicembre 2026 · F4A–B implementati, PASS mirato riferito tramite R2; F4C–E R1 collaudo riferito OK salvo pulsante, F4E R3 grafica accettata per ora; F4F1–F3 implementati; F4F4–G da implementare; grafica aperta per i nuovi lotti.** La [roadmap](ROADMAP.md) mantiene M12F1–F3 prima di questo intervento. La selezione dei controlli è una proposta per la revisione visiva. Il solo componente per cui è previsto un ridisegno completo della superficie è `IlluminatedPushButton`.
+**Piano di lavoro · 14 dicembre 2026 · F4A–B implementati, PASS mirato riferito tramite R2; F4C–E R1 collaudo riferito OK salvo pulsante, F4E R3 grafica accettata per ora; F4F1–F6 implementati, R5 utente riferimento grafico; F4F6 test OK riferiti, grafica F5–F6 aperta; F4G1 risorse elementari implementate, F4G2–G3 aperti.** La [roadmap](ROADMAP.md) mantiene M12F1–F3 prima di questo intervento. La selezione dei controlli è una proposta per la revisione visiva. Il solo componente per cui è previsto un ridisegno completo della superficie è `IlluminatedPushButton`.
 
 Vedi [inventario e sequenza F4A–G](M12F4A_INVENTORY_PALETTE.md). Prima della conversione grafica, [F4B](M12F4B_SEVEN_SEGMENT.md) ha definito e implementato il contratto a segmenti e la migrazione.
 

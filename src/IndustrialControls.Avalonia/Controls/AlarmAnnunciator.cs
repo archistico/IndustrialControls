@@ -406,7 +406,9 @@ public sealed class AlarmAnnunciator : TemplatedControl
             string.Concat(
                 StateText,
                 "; priority ",
-                Priority),
+                Priority,
+                VisualState == AlarmIndicatorVisualState.ReturnedUnacknowledged
+                    ? "; " + ReadoutStrings.AlarmDescription(VisualState) : ""),
             "LegacyAlarmAnnunciator");
     }
 }

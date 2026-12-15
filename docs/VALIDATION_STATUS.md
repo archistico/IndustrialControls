@@ -1,6 +1,6 @@
 # Registro corrente di validazione
 
-**15/12/2026 — M12F4F3 R5, baseline ricevuta dall’utente, matrici 7×9 approvate graficamente. Versione 1.2.0-dev.1.** Questo registro prevale sulle diciture storiche di preparazione, non sostituisce le evidenze originali.
+**15/12/2026 — M12F4G1 R2, correzione test visibilità e risorse testuali elementari; F4F6 test OK riferiti; renderer R5 protetto. Versione 1.2.0-dev.1.** Questo registro prevale sulle diciture storiche di preparazione, non sostituisce le evidenze originali.
 
 | Area | Esito automatico | Grafica / evidenza |
 |---|---|---|
@@ -28,6 +28,12 @@
 | M12F4F3 R1 | Build Windows riferita: libreria, benchmark e demo riusciti; test bloccati da CS0234 in M12F4F3StatusReadoutTests.cs:66 | Nessun esito test del launcher; catture da validare |
 | M12F4F3 R2 | Qualificazione globale di Ellipse nel solo test; 22 casi, 39 classi / minimo 817 invariati; rebuild da eseguire | Grafica produttiva identica a R1 |
 | M12F4F3 R5 — revisione utente 7×9 | 1.885/1.885 test Release, 0 ignorati, riportati nel registro incluso nello ZIP ricevuto; log non allegato, non rieseguiti qui. 12 casi nuovi; 40 classi / minimo 829 mirati. | Utente: «Ora sono a posto» riferito ai matrix display. Catture nuove non incluse; prestazioni live da misurare. |
+| M12F4F4 | 5 nuovi casi, 41 classi / minimo 834; inclusi nel PASS F4F5 riferito, se eseguito il launcher previsto. Minimo cumulativo atteso 1.890. | Nessun cambiamento produttivo o demo; parità dei file con R5 verificata staticamente. |
+| M12F4F5 | Utente: «test passati». Launcher previsto 48 classi / minimo 971; nessun log o totale comunicato. Cumulativo atteso 1.896, non misurato. | Solo template IndustrialSwitch e AlarmAnnunciator; grafica da verificare. |
+| M12F4F6 | Utente: «test ok»; launcher previsto 50 classi / minimo 990; nessun log o totale. Cumulativo atteso 1.900. | Solo testata IndustrialScreen; catture da eseguire. |
+| M12F4G1 | 11 nuovi casi; 51 classi / minimo 1.001; cumulativo atteso 1.911. Non eseguito qui. | Risorse neutre e chiarimento assistivo ACK; template invariati. |
+| M12F4G1 R1, run riferito | M12F4F5SwitchAlarmReadoutTests: 5/6, 1 fallito, 0 ignorati; riga 56 IsVisible | Nessuna nuova evidenza grafica; il launcher non è PASS. |
+| M12F4G1 R2 | Corretto e rafforzato lo stesso caso; minimi invariati; riesecuzione aperta | Sorgenti produttivi, template e demo invariati. |
 
 ## Provenienza e limiti
 
@@ -44,6 +50,13 @@
 - Handoff: sorgenti C#, AXAML, demo, benchmark e immagini invariati. Sono cambiati documenti e contratti di packaging/asset di test; non affermare che le modifiche al gate siano già state compilate o eseguite. Nessuna promozione o pubblicazione.
 
 - Acquisizione R5: sorgente `IndustrialControls-main(2).zip`, SHA-256 `0a69dde98d377a77801c0d8245f8b17db8532360ba3864d8c8e5835fb056a194`, 511 file, 510/510 hash, CRC integro, radice unica, nessun output rigenerabile. Rispetto a R2: 39 file modificati (manifest incluso), 3 aggiunti, nessun rimosso. Rispetto a R4: 50 modificati (manifest incluso), 1 aggiunto, nessun rimosso. R3/R4 assistente respinte e sostituite dalla revisione utente; non applicare il piano di ripristino R5A–G. Il consolidamento R5 non altera codice, test, launcher o immagini ricevuti.
+
+- F4F4: inventario residui e protezione dei cinque strumenti, nessuna nuova resa grafica. Vedi [F4F4](M12F4F4_READOUT_REVIEW.md).
+
+- F4F5: due template circoscritti, nessuna modifica C# produttiva o demo. PASS riferito dall’utente il 15/12, senza log, comando o totale. Vedi [F4F5](M12F4F5_SWITCH_ALARM_READOUT.md).
+- F4F6: solo testata IndustrialScreen e convertitore interno; quattro nuovi casi e 15 regressioni C8 nel launcher (50 classi, 990 minimi). Minimo cumulativo atteso 1.900; ultimo totale Release riportato resta 1.885 R5. Nessun nuovo run o cattura qui. Vedi [F4F6](M12F4F6_SCREEN_READOUT.md).
+
+- F4F6: PASS riferito dall’utente il 15/12, senza comando, log o totale. F4G1: 22 diciture neutre + descrizione assistiva, 11 casi, nessun nuovo run .NET; localizzazione residua F4G2 e consolidamento F4G3 aperti. Vedi [F4G1](M12F4G1_READOUT_RESOURCES.md).
 
 ## Evidenze e prossimi collaudi
 

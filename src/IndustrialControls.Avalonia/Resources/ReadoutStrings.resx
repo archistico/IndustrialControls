@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Gauge.Normal" xml:space="preserve">
+    <value>NORMAL</value>
+  </data>
+  <data name="Gauge.Caution" xml:space="preserve">
+    <value>CAUTION</value>
+  </data>
+  <data name="Gauge.Warning" xml:space="preserve">
+    <value>WARNING</value>
+  </data>
+  <data name="Gauge.OutOfRange" xml:space="preserve">
+    <value>OUT OF RANGE</value>
+  </data>
+  <data name="Gauge.Unavailable" xml:space="preserve">
+    <value>UNAVAILABLE</value>
+  </data>
+  <data name="Quality.Good" xml:space="preserve">
+    <value>GOOD</value>
+  </data>
+  <data name="Quality.Uncertain" xml:space="preserve">
+    <value>UNCERTAIN</value>
+  </data>
+  <data name="Quality.Bad" xml:space="preserve">
+    <value>BAD</value>
+  </data>
+  <data name="Quality.Unavailable" xml:space="preserve">
+    <value>UNAVAILABLE</value>
+  </data>
+  <data name="Alarm.NewAlarm" xml:space="preserve">
+    <value>NEW ALARM</value>
+  </data>
+  <data name="Alarm.AcknowledgedActive" xml:space="preserve">
+    <value>ACK / ACTIVE</value>
+  </data>
+  <data name="Alarm.ReturnedUnacknowledged" xml:space="preserve">
+    <value>RETURNED / ACK</value>
+  </data>
+  <data name="Alarm.ReadyToReset" xml:space="preserve">
+    <value>READY TO RESET</value>
+  </data>
+  <data name="Alarm.Disabled" xml:space="preserve">
+    <value>UNAVAILABLE</value>
+  </data>
+  <data name="Alarm.Clear" xml:space="preserve">
+    <value>CLEAR</value>
+  </data>
+  <data name="Level.Normal" xml:space="preserve">
+    <value>NORMAL</value>
+  </data>
+  <data name="Level.Warning" xml:space="preserve">
+    <value>WARNING</value>
+  </data>
+  <data name="Level.Overload" xml:space="preserve">
+    <value>OVERLOAD</value>
+  </data>
+  <data name="Level.AboveRange" xml:space="preserve">
+    <value>OVER RANGE</value>
+  </data>
+  <data name="Level.BelowRange" xml:space="preserve">
+    <value>UNDER RANGE</value>
+  </data>
+  <data name="Level.InvalidScale" xml:space="preserve">
+    <value>INVALID SCALE</value>
+  </data>
+  <data name="Level.Unavailable" xml:space="preserve">
+    <value>NO DATA</value>
+  </data>
+  <data name="Alarm.ReturnedDescription" xml:space="preserve">
+    <value>Process condition returned to normal; acknowledgement still required.</value>
+  </data>
+</root>

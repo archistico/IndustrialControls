@@ -182,7 +182,7 @@ public sealed class LevelMeter : TemplatedControl
         (reading.Fraction.HasValue ? reading.Value.ToString("F" + decimals, CultureInfo.InvariantCulture) : "--") + (string.IsNullOrEmpty(unit) ? "" : " " + unit);
     internal static string StatusLabel(LevelMeterReading reading)
     {
-        var label = reading.Status switch { LevelMeterStatus.Normal => "NORMAL", LevelMeterStatus.Warning => "WARNING", LevelMeterStatus.Overload => "OVERLOAD", LevelMeterStatus.AboveRange => "OVER RANGE", LevelMeterStatus.BelowRange => "UNDER RANGE", LevelMeterStatus.InvalidScale => "INVALID SCALE", _ => "NO DATA" };
-        return reading.Quality == SignalQuality.Good ? label : label + " / " + reading.Quality.ToString().ToUpperInvariant();
+        var label = ReadoutStrings.Level(reading.Status);
+        return reading.Quality == SignalQuality.Good ? label : label + " / " + (Enum.IsDefined(reading.Quality) ? ReadoutStrings.Quality(reading.Quality) : reading.Quality.ToString().ToUpperInvariant());
     }
 }

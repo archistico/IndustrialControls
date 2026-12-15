@@ -496,7 +496,9 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
             string.Concat(
                 SecondaryText,
                 "; ",
-                StateText),
+                StateText,
+                VisualState == AlarmIndicatorVisualState.ReturnedUnacknowledged
+                    ? "; " + ReadoutStrings.AlarmDescription(VisualState) : ""),
             string.IsNullOrWhiteSpace(AlarmId)
                 ? "BacklitAlarm"
                 : string.Concat(

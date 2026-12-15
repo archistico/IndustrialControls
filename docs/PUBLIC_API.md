@@ -1,6 +1,6 @@
 # Public API contract
 
-> Baseline M12F4F3 R5 (revisione utente 7×9). Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+> Baseline M12F4G1 R2 (renderer R5 protetto; risorse testuali elementari). Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
 
 ## Release candidate
 
@@ -668,3 +668,5 @@ F4F1: TankDisplay and ValveIndicator convert the existing external readouts only
 F4F2: RotaryKnob and IndustrialSlider electronic readouts are presentation-only. Slider minimum height is 145 DIP (was 116); preserve the confirmed SP, independent PV and managed preview. See [F4F2](M12F4F2_OPERATOR_READOUT.md).
 
 F4F3: no public API changes. Selector and quality state windows, interlock count/reason and permissive detail use scoped presentation. Minimum sizes change for InterlockIndicator (518×160), SignalQualityIndicator (338×126) and PermissivePanel (460×238 DIP); check constrained hosts. See [F4F3](M12F4F3_STATUS_READOUT.md).
+
+F4G1: nessuna nuova API pubblica; l’inglese resta l’unico catalogo distribuito. Le future risorse satellite influiranno sulle diciture dei quattro gruppi, non sugli enum. Non usare confronti di stringa come logica di processo. Vedi [F4G1](M12F4G1_READOUT_RESOURCES.md).

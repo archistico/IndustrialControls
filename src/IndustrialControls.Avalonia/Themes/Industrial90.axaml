@@ -460,13 +460,12 @@
                 BorderBrush="#777E82"
                 BorderThickness="1"
                 CornerRadius="2">
-          <Grid ColumnDefinitions="6,*,Auto">
-            <Border Background="{TemplateBinding PriorityBrush}"
+          <Grid ColumnDefinitions="6,*,Auto" RowDefinitions="Auto,Auto">
+            <Border Grid.RowSpan="2" Background="{TemplateBinding PriorityBrush}"
                     Opacity="0.90" />
 
             <Grid Grid.Column="1"
-                  Margin="10,7"
-                  RowDefinitions="*,Auto">
+                  Margin="10,7">
               <TextBlock Text="{TemplateBinding Text}"
                          FontSize="12"
                          FontWeight="Bold"
@@ -474,12 +473,6 @@
                          VerticalAlignment="Center"
                          Foreground="#ECEEE7" />
 
-              <TextBlock Grid.Row="1"
-                         Text="{TemplateBinding StateText}"
-                         Margin="0,4,0,0"
-                         FontSize="8"
-                         FontWeight="Bold"
-                         Foreground="#AAB0B2" />
             </Grid>
 
             <Grid Grid.Column="2"
@@ -498,6 +491,13 @@
                        Stroke="#0B0D0E"
                        StrokeThickness="1" />
             </Grid>
+            <Border Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Name="PART_AnnunciatorStateWindow"
+                    Margin="8,0,8,7" Padding="4,1" Background="#060806" BorderThickness="1"
+                    BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}" ClipToBounds="True"
+                    ToolTip.Tip="{TemplateBinding StateText}">
+              <controls:LedMatrixDial Name="PART_AnnunciatorState" MinHeight="30" MatrixSize="Font7x9" CharacterSpacing="0" Brightness="1"
+                    Text="{TemplateBinding StateText}" LedBrush="{DynamicResource Industrial90.TextBrush}" IsHitTestVisible="False" />
+            </Border>
           </Grid>
         </Border>
       </Border>
@@ -1388,8 +1388,28 @@
             </StackPanel>
             <Button x:Name="PART_Guard" Theme="{StaticResource Industrial90.SwitchPositionButton}" HorizontalAlignment="Center"
                     Content="{TemplateBinding GuardText}" IsVisible="{TemplateBinding HasGuard}" IsEnabled="{TemplateBinding CanMoveGuard}" />
-            <TextBlock Text="{TemplateBinding StateText}" HorizontalAlignment="Center" TextWrapping="Wrap" FontSize="17" FontWeight="Bold" Foreground="#F1F1DF" />
-            <TextBlock Text="{TemplateBinding StatusText}" HorizontalAlignment="Center" TextWrapping="Wrap" FontSize="10" Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+            <Border Name="PART_MaintainedReadout" Background="#060806" Margin="4,0" Padding="4,1" BorderThickness="1" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}">
+              <StackPanel Spacing="1">
+                <Grid>
+                  <Border ToolTip.Tip="{TemplateBinding StateText}" ClipToBounds="True"
+                          IsVisible="{TemplateBinding StateText, Converter={x:Static controls:ThemeConverters.StatusFitsReason}}">
+                    <controls:LedMatrixDial Name="PART_MaintainedState" MinHeight="30" MatrixSize="Font7x9" CharacterSpacing="0" Brightness="1"
+                        Text="{TemplateBinding StateText}" LedBrush="#F1F1DF" IsHitTestVisible="False" />
+                  </Border>
+                  <TextBlock Name="PART_MaintainedStateFallback" Text="{TemplateBinding StateText}" TextWrapping="Wrap" FontSize="11" TextAlignment="Center" Foreground="#F1F1DF"
+                      IsVisible="{TemplateBinding StateText, Converter={x:Static controls:ThemeConverters.StatusFallbackReason}}" />
+                </Grid>
+                <Grid>
+                  <Border ToolTip.Tip="{TemplateBinding StatusText}" ClipToBounds="True"
+                          IsVisible="{TemplateBinding StatusText, Converter={x:Static controls:ThemeConverters.StatusFitsReason}}">
+                    <controls:LedMatrixDial Name="PART_MaintainedStatus" MinHeight="30" MatrixSize="Font7x9" CharacterSpacing="0" Brightness="1"
+                        Text="{TemplateBinding StatusText}" LedBrush="{DynamicResource Industrial90.MutedTextBrush}" IsHitTestVisible="False" />
+                  </Border>
+                  <TextBlock Name="PART_MaintainedStatusFallback" Text="{TemplateBinding StatusText}" TextWrapping="Wrap" FontSize="11" TextAlignment="Center" Foreground="{DynamicResource Industrial90.MutedTextBrush}"
+                      IsVisible="{TemplateBinding StatusText, Converter={x:Static controls:ThemeConverters.StatusFallbackReason}}" />
+                </Grid>
+              </StackPanel>
+            </Border>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6" IsVisible="{TemplateBinding ShowLamp}">
               <controls:IndustrialLamp Width="40" Height="40" ShowLabel="False" IsOn="{TemplateBinding IsLampOn}" LampColor="{TemplateBinding LampColor}" />
               <TextBlock Text="{TemplateBinding LampText}" VerticalAlignment="Center" FontSize="10" Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
@@ -1901,17 +1921,37 @@
                     Background="#202426"
                     BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
                     BorderThickness="0,0,0,2">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="{TemplateBinding Title}"
-                           FontSize="12"
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <TextBlock Name="PART_ScreenTitle" Text="{TemplateBinding Title}"
+                           FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"
                            FontWeight="Bold"
                            Foreground="{DynamicResource Industrial90.TextBrush}" />
-                <TextBlock Grid.Column="1"
-                           Name="PART_DisplayStatus"
-                           Text="{TemplateBinding DisplayStatusText}"
-                           FontSize="10"
-                           FontWeight="Bold"
-                           Foreground="{TemplateBinding StatusBrush}" />
+                <Grid Grid.Column="1" MaxWidth="180" VerticalAlignment="Center">
+                  <Border Name="PART_ScreenStatusWindow" Background="#060806"
+                          BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
+                          BorderThickness="1" Padding="4,1" ClipToBounds="True"
+                          ToolTip.Tip="{TemplateBinding DisplayStatusText}">
+                    <Border.IsVisible>
+                      <MultiBinding Converter="{x:Static controls:ThemeConverters.ScreenStatusMatrix}">
+                        <Binding Path="DisplayStatusText" RelativeSource="{RelativeSource TemplatedParent}" />
+                        <Binding Path="Bounds.Width" RelativeSource="{RelativeSource TemplatedParent}" />
+                      </MultiBinding>
+                    </Border.IsVisible>
+                    <controls:LedMatrixDial Name="PART_ScreenStatusMatrix" MinHeight="30" MatrixSize="Font7x9"
+                        CharacterSpacing="0" Brightness="1" Text="{TemplateBinding DisplayStatusText}"
+                        LedBrush="{TemplateBinding StatusBrush}" IsHitTestVisible="False" />
+                  </Border>
+                  <TextBlock Name="PART_DisplayStatus" Text="{TemplateBinding DisplayStatusText}"
+                             FontSize="10" FontWeight="Bold" TextWrapping="Wrap"
+                             Foreground="{TemplateBinding StatusBrush}">
+                    <TextBlock.IsVisible>
+                      <MultiBinding Converter="{x:Static controls:ThemeConverters.ScreenStatusText}">
+                        <Binding Path="DisplayStatusText" RelativeSource="{RelativeSource TemplatedParent}" />
+                        <Binding Path="Bounds.Width" RelativeSource="{RelativeSource TemplatedParent}" />
+                      </MultiBinding>
+                    </TextBlock.IsVisible>
+                  </TextBlock>
+                </Grid>
               </Grid>
             </Border>
 
