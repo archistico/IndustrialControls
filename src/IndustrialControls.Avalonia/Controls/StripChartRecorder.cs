@@ -4,6 +4,7 @@ using System.Buffers;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -14,46 +15,46 @@ public sealed class StripChartRecorder : TimeSeriesControlBase
 {
     private readonly StripChartRangeHold _rangeHold = new();
 
-    private static readonly IBrush FrameBrush =
-        new SolidColorBrush(
+    private static readonly IImmutableBrush FrameBrush =
+        new ImmutableSolidColorBrush(
             Color.Parse("#202326"));
 
-    private static readonly IBrush PaperBrush =
-        new SolidColorBrush(
+    private static readonly IImmutableBrush PaperBrush =
+        new ImmutableSolidColorBrush(
             Color.Parse("#D9D5C0"));
 
-    private static readonly IBrush HeaderBrush =
-        new SolidColorBrush(
+    private static readonly IImmutableBrush HeaderBrush =
+        new ImmutableSolidColorBrush(
             Color.Parse("#2E372B"));
 
-    private static readonly Pen FramePen =
+    private static readonly ImmutablePen FramePen =
         new(
-            new SolidColorBrush(
+            new ImmutableSolidColorBrush(
                 Color.Parse("#0B0C0D")),
             6);
 
-    private static readonly Pen PaperPen =
+    private static readonly ImmutablePen PaperPen =
         new(
-            new SolidColorBrush(
+            new ImmutableSolidColorBrush(
                 Color.Parse("#77766E")),
             1);
 
-    private static readonly Pen MinorGridPen =
+    private static readonly ImmutablePen MinorGridPen =
         new(
-            new SolidColorBrush(
+            new ImmutableSolidColorBrush(
                 Color.Parse("#B8C1A8")),
             1);
 
-    private static readonly Pen MajorGridPen =
+    private static readonly ImmutablePen MajorGridPen =
         new(
-            new SolidColorBrush(
+            new ImmutableSolidColorBrush(
                 Color.Parse("#8FA47F")),
             1);
 
-    private static readonly IBrush UncertainTraceBrush =
-        new SolidColorBrush(Color.Parse("#A27E18"));
+    private static readonly IImmutableBrush UncertainTraceBrush =
+        new ImmutableSolidColorBrush(Color.Parse("#A27E18"));
 
-    private static readonly Pen UncertainTracePen =
+    private static readonly ImmutablePen UncertainTracePen =
         new(UncertainTraceBrush, 2);
 
     public static readonly StyledProperty<bool> IsRunningProperty =

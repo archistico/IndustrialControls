@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -10,9 +11,9 @@ public sealed class PermissivePanelDial : Control
 {
     public static readonly StyledProperty<IReadOnlyList<PermissiveReading>> RowsProperty = AvaloniaProperty.Register<PermissivePanelDial, IReadOnlyList<PermissiveReading>>(nameof(Rows), Array.Empty<PermissiveReading>());
     public IReadOnlyList<PermissiveReading> Rows { get => GetValue(RowsProperty); set => SetValue(RowsProperty, value); }
-    private static IBrush Brush(string value) => new SolidColorBrush(Color.Parse(value));
-    private static readonly IBrush Interior = Brush("#111416"), Text = Brush("#E5E7DE"), Muted = Brush("#A8ADA8"), Green = Brush("#58D46C"), Red = Brush("#F14C4C"), Unknown = Brush("#E3C83B"), Bypass = Brush("#FFB238");
-    private static readonly Pen Rim = new(Brush("#555D60"), 1), LensRim = new(Brush("#969DA1"), 1), Mark = new(Interior, 1.8);
+    private static IImmutableBrush Brush(string value) => new ImmutableSolidColorBrush(Color.Parse(value));
+    private static readonly IImmutableBrush Interior = Brush("#111416"), Text = Brush("#E5E7DE"), Muted = Brush("#A8ADA8"), Green = Brush("#58D46C"), Red = Brush("#F14C4C"), Unknown = Brush("#E3C83B"), Bypass = Brush("#FFB238");
+    private static readonly ImmutablePen Rim = new(Brush("#555D60"), 1), LensRim = new(Brush("#969DA1"), 1), Mark = new(Interior, 1.8);
     private const double RowHeight = 32;
     static PermissivePanelDial()
     {
@@ -27,7 +28,7 @@ public sealed class PermissivePanelDial : Control
         using var clip = context.PushClip(new Rect(Bounds.Size));
         if (Rows.Count == 0)
         {
-            DrawLabel(context, "NO VISIBLE CONDITIONS", new Rect(3, 0, Math.Max(0, Bounds.Width - 6), RowHeight), Muted, false);
+            DrawLabel(context, ReadoutStrings.Text("Permissive.Row.Empty"), new Rect(3, 0, Math.Max(0, Bounds.Width - 6), RowHeight), Muted, false);
             return;
         }
         var statusWidth = Math.Min(112, Bounds.Width * .34);
@@ -46,9 +47,9 @@ public sealed class PermissivePanelDial : Control
             }
             else if (row.State == PermissiveConditionState.Bypassed)
                 context.DrawLine(Mark, new Point(9, y + 16), new Point(21, y + 16));
-            var label = row.Condition.Label + (row.Condition.IsRequired ? "" : " [ADV]");
+            var label = row.Condition.Label + (row.Condition.IsRequired ? "" : " " + ReadoutStrings.Text("Permissive.Row.Advisory"));
             DrawLabel(context, label, new Rect(31, y + 1, Math.Max(0, Bounds.Width - statusWidth - 37), RowHeight - 2), Text, false);
-            DrawLabel(context, row.State.ToString().ToUpperInvariant(), new Rect(Math.Max(0, Bounds.Width - statusWidth - 4), y + 1, statusWidth, RowHeight - 2), color, true);
+            DrawLabel(context, ReadoutStrings.Text("Permissive.Row." + row.State), new Rect(Math.Max(0, Bounds.Width - statusWidth - 4), y + 1, statusWidth, RowHeight - 2), color, true);
         }
     }
     private static void DrawLabel(DrawingContext context, string label, Rect area, IBrush brush, bool right)

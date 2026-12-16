@@ -1,6 +1,6 @@
 # Accessibility
 
-> Baseline M12F4B R2. Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+> Baseline funzionale CRT11 FIX1; audit statico M12G3A–B. Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
 
 ## Metadata
 
@@ -169,6 +169,8 @@ formatted PV/SP/OUT, units, status, confirmed mode and location. No reliance
 on color alone and no command controls yet. Actual accessibility/DPI test open.
 
 
+M12F4G2C: generated PID help text uses the same neutral feedback/command resources as the visible presentation. ACK remains independent of feedback; explicit host metadata retains precedence. Static template input hints and button names are inventoried in G2E; native UIA remains to be acquired.
+
 ## M10F3 — PidFaceplate requests
 
 Optional native buttons and text entries with explicit names and fixed command labels; target/status words supplement LED color. Parent remains non-focusable; default hides command section. Automation help includes request state and target. M12B6 exposes NOT CONFIRMED as explicit text (amber, not color-only); the demo host controls remain native named buttons. M12B8 SP/OUT accessible names and tooltips specify point or comma as decimal only, no grouping; invalid text has a visible AttemptText diagnostic. Keyboard traversal, disabled controls and actual screen-reader announcement require runtime tests.
@@ -207,3 +209,111 @@ F4F2: full formatted values and operator messages remain in existing automation 
 F4F3: full labels, reasons, source, quality and permissive counts remain in the original automation metadata. Long/unsupported host messages use complete wrapping text rather than lossy matrix conversion. Verify actual contrast and the embedded permissive panel; see [F4F3](M12F4F3_STATUS_READOUT.md).
 
 F4G1: per ReturnedUnacknowledged entrambi gli adattatori allarme aggiungono al metadata assistivo la descrizione del rientro con ACK ancora necessario. La dicitura visiva RETURNED / ACK e le precedenze host rimangono invariate. [Contratto](M12F4G1_READOUT_RESOURCES.md).
+
+M13B2: CommandConfirmButton generates group metadata and action-specific names with the host title, keeps the three actions distinct and avoids default window submission. Enter/Space require a matching key release; Escape cancels. Keyboard focus can move within the group; loss of group focus cancels. Native automation and screen-reader review still required in C1/C2. [B2](M13B2_COMMAND_CONFIRM_BUTTON.md).
+
+M13C1: la demo presenta READY, BLOCKED e UNAVAILABLE con titoli distinti, più azioni host esplicitamente denominate. Il test riusa la demo e verifica metadata distinti e precedenza locale. La verifica UI Automation e screen reader reale resta al gate C2: distinguere ARM/EXECUTE/CANCEL, confermare che Tab/Escape, focus esterno, revoca host e timeout non inviino richieste, non affidarsi al solo colore.
+
+M14B2: KeySwitch group focus provides adjacent arrow requests (Left/Up previous, Right/Down next, matching release, no repeat/wrap/skip); REMOVE KEY is separately focusable and uses Enter/Space or native button activation. Escape and external focus loss invalidate gestures. Group metadata includes observed label and diagnostic; removal has distinct generated name. Host metadata takes precedence. No actuation on Tab or wheel. Native UIA/touch and focus cue review pending C1/C2. [M14](M14A1_KEY_SWITCH.md).
+
+M14C1: three real demo instances with distinct titles, independent host observation and explicit host APPLY/REJECT actions. The integration test checks the group name, observed-state help text, separate removal action and host override precedence. Native UIA/screen-reader, touch, tab navigation, keyboard gestures, focus cues and contrast at actual DPI remain manual acceptance tasks. [Demo and gate](M14A1_KEY_SWITCH.md#i--m14c1-integrazione-live-mvvm-e-cattura).
+
+M15B2: `StackLight` is passive and non-focusable; `StatusSummary` and generated automation help text enumerate label, optical state and quality in host order, even when `ShowLegend=false`. Local metadata overrides retain priority. Optical phase does not change accessible text or announce a live-region event. `IsEnabled` does not change the observation. M15C1 adds independent text summaries in the demo (including the hidden-legend example) and headless metadata regressions; native UIA/screen-reader review and live contrast remain open. [Contract](M15A1_STACK_LIGHT.md).
+
+M16B2: `EquipmentIndicator` is passive/non-focusable and publishes the independent state and speed summary even with `ShowSpeed=false`, while hidden, detached or without the default face. Generated name/help uses M12F3 fallback priority; local host overrides win. No automatic live region or animation. Native UIA/screen-reader and actual DPI review remain open; state, raw/effective quality and missing speed/zero/overflow must be distinguishable.
+
+## CrtTerminal (CRT10)
+
+AccessibleText espone il viewport 80×30 con spazi e newline, anche off/detached, indipendente da Blink e cursore. Nome/HelpText generati tramite IndustrialAutomationMetadata, override host rispettati. Input opt-in e solo richieste, disabilitato in cronologia/in coda; Focusable da solo non autorizza. ReduceMotion evita animazioni; default nessun blink. Nessuna live region automatica o annuncio per ogni carattere. CRT11 aggiunge la demo e il consumer, ma verifica nativa Windows, leggibilità DPI e screen reader ancora aperte; non dichiarato supporto TextPattern.
+
+### M12F4G2B
+
+PermissivePanel conserva il testo completo dei conteggi e le descrizioni delle osservazioni anche quando filtrate. InterlockIndicator conserva stato, conteggio e motivo come canali distinti; nessun testo host è interpretato come autorizzazione. Le descrizioni tecniche per riga dei metadata restano da inventariare in F4G2E; nessun nuovo collaudo UIA.
+
+## M12G3A — inventario e contratti di accessibilità
+
+Il registro [M12G3_ACCESSIBILITY_INVENTORY.tsv](M12G3_ACCESSIBILITY_INVENTORY.tsv)
+classifica 81 tipi visuali (48 superfici del catalogo, 33 tipi di supporto)
+con riferimenti lessicali a sorgenti parziali, base, metadata, input e tema
+Industrial90. È rigenerabile con `python -B tests/reference/check-accessibility-inventory.py --write` dopo revisione intenzionale. La modalità ordinaria confronta il registro e richiede una classificazione esplicita dei nuovi tipi riconosciuti. Non è un'analisi semantica, un albero UIA effettivo o una certificazione.
+
+| Ruolo di revisione | Tipi | Contratto |
+|---|---:|---|
+| Passivi | 24 | Lettura/indicazione, nessun nuovo comando o focus stop |
+| Operatore | 12 | Input solo attraverso autorizzazioni e contratto esistente |
+| Misti | 2 | CounterDisplay e PidFaceplate: root non focusabile, azioni figlie indipendenti |
+| Ispezione | 1 | IndustrialDiagram: navigazione distinta da editing |
+| Opt-in | 3 | StateTimeline, AnalysisChart, CrtTerminal: focus disabilitato di default, opt-in tramite navigazione/input |
+| Contenitori | 6 | Non assimilare i figli host a controlli passivi |
+| Supporto | 33 | Basi, face, dial e decorator: verificare esposizione effettiva, non aggiungere focus indiscriminato |
+
+### Rilievi e priorità
+
+- **Identità:** l'ID generato F3 dipende dal nome normalizzato; titoli ripetuti o tradotti possono collidere/cambiare. Conservare il contratto, assegnare ID locali persistenti ai controlli host. Nessuna numerazione globale; Name/HelpText e ID espliciti rimangono indipendenti. Stili di pari priorità seguono Avalonia, non promettere precedenza assoluta.
+- **Percorsi distinti:** LedMatrixDisplay e LedMarqueeDisplay usano il binding di tema al testo integrale; SevenSegmentDisplay usa AccessibleReadout. GaugeBase e TimeSeriesControlBase forniscono metadata ereditati. Non scambiare l'assenza di una chiamata diretta per assenza di metadata.
+- **Metadata da verificare:** IndustrialLamp, SafetyPlacard ed EngravedLabel non hanno un helper esplicito o setter AutomationProperties nel tema del tipo. I contenitori (incluso BoltedDataPlate) possono esporre figli o testo nativo. Verificare UIA prima di decidere aggiunte, evitare duplicazione delle letture. Nessuna conclusione di inaccessibilità da sola scansione.
+- **Azioni figlie:** ThumbwheelSwitch.MakeButton assegna Name localmente. PID usa Name locali nel template per gli editor. CommandConfirmFace e KeySwitchFace usano metadata dedicati alle azioni. La precedenza F3 sul root non garantisce override di stile su nomi locali dei figli; verificare personalizzazione tramite template e ordine Tab. Nessuna modifica alle azioni o alle stringhe in questo lotto.
+- **Annunci:** BacklitAlarmIndicator pubblica LiveSetting Assertive per NewAlarm/ReturnedUnacknowledged, altrimenti Polite. AlarmAnnunciator legacy genera testo ma non imposta LiveSetting. Metadata non dimostra l'effettivo evento UIA o annuncio vocale. Non introdurre nuovi annunci.
+- **Grafici/CRT:** mantenere alternative testuali host per dati e cursor inspection. Focusable non implica autorizzazione, TextPattern o accessibilità dei singoli campioni/celle.
+
+### Gate G3A e checklist manuale
+
+13 casi Headless predisposti (8 root passive/miste con metadata, 3 opt-in con ID host, 2 override dei binding di tema). Il gate generale include anche il controllo Python del registro. Nessun nuovo codice produttivo o launcher. CLR e UIA nativa non eseguiti.
+
+| Prova desktop | Criterio di accettazione | Stato |
+|---|---|---|
+| UIA Inspect / Narrator / NVDA | Nome, HelpText, ruolo e pattern reali; ID host univoci e stabili dopo cambio titolo | OPEN |
+| Tab / Shift+Tab | Ordine prevedibile, indicatori passivi esclusi, azioni figlie PID/counter/confirm/key/thumbwheel raggiungibili quando consentite | OPEN |
+| Focus e input | Nessun comando per solo focus o lettura; Enter/Space/Escape secondo contratto, interlock e perdita focus senza conferme tardive | OPEN |
+| Metadata dinamici | Testo completo di matrix/marquee/segmenti/CRT e qualità/feedback aggiornati, override locali conservati | OPEN |
+| Annunci allarmi | Distinguere nuovo, rientrato non riconosciuto, ACK e clear; verificare eventi reali, nessuna deduzione dal colore o fase ottica | OPEN |
+| Host stretto / DPI | Adorner visibile, testo leggibile, azioni non tagliate; recuperare catture F4G3B in G3B | OPEN |
+
+G3B ha completato il riesame statico e predisposto i criteri di revisione live; G3C consolida il gate e gli aperti. C1/B7/F5 runtime/G1/G2 restano differiti. Non certificare l'accessibilità senza prove effettive.
+
+
+## M12G3B — Focus, leggibilità e host vincolati
+
+Riesame statico del tema approvato, nessuna modifica a sorgenti produttivi, demo, font o immagini. Il riferimento `tests/reference/check-industrial90-focus-layout.py`, incluso nel gate generale, legge tutte le 48 dichiarazioni `ControlTheme` (anche temi con chiave diversa e identico TargetType): 35 minimi di larghezza e 32 di altezza espliciti, 12 riferimenti diretti all'adorner condiviso (11 controlli operatore e il tema dei pulsanti di posizione). Ereditarietà, stili condizionali, valori locali, dimensioni dei contenitori e temi nativi possono modificare i valori effettivi. Non equiparare le dichiarazioni al numero dei focus stop.
+
+Il bordo `Industrial90.FocusAdorner` ha colore `#F1F1DF`, spessore 2 DIP, margine -3 DIP, raggio 4 DIP ed è escluso dall'hit testing. Il margine esterno può entrare in conflitto con clipping o controlli adiacenti. IndustrialDiagram usa un bordo interno a 2 DIP dal limite, `#F2DC8B` su canvas `#101820` (13,110:1 teorico). KeySwitch non dichiara l'adorner condiviso nella propria root: verificare il focus effettivo di root e rimozione chiave, senza inferire assenza del focus nativo. Verificare anche i tre strumenti opt-in e i figli PID, counter, confirm e thumbwheel (vedi G3A).
+
+| Superficie candidata accanto al bordo | Contrasto teorico del focus | Revisione |
+|---|---:|---|
+| PanelDark | 12,295:1 | OPEN live |
+| Panel | 7,849:1 | OPEN live |
+| PanelLight | 4,527:1 | OPEN live |
+| Recess | 16,194:1 | OPEN live |
+| EdgeLight | 2,409:1 | Candidato, verificare fondo effettivo |
+| LabelAluminum | 1,984:1 | Candidato, verificare fondo effettivo |
+
+Il riferimento 3:1 è uno screening di contrasto non testuale su colori opachi, distinto dal 4,5:1 usato per il testo in [F4G3B](M12F4G_TEXT_INVENTORY.md#g3b--contrasto-layout-e-dpi). Non è un verdetto sul focus realmente renderizzato. Nessun cambiamento cromatico automatico.
+
+| Esempi di minimi diretti del tema | Valore DIP | Prova live |
+|---|---|---|
+| InterlockIndicator | 518 × 160 | Host stretto, motivazione lunga, scroll raggiungibile |
+| PermissivePanel | 460 × 238 | Filtri, righe e riepiloghi leggibili |
+| SelectorSwitch | 456 × 308 | Tutte le posizioni e focus |
+| RadialGauge | 282 × 362 | Scala e finestre leggibili |
+| KeySwitch / KeySwitchFace | 340 × 300 | Rotazione, rimozione chiave, focus |
+| Industrial90.SwitchPositionButton | 62 × 32 | Focus, hit target e spazi adiacenti |
+
+I minimi della finestra demo (1180 × 760 DIP) non sono i minimi effettivi dei singoli host. Non comprimere i controlli sotto i minimi approvati per fare entrare ogni elemento nella viewport: scroll intenzionale è accettabile se raggiungibile; un'azione inaccessibile è da riesaminare. Nessuna soglia di dimensione tattile universale viene imposta al tema desktop.
+
+### Evidenze e procedura manuale
+
+Riutilizzare le 35 pagine × 6 configurazioni F4G3B, 210 righe di `industrial90-audit/review.tsv` e 414 PNG attesi (viewport + contenuti scrollabili). La cattura usa `ShowActivated=false` e posizione fuori schermo: non documenta focus da tastiera o sequenze di input. I nuovi campi `focus_visibility_live`, `action_reachability_live`, `host_narrow_live`, `state_without_color` sono OPEN; `live_evidence` è vuoto. Compilare una copia del registro, senza modificare il manifest del run originale. Per PASS registrare prova effettiva, identificativo controllo, azione, dimensione host effettiva e scala reale, riferimento a PNG/log live e revisore. Usare N/A solo con motivo per criterio; difetti aperti con riproduzione, non promozione automatica. Non usare il PNG offscreen per assegnare PASS ai criteri live.
+
+| Pagine demo (ID dell'acquisizione) | Prove prioritarie, tutte OPEN |
+|---|---|
+| 01 DIAGRAM; 12 CRT terminal; 29–30 State timeline/Signal analysis | Focus interno o opt-in; zoom/scroll, input disabilitato, cambio monitor |
+| 04 Lamps & buttons; 08 Counters; 13 PID faceplates | Tab su azioni abilitate, testo/stato indipendenti dalla lampada, focus figli |
+| 19–24 Sliders & knob, Slider feedback, Operator commit, Switches & interlocks, Maintained switches, Thumbwheels | Tab/Shift+Tab, adorner non tagliato, scroll su host stretto, preview distinta dal feedback |
+| 05 Signal towers; 09 Bit fields; 10 Permissives; 11 Equipment; 16–18 Tanks/Valves/Level meters; 31–32 Alarm sequence/Annunciators | Stato, qualità, ACK, bypass e indisponibilità non affidati solo al colore; nessun nuovo focus stop passivo |
+| Tutte le altre pagine | Leggibilità, gerarchia, clipping, glifi e parità; motivare N/A per azioni non presenti |
+
+Su Windows attivare realmente la finestra, usare Tab/Shift+Tab e percorsi da tastiera documentati in G3A, verificare 100/150/200% e passaggio tra monitor. Ripetere con host stretto, contenuto lungo, stati non disponibili e interlock; confrontare con gli screenshot storici solo come riferimento estetico, non come prova corrente. Nessun collaudo UIA, focus live, acquisizione DPI o approvazione visiva eseguito qui. La fase G3C consolida questi aperti senza dichiarare accettato M12G.
+
+## M12G3C — consolidamento e accettazione differita
+
+Il [registro manuale M12G](M12G_INTERACTION_REVIEW.tsv) unifica 18 gruppi di scenari (sei per G1, G2, G3). Il gate generale genera `interaction-review/review.tsv`, con tutti gli stati OPEN, hash del manifest e delle due assembly Release, campi per comportamento effettivo, evidenza, ambiente, scala monitor, dimensione host, revisore e data. Compilare una copia; preservare l'archivio originale. Ripetere tutte le varianti applicabili e riferire i risultati per variante; PASS solo con evidenza effettiva, N/A solo motivato, FAIL con riproduzione. Non chiudere G3 sulla sola base del gate automatico. Il registro per scenario integra (non sostituisce) `industrial90-audit/review.tsv` con 210 righe per pagina/configurazione. Casi automatici G: 34 sinottico, 38 incrementi, 8 lifecycle, 13 accessibilità, tutti predisposti e ancora da eseguire. Proseguire H1B con debito esplicito; riesame manuale e accettazione in H3, release H4 separata.

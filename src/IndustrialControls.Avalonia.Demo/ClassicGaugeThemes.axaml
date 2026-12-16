@@ -241,57 +241,60 @@
   </ControlTheme>
   
 <ControlTheme x:Key="ClassicTankDisplay" TargetType="controls:TankDisplay">
-  <Setter Property="MinWidth" Value="160" />
-  <Setter Property="MinHeight" Value="205" />
   <Setter Property="Template">
     <ControlTemplate>
       <Border Background="{DynamicResource Industrial90.PanelDarkBrush}" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
               BorderThickness="4" CornerRadius="3" Padding="7">
-        <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="4">
-          <TextBlock Text="{TemplateBinding Title}" FontSize="11" FontWeight="Bold" TextTrimming="CharacterEllipsis"
-                     Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" />
-          <controls:TankDial Grid.Row="1" Reading="{TemplateBinding Reading}" Shape="{TemplateBinding Shape}"
-                             Material="{TemplateBinding Material}" AspectRatio="{TemplateBinding AspectRatio}"
-                             CornerFraction="{TemplateBinding CornerFraction}" FillBrush="{TemplateBinding FillBrush}"
-                             DecimalPlaces="{TemplateBinding DecimalPlaces}" IsHitTestVisible="False" />
-          <Border Grid.Row="2" Background="{DynamicResource Industrial90.RecessBrush}" BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}" BorderThickness="1" Padding="5,3">
-            <TextBlock Text="{TemplateBinding FormattedValue}" FontFamily="Cascadia Mono,Consolas,monospace" FontSize="17" FontWeight="Bold"
-                       Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-          </Border>
-          <TextBlock Grid.Row="3" Text="{TemplateBinding StatusText}" Foreground="{TemplateBinding StatusBrush}" FontSize="10"
-                     FontWeight="Bold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
-        </Grid>
+        <Viewbox Stretch="Uniform">
+          <StackPanel Width="322" Spacing="4">
+            <TextBlock Text="{TemplateBinding Title}" FontSize="11" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                       Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" />
+            <controls:TankDial Height="170" Reading="{TemplateBinding Reading}" Shape="{TemplateBinding Shape}"
+                               Material="{TemplateBinding Material}" AspectRatio="{TemplateBinding AspectRatio}"
+                               CornerFraction="{TemplateBinding CornerFraction}" FillBrush="{TemplateBinding FillBrush}"
+                               DecimalPlaces="{TemplateBinding DecimalPlaces}" IsHitTestVisible="False" />
+            <Border IsVisible="{Binding !IsCompact, RelativeSource={RelativeSource TemplatedParent}}" Background="{DynamicResource Industrial90.RecessBrush}" BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}" BorderThickness="1" Padding="5,3">
+              <TextBlock Text="{TemplateBinding FormattedValue}" FontFamily="Cascadia Mono,Consolas,monospace" FontSize="17" FontWeight="Bold"
+                         Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </Border>
+            <TextBlock IsVisible="{Binding !IsCompact, RelativeSource={RelativeSource TemplatedParent}}" Text="{TemplateBinding StatusText}" Foreground="{TemplateBinding StatusBrush}" FontSize="10"
+                       FontWeight="Bold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+          </StackPanel>
+        </Viewbox>
       </Border>
     </ControlTemplate>
   </Setter>
 </ControlTheme>
 
 <ControlTheme x:Key="ClassicValveIndicator" TargetType="controls:ValveIndicator">
-  <Setter Property="MinWidth" Value="140" />
-  <Setter Property="MinHeight" Value="145" />
   <Setter Property="Focusable" Value="False" />
   <Setter Property="Template">
     <ControlTemplate>
       <Border Background="{DynamicResource Industrial90.PanelDarkBrush}" BorderBrush="{DynamicResource Industrial90.EdgeDarkBrush}"
               BorderThickness="4" CornerRadius="3" Padding="7">
-        <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="4">
-          <TextBlock Text="{TemplateBinding Title}" FontSize="11" FontWeight="Bold" TextTrimming="CharacterEllipsis"
-                     Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" />
-          <controls:ValveDial Grid.Row="1" Reading="{TemplateBinding Reading}" Kind="{TemplateBinding Kind}"
-                              Orientation="{TemplateBinding Orientation}" ShowPipes="{TemplateBinding ShowPipes}"
-                              ShowActuator="{TemplateBinding ShowActuator}" ShowPosition="{TemplateBinding ShowPosition}"
-                              StatusBrush="{TemplateBinding StatusBrush}" IsHitTestVisible="False" />
-          <TextBlock Grid.Row="2" Text="{TemplateBinding StatusText}" Foreground="{TemplateBinding StatusBrush}" FontSize="11"
-                     FontWeight="Bold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
-          <StackPanel Grid.Row="3" IsVisible="{TemplateBinding ShowPosition}" Spacing="3">
-            <Border Background="{DynamicResource Industrial90.RecessBrush}" BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}" BorderThickness="1" Padding="5,3">
-              <TextBlock Text="{TemplateBinding PositionText}" FontFamily="Cascadia Mono,Consolas,monospace" FontSize="17" FontWeight="Bold"
-                         Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" />
-            </Border>
-            <TextBlock Text="{TemplateBinding PositionStatusText}" Foreground="{DynamicResource Industrial90.TextBrush}" FontSize="10"
-                       HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+        <Viewbox Stretch="Uniform">
+          <StackPanel Spacing="4">
+            <TextBlock Text="{TemplateBinding Title}" FontSize="11" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                       Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" />
+            <controls:ValveDial Reading="{TemplateBinding Reading}" Kind="{TemplateBinding Kind}"
+                                Orientation="{TemplateBinding Orientation}" ShowPipes="{TemplateBinding ShowPipes}"
+                                ShowActuator="{TemplateBinding ShowActuator}" ShowPosition="{TemplateBinding ShowPosition}"
+                                StatusBrush="{TemplateBinding StatusBrush}" IsHitTestVisible="False" />
+            <StackPanel Name="PART_ValveReadouts" Width="280" Spacing="3"
+                        IsVisible="{Binding !IsCompact, RelativeSource={RelativeSource TemplatedParent}}">
+              <TextBlock Text="{TemplateBinding StatusText}" Foreground="{TemplateBinding StatusBrush}" FontSize="11"
+                         FontWeight="Bold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+              <StackPanel IsVisible="{TemplateBinding ShowPosition}" Spacing="3">
+                <Border Background="{DynamicResource Industrial90.RecessBrush}" BorderBrush="{DynamicResource Industrial90.EdgeLightBrush}" BorderThickness="1" Padding="5,3">
+                  <TextBlock Text="{TemplateBinding PositionText}" FontFamily="Cascadia Mono,Consolas,monospace" FontSize="17" FontWeight="Bold"
+                             Foreground="{DynamicResource Industrial90.TextBrush}" HorizontalAlignment="Center" />
+                </Border>
+                <TextBlock Text="{TemplateBinding PositionStatusText}" Foreground="{DynamicResource Industrial90.TextBrush}" FontSize="10"
+                           HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+              </StackPanel>
+            </StackPanel>
           </StackPanel>
-        </Grid>
+        </Viewbox>
       </Border>
     </ControlTemplate>
   </Setter>

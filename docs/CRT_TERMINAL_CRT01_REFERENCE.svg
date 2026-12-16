@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="790" viewBox="0 0 1320 790" role="img" aria-labelledby="title desc">
+<title id="title">CrtTerminal — Industrial90 / CRT01</title><desc id="desc">Proposta vettoriale di tre console CRT 4:3 con fosfori verde, ambra e bianco. Non è rendering Avalonia.</desc>
+<defs>
+<linearGradient id="case" x2="0" y2="1"><stop stop-color="#535b5d"/><stop offset=".14" stop-color="#444b4d"/><stop offset="1" stop-color="#303638"/></linearGradient>
+<linearGradient id="bevel" x2="0" y2="1"><stop stop-color="#101415"/><stop offset=".5" stop-color="#242a2c"/><stop offset="1" stop-color="#70797b"/></linearGradient>
+<radialGradient id="glass"><stop stop-color="#17271b" stop-opacity=".04"/><stop offset=".75" stop-color="#050706" stop-opacity=".08"/><stop offset="1" stop-color="#030504" stop-opacity=".25"/></radialGradient>
+<linearGradient id="reflection" x2=".5" y2="1"><stop stop-color="#c6d8d1" stop-opacity=".08"/><stop offset=".26" stop-color="#c6d8d1" stop-opacity="0"/><stop offset="1" stop-color="#c6d8d1" stop-opacity="0"/></linearGradient>
+<pattern id="scan" width="1" height="2" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#000" opacity=".15"/></pattern>
+<clipPath id="screen"><rect x="0" y="0" width="640" height="480"/></clipPath>
+</defs><rect width="1320" height="790" fill="#212629"/>
+<g font-family="sans-serif" fill="#e6e9e3"><text x="38" y="49" font-size="25" font-weight="bold">CRT TERMINAL / INDUSTRIAL90</text><text x="38" y="76" font-size="14" fill="#aeb9b9">CRT01 · TAVOLA DI RIFERIMENTO VETTORIALE · NON RENDERING AVALONIA</text><text x="1280" y="48" text-anchor="end" font-size="14" fill="#b2bdbd">M17A / 01</text></g>
+
+<g transform="translate(38 112) scale(1)">
+<rect x="0" y="0" width="712" height="576" rx="8" fill="#141819" stroke="#0d1112" stroke-width="2"/><rect x="3" y="3" width="706" height="570" rx="6" fill="url(#case)" stroke="#798184" stroke-width="1.5"/><rect x="15" y="28" width="682" height="522" rx="16" fill="url(#bevel)" stroke="#181c1e" stroke-width="2"/><rect x="27" y="40" width="658" height="498" rx="11" fill="#080c0a" stroke="#131817" stroke-width="2"/>
+<g font-family="sans-serif" fill="#d3d9d4" font-size="10" font-weight="bold"><text x="28" y="19">CRT-640 / DIAGNOSTIC TERMINAL</text><text x="683" y="19" text-anchor="end">INDUSTRIAL90</text><text x="28" y="566">GREEN PHOSPHOR / CLEAN</text><text x="679" y="566" text-anchor="end">640 × 480  /  4:3</text></g>
+<g fill="#a4adae" stroke="#22292a" stroke-width="1"><circle cx="11" cy="11" r="4"/><path d="M8.5 12l5 -2" fill="none"/><circle cx="701" cy="11" r="4"/><path d="M698.5 12l5 -2" fill="none"/><circle cx="11" cy="565" r="4"/><path d="M8.5 566l5 -2" fill="none"/><circle cx="701" cy="565" r="4"/><path d="M698.5 566l5 -2" fill="none"/></g>
+<g transform="translate(36 49)" clip-path="url(#screen)"><rect width="640" height="480" fill="#0b1c12"/>
+<g font-family="monospace" font-size="13.2" fill="#a2e8a9" xml:space="preserve">
+<text x="0" y="13" opacity="1">  PLANT / DIAGNOSTIC CONSOLE                                      NODE 04</text>
+<text x="0" y="29" opacity="0.85">  --------------------------------------------------------------------------</text>
+<text x="0" y="61" opacity="1">  SYSTEM STATUS       ONLINE         LINK A          HEALTHY</text>
+<text x="0" y="77" opacity="0.85">  ACQUISITION         ACTIVE         LINK B          STANDBY</text>
+<text x="0" y="93" opacity="0.85">  LAST FRAME          00008421       DATA QUALITY    GOOD</text>
+<text x="0" y="125" opacity="1">  DEVICE       STATE            VALUE         UNIT         QUALITY</text>
+<text x="0" y="141" opacity="0.85">  --------------------------------------------------------------------------</text>
+<text x="0" y="157" opacity="0.85">  M-101        RUNNING           1450          RPM          GOOD</text>
+<text x="0" y="173" opacity="0.85">  P-102        STOPPED              0          RPM          GOOD</text>
+<text x="0" y="189" opacity="0.85">  F-103        RUNNING             --          RPM          UNAVAILABLE</text>
+<text x="0" y="205" opacity="0.85">  T-201        AVAILABLE         62.4          %            GOOD</text>
+<text x="0" y="237" opacity="1">  EVENT LOG</text>
+<text x="0" y="253" opacity="0.85">  --------------------------------------------------------------------------</text>
+<text x="0" y="269" opacity="0.85">  10:34:01     ACQUISITION STARTED</text>
+<text x="0" y="285" opacity="0.85">  10:34:08     M-101 / RUNNING</text>
+<text x="0" y="301" opacity="0.85">  10:34:10     P-102 / STOPPED</text>
+<text x="0" y="317" opacity="0.85">  10:34:12     F-103 / SPEED UNAVAILABLE</text>
+<text x="0" y="333" opacity="0.85">  10:34:18     CHANNEL A / FRAME RECEIVED</text>
+<text x="0" y="365" opacity="1">  &gt; MONITORING ACTIVE</text>
+<text x="0" y="381" opacity="0.85">  &gt; WAITING FOR HOST DATA</text>
+<text x="0" y="445" opacity="0.85">  --------------------------------------------------------------------------</text>
+<text x="0" y="461" opacity="1">  READ ONLY     BUFFER: 008 / 1000      80 x 30       640 x 480</text>
+</g>
+<rect x="16" y="386" width="8" height="12" fill="#a2e8a9" opacity=".86"/><rect width="640" height="480" fill="url(#scan)"/><rect width="640" height="480" fill="url(#glass)"/><rect width="640" height="480" fill="url(#reflection)"/></g></g>
+<g transform="translate(830 112) scale(0.53)">
+<rect x="0" y="0" width="712" height="576" rx="8" fill="#141819" stroke="#0d1112" stroke-width="2"/><rect x="3" y="3" width="706" height="570" rx="6" fill="url(#case)" stroke="#798184" stroke-width="1.5"/><rect x="15" y="28" width="682" height="522" rx="16" fill="url(#bevel)" stroke="#181c1e" stroke-width="2"/><rect x="27" y="40" width="658" height="498" rx="11" fill="#080c0a" stroke="#131817" stroke-width="2"/>
+<g font-family="sans-serif" fill="#d3d9d4" font-size="10" font-weight="bold"><text x="28" y="19">CRT-640 / DIAGNOSTIC TERMINAL</text><text x="683" y="19" text-anchor="end">INDUSTRIAL90</text><text x="28" y="566">AMBER PHOSPHOR / CLEAN</text><text x="679" y="566" text-anchor="end">640 × 480  /  4:3</text></g>
+<g fill="#a4adae" stroke="#22292a" stroke-width="1"><circle cx="11" cy="11" r="4"/><path d="M8.5 12l5 -2" fill="none"/><circle cx="701" cy="11" r="4"/><path d="M698.5 12l5 -2" fill="none"/><circle cx="11" cy="565" r="4"/><path d="M8.5 566l5 -2" fill="none"/><circle cx="701" cy="565" r="4"/><path d="M698.5 566l5 -2" fill="none"/></g>
+<g transform="translate(36 49)" clip-path="url(#screen)"><rect width="640" height="480" fill="#23180a"/>
+<g font-family="monospace" font-size="13.2" fill="#ffcb78" xml:space="preserve">
+<text x="0" y="13" opacity="1">  PLANT / DIAGNOSTIC CONSOLE                                      NODE 04</text>
+<text x="0" y="29" opacity="0.85">  --------------------------------------------------------------------------</text>
+<text x="0" y="61" opacity="1">  SYSTEM STATUS       ONLINE         LINK A          HEALTHY</text>
+<text x="0" y="77" opacity="0.85">  ACQUISITION         ACTIVE         LINK B          STANDBY</text>
+<text x="0" y="93" opacity="0.85">  LAST FRAME          00008421       DATA QUALITY    GOOD</text>
+<text x="0" y="125" opacity="1">  DEVICE       STATE            VALUE         UNIT         QUALITY</text>
+<text x="0" y="141" opacity="0.85">  --------------------------------------------------------------------------</text>
+<text x="0" y="157" opacity="0.85">  M-101        RUNNING           1450          RPM          GOOD</text>
+<text x="0" y="173" opacity="0.85">  P-102        STOPPED              0          RPM          GOOD</text>
+<text x="0" y="189" opacity="0.85">  F-103        RUNNING             --          RPM          UNAVAILABLE</text>
+<text x="0" y="205" opacity="0.85">  T-201        AVAILABLE         62.4          %            GOOD</text>
+<text x="0" y="237" opacity="1">  EVENT LOG</text>
+<text x="0" y="253" opacity="0.85">  --------------------------------------------------------------------------</text>
+<text x="0" y="269" opacity="0.85">  10:34:01     ACQUISITION STARTED</text>
+<text x="0" y="285" opacity="0.85">  10:34:08     M-101 / RUNNING</text>
+<text x="0" y="301" opacity="0.85">  10:34:10     P-102 / STOPPED</text>
+<text x="0" y="317" opacity="0.85">  10:34:12     F-103 / SPEED UNAVAILABLE</text>
+<text x="0" y="333" opacity="0.85">  10:34:18     CHANNEL A / FRAME RECEIVED</text>
+<text x="0" y="365" opacity="1">  &gt; MONITORING ACTIVE</text>
+<text x="0" y="381" opacity="0.85">  &gt; WAITING FOR HOST DATA</text>
+<text x="0" y="445" opacity="0.85">  --------------------------------------------------------------------------</text>
+<text x="0" y="461" opacity="1">  READ ONLY     BUFFER: 008 / 1000      80 x 30       640 x 480</text>
+</g>
+<rect x="16" y="386" width="8" height="12" fill="#ffcb78" opacity=".86"/><rect width="640" height="480" fill="url(#scan)"/><rect width="640" height="480" fill="url(#glass)"/><rect width="640" height="480" fill="url(#reflection)"/></g></g>
+<g transform="translate(830 435) scale(0.53)">
+<rect x="0" y="0" width="712" height="576" rx="8" fill="#141819" stroke="#0d1112" stroke-width="2"/><rect x="3" y="3" width="706" height="570" rx="6" fill="url(#case)" stroke="#798184" stroke-width="1.5"/><rect x="15" y="28" width="682" height="522" rx="16" fill="url(#bevel)" stroke="#181c1e" stroke-width="2"/><rect x="27" y="40" width="658" height="498" rx="11" fill="#080c0a" stroke="#131817" stroke-width="2"/>
+<g font-family="sans-serif" fill="#d3d9d4" font-size="10" font-weight="bold"><text x="28" y="19">CRT-640 / DIAGNOSTIC TERMINAL</text><text x="683" y="19" text-anchor="end">INDUSTRIAL90</text><text x="28" y="566">WHITE PHOSPHOR / CLEAN</text><text x="679" y="566" text-anchor="end">640 × 480  /  4:3</text></g>
+<g fill="#a4adae" stroke="#22292a" stroke-width="1"><circle cx="11" cy="11" r="4"/><path d="M8.5 12l5 -2" fill="none"/><circle cx="701" cy="11" r="4"/><path d="M698.5 12l5 -2" fill="none"/><circle cx="11" cy="565" r="4"/><path d="M8.5 566l5 -2" fill="none"/><circle cx="701" cy="565" r="4"/><path d="M698.5 566l5 -2" fill="none"/></g>
+<g transform="translate(36 49)" clip-path="url(#screen)"><rect width="640" height="480" fill="#131c1c"/>
+<g font-family="monospace" font-size="13.2" fill="#e1e9e5" xml:space="preserve">
+<text x="0" y="13" opacity="1">  PLANT / DIAGNOSTIC CONSOLE                                      NODE 04</text>
+<text x="0" y="29" opacity="0.85">  --------------------------------------------------------------------------</text>
+<text x="0" y="61" opacity="1">  SYSTEM STATUS       ONLINE         LINK A          HEALTHY</text>
+<text x="0" y="77" opacity="0.85">  ACQUISITION         ACTIVE         LINK B          STANDBY</text>
+<text x="0" y="93" opacity="0.85">  LAST FRAME          00008421       DATA QUALITY    GOOD</text>
+<text x="0" y="125" opacity="1">  DEVICE       STATE            VALUE         UNIT         QUALITY</text>
+<text x="0" y="141" opacity="0.85">  --------------------------------------------------------------------------</text>
+<text x="0" y="157" opacity="0.85">  M-101        RUNNING           1450          RPM          GOOD</text>
+<text x="0" y="173" opacity="0.85">  P-102        STOPPED              0          RPM          GOOD</text>
+<text x="0" y="189" opacity="0.85">  F-103        RUNNING             --          RPM          UNAVAILABLE</text>
+<text x="0" y="205" opacity="0.85">  T-201        AVAILABLE         62.4          %            GOOD</text>
+<text x="0" y="237" opacity="1">  EVENT LOG</text>
+<text x="0" y="253" opacity="0.85">  --------------------------------------------------------------------------</text>
+<text x="0" y="269" opacity="0.85">  10:34:01     ACQUISITION STARTED</text>
+<text x="0" y="285" opacity="0.85">  10:34:08     M-101 / RUNNING</text>
+<text x="0" y="301" opacity="0.85">  10:34:10     P-102 / STOPPED</text>
+<text x="0" y="317" opacity="0.85">  10:34:12     F-103 / SPEED UNAVAILABLE</text>
+<text x="0" y="333" opacity="0.85">  10:34:18     CHANNEL A / FRAME RECEIVED</text>
+<text x="0" y="365" opacity="1">  &gt; MONITORING ACTIVE</text>
+<text x="0" y="381" opacity="0.85">  &gt; WAITING FOR HOST DATA</text>
+<text x="0" y="445" opacity="0.85">  --------------------------------------------------------------------------</text>
+<text x="0" y="461" opacity="1">  READ ONLY     BUFFER: 008 / 1000      80 x 30       640 x 480</text>
+</g>
+<rect x="16" y="386" width="8" height="12" fill="#e1e9e5" opacity=".86"/><rect width="640" height="480" fill="url(#scan)"/><rect width="640" height="480" fill="url(#glass)"/><rect width="640" height="480" fill="url(#reflection)"/></g></g>
+<g font-family="sans-serif" fill="#b4bebe" font-size="13"><text x="38" y="716">640 × 480 px utili · 80 × 30 celle da 8 × 16 px · cornice esterna separata</text><text x="38" y="739">Finitura grigio industriale, vetro fumé, scanline leggere, nessun disturbo attivo.</text><text x="830" y="429">Fosfori alternativi — stessa geometria</text><text x="830" y="765" font-size="11">Il font e la risposta ottica effettivi saranno verificati in CRT03–08.</text></g></svg>

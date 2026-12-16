@@ -1,10 +1,44 @@
 # Public API contract
 
-> Baseline M12F4G2A (renderer R5 protetto; risorse testuali elementari). Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+> Baseline M15C2 (StackLight API e demo implementate, renderer R5/B1 protetti). Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md).
+
+## CrtTerminal (M17, CRT10)
+
+`CrtTerminal` è pubblico e costruibile da C# e AXAML senza template aggiuntivo; è un Grid con faccia interna posseduta dal controllo, non un contenitore per contenuti host (non alterare `Children`). `IndustrialScreen` resta distinto. La superficie software già validata è il percorso effettivo unico, indipendente da SkSL. Il probe CRT05 resta nella demo; nessun nuovo backend o dipendenza, nessun effetto residuo CRT07/08. Nessuna pretesa di UI Automation nativa certificata.
+
+| Membro pubblico | Contratto |
+|---|---|
+| `Title` | string, default `CRT-640 / INDUSTRIAL90` |
+| `Optics` | `CrtOptics` immutabile, default `CrtOptics.Fast()` (verde, scanline .40, resto 0); `Vignetted()` opzionale |
+| `InputEnabled` | false; abilita richieste host, non echo o comandi |
+| `ShowCursor` / `CursorBlink` | true / false |
+| `EnableAnimations` / `ReduceMotion` | false / false; clock condiviso; riduzione movimento conserva testo |
+| `IsPowered` | true; off ferma clock, rilascia risorse bitmap e conserva buffer |
+| `Buffer` | `CrtTerminalBuffer` autonomo per istanza, sola lettura (identità stabile), nessuna sostituzione |
+| `AccessibleText` / `Offset` | direct property in sola lettura, testo esatto del viewport e offset dallo storico; aggiornati anche detached |
+| `Pending` | numero di caratteri in coda, lettura CLR |
+| `ScrollTo(int)` | clamp a [0, HistoryCount]; 0 = live |
+| `Typewrite(string)` / `CancelTyping()` | coda limitata a 4096 caratteri, semantica CRT09 invariata |
+| `InputRequested` / `CellRequested` | `Action<string>` / `Action<int,int>`; richieste, non scritture implicite |
+
+Le otto styled property sono OneWay per default. Il buffer è un modello pubblico separato, con `Write`, `WriteLine`, `MoveCursor`, `Clear`, `Reset`, capacità storia, snapshot immutabili e evento Changed sincrono post-commit. Tipi pubblici: `CrtTerminalBuffer`, `CrtBufferSnapshot`, `CrtBufferChangedEventArgs`, `CrtCell`, `CrtCellAttributes`, `CrtOptics`, `CrtPhosphor`. Renderer, face, clock e font rimangono interni. I buffer autonomi richiedono serializzazione da parte dell'owner; il buffer del controllo richiede il dispatcher UI (scritture e snapshot verificati prima dell'operazione). Il testo accessibile resta indipendente da fase e alimentazione; metadata generati a priorità Style preservano override host. Input richiede opt-in, attachment, visibilità effettiva, alimentazione e abilitazione; l'host resta responsabile di autorizzazione e modifica. Disabilitare input o controllo non altera le osservazioni.
+
+```csharp
+var terminal = new CrtTerminal { Title = "NODE 04" };
+terminal.Buffer.WriteLine("SYSTEM ONLINE");
+terminal.Optics = CrtOptics.Vignetted(CrtPhosphor.Amber);
+```
+
+```xml
+<industrial:CrtTerminal Title="NODE 04" Optics="{Binding TerminalOptics}"
+                        InputEnabled="False" EnableAnimations="False" />
+```
+
+Il controllo non supporta parsing ANSI, shell, font host o rete. Non promette un backend GPU o una API TextPattern nativa; consumer CRT11 predisposto; FIX1 test e visivo OK riferiti, evidenza specifica consumer e UIA aperta. Vedere [piano CRT](CRT_TERMINAL_PLAN.md) e [registro](VALIDATION_STATUS.md).
 
 ## Release candidate
 
-Version: `1.2.0-dev.1` (development candidate; M12F4B R2 targeted checks reported PASS by the user; F4C pending validation; cumulative validation state in VALIDATION_STATUS.md; public member signatures unchanged, intentional seven-segment text-rendering migration).
+Version: `1.2.0-dev.1` (development candidate; M15B1 static approval reported by the user, M15C1 R2 test and visual PASS reported, B2 has no separate result; cumulative validation state in VALIDATION_STATUS.md; legacy public member signatures unchanged; new M13–M15 controls tracked below, intentional seven-segment text-rendering migration).
 
 M12F1: flashing controls of the same interval on the same dispatcher share the phase; an attached control can join during the dim phase. Detached controls do not subscribe. Nominal intervals, alarm semantics and host feedback ownership remain unchanged. The PID timeout still uses its request TimeProvider. See [M12F1 shared clock](M12F1_SHARED_CLOCK.md).
 
@@ -375,6 +409,8 @@ M12F4B: explicit leading `+` followed by a digit is supported by a dedicated vec
 Passive level indication. Styled properties: `Minimum`, `Maximum`, `Value`,
 `Quality`, `Thresholds` (`TankThresholds?`), `Title`, `Unit`, `DecimalPlaces`,
 `Shape`, `Material`, `AspectRatio`, `CornerFraction`, `FillBrush`.
+
+F5B1: the default fill and TankDisplay/ValveIndicator status brushes are immutable shared values, with the same `IBrush` API and colors. Assign a host-owned brush to customize fill; the explicit brush reference is retained (not frozen or copied). Do not cast the default or status brush to mutable `SolidColorBrush`.
 Read-only observable properties: `Reading` (`TankReading`), `NormalizedLevel`,
 `LevelState`, `FormattedValue`, `StatusText`, `StatusBrush`.
 `NormalizedLevel` is 0–1 or NaN when no drawable measurement exists.
@@ -578,6 +614,10 @@ The built-in SP/OUT text entries accept one decimal point or comma, regardless o
 
 Styled `ShowHistory`, `HistoryData` (AnalysisChartData, ordered PV/SP/OUT IDs, optional subsets), `HistoryWindow` (closed), `ShowPermissives`, `PermissiveData`, `PermissivePhase`, `PermissiveFilter`; read-only `HistoryTitle`, `PermissivesTitle`. Both sections opt-in and passive; no implicit change to Data, grants or command progress. See M10_PID_FACEPLATE.md.
 
+### M12F4G2C — PID presentation resources
+
+No public API changes. PID status/diagnostic/summary/location, request outcome/detail, attempt text and generated diagnostic titles use neutral resources; future satellites may change presentation labels. Use typed feedback, `CommandProgress.Outcome`, request IDs and assessment status rather than comparing localized strings. Numeric formatting/parsing, host labels/units and request snapshot ownership are unchanged. See [M10_PID_FACEPLATE.md](M10_PID_FACEPLATE.md).
+
 ## M10G cross-cutting regressions
 
 The current source additionally tests cursor notifications, invalid slider operator
@@ -672,3 +712,85 @@ F4F3: no public API changes. Selector and quality state windows, interlock count
 F4G1: nessuna nuova API pubblica; l’inglese resta l’unico catalogo distribuito. Le future risorse satellite influiranno sulle diciture dei quattro gruppi, non sugli enum. Non usare confronti di stringa come logica di processo. Vedi [F4G1](M12F4G1_READOUT_RESOURCES.md).
 
 F4G2A: nessuna API pubblica nuova. Tank/Valve conservano diciture inglesi, proprietà e semantica; i futuri satelliti possono localizzare le diciture. Usare Reading e gli enum per la logica host. [Contratto](M12F4G2A_VESSEL_RESOURCES.md).
+
+### CommandConfirmButton (M13B2, development API)
+
+`CommandConfirmButton : TemplatedControl`: Title, Command (ICommand?), CommandParameter, IsAuthorized (false), IsInterlocked (false), InterlockReason, ConfirmationTimeout (10 s, valid 1–60 s). Read-only State (CommandConfirmState: Unavailable/Ready/Armed/Dispatching), CanArm, CanExecuteConfirmation, StatusText; CancelConfirmation(). Separate ARM and EXECUTE gestures; local confirmation is single-use, cancels on context/lifecycle change and expiry. All notifications and operations on the UI thread; host owns authorization, real interlocks and actual feedback. No process acknowledgement or direct execution shortcut. See [B2](M13B2_COMMAND_CONFIRM_BUTTON.md). Demo C1 implemented; package consumer smoke prepared in C2, runtime execution and final acceptance pending.
+
+M13C1: [esempio MVVM e demo live](M13C1_COMMAND_CONFIRM_DEMO.md), API B2 invariata. Il view model deve mantenere CanExecute e i gate aggiornati sul dispatcher UI; la ricezione del comando non aggiorna automaticamente l’osservazione del processo.
+
+
+### KeySwitch (M14B2, development API)
+
+`KeySwitch : TemplatedControl`: Title, Configuration (`KeySwitchConfiguration?`, default two positions LOCAL/REMOTE), Observation (`KeySwitchObservation`, Empty), IsAuthorized (false), IsInterlocked (false), InterlockReason, AllowedPositionsMask (0, nonnegative), IsKeyRemovalAuthorized (false), RequestCommand (`ICommand?`), RequestContext (`object?`). Read-only SelectedLabel (`string?`), StatusText, CanRemoveKey, AvailablePositionsMask. `RefreshRequestAvailability()` invalidates local gestures and reevaluates host gates. Configuration defensively copies two/three immutable `KeySwitchPosition(Label, Removable)` descriptors; Observation independently carries Position, PositionQuality, Presence (KeyPresence), KeyQuality. `KeySwitchRequest` carries Kind (SelectPosition/RemoveKey), ObservedPosition, Destination (nullable), Configuration and Context. Position and key presence never change as a consequence of a request; host validates and provides observation. UI thread only. [Contract and interactions](M14A1_KEY_SWITCH.md). Live demo and MVVM example in [M14C1](M14A1_KEY_SWITCH.md#i--m14c1-integrazione-live-mvvm-e-cattura); package and desktop acceptance pending C2.
+
+
+### StackLight (M15B2)
+
+Passive `TemplatedControl` in `IndustrialControls.Avalonia.Controls`. No operator command or autonomous process inference. Public styled properties:
+
+| Property | Type | Default / contract |
+|---|---|---|
+| `Title` | `string` | empty; host legend/name |
+| `Modules` | `StackLightSnapshot` | `StackLightSnapshot.Default`; non-null; replace the whole snapshot |
+| `Orientation` | `Avalonia.Layout.Orientation` | `Vertical`; undefined values rejected |
+| `EnableAnimation` | `bool` | `false`; Good flash modes steady when disabled |
+| `ShowLegend` | `bool` | `true`; visual only |
+| `StatusSummary` | read-only direct `string` | ordered labels, effective optical status and quality; no phase notifications |
+
+`new StackLightModule(string id, string label, IndustrialLampColor color, StackLightMode mode, SignalQuality quality)` exposes immutable `Id`, `Label`, `Color`, `Mode`, `Quality`. Modes: `Off`, `Steady`, `FlashSlow`, `FlashFast`, `Fault`, `Unknown`. `new StackLightSnapshot(IEnumerable<StackLightModule> modules)` defensively copies 1–5 modules, validates nonempty ordinal unique IDs, nonempty labels and defined colors/modes, and exposes read-only `Modules` and `StatusSummary`. `Default` is a White/Off/Unavailable observation. Undefined quality is preserved raw and rendered unavailable. Direct null snapshot assignment is rejected; construct a valid replacement before publishing. Index 0 is the free-end module; orientation never reorders it.
+
+```csharp
+var tower = new StackLight
+{
+    Title = "LINE 1",
+    EnableAnimation = true,
+    Modules = new StackLightSnapshot([
+        new("warning", "WARNING", IndustrialLampColor.Amber, StackLightMode.FlashSlow, SignalQuality.Good),
+        new("run", "RUN", IndustrialLampColor.Green, StackLightMode.Steady, SignalQuality.Good)])
+};
+```
+
+```xml
+<industrial:StackLight Title="LINE 1" Modules="{Binding TowerModules}"
+                       EnableAnimation="True" Orientation="Vertical" />
+```
+
+UI-thread updates; replace snapshots through one-way binding or direct assignment. Good FlashSlow/Fast use 650/220 ms shared-clock half periods with at most two handles; same cadence shares phase, different cadences independent. No scheduled callbacks when detached, hidden, static or without the face. `IsEnabled=false` does not suppress host indications; no optical attenuation is introduced. Fault and non-Good quality remain steady markers. Accessible name/help use M12F3 fallback metadata; host overrides take precedence. Live demo: Lamps & LED / Signal towers; `StackLightDemoHost` demonstrates one-way bindings and independent immutable observations. C1 R2 tests and visual validation reported OK; native UIA, cumulative packaging and capture registration pending. See [M15 contract](M15A1_STACK_LIGHT.md#h--m15b2-api-pubblica-e-lifecycle).
+
+### EquipmentIndicator (M16B2 candidate)
+
+Passive `TemplatedControl`, namespace `IndustrialControls.Avalonia.Controls`.
+
+| Property | Type | Default / contract |
+|---|---|---|
+| `Title` | `string` | empty; host title/name |
+| `Kind` | `EquipmentKind` | Motor; Pump/Fan also supported; undefined rejected |
+| `Snapshot` | `EquipmentSnapshot` | `Default`; non-null; replace atomically |
+| `ShowSpeed` | `bool` | true; affects only visual speed bands |
+| `StatusSummary` | read-only direct `string` | independent state and speed quality, even without template |
+
+`new EquipmentSnapshot(EquipmentState state, SignalQuality stateQuality, double? speedRpm, SignalQuality speedQuality)` has read-only raw properties, `StatusSummary` and static `Default` (Unknown/Unavailable/null/Unavailable). States: Unknown, Stopped, Starting, Running, Stopping, Fault. Undefined states and negative/nonfinite speed rejected. Foreign quality preserved raw and fails closed. Null is not zero; Good values round away from zero, overflow after 99999 is explicit. No inferred state, speed, direction, command or animation. All input properties default OneWay; use UI-thread updates.
+
+```csharp
+var motor = new EquipmentIndicator
+{
+    Title = "M-101", Kind = EquipmentKind.Motor,
+    Snapshot = new EquipmentSnapshot(EquipmentState.Running, SignalQuality.Good, 1450, SignalQuality.Good)
+};
+```
+
+```xml
+<industrial:EquipmentIndicator Title="M-101" Kind="Motor"
+    Snapshot="{Binding MotorObservation}" ShowSpeed="True" />
+```
+
+Generated accessible name/help uses M12F3; host overrides retain precedence. The renderer is unchanged from B1; no clock handle is registered. B1 visual acceptance and B2/C1 runtime verification remain open. Live demo: Diagnostics / Equipment; `EquipmentDemoHost` demonstrates OneWay snapshot replacement and independent state/speed quality; consumer and packaging gate in C2.
+
+### M12F4G2B — PermissivePanel
+
+Aggiunta compatibile: `DetailReading` è una proprietà direct read-only di tipo `PermissiveDetailReading` (record immutabile con `Summary`, `VisibleCount`, `PhaseCount`). `SummaryText` e `DetailText` restano proprietà testuali, non contratti da analizzare per ricavare dati. Il filtro modifica la visibilità ma non l’aggregato; fase e qualità mantengono le regole del modello. InterlockIndicator conserva tutte le API esistenti.
+
+### M12F4G2D — Operator feedback presentation
+
+`IndustrialSlider.FeedbackReadout` (read-only DirectProperty): formatted raw PV with host unit, or `----` when unavailable. It is independent of the localized PV caption and does not expose a preview or alter feedback/command state. `FeedbackText`, `FeedbackReading`, and existing commands remain available. No other public API addition in this lot. English neutral resource captions retain existing text; consumers must use typed state rather than compare localized labels.

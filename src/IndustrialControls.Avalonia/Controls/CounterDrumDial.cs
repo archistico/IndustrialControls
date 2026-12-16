@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -14,8 +15,8 @@ public sealed class CounterDrumDial : Control
     public string Text { get => GetValue(TextProperty); set => SetValue(TextProperty, value); }
     public int Digits { get => GetValue(DigitsProperty); set => SetValue(DigitsProperty, value); }
     public int DecimalPlaces { get => GetValue(DecimalPlacesProperty); set => SetValue(DecimalPlacesProperty, value); }
-    private static readonly IBrush Ivory = new SolidColorBrush(Color.Parse("#E5E7DE")), Red = new SolidColorBrush(Color.Parse("#963B35"));
-    private static readonly Pen Rim = new(Brushes.Black, 2);
+    private static readonly IImmutableBrush Ivory = new ImmutableSolidColorBrush(Color.Parse("#E5E7DE")), Red = new ImmutableSolidColorBrush(Color.Parse("#963B35"));
+    private static readonly ImmutablePen Rim = new(new ImmutableSolidColorBrush(Colors.Black), 2);
     private const double CellWidth = 36, CellHeight = 44, Gap = 3, Dot = 10;
     static CounterDrumDial()
     {

@@ -104,10 +104,10 @@ public sealed partial class IndustrialKnob
         SetAndRaise(PreviewValueProperty, ref _previewValue, preview);
         SetAndRaise(CanConfirmProperty, ref _canConfirm,
             OperatorAvailable && RequireSet && !IsEditing && preview is double requested && requested != Value && IsAllowedTarget(requested));
-        var text = IsInterlocked ? $"INTERLOCKED / {InterlockReason}" : !IsCommandEnabled ? "READ ONLY" : !IsEffectivelyEnabled ? "DISABLED" :
-            AllowedRange is null ? "INVALID OPERATOR LIMITS" : !OperatorAvailable ? "COMMAND BLOCKED" : preview is double candidate ?
-            $"PREVIEW {candidate.ToString("G", CultureInfo.InvariantCulture)} {Unit}" +
-            (!IsAllowedTarget(candidate) ? " / OUTSIDE OPERATOR LIMITS" : IsEditing ? " / RELEASE" : RequireSet ? " / SET TO REQUEST" : "") : "COMMAND AVAILABLE";
+        var text = IsInterlocked ? ReadoutStrings.Text("Operator.InterlockedPrefix") + $"{InterlockReason}" : !IsCommandEnabled ? ReadoutStrings.Text("Operator.ReadOnly") : !IsEffectivelyEnabled ? ReadoutStrings.Text("Operator.Disabled") :
+            AllowedRange is null ? ReadoutStrings.Text("Operator.InvalidLimits") : !OperatorAvailable ? ReadoutStrings.Text("Operator.CommandBlocked") : preview is double candidate ?
+            ReadoutStrings.Text("Operator.PreviewPrefix") + $"{candidate.ToString("G", CultureInfo.InvariantCulture)} {Unit}" +
+            (!IsAllowedTarget(candidate) ? ReadoutStrings.Text("Operator.OutsideSuffix") : IsEditing ? ReadoutStrings.Text("Operator.ReleaseSuffix") : RequireSet ? ReadoutStrings.Text("Operator.SetSuffix") : "") : ReadoutStrings.Text("Operator.CommandAvailable");
         SetAndRaise(OperatorStatusTextProperty, ref _operatorStatusText, text);
         SetAndRaise(LimitsTextProperty, ref _limitsText, DescribeLimits());
         if (OperatorAvailable) PseudoClasses.Add(":operator");
@@ -215,7 +215,7 @@ public sealed partial class IndustrialKnob
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (e.Handled || !CanEdit || IsEditing || _dial is not { } dial ||
+        if (e.Handled || !CanEdit || !IsEffectivelyVisible || IsEditing || _dial is not { } dial ||
             e.Pointer.Type != PointerType.Mouse || !e.Pointer.IsPrimary || !e.Properties.IsLeftButtonPressed ||
             e.Properties.IsRightButtonPressed || e.Properties.IsMiddleButtonPressed ||
             PointerAngle(e, true) is not double angle) return;
@@ -239,7 +239,7 @@ public sealed partial class IndustrialKnob
         base.OnPointerMoved(e);
         if (_pointer != e.Pointer || _rotation is not { } rotation) return;
         e.Handled = true;
-        if (!CanEdit || e.Pointer.Captured != this || _dial?.Bounds.Size != _dragSize ||
+        if (!CanEdit || !IsEffectivelyVisible || e.Pointer.Captured != this || _dial?.Bounds.Size != _dragSize ||
             !e.Properties.IsLeftButtonPressed || e.Properties.IsRightButtonPressed || e.Properties.IsMiddleButtonPressed)
         { CancelOperatorEdit(); return; }
         rotation.Update(PointerAngle(e, false));
@@ -252,8 +252,8 @@ public sealed partial class IndustrialKnob
         base.OnPointerReleased(e);
         if (_pointer != e.Pointer || _rotation is not { } rotation || _rotationFrame is not { } frame) return;
         e.Handled = true;
-        if (!CanEdit || e.Pointer.Captured != this || _dial?.Bounds.Size != _dragSize ||
-            e.InitialPressMouseButton != MouseButton.Left || frame.Scale is not { } scale || !ReferenceEquals(frame, Presentation))
+        if (!CanEdit || !IsEffectivelyVisible || e.Pointer.Captured != this || _dial?.Bounds.Size != _dragSize ||
+            e.InitialPressMouseButton != MouseButton.Left || e.Properties.IsRightButtonPressed || e.Properties.IsMiddleButtonPressed || frame.Scale is not { } scale || !ReferenceEquals(frame, Presentation))
         { CancelOperatorEdit(); return; }
         var revision = _contextRevision;
         rotation.Update(PointerAngle(e, false));
@@ -283,12 +283,37 @@ public sealed partial class IndustrialKnob
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         CancelOperatorEdit();
-        _blockedKey = null;
         base.OnLostFocus(e);
+    }
+
+    private WindowBase? _operatorWindow;
+    private readonly List<Visual> _operatorAncestors = new();
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _operatorWindow = TopLevel.GetTopLevel(this) as WindowBase;
+        if (_operatorWindow is not null) _operatorWindow.Deactivated += OnOperatorWindowDeactivated;
+        foreach (var ancestor in this.GetVisualAncestors())
+        {
+            _operatorAncestors.Add(ancestor);
+            ancestor.PropertyChanged += OnOperatorAncestorChanged;
+        }
+    }
+
+    private void OnOperatorWindowDeactivated(object? sender, EventArgs e) => CancelOperatorEdit();
+
+    private void OnOperatorAncestorChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == IsVisibleProperty && sender is Visual { IsVisible: false }) CancelOperatorEdit();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        if (_operatorWindow is not null) _operatorWindow.Deactivated -= OnOperatorWindowDeactivated;
+        _operatorWindow = null;
+        foreach (var ancestor in _operatorAncestors) ancestor.PropertyChanged -= OnOperatorAncestorChanged;
+        _operatorAncestors.Clear();
         CancelOperatorEdit();
         _blockedKey = null;
         base.OnDetachedFromVisualTree(e);
@@ -306,7 +331,7 @@ public sealed partial class IndustrialKnob
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
-        if (e.Handled || !CanEdit || !IsFocused || IsEditing || e.Delta.Y == 0 ||
+        if (e.Handled || !CanEdit || !IsEffectivelyVisible || !IsFocused || IsEditing || e.Delta.Y == 0 ||
             !double.IsFinite(e.Delta.Y) || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift))
         { base.OnPointerWheelChanged(e); return; }
         e.Handled = true;
@@ -319,12 +344,12 @@ public sealed partial class IndustrialKnob
         if (e.Handled) return;
         if (_blockedKey == e.Key) { e.Handled = true; return; }
         if (e.Key == Key.Escape && (_candidate.HasValue || IsEditing)) { e.Handled = true; CancelOperatorEdit(); return; }
-        if (e.Key == Key.Enter && RequireSet && CanEdit && !IsEditing && e.KeyModifiers == KeyModifiers.None)
+        if (e.Key == Key.Enter && RequireSet && IsEffectivelyVisible && CanEdit && !IsEditing && e.KeyModifiers == KeyModifiers.None)
         { e.Handled = true; TryConfirm(); return; }
         if (e.Key is not (Key.Up or Key.Down or Key.Left or Key.Right or Key.PageUp or Key.PageDown or Key.Home or Key.End) ||
             !IsCommandEnabled) { base.OnKeyDown(e); return; }
         e.Handled = true;
-        if (!CanEdit || _pointer is not null || _key.HasValue && _key != e.Key ||
+        if (!CanEdit || !IsEffectivelyVisible || _pointer is not null || _key.HasValue && _key != e.Key ||
             e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift)) return;
         _key = e.Key;
         var direction = e.Key is Key.Up or Key.Right or Key.PageUp ? 1 : -1;
@@ -340,7 +365,7 @@ public sealed partial class IndustrialKnob
         if (_key != e.Key) { base.OnKeyUp(e); return; }
         e.Handled = true;
         _key = null;
-        if (_candidate is double candidate && CanEdit) StageOrEmit(candidate, KnobRequestOrigin.Keyboard);
+        if (_candidate is double candidate && CanEdit && IsEffectivelyVisible) StageOrEmit(candidate, KnobRequestOrigin.Keyboard);
         else CancelOperatorEdit();
     }
 }

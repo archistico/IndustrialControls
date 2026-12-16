@@ -1,5 +1,8 @@
 # M10E — AnalysisChart
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 > Nota di stato HANDOFF R1 (13/12/2026): le indicazioni di gate aperto o test non eseguiti nelle sezioni storiche si riferiscono alla rispettiva consegna. L’utente ha confermato il gate automatico cumulativo M11A5C positivo; non certifica retroattivamente gli ZIP archiviati. Evidenze finali non ricevute. Collaudi manuali e benchmark restano aperti. Vedi [M11_VALIDATION_RECORD.md](M11_VALIDATION_RECORD.md).
 
 Status E1–E5 implemented in source, runtime acceptance pending. The Avalonia
@@ -121,7 +124,7 @@ Demo: 100k observations per channel (pressure and valve, extrema and quality
 changes), and 10 µs window at 9e18 µs with a configured gap. Consumer covers
 fit, zoom and pan. Ten xUnit cases prepared, not executed. Independent Python
 reference verifies 10,000 integer partition cases (not C# execution); see
-`evidence/M10E3-render-reference.txt` (previous M10 archive only) and the current `scripts/check-analysis-render-reference.py`.
+`evidence/M10E3-render-reference.txt` (previous M10 archive only) and the current `tests/reference/check-analysis-render-reference.py`.
 
 ## E4 — Cursors and measurements
 
@@ -173,7 +176,7 @@ lookup count, not necessarily total latency: summary edge scans, allocations,
 labels and native drawing still have costs. Existing cache behavior unchanged.
 Five xUnit cases prepared (three theory rows and two facts). The independent
 Python comparison of old and new partitions passed 10,000 scenarios; see
-`evidence/M10E5-performance-reference.txt` (previous M10 archive only; current script `scripts/check-analysis-performance-reference.py`). It is not a C# execution.
+`evidence/M10E5-performance-reference.txt` (previous M10 archive only; current script `tests/reference/check-analysis-performance-reference.py`). It is not a C# execution.
 
 ### Console benchmark (one dataset per process)
 

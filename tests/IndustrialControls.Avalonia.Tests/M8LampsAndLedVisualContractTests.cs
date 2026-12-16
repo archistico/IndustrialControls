@@ -93,9 +93,15 @@ public sealed class M8LampsAndLedVisualContractTests
         var theme =
             File.ReadAllText(themePath);
 
-        Assert.Contains(
-            "<Ellipse Margin=\"6\"",
-            theme);
+        var annunciator = System.Xml.Linq.XDocument.Parse(theme).Descendants()
+            .Single(e => (string?)e.Attribute("TargetType") == "controls:AlarmAnnunciator");
+        var lens = annunciator.Descendants().Where(e => e.Name.LocalName == "Ellipse").ToArray();
+        Assert.Equal(2, lens.Length);
+        Assert.Same(lens[0].Parent, lens[1].Parent);
+        Assert.Equal("22", (string?)lens[0].Parent!.Attribute("Width"));
+        Assert.Equal("22", (string?)lens[0].Parent!.Attribute("Height"));
+        Assert.Equal("4", (string?)lens[1].Attribute("Margin"));
+        Assert.Equal("{TemplateBinding LampOpacity}", (string?)lens[1].Attribute("Opacity"));
 
         Assert.DoesNotContain(
             "Background=\"#302116\"",

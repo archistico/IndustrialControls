@@ -7,23 +7,15 @@ internal readonly record struct PidReadoutFrame(string Number, string Diagnostic
 {
     internal static PidReadoutFrame Create(PidReadingView view, int digits, int places)
     {
-        var status = view.State switch
-        {
-            PidReadingState.Valid => "GOOD",
-            PidReadingState.Uncertain => "UNCERTAIN",
-            PidReadingState.Unavailable => "NO DATA",
-            PidReadingState.InvalidQuality => "BAD QUALITY",
-            PidReadingState.NonFinite => "NON FINITE",
-            PidReadingState.InvalidScale => "INVALID SCALE",
-            PidReadingState.OutsideScale => "OUT OF SCALE",
-            _ => "INVALID"
-        };
-        if (view.Reading.Quality == SignalQuality.Uncertain && view.State != PidReadingState.Uncertain)
-            status += " / UNCERTAIN";
+        var status = PidReadoutStrings.ReadingStatus(view);
         if (view.DisplayValue is not double value) return new("", status, status, false);
         var number = value.ToString($"F{places}", CultureInfo.InvariantCulture);
         // Capacity counts all formatted characters, including sign and decimal point.
-        if (number.Length > digits) return new("", "OVERFLOW", status + " / OVERFLOW", false);
+        if (number.Length > digits)
+        {
+            var overflow = PidReadoutStrings.Overflow();
+            return new("", overflow, status + " / " + overflow, false);
+        }
         return new(number, "", status, view.State == PidReadingState.Valid);
     }
 }

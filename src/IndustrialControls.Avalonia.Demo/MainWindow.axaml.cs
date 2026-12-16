@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using IndustrialControls.Avalonia.Controls;
@@ -21,10 +22,30 @@ public sealed partial class MainWindow : Window
     private double _simulationTime;
     private int _qualityIndex;
     private int _timerTicks;
+    private WindowState _beforeFullScreen = WindowState.Normal;
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || e.KeyModifiers != KeyModifiers.None) return;
+        if (e.Key == Key.F11 || (e.Key == Key.Escape && WindowState == WindowState.FullScreen))
+        {
+            if (WindowState == WindowState.FullScreen)
+                WindowState = _beforeFullScreen;
+            else
+            {
+                _beforeFullScreen = WindowState;
+                WindowState = WindowState.FullScreen;
+            }
+            e.Handled = true;
+        }
+    }
 
     public MainWindow()
     {
         InitializeComponent();
+        ConfirmDemoContent.Content = CommandConfirmDemo.CreateContent();
+        KeySwitchDemoContent.Content = KeySwitchDemo.CreateContent();
         InitializeScopeLab();
         foreach (var knob in new[] { KnobSpeedDemo, KnobVoltageDemo, KnobDiscreteDemo })
         {
@@ -57,7 +78,9 @@ public sealed partial class MainWindow : Window
         InitializePlantDiagram();
         InitializeLevelMeters();
         var tankThresholds = new TankThresholds(10, 20, 80, 90, 2);
-        foreach (var tank in new[] { TankCircular, TankVertical, TankHorizontal })
+        var demoTanks = new[] { TankCircular, TankVertical, TankHorizontal,
+            TankCompactCircular, TankCompactVertical, TankCompactHorizontal };
+        foreach (var tank in demoTanks)
             tank.Thresholds = tankThresholds;
         TankHighOnly.Thresholds = TankThresholds.CreateOptional(high: 80, highHigh: 90, hysteresis: 2);
         TankLowOnly.Thresholds = TankThresholds.CreateOptional(lowLow: 10, hysteresis: 2);
@@ -65,7 +88,7 @@ public sealed partial class MainWindow : Window
         TankDemoLevel.PropertyChanged += (_, e) =>
         {
             if (e.Property != RangeBase.ValueProperty) return;
-            foreach (var tank in new[] { TankCircular, TankVertical, TankHorizontal })
+            foreach (var tank in demoTanks)
                 tank.Value = TankDemoLevel.Value;
         };
 

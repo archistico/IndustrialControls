@@ -15,6 +15,8 @@ public sealed class PermissivePanel : TemplatedControl
     public static readonly DirectProperty<PermissivePanel, string> SummaryTextProperty = AvaloniaProperty.RegisterDirect<PermissivePanel, string>(nameof(SummaryText), c => c.SummaryText);
     public static readonly DirectProperty<PermissivePanel, LedDisplayColor> SummaryColorProperty = AvaloniaProperty.RegisterDirect<PermissivePanel, LedDisplayColor>(nameof(SummaryColor), c => c.SummaryColor);
     public static readonly DirectProperty<PermissivePanel, string> DetailTextProperty = AvaloniaProperty.RegisterDirect<PermissivePanel, string>(nameof(DetailText), c => c.DetailText);
+    public static readonly DirectProperty<PermissivePanel, PermissiveDetailReading> DetailReadingProperty = AvaloniaProperty.RegisterDirect<PermissivePanel, PermissiveDetailReading>(nameof(DetailReading), c => c.DetailReading);
+    private PermissiveDetailReading _detailReading = new(new(0, 0, 0, 0, 0, PermissiveSummaryState.NoRequiredConditions), 0, 0);
     private PermissiveSummary _summary = new(0, 0, 0, 0, 0, PermissiveSummaryState.NoRequiredConditions);
     private IReadOnlyList<PermissiveReading> _rows = Array.Empty<PermissiveReading>();
     private string _summaryText = "", _detailText = "";
@@ -37,32 +39,27 @@ public sealed class PermissivePanel : TemplatedControl
     public string SummaryText => _summaryText;
     public LedDisplayColor SummaryColor => _summaryColor;
     public string DetailText => _detailText;
+    public PermissiveDetailReading DetailReading => _detailReading;
     private void Refresh()
     {
         var all = PermissivePanelModel.Read(Data, Phase);
         var summary = PermissivePanelModel.Summarize(all);
         var rows = PermissivePanelModel.Filter(all, Filter);
-        var prefix = Phase == PermissivePhase.Startup ? "START" : "RUN";
-        var text = prefix + " " + (summary.State switch
-        {
-            PermissiveSummaryState.Satisfied => "CONDITIONS OK",
-            PermissiveSummaryState.Blocked => "BLOCKED",
-            PermissiveSummaryState.Unknown => "UNKNOWN",
-            PermissiveSummaryState.Bypassed => "BYPASS REPORTED",
-            _ => "NO REQUIRED DATA"
-        });
+        var text = PermissiveReadoutPresentation.Summary(Phase, summary.State);
         var color = summary.State switch
         {
             PermissiveSummaryState.Satisfied => LedDisplayColor.Green,
             PermissiveSummaryState.Bypassed => LedDisplayColor.Amber,
             _ => LedDisplayColor.Red
         };
-        var detail = $"OK {summary.SatisfiedCount}/{summary.RequiredCount} | BLOCK {summary.BlockedCount} | UNKNOWN {summary.UnknownCount} | BYPASS {summary.BypassedCount} | SHOW {rows.Count}/{all.Count}";
+        var reading = new PermissiveDetailReading(summary, rows.Count, all.Count);
+        var detail = PermissiveReadoutPresentation.Detail(reading);
         SetAndRaise(SummaryProperty, ref _summary, summary);
         SetAndRaise(RowsProperty, ref _rows, rows);
         SetAndRaise(SummaryTextProperty, ref _summaryText, text);
         SetAndRaise(SummaryColorProperty, ref _summaryColor, color);
         SetAndRaise(DetailTextProperty, ref _detailText, detail);
+        SetAndRaise(DetailReadingProperty, ref _detailReading, reading);
         IndustrialAutomationMetadata.Apply(this, Title, text + "; " + detail + "; " +
             string.Join("; ", all.Select(r => $"{r.Condition.Id} {r.Condition.Label}: {r.State}, quality {r.Condition.Quality}, {(r.Condition.IsRequired ? "required" : "advisory")}, bypass reported {r.Condition.IsBypassed}. {r.Condition.Description}")), "PermissivePanel");
     }

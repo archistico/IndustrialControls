@@ -113,7 +113,89 @@ public sealed class M12F4F5SwitchAlarmReadoutTests
         alarm.Activate(); alarm.Clear(); Check(AlarmIndicatorVisualState.ReturnedUnacknowledged);
         Assert.False(alarm.TryReset());
         alarm.IsEnabled = false; Check(AlarmIndicatorVisualState.Disabled);
+
+        alarm.Height = 160;
+        window.UpdateLayout();
+        var face = Part<Grid>(alarm, "PART_AnnunciatorFace");
+        var bar = Part<Border>(alarm, "PART_PriorityBar");
+        Assert.Equal(face.Bounds.Height, bar.Bounds.Height);
+        Assert.Equal(0, bar.Bounds.Y);
+
+        alarm.ClearValue(Control.HeightProperty);
+        alarm.Classes.Add("compact");
+        alarm.IsEnabled = true;
+        window.UpdateLayout();
+        Assert.False(bar.IsEffectivelyVisible);
+        Assert.False(state.IsEffectivelyVisible);
+        Assert.True(label.IsEffectivelyVisible);
+        Assert.All(lamps, lamp => Assert.True(lamp.IsEffectivelyVisible));
+        Assert.True(RectOf(label, alarm).Right <= RectOf(lamps[0], alarm).Left);
+        alarm.Classes.Add("lamp-left");
+        window.UpdateLayout();
+        Assert.True(RectOf(lamps[0], alarm).Right <= RectOf(label, alarm).Left);
+        Assert.Equal(AlarmIndicatorVisualState.ReturnedUnacknowledged, alarm.VisualState);
+        Assert.Contains(alarm.GetVisualDescendants().OfType<Border>(), b => Equals(ToolTip.GetTip(b), alarm.StateText));
+        alarm.Classes.Remove("compact");
+        window.UpdateLayout();
+        Assert.True(bar.IsEffectivelyVisible);
+        Assert.True(state.IsEffectivelyVisible);
+        Assert.True(RectOf(label, alarm).Right <= RectOf(lamps[0], alarm).Left);
     }, width: 600, height: 600);
+
+    [Theory]
+    [InlineData(true, 300)]
+    [InlineData(false, 420)]
+    public Task PidUnitsStayInsideAlignedNumericAndDiagnosticWindows(bool bars, int width) => InWindow((window, host) =>
+    {
+        window.Styles.Add(new IndustrialControlsTheme());
+        var pid = new PidFaceplate
+        {
+            Width = width, ShowBars = bars,
+            Data = new(new(65.2), new(70), new(0), new(PidOperatingMode.Manual))
+        };
+        host.Children.Add(pid);
+        Rect? reference = null;
+        foreach (var (process, output) in new[] { ("°C", "%"), ("kg/m³", "L/min"), ("", "m³/h") })
+        {
+            pid.Configuration = new(new(-50, 150), new(0, 100), process, output);
+            foreach (var diagnostic in new[] { false, true })
+            {
+                pid.Digits = diagnostic ? 1 : 6;
+                window.UpdateLayout();
+                foreach (var name in new[] { "Process", "Setpoint", "Output" })
+                {
+                    var box = Part<Border>(pid, $"PART_{name}Display");
+                    var unit = Part<TextBlock>(box, $"PART_{name}Unit");
+                    Assert.Equal(name == "Output" ? output : process, unit.Text);
+                    var bounds = RectOf(box, pid);
+                    reference ??= bounds;
+                    Assert.Equal(reference.Value.X, bounds.X);
+                    Assert.Equal(reference.Value.Width, bounds.Width);
+                    Assert.True(bounds.Height >= 34);
+                    var numeric = Assert.Single(box.GetVisualDescendants().OfType<SevenSegmentDial>());
+                    var matrix = Assert.Single(box.GetVisualDescendants().OfType<LedMatrixDial>());
+                    Assert.Equal(diagnostic, matrix.IsEffectivelyVisible);
+                    Assert.Equal(!diagnostic, numeric.IsEffectivelyVisible);
+                    Assert.Equal(diagnostic, unit.IsEffectivelyVisible);
+                    Assert.Equal(unit.Text, numeric.Frame().Unit);
+                    Assert.False(numeric.IsGaugeReadout);
+                    if (!diagnostic)
+                    {
+                        Assert.Equal(SevenSegmentState.Numeric, numeric.Frame().State);
+                        Assert.Equal(2, Grid.GetColumnSpan(numeric));
+                        continue;
+                    }
+                    Assert.Equal(matrix.LedBrush, unit.Foreground);
+                    Assert.Equal(12, unit.FontSize);
+                    var display = RectOf(matrix, box);
+                    var suffix = RectOf(Assert.Single(box.GetVisualDescendants().OfType<Viewbox>()), box);
+                    Assert.True(display.Width > 0 && display.Right <= suffix.Left);
+                    Assert.InRange(display.Bottom - suffix.Bottom, 0, 3);
+                    Assert.True(suffix.Right <= box.Bounds.Width);
+                }
+            }
+        }
+    }, width: 640, height: 900);
 
     [Fact]
     public void R5SwitchesAndBacklitLensKeepTheirPresentationContract()

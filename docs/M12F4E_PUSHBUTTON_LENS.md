@@ -1,5 +1,8 @@
 # M12F4E — IlluminatedPushButton, calotta illuminata
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 **14/12/2026 — R1: test e validazione manuale riferiti OK, con riserva sulla distinzione degli stati del pulsante. R2: contrasto e rientro rafforzati, test passati riferiti. R3: rifinitura estetica richiesta dall’utente (centratura, nessuna ombra della luce, riduzione ulteriore del 20% in pressione), grafica accettata per ora dall’utente; test R3 non confermati esplicitamente.** Baseline M12F4D; stato corrente nel [registro](VALIDATION_STATUS.md). Nessuna nuova API o modifica ai comandi.
 
 ## Contratto grafico proposto

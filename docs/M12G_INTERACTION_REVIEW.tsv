@@ -1,0 +1,19 @@
+id	scope	procedure	expected
+G1-01	IndustrialDiagram	Rotella verticale senza Ctrl e orizzontale con/senza Ctrl nel contenitore scrollabile	Scroll propagato, zoom invariato
+G1-02	IndustrialDiagram	Ctrl+rotella a zoom minimo, medio e massimo	Punto sotto cursore preservato; limiti 10–400%
+G1-03	IndustrialDiagram	Click con jitter, drag sopra soglia e pan centrale a zoom 0.5 e 2	Click non sposta; drag coerente con origine e zoom
+G1-04	IndustrialDiagram	Aggiornare feedback a puntatore fermo, rimuovere nodo, sostituire documento	Tooltip aggiornato o rimosso; selezione coerente
+G1-05	IndustrialDiagram	Sostituire nodo con stesso ID durante drag; trasferire capture; disabilitare o nascondere antenato	Nessuno spostamento tardivo; capture al nuovo proprietario
+G1-06	IndustrialDiagram	Cambiare zoom o monitor durante drag; detach/reattach e input multipuntatore	Gesto invalidato senza rollback; nessun delta obsoleto
+G2-01	RotaryKnob / IndustrialKnob / IndustrialSlider	Ripetere incrementi e decrementi 0.1 da 0 e 1; origine 0.03	Fine corsa raggiunto; origine non allineata preservata; nessuno snap implicito
+G2-02	IndustrialSlider	Snap uniforme 0.1 da 0.3 e 0.6; tacche esplicite; fine corsa non allineato	Nessun salto o quasi duplicato; limiti operatore prevalenti
+G2-03	IndustrialSlider / IndustrialKnob	Alt+Tab durante drag o SET, perdita focus/capture, host nascosto	Preview annullata; nessuna richiesta tardiva; feedback invariato
+G2-04	IndustrialSlider	Interlock temporaneo e commit rientrante durante callback di rilascio; contatore host	Nessun commit invalidato o doppio invio
+G2-05	SpringReturnSwitch	Interlock o Alt+Tab durante tasto mantenuto; auto-repeat e key-up perso	Ritorno al centro; nessuna riattivazione prima del rilascio osservato; registrare eventuale primo ciclo ignorato
+G2-06	Controlli operatore	Pulsanti mouse simultanei, detach/reattach, detent e slider legacy	Gesto proprietario rispettato; modalità legacy e feedback preservati
+G3-01	Catalogo M0–M17	Inspect/UIA: Name, HelpText, AutomationId; override host e cambi titolo	Override rispettati; ID espliciti stabili; rilievi documentati
+G3-02	Catalogo M0–M17	Tab/Shift+Tab; passivi, contenitori PID/Counter, opt-in grafici/CRT	Nessun focus stop passivo indesiderato; azioni figlie raggiungibili
+G3-03	Controlli operatore	Tastiera, Narrator/NVDA, editor e Thumbwheel; stati indisponibili	Azioni e stati comprensibili; eventuali limiti UIA documentati
+G3-04	Industrial90	Focus reale a 100/150/200%, fondi metallici, clipping e passaggio monitor	Adorner visibile; contrasto su fondo reale verificato
+G3-05	Industrial90	Host stretto, motivazioni lunghe, scroll, azioni figlie	Azioni raggiungibili; nessun clipping improprio o sovrapposizione
+G3-06	Indicatori / allarmi / grafici / CRT	Confrontare stati, qualità, ACK, bypass, dati senza affidarsi soltanto al colore	Stati distinguibili o limite esplicito; riferire review.tsv e prova live

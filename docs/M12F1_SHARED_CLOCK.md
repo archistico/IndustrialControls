@@ -1,5 +1,8 @@
 # M12F1 — Clock condiviso (M4)
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 **Stato corrente 14/12/2026:** PASS riferito tramite il launcher M12F4B R2, che include questo lotto. Verifiche grafiche/prestazionali ancora aperte. Vedi [registro corrente](VALIDATION_STATUS.md). I conteggi e gli esiti di preparazione riportati sotto sono storici.
 
 ## Stato e baseline
@@ -17,6 +20,7 @@ I timer periodici non allineati usano scadenze locali dal momento della sottoscr
 | Controllo | Cadenza nominale | Condizione già esistente |
 |---|---|---|
 | IndustrialLamp | 220 / 650 ms | Attached + BlinkingFast/Slow |
+| StackLight (M15B2) | 220 / 650 ms | Attached + visible + face present + opt-in + Good flash; at most two handles per tower |
 | AlarmAnnunciator | 450 ms | Attached + ShouldFlash |
 | BacklitAlarmIndicator | 450 ms default, 100–5000 configurabile | Attached + ShouldFlash |
 | LedMarqueeDisplay | 180 ms default, 40–5000 configurabile | Attached + IsRunning |

@@ -1,19 +1,20 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using IndustrialControls.Avalonia.Diagrams;
 
 namespace IndustrialControls.Avalonia.Controls;
 
 public sealed partial class IndustrialDiagram
 {
-    private static readonly IBrush CanvasBrush = Brush("#101820"), GridBrush = Brush("#25333E"), CardBrush = Brush("#182530");
-    private static readonly IBrush GroupBrush = Brush("#131F29"), BorderBrush = Brush("#354C5B"), TextBrush = Brush("#E3EDF3"), MutedBrush = Brush("#8FA8B8");
-    private static readonly IBrush SelectionBrush = Brush("#F2DC8B"), WaterBrush = Brush("#56BED7"), SteamBrush = Brush("#EDBD78");
-    private static readonly IBrush GreenBrush = Brush("#73CDA9"), RedBrush = Brush("#F17C79"), PurpleBrush = Brush("#B4A1E4"), GreyBrush = Brush("#697D89");
-    private static readonly Pen GridPen = new(GridBrush, 1), CardPen = new(BorderBrush, 1), SelectedPen = new(SelectionBrush, 2);
+    private static readonly IImmutableBrush CanvasBrush = Brush("#101820"), GridBrush = Brush("#25333E"), CardBrush = Brush("#182530");
+    private static readonly IImmutableBrush GroupBrush = Brush("#131F29"), BorderBrush = Brush("#354C5B"), TextBrush = Brush("#E3EDF3"), MutedBrush = Brush("#8FA8B8");
+    private static readonly IImmutableBrush SelectionBrush = Brush("#F2DC8B"), WaterBrush = Brush("#56BED7"), SteamBrush = Brush("#EDBD78");
+    private static readonly IImmutableBrush GreenBrush = Brush("#73CDA9"), RedBrush = Brush("#F17C79"), PurpleBrush = Brush("#B4A1E4"), GreyBrush = Brush("#697D89");
+    private static readonly ImmutablePen GridPen = new(GridBrush, 1), CardPen = new(BorderBrush, 1), SelectedPen = new(SelectionBrush, 2);
     private readonly Dictionary<(string Text, double Size, IBrush Brush, double Width, double Height), FormattedText> _textCache = new();
-    private static IBrush Brush(string color) => new SolidColorBrush(Color.Parse(color));
+    private static IImmutableBrush Brush(string color) => new ImmutableSolidColorBrush(Color.Parse(color));
 
     public override void Render(DrawingContext context)
     {
@@ -30,7 +31,7 @@ public sealed partial class IndustrialDiagram
         foreach (var group in Document.Groups)
         {
             if (!group.IsVisible || !group.Bounds.Intersects(viewport)) continue;
-            var pen = group.Id == SelectedElementId ? SelectedPen : new Pen(BorderBrush, 1, new DashStyle(new double[] { 7, 5 }, 0));
+            IPen pen = group.Id == SelectedElementId ? SelectedPen : new Pen(BorderBrush, 1, new DashStyle(new double[] { 7, 5 }, 0));
             context.DrawRectangle(GroupBrush, pen, group.Bounds, 10, 10);
             DrawText(context, group.Label.ToUpperInvariant(), new Point(group.X + 14, group.Y + 12), 11, MutedBrush, group.Width - 28);
             DrawAlarm(context, group, new Point(group.Bounds.Right - 12, group.Y + 16));
@@ -123,7 +124,7 @@ public sealed partial class IndustrialDiagram
         DrawText(context, node.DetailText.Length > 0 ? node.DetailText : state, new Point(bounds.X + 14, bounds.Bottom - 20), 9, accent, Math.Max(10, bounds.Width - 28));
         DrawAlarm(context, node, new Point(bounds.Right - 11, bounds.Y + 10));
     }
-    private static readonly IBrush BrushShadow = Brush("#090F14");
+    private static readonly IImmutableBrush BrushShadow = Brush("#090F14");
     private void DrawAlarm(DrawingContext context, DiagramElement element, Point center)
     {
         if (element.AlarmSeverity == DiagramAlarmSeverity.None) return;

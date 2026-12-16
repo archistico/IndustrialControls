@@ -21,7 +21,6 @@ internal static class ThemeConverters
 
     // Presentation only: keep the original process/command strings and metadata unchanged.
     public static readonly FuncValueConverter<string?, string> RotaryReadoutNumber = new(OperatorReadoutPresentation.RotaryNumber);
-    public static readonly FuncValueConverter<string?, string> SliderFeedbackNumber = new(OperatorReadoutPresentation.FeedbackNumber);
 
     public static readonly FuncValueConverter<TankReading, string> TankStatusPrimary = new(reading => reading is null ? string.Empty : ReadoutStrings.Tank(reading.State).PadRight(14));
     public static readonly FuncValueConverter<SignalQuality, string> TankStatusSecondary = new(quality => ReadoutStrings.Quality(quality));
@@ -38,11 +37,11 @@ internal static class ThemeConverters
     public static readonly FuncValueConverter<string?, bool> StatusFits18 = new(text => StatusReadoutPresentation.Fits(text, 18));
     public static readonly FuncValueConverter<string?, string> StatusPad18 = new(text => StatusReadoutPresentation.Pad(text, 18));
     public static readonly FuncValueConverter<string?, bool> StatusFallback18 = new(text => !StatusReadoutPresentation.Fits(text, 18));
-    public static readonly FuncValueConverter<string?, bool> PermissiveDetailFits = new(StatusReadoutPresentation.DetailFits);
-    public static readonly FuncValueConverter<string?, bool> PermissiveDetailFallback = new(text => !StatusReadoutPresentation.DetailFits(text));
-    public static readonly FuncValueConverter<string?, string> PermissiveDetail1 = new(text => StatusReadoutPresentation.Detail(text, 0));
-    public static readonly FuncValueConverter<string?, string> PermissiveDetail2 = new(text => StatusReadoutPresentation.Detail(text, 1));
-    public static readonly FuncValueConverter<string?, string> PermissiveDetail3 = new(text => StatusReadoutPresentation.Detail(text, 2));
+    public static readonly FuncValueConverter<PermissiveDetailReading?, bool> PermissiveDetailFits = new(PermissiveReadoutPresentation.Fits);
+    public static readonly FuncValueConverter<PermissiveDetailReading?, bool> PermissiveDetailFallback = new(reading => !PermissiveReadoutPresentation.Fits(reading));
+    public static readonly FuncValueConverter<PermissiveDetailReading?, string> PermissiveDetail1 = new(reading => PermissiveReadoutPresentation.Line(reading, 0));
+    public static readonly FuncValueConverter<PermissiveDetailReading?, string> PermissiveDetail2 = new(reading => PermissiveReadoutPresentation.Line(reading, 1));
+    public static readonly FuncValueConverter<PermissiveDetailReading?, string> PermissiveDetail3 = new(reading => PermissiveReadoutPresentation.Line(reading, 2));
 
     // Keep the screen header compact. Only short, representable status captions
     // use the matrix, with enough space left for the title. No layout compression.

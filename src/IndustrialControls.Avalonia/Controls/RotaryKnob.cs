@@ -221,11 +221,11 @@ public sealed class RotaryKnob : TemplatedControl
 
     public bool Increase() =>
         TrySetValue(
-            Value + SmallChange);
+            OperatorIncrement.Add(Value, SmallChange));
 
     public bool Decrease() =>
         TrySetValue(
-            Value - SmallChange);
+            OperatorIncrement.Add(Value, -SmallChange));
 
     protected override void OnPointerPressed(
         PointerPressedEventArgs e)
@@ -364,12 +364,12 @@ public sealed class RotaryKnob : TemplatedControl
 
         StatusText = IsInterlocked
             ? string.Concat(
-                "INTERLOCK — ",
+                ReadoutStrings.Text("Operator.InterlockPrefix"),
                 InterlockReason)
-            : !IsEffectivelyEnabled ? "DISABLED"
-            : !InstrumentScale.IsValid(Minimum, Maximum) ? "INVALID SCALE"
-            : !valid ? "INVALID VALUE"
-            : "COMMAND AVAILABLE";
+            : !IsEffectivelyEnabled ? ReadoutStrings.Text("Operator.Disabled")
+            : !InstrumentScale.IsValid(Minimum, Maximum) ? ReadoutStrings.Text("Operator.InvalidScale")
+            : !valid ? ReadoutStrings.Text("Operator.InvalidValue")
+            : ReadoutStrings.Text("Operator.CommandAvailable");
 
         if (IsInterlocked)
         {

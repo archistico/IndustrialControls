@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -17,21 +18,21 @@ public sealed class ToggleSwitchDial : Control
     public static readonly StyledProperty<bool> IsInterlockedProperty =
         AvaloniaProperty.Register<ToggleSwitchDial, bool>(nameof(IsInterlocked));
 
-    private static readonly IBrush PlateBrush = Solid("#292C2F");
-    private static readonly IBrush ScrewBrush = Solid("#858B8E");
-    private static readonly IBrush NutBrush = Solid("#A8ADB0");
-    private static readonly IBrush HandleBrush = Solid("#B8BDC0");
-    private static readonly IBrush LockedHandleBrush = Solid("#666B6E");
-    private static readonly IBrush ShadowBrush = Solid("#17191B");
-    private static readonly IBrush SocketBrush = Solid("#111416");
-    private static readonly IBrush PivotBrush = Solid("#44494C");
-    private static readonly IBrush MutedBrush = Solid("#888E91");
-    private static readonly IBrush OnBrush = Solid("#58D46C");
-    private static readonly IBrush OffBrush = Solid("#F1F1DF");
-    private static readonly Pen ScrewPen = new(ShadowBrush, 1);
-    private static readonly Pen OutlinePen = new(ShadowBrush, 2);
-    private static readonly Pen FramePen = new(ShadowBrush, 4);
-    private static readonly Pen InnerEdgePen = new(Solid("#969DA1"), 1);
+    private static readonly IImmutableBrush PlateBrush = Solid("#292C2F");
+    private static readonly IImmutableBrush ScrewBrush = Solid("#858B8E");
+    private static readonly IImmutableBrush NutBrush = Solid("#A8ADB0");
+    private static readonly IImmutableBrush HandleBrush = Solid("#B8BDC0");
+    private static readonly IImmutableBrush LockedHandleBrush = Solid("#666B6E");
+    private static readonly IImmutableBrush ShadowBrush = Solid("#17191B");
+    private static readonly IImmutableBrush SocketBrush = Solid("#111416");
+    private static readonly IImmutableBrush PivotBrush = Solid("#44494C");
+    private static readonly IImmutableBrush MutedBrush = Solid("#888E91");
+    private static readonly IImmutableBrush OnBrush = Solid("#58D46C");
+    private static readonly IImmutableBrush OffBrush = Solid("#F1F1DF");
+    private static readonly ImmutablePen ScrewPen = new(ShadowBrush, 1);
+    private static readonly ImmutablePen OutlinePen = new(ShadowBrush, 2);
+    private static readonly ImmutablePen FramePen = new(ShadowBrush, 4);
+    private static readonly ImmutablePen InnerEdgePen = new(Solid("#969DA1"), 1);
 
     static ToggleSwitchDial() => AffectsRender<ToggleSwitchDial>(IsOnProperty, IsInterlockedProperty, IsIndeterminateProperty);
 
@@ -103,5 +104,5 @@ public sealed class ToggleSwitchDial : Control
     {
         context.DrawEllipse(ScrewBrush, ScrewPen, center, 4.5, 4.5);
     }
-    private static IBrush Solid(string color) => new SolidColorBrush(Color.Parse(color));
+    private static IImmutableBrush Solid(string color) => new ImmutableSolidColorBrush(Color.Parse(color));
 }

@@ -1,6 +1,6 @@
 # Control catalog
 
-> Baseline M12F4G2A (renderer R5 protetto; risorse testuali elementari). Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+> Baseline M13C2 (gate predisposto; renderer R5 protetto; risorse testuali elementari). Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
 
 ## IndustrialDiagram
 
@@ -293,4 +293,20 @@ non aggiungono nuovi tipi di controllo al catalogo.
 
 ### M12C8 — IndustrialScreen
 
-Static scanlines replace the uniform veil, DisplayStatusText projects the default ONLINE token into ONLINE/OFFLINE without modifying host captions. CrtTerminal is an approved future control, not part of this catalog release.
+Static scanlines replace the uniform veil, DisplayStatusText projects the default ONLINE token into ONLINE/OFFLINE without modifying host captions. CrtTerminal now has a public API (CRT10), separate from IndustrialScreen; live catalog page implemented in CRT11, screenshot registration pending.
+
+## CommandConfirmButton
+
+Comando con conferma locale deliberata ARM → EXECUTE, CANCEL, timeout monotono e veto host. Unica invocazione per conferma, nessun ACK o feedback implicito. Demo e binding MVVM: [M13C1](M13C1_COMMAND_CONFIRM_DEMO.md).
+
+## KeySwitch (development, M14C1)
+
+Selettore mantenuto a due/tre posizioni; chiave e posizione osservate indipendenti, richiesta di rotazione ed estrazione separate, autorizzazioni host e nessun feedback implicito. Renderer Industrial90 e due matrici 7×9. Demo live in Operator Controls → Maintained switches; cattura reale da acquisire e registrare. [Contratto e demo MVVM](M14A1_KEY_SWITCH.md).
+
+## StackLight (development, M15C1)
+
+Torretta passiva da 1–5 moduli ordinati, verticale/orizzontale, snapshot immutabile e qualità indipendenti, animazione opt-in sul clock comune. API pubblica implementata, resa statica B1 approvata; demo live in Lamps & LED / Signal towers; collaudi B2/C1 e cattura reale aperti. [API](PUBLIC_API.md#stacklight-m15b2).
+
+## EquipmentIndicator (development, M16C1)
+
+Indicatore passivo per motore, pompa centrifuga e ventilatore. Simboli statici Industrial90, pilot separato, cinque cifre rpm, matrici 7×9 per stato/qualità. Snapshot immutabile con qualità indipendenti; API pubblica candidata, nessuna animazione o comando. Preview B1 predisposta; demo live in Diagnostics / Equipment predisposta in C1 e accettazione ancora aperta. [API](PUBLIC_API.md#equipmentindicator-m16b2-candidate).

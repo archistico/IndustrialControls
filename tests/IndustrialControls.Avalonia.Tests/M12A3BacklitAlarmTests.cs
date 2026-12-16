@@ -1,5 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Themes.Fluent;
 using Avalonia.VisualTree;
 using IndustrialControls.Avalonia.Controls;
 using IndustrialControls.Avalonia.Themes;
@@ -10,6 +12,48 @@ namespace IndustrialControls.Avalonia.Tests;
 [Collection(nameof(OperatorAndLifecycleTests))]
 public sealed class M12A3BacklitAlarmTests
 {
+    [Fact]
+    public Task CompactPanelKeepsSquareWindowsAndAlarmMemory() => InWindow((window, host) =>
+    {
+        window.Styles.Add(new FluentTheme());
+        window.Styles.Add(new IndustrialControlsTheme());
+        var panel = new AlarmIndicatorPanel { Title = "PRIMARY PLANT ALARM INDICATORS", Columns = 3 };
+        foreach (var (title, detail) in new[] { ("MAIN STEAM", "LOW PRESSURE"), ("CONDENSER", "VACUUM LOW"),
+            ("PRIMARY PUMP", "TRIP"), ("FEEDWATER", "LOW LEVEL"), ("GRID FREQUENCY", "DEVIATION"),
+            ("TURBINE OIL", "PRESSURE LOW") })
+            panel.Indicators.Add(new BacklitAlarmIndicator { AlarmId = title, Text = title, SecondaryText = detail });
+        host.Children.Add(panel);
+        window.UpdateLayout();
+        panel.Activate("MAIN STEAM");
+        panel.IsCompact = true;
+        panel.Width = panel.Height = 300;
+        window.UpdateLayout();
+        Assert.Equal(1, panel.UnacknowledgedCount);
+        Assert.True(panel.Indicators[0].ShouldFlash);
+        foreach (var alarm in panel.Indicators)
+        {
+            Assert.True(alarm.IsCompact);
+            Assert.Equal(88, alarm.Bounds.Width);
+            Assert.Equal(alarm.Bounds.Width, alarm.Bounds.Height);
+            var position = alarm.TranslatePoint(default, panel)!.Value;
+            Assert.InRange(position.X, 0, 212);
+            Assert.InRange(position.Y, 0, 212);
+            foreach (var label in alarm.GetVisualDescendants().OfType<TextBlock>())
+            {
+                Assert.True(label.Bounds.Height > 0);
+                Assert.DoesNotContain(label.TextLayout.TextLines, line => line.HasOverflowed);
+            }
+        }
+        Assert.Contains(panel.GetVisualDescendants().OfType<TextBlock>(), label => label.Text == "1");
+        panel.AcknowledgeAll();
+        panel.IsCompact = false;
+        panel.Width = panel.Height = double.NaN;
+        window.UpdateLayout();
+        Assert.False(panel.Indicators[0].IsCompact);
+        Assert.True(panel.Indicators[0].Bounds.Width >= 210);
+        Assert.Equal(AlarmIndicatorVisualState.AcknowledgedActive, panel.Indicators[0].VisualState);
+    }, width: 900, height: 600);
+
     [Theory]
     [InlineData(AlarmPriority.Advisory)]
     [InlineData(AlarmPriority.Caution)]

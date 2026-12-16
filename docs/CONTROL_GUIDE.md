@@ -2,7 +2,7 @@
 
 [← Progetto](../README.md) · [Installazione](PACKAGE_USAGE.md) · [API](PUBLIC_API.md) · [Mappa della demo](DEMO_CATALOG.md)
 
-Questa pagina raccoglie gli esempi di utilizzo e tutte le 47 catture reali del catalogo, aggiornate il 15/12/2026 dalla demo M12F4G2A e ricevute dall’utente. Il README ne presenta una selezione di 16. Scope Lab mostra l’acquisizione temporizzata. Provenienza e verifiche in [DEMO_CATALOG.md](DEMO_CATALOG.md); le immagini non sostituiscono il collaudo funzionale, il confronto multi-DPI o l’accettazione grafica completa.
+Questa pagina raccoglie gli esempi di utilizzo e tutte le 47 catture reali del catalogo, aggiornate il 15/12/2026 dalla demo M12F4G2A e ricevute dall’utente. Il README ne presenta una selezione di 15. Il CommandConfirmButton è già nella demo M13C1; la sua nuova cattura è in attesa di acquisizione. Scope Lab mostra l’acquisizione temporizzata. Provenienza e verifiche in [DEMO_CATALOG.md](DEMO_CATALOG.md); le immagini non sostituiscono il collaudo funzionale, il confronto multi-DPI o l’accettazione grafica completa.
 
 ## Anteprima del catalogo
 
@@ -19,9 +19,9 @@ I collegamenti portano allo screenshot e alla descrizione di ciascun controllo.
 | Diagram | [IndustrialDiagram](#industrialdiagram) |
 | Foundation | [IndustrialPanel](#industrialpanel) · [InstrumentBezel](#instrumentbezel) · [EngravedLabel](#engravedlabel) |
 | Lamps & LED | [IndustrialLamp](#industriallamp) · [IlluminatedPushButton](#illuminatedpushbutton) · [LedMatrixDisplay](#ledmatrixdisplay) · [LedMarqueeDisplay](#ledmarqueedisplay) · [SevenSegmentDisplay](#sevensegmentdisplay) · [CounterDisplay](#counterdisplay) |
-| Diagnostics | [BitFieldIndicator](#bitfieldindicator) · [PermissivePanel](#permissivepanel) · [PidFaceplate](#pidfaceplate) |
+| Diagnostics | [BitFieldIndicator](#bitfieldindicator) · [PermissivePanel](#permissivepanel) · [PidFaceplate](#pidfaceplate) · [CrtTerminal](#crtterminal) |
 | Gauges | [RadialGauge](#radialgauge) · [LinearGauge](#lineargauge) · [DigitalGauge](#digitalgauge) · [DeviationGauge](#deviationgauge) · [TankDisplay](#tankdisplay) · [ValveIndicator](#valveindicator) · [LevelMeter](#levelmeter) |
-| Operator Controls | [IndustrialSlider](#industrialslider) · [RotaryKnob](#rotaryknob) · [IndustrialKnob](#industrialknob) · [SelectorSwitch](#selectorswitch) · [IndustrialToggleSwitch](#industrialtoggleswitch) · [IndustrialRockerSwitch](#industrialrockerswitch) · [SpringReturnSwitch](#springreturnswitch) · [InterlockIndicator](#interlockindicator) · [IndustrialSwitch](#industrialswitch) · [ThumbwheelSwitch](#thumbwheelswitch) |
+| Operator Controls | [IndustrialSlider](#industrialslider) · [RotaryKnob](#rotaryknob) · [IndustrialKnob](#industrialknob) · [SelectorSwitch](#selectorswitch) · [IndustrialToggleSwitch](#industrialtoggleswitch) · [IndustrialRockerSwitch](#industrialrockerswitch) · [SpringReturnSwitch](#springreturnswitch) · [InterlockIndicator](#interlockindicator) · [IndustrialSwitch](#industrialswitch) · [ThumbwheelSwitch](#thumbwheelswitch) · [CommandConfirmButton](#commandconfirmbutton) |
 | Trends & Screens | [IndustrialScreen](#industrialscreen) · [TrendChart](#trendchart) · [SignalQualityIndicator](#signalqualityindicator) · [OscilloscopeDisplay](#oscilloscopedisplay) · [StripChartRecorder](#stripchartrecorder) · [StateTimeline](#statetimeline) · [AnalysisChart](#analysischart) |
 | Alarm Indicators | [AlarmIndicatorPanel](#alarmindicatorpanel) · [BacklitAlarmIndicator](#backlitalarmindicator) · [AlarmAnnunciatorPanel](#alarmannunciatorpanel) · [AlarmAnnunciator](#alarmannunciator) |
 | Static & Release | [SafetyPlacard](#safetyplacard) · [BoltedDataPlate](#bolteddataplate) |
@@ -33,7 +33,7 @@ I collegamenti portano allo screenshot e alla descrizione di ciascun controllo.
 ![Sinottico di impianto con flussi e dettagli del componente selezionato](../screenshot/controls/IndustrialDiagram.png)
 
 Il sinottico della demo mostra nodi, gruppi, flussi, testi e allarmi. Seleziona un
-elemento per leggerne lo stato, usa la rotella per lo zoom e trascina lo sfondo
+elemento per leggerne lo stato, usa Ctrl+rotella per lo zoom (rotella ordinaria per lo scroll del contenitore) e trascina lo sfondo
 per spostare la vista. Il layout si può salvare in JSON.
 [Guida al diagramma](PROCESS_DIAGRAM.md)
 
@@ -310,6 +310,8 @@ il riepilogo completo. La demo include un esempio senza osservazioni.
 
 #### PidFaceplate
 
+PV e SP mostrano `ProcessUnit`, OUT mostra `OutputUnit`. Il display a sette segmenti disegna l’unità in piccolo in basso a destra, nello stesso colore delle cifre. Durante la diagnostica a matrice l’unità segue il colore del messaggio e occupa al massimo 36 DIP in basso a destra. I bordi delle tre finestre restano allineati. Il suggerimento mostra l’unità completa.
+
 ![Pannelli PID con segnali, storico e modi operativi](../screenshot/controls/PidFaceplate.png)
 
 I cinque esempi mostrano i modi automatico, manuale e cascata, la qualità
@@ -323,7 +325,16 @@ risposta dell'host e visualizzare storico e condizioni di marcia.
 
 ![Annunciatore di bassa pressione del vapore](../screenshot/controls/AlarmAnnunciator.png)
 
-Annunciatore compatto con priorità, lampeggio e stato testuale.
+La versione standard mostra la priorità lungo tutto il bordo interno sinistro, la spia e lo stato testuale. Per un quadro sintetico usare `Classes="compact"`. Rimangono visibili etichetta e spia. La spia è a destra per impostazione predefinita. Con `Classes="compact lamp-left"` precede il testo. Lo stato è disponibile nel suggerimento al passaggio del mouse e nei metadati di accessibilità. La classe lascia invariati lampeggio, riconoscimento e memoria. Usare la versione standard dove occorre distinguere a colpo d’occhio le diverse fasi.
+
+```xml
+<industrial:AlarmAnnunciator Classes="compact"
+    Text="PRESSIONE OLIO BASSA" Priority="Critical"
+    IsActive="{Binding IsOilPressureAlarm}"
+    IsAcknowledged="{Binding IsOilPressureAlarmAcknowledged}" />
+```
+
+Esempio standard
 
 ```xml
 <industrial:AlarmAnnunciator
@@ -702,6 +713,15 @@ SP confermato e PV indipendente facoltativo. Il display separato conserva
     IsInterlocked="{Binding IsModeTransferBlocked}" />
 ```
 
+**Variante orizzontale a scatti** · `Classes="horizontal"` usa una guida alta 60 DIP con 2–5 posizioni. La proprietà facoltativa `Title` mostra la funzione centrata sopra la guida. Se è vuota, il titolo non occupa spazio. Le etichette seguono l’ordine da sinistra a destra e `Position` parte da zero. La luce indica la posizione confermata. Il cursore anticipa la scelta durante il trascinamento. Rilasciare sulla posizione per confermarla oppure premere Esc o rilasciare fuori dalla guida per annullare. Le frecce cambiano posizione, Home ed End selezionano gli estremi. Il blocco interrompe il trascinamento e mostra il motivo sotto la guida.
+
+```xml
+<industrial:SelectorSwitch Classes="horizontal" Title="VENTILAZIONE"
+    PositionCount="3" PositionLabels="OFF|AUTO|MAN"
+    Position="{Binding Mode, Mode=TwoWay}"
+    IsInterlocked="{Binding IsModeTransferBlocked}" />
+```
+
 #### IndustrialToggleSwitch
 
 ![Interruttore a leva](../screenshot/controls/IndustrialToggleSwitch.png)
@@ -926,8 +946,8 @@ serie visibili entro la finestra; il hold opzionale è in secondi di acquisizion
 Le unità in legenda non implicano conversioni automatiche. M9I3 da collaudare.
 
 M9I4 ottimizza l'acquisizione batch senza modificare l'API o l'estetica.
-Benchmark core: `.\scripts\benchmark.cmd`; diagnostica raster desktop:
-`.\scripts\benchmark-strip-chart-raster.cmd`. CSV e PNG vengono generati
+Benchmark core: `.\scripts\run.cmd benchmark`; diagnostica raster desktop:
+`.\scripts\run.cmd --benchmark-strip-chart artifacts/strip-chart-raster`. CSV e PNG vengono generati
 in `artifacts/strip-chart-raster` al momento dell'esecuzione. Vedi
 [PERFORMANCE](PERFORMANCE.md) per scenari e limiti. Misure e collaudo
 cumulativo ancora da eseguire.
@@ -1013,3 +1033,30 @@ Il grafico affianca segnali con unità e scale indipendenti. Nella demo un clic
 posiziona il cursore A e Maiusc+clic posiziona B. Sotto il grafico trovi le
 differenze di tempo e di valore tra i campioni.
 [Analisi e misure](M10_ANALYSIS_CHART.md)
+
+### CommandConfirmButton
+
+Due azioni deliberate ARM e EXECUTE, CANCEL separato, timeout e veto host. La demo live è in **Operator Controls → Operator commit**. La richiesta non modifica il feedback dell'impianto. La cattura reale è da acquisire con `scripts\run.cmd --render-m13c1 artifacts/m13c1-live` prima della registrazione definitiva nel catalogo. Nessun PNG provvisorio. Esempio MVVM e protocollo di prova: [M13C1](M13C1_COMMAND_CONFIRM_DEMO.md).
+
+### KeySwitch
+
+Selettore mantenuto a due o tre posizioni, con chiave e posizione osservate indipendentemente. Richieste di cambio posizione ed estrazione separate, permessi host e nessun feedback implicito. Demo live: **Operator Controls → Maintained switches**. Acquisire il PNG reale con `scripts\run.cmd --render-m14c1 artifacts/m14c1-live` prima della registrazione definitiva; nessun placeholder. [Contratto e demo MVVM](M14A1_KEY_SWITCH.md).
+
+### StackLight
+
+Torretta Industrial90 da 1–5 moduli con osservazioni host indipendenti; `Modules` accetta uno snapshot immutabile, `EnableAnimation` abilita i due lampeggi condivisi. La faccia statica B1 è approvata, demo live in Lamps & LED / Signal towers, collaudi B2/C1 e cattura reale ancora aperti. [API ed esempio](PUBLIC_API.md#stacklight-m15b2).
+
+### EquipmentIndicator (M16B2 candidate)
+
+Passive observation for Motor, Pump or Fan. Use one immutable snapshot for state, independent state quality, optional rpm and speed quality. Set `ShowSpeed=false` to hide both speed bands without losing the summary. Reserve at least 392 DIP width; B1 static face and capture remain subject to visual acceptance. No command, clock or animation.
+
+```xml
+<industrial:EquipmentIndicator Title="P-101" Kind="Pump"
+    Snapshot="{Binding PumpObservation}" />
+```
+
+See [public API](PUBLIC_API.md#equipmentindicator-m16b2-candidate). Live demo: **Diagnostics / Equipment**. Three independent host observations, eight external simulation buttons for the motor only. Capture the actual panel using `scripts\run.cmd --render-m16c1 artifacts/m16c1-live`; gallery registration and visual acceptance remain pending C2.
+
+### CrtTerminal
+
+Console testuale 80×30, con buffer autonomo, scrollback, bordi Unicode e fosforo configurabile. Nella demo **Diagnostics → CRT terminal**: scrittura locale, storico, palette, vignettatura e alimentazione; input avanzato nel laboratorio CRT09. Fast (scanline 40%) è il default. Cattura reale in attesa di verifica/import CRT11; nessuna immagine sostitutiva. [API](PUBLIC_API.md#crtterminal-m17-crt10).

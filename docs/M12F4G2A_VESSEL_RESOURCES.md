@@ -1,5 +1,8 @@
 # M12F4G2A — Stati composti di tank e valvole
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 15/12/2026. F4G1 R2: «Tutti i test sono passati» riferito dall'utente, senza log o totale. Baseline 525 file e 524/524 hash verificati. F4G2 è suddiviso in A–E nel [piano macro/meso/micro](ROADMAP.md). Questo incremento riguarda solo tank e valvole.
 
 ## Contratto
@@ -8,4 +11,4 @@ Tre binding del tema Industrial90 passano da StatusText/PositionStatusText a Rea
 
 ## Collaudo
 
-13 casi nuovi (2 Fact e 11 InlineData): tutti gli stati tank, stato discreto e qualità indipendenti, testo completo e matrice reale per posizione valida/incerta/fuori scala/non disponibile/mismatch. Regressioni F4F1 preesistenti restano identiche e incluse nel launcher. `scripts\validate-m12f4g2a.cmd`: 52 classi, minimo 1.014 esecuzioni; minimo cumulativo atteso 1.924 (1.911 + 13), non PASS. Verifiche statiche soltanto nell'ambiente di preparazione, SDK/PowerShell assenti. Tutti gli attributi grafici, demo, immagini, renderer R5 e logica dominio protetti; il confronto statico non sostituisce le catture reali. F4G2B (permissivi/interlock) è il prossimo micro M12, sospeso fino a CRT11 per la decisione utente 15/12; il gate F4G2A precede M13A1.
+13 casi nuovi (2 Fact e 11 InlineData): tutti gli stati tank, stato discreto e qualità indipendenti, testo completo e matrice reale per posizione valida/incerta/fuori scala/non disponibile/mismatch. Regressioni F4F1 preesistenti restano identiche e incluse nel launcher. `scripts\validate-m12f4g2a.cmd`: 52 classi, minimo 1.014 esecuzioni; minimo cumulativo atteso 1.924 (1.911 + 13), non PASS. Verifiche statiche soltanto nell'ambiente di preparazione, SDK/PowerShell assenti. Tutti gli attributi grafici, demo, immagini, renderer R5 e logica dominio protetti; il confronto statico non sostituisce le catture reali. F4G2B (permissivi/interlock) è il prossimo micro M12, sospeso fino a CRT11 per la decisione utente 15/12; M13A1 è stato anticipato come proposta documentale; il gate F4G2A precede M13A2, insieme all’approvazione del contratto.

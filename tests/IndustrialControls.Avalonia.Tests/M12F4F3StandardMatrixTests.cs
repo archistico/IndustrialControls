@@ -200,6 +200,91 @@ public sealed class M12F4F3StandardMatrixTests
         }
     }, width: 700, height: 1100);
 
+    [Theory]
+    [InlineData(Orientation.Vertical)]
+    [InlineData(Orientation.Horizontal)]
+    public Task MeterScalesUniformlyAndReclaimsReadoutSpace(Orientation orientation) => InWindow((window, host) =>
+    {
+        window.Styles.Add(new IndustrialControlsTheme());
+        var first = new LevelMeterChannel { Value = 75 };
+        var meter = new LevelMeter
+        {
+            Orientation = orientation, Title = "LEVEL", WarningThreshold = 75, ErrorThreshold = 90,
+            Channels = new() { first, new LevelMeterChannel { Value = 90 } }
+        };
+        host.Children.Add(meter);
+        foreach (var compact in new[] { false, true, false })
+        foreach (var (width, height) in new[] { (140, 320), (840, 130) })
+        {
+            meter.Width = width;
+            meter.Height = height;
+            meter.IsCompact = compact;
+            window.UpdateLayout();
+            var dial = Assert.Single(meter.GetVisualDescendants().OfType<LevelMeterDial>());
+            var readouts = Assert.Single(meter.GetVisualDescendants().OfType<LevelMeterReadouts>());
+            var title = Assert.Single(meter.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "LEVEL");
+            Assert.Equal(new Size(width, height), meter.Bounds.Size);
+            Assert.Equal(!compact, readouts.IsVisible);
+            var transform = dial.TransformToVisual(meter)!.Value;
+            Assert.True(transform.M11 > 0);
+            Assert.Equal(transform.M11, transform.M22, 6);
+            Assert.Equal(transform.M11, title.TransformToVisual(meter)!.Value.M11, 6);
+            var bounds = new Rect(dial.Bounds.Size).TransformToAABB(transform);
+            Assert.True(bounds.Left >= 0 && bounds.Top >= 0 && bounds.Right <= width && bounds.Bottom <= height);
+            if (orientation == Orientation.Horizontal)
+                Assert.Equal(new Size(340, 156), dial.Bounds.Size);
+            if (compact) Assert.Equal(dial.Bounds.Size, Assert.IsType<LevelMeterPanel>(dial.Parent).Bounds.Size);
+            Assert.Equal(Color.Parse("#E3C83B"), RimColor(dial.Readings[0]));
+            Assert.Equal(Color.Parse("#F14C4C"), RimColor(dial.Readings[1]));
+        }
+        first.Value = 45;
+        window.UpdateLayout();
+        Assert.Equal(Color.Parse("#555D60"), RimColor(meter.Readings[0]));
+
+        static Color RimColor(LevelMeterReading reading) =>
+            Assert.IsAssignableFrom<ISolidColorBrush>(LevelMeterDial.RimFor(reading.Status).Brush).Color;
+    }, width: 1000, height: 600);
+
+    [Fact]
+    public Task HorizontalStatusScrollsOnlyWhenLongerThanOverRange() => InWindow((window, host) =>
+    {
+        window.Styles.Add(new IndustrialControlsTheme());
+        var channel = new LevelMeterChannel { Value = 105 };
+        var meter = new LevelMeter { Width = 900, Orientation = Orientation.Horizontal,
+            Channels = new() { channel }, ShowPeak = false };
+        host.Children.Add(meter);
+        window.UpdateLayout();
+        var number = Assert.Single(meter.GetVisualDescendants().OfType<SevenSegmentDial>());
+        var matrix = Assert.Single(meter.GetVisualDescendants().OfType<LedMatrixDial>());
+        var dial = Assert.Single(meter.GetVisualDescendants().OfType<LevelMeterDial>());
+        var readouts = Assert.Single(meter.GetVisualDescendants().OfType<LevelMeterReadouts>());
+        Assert.True(readouts.Bounds.Width < dial.Bounds.Width);
+        Assert.Equal(number.Bounds.Width, matrix.Bounds.Width);
+        Assert.False(LedMatrixLayout.CreateStandard(10, 0, matrix.Bounds.Width, matrix.Bounds.Height).IsTruncated);
+        Assert.Equal("OVER RANGE", matrix.WindowText);
+        Assert.False(matrix.IsScrolling);
+        var bounds = dial.Bounds;
+        channel.Value = -5;
+        window.UpdateLayout();
+        Assert.True(matrix.IsScrolling);
+        Assert.Equal("UNDER RANG", matrix.WindowText);
+        matrix.AdvanceScroll();
+        Assert.Equal("NDER RANGE", matrix.WindowText);
+        for (var i = 1; i < "UNDER RANGE   ".Length; i++) matrix.AdvanceScroll();
+        Assert.Equal("UNDER RANG", matrix.WindowText);
+        Assert.Equal(bounds, dial.Bounds);
+        meter.IsCompact = true;
+        window.UpdateLayout();
+        Assert.False(matrix.IsScrolling);
+        meter.IsCompact = false;
+        window.UpdateLayout();
+        Assert.True(matrix.IsScrolling);
+        channel.Value = 50;
+        window.UpdateLayout();
+        Assert.False(matrix.IsScrolling);
+        Assert.Equal("NORMAL", matrix.WindowText);
+    }, width: 1000, height: 600);
+
     [Fact]
     public Task NarrowMeterKeepsBarsAndWideMeterAlignsReadouts() => InWindow((window, host) =>
     {

@@ -1,0 +1,21 @@
+id,level,entry,variants,warmup,measured,repeats,primary,readiness
+M01,managed,scripts\run.cmd benchmark,default-suite,internal,internal,3,ms_per_case,existing
+M02,managed,scripts\run.cmd benchmark --analysis-chart {out} 100000 1,100000x1,internal,internal,3,ms_per_operation,existing
+M03,managed,scripts\run.cmd benchmark --analysis-chart {out} 1000000 4,1000000x4,internal,internal,3,ms_per_operation,existing
+M04,managed,scripts\run.cmd benchmark --crt06a {out},3profiles*2paths*4loads,30compose+10scroll,100compose+2xrate,3,p95_ms_update,existing
+M05,managed,scripts\run.cmd --benchmark-oscilloscope {out},3capacities*2feeds,prefill,overwrite,3,ns_per_sample,existing
+R01,raster,scripts\run.cmd --benchmark-matrix {out},4dpi*3counts*3loads*2paths,12frames,60frames,3,p95_ms_batch,existing
+R02,raster,scripts\run.cmd --benchmark-oscilloscope {out},3dpi*3capacities*3modes,3frames,10frames,3,mean_ms_render,existing
+R03,raster,scripts\run.cmd --benchmark-strip-chart {out},3dpi*2counts*4modes,3frames,10frames,3,mean_ms_render,existing
+R04,raster,scripts\run.cmd --benchmark-state-timeline {out},3dpi*2counts*3modes,3frames,10frames,3,mean_ms_render,existing
+R05,raster,scripts\run.cmd --benchmark-analysis-chart {out},3dpi*2counts*4modes,3frames,20frames,3,mean_ms_render,existing
+W01,offscreen,scripts\run.cmd monitor,Fast+Vignette,10s,24x5s,3,cpu_core_pct,existing
+L00,live,scripts\run.cmd --h1-live L00 {out},empty,10s,60s,3,process_cpu_ms,existing
+L01,live,,marquee-1+10+50,10s,60s,3,p95_interval_ms,h1b
+L02,live,,clock-1+10+50,10s,60s,3,p95_lateness_ms,h1b
+L03,live,,metadata-default+override+stable,10s,60s,3,ui_alloc_bytes_batch,h1b
+L04,live,,trend+strip+analysis+timeline,10s,60s,3,p95_apply_ms,h1b
+L05,live,,scope-roll+hold,10s,60s,3,p95_apply_ms,h1b
+L06,live,,commands+equipment,10s,60s,3,p95_apply_ms,h1b
+L07,live,,crt-Fast+Vignette,10s,60s,3,p95_apply_ms,h1b
+L08,live,scripts\run.cmd --h1-live L08 {out},diagram-32-10Hz,10s,60s,3,p95_apply_ms,existing

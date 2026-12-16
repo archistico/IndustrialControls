@@ -24,7 +24,7 @@ public sealed partial class MainWindow
         {
             DiagramNode node => $"{node.State} · {node.ValueText}\n{node.DetailText}\n{node.Description}",
             DiagramConnection link => $"{link.Medium} · {link.SourceId} → {link.TargetId}\n{link.Label} · {link.ValueText}\nFLOW {link.FlowDirection}",
-            null => "Ruota per lo zoom. Trascina lo sfondo per spostarti. Doppio clic o Invio per i dettagli.",
+            null => "Ctrl+rotella per lo zoom; rotella per scorrere. Trascina lo sfondo per spostarti. Doppio clic o Invio per i dettagli.",
             _ => item.Description,
         };
         DiagramAlarmDetails.Text = item?.AlarmSeverity is > DiagramAlarmSeverity.None

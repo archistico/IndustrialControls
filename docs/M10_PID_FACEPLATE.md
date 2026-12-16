@@ -1,5 +1,8 @@
 # M10F — PidFaceplate
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 > Nota di stato HANDOFF R1 (13/12/2026): le indicazioni di gate aperto o test non eseguiti nelle sezioni storiche si riferiscono alla rispettiva consegna. L’utente ha confermato il gate automatico cumulativo M11A5C positivo; non certifica retroattivamente gli ZIP archiviati. Evidenze finali non ricevute. Collaudi manuali e benchmark restano aperti. Vedi [M11_VALIDATION_RECORD.md](M11_VALIDATION_RECORD.md).
 
 ## F1: domain and feedback contract
@@ -119,7 +122,7 @@ var status = PidFaceplateModel.AssessSetpoint(snapshot, configuration, 75);
 34 xUnit cases prepared for independent ranges, quality, finite values, mode
 permissions, request boundaries, empty/default state and immutable feedback.
 Independent Python reference checks exercise numerical ranges and authorization
-matrix; see `evidence/M10F1-reference.txt` (previous M10 archive; current script `scripts/check-pid-faceplate-reference.py`). They are not C# tests. No SDK or
+matrix; see `evidence/M10F1-reference.txt` (previous M10 archive; current script `tests/reference/check-pid-faceplate-reference.py`). They are not C# tests. No SDK or
 PowerShell in the current environment; no build, test, pack or runtime UI
 validation. Existing controls, theme, demo and prior tests remain unchanged.
 
@@ -141,6 +144,10 @@ Each of Process/Setpoint/Output has read-only direct `Number`, `Diagnostic`,
 - Reuse SevenSegmentDial (green PV/OUT, red SP), LedMatrixDial for nonnumeric
   diagnostics and LedMatrixDisplay for the summary; never overlay the inactive
   matrix on the numeric display. All use the original shared renderers.
+- Keep the PV/SP process unit and the OUT output unit inside each display.
+  SevenSegmentDial draws the small suffix in the digit color at the lower right.
+  Matrix messages use a matching red suffix in a 36 DIP slot at the lower right. The frame has
+  a 34 DIP minimum height and grows when the matrix requires multiple lines.
 - The bar renderer uses the same Industrial90 segmented geometry conventions
   as LevelMeter, with two independently scaled 25-segment columns. PV and SP
   use ProcessScale, OUT uses OutputScale. The SP reference marker is separate
@@ -249,3 +256,12 @@ Manual validation (Diagnostics / PID faceplates, TIC-102): in confirmed AUTO sub
 ## F4 — Optional recorded history and condition diagnostics
 
 `ShowHistory` and `ShowPermissives` default false. `HistoryData` is an immutable `AnalysisChartData` with zero to three channels whose IDs are PV, SP, OUT in canonical order (subsets permitted). `HistoryWindow` is an explicit closed `AnalysisChartWindow` (default 0–60 s); no automatic fit or sampling. The nested passive AnalysisChart (300 DIP height, no overview) retains each channel's historical units, own visible extrema scale and standard palette by channel order, not necessarily the same colors/scales as live readouts. Host labels and historical units must match its recorded data; they are not silently derived from current Configuration. SP is rendered as analog observations, not reconstructed held states. `PermissiveData` (empty by default), `PermissivePhase` (Running), `PermissiveFilter` (All) are passed unchanged to a separate 220 DIP diagnostic panel. Neither the condition summary nor filtering grants/revokes authorization; the host must set Access consistently with its real interlocks. No implicit coupling to Data, command progress, timestamps, or ACK. Child titles incorporate the parent title. Host updates on UI thread; history can be constructed off thread. Existing renderers unchanged. TIC-102 includes recorded PV/SP/OUT, bad/uncertain PV, independent condition and history toggles; TIC-105 shows absent history/conditions. Seven F4 tests prepared; runtime validation open. See M10_VALIDATION.md.
+
+
+## M12F4G2C — risorse della presentazione PID (15/12/2026)
+
+42 chiavi `Pid.*` nel catalogo neutro inglese `ReadoutStrings.resx`; `PidReadoutStrings` seleziona le didascalie a partire da stati tipizzati, mai dal testo visualizzato. `PidReadoutFrame` conserva i numeri invariant, capacità inclusiva di segno/punto, diagnostica overflow e qualità indipendente. Limiti logici delle traduzioni: 13 celle per stato elementare, 9 per UNCERTAIN, 8 per OVERFLOW, 14 per summary, 13 per outcome; la diagnostica composta può arrivare a 25 celle come prima. La verifica fisica del testo nei diversi DPI rimane G3. Caption non rappresentabili/oltre capacità ricadono sull'inglese neutro. Testi estesi, titoli e dettagli usano il fallback testuale esistente.
+
+Il riepilogo di feedback non deriva dall'ACK. `RequestDetail` usa modo/target/configurazione originali del `PidCommandRequest` e mantiene unità e valori host letterali. `AttemptText` conserva i codici di rifiuto inglesi e l'errore del parser B8; il testo di tentativo è acquisito quando avviene l'azione. ID correlato, pending, timeout monotono, NOT SENT, NOT CONFIRMED, ACK ACCEPTED/REJECTED mantengono le semantiche precedenti. Nessuna modifica a dominio, API, input numerico, AXAML, serigrafie, barre, lampade o renderer. Titolo host, unità, ID PV/SP/OUT della storia non sono risorse da tradurre. Default del titolo, didascalie statiche dei pulsanti, placeholder, tooltip e nomi accessibili fissi del template rimangono invariati e rientrano nell'inventario G2E. Nessun satellite o cambio cultura live. Le stringhe di presentazione possono dipendere dalla cultura futura: usare enum e dati strutturati nei consumer.
+
+15 nuovi casi predisposti nel gate generale; minimi 1.759/2.663, 81 classi. Verifica statica e oracoli indipendenti non equivalgono a PASS .NET/visivo; collaudo differito. Prossimo M12F4G2D.

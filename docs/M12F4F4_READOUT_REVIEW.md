@@ -1,5 +1,8 @@
 # M12F4F4 — Verifica conservativa degli strumenti residui
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 15/12/2026. Baseline R5 (revisione utente approvata graficamente); nessun cambiamento ai sorgenti produttivi, template, demo, renderer, palette, font, API o screenshot. Il presente dossier registra le decisioni di inventario, non una nuova approvazione visiva.
 
 | Strumento | Resa effettiva nella R5 | Residuo e decisione |

@@ -24,12 +24,12 @@ internal static class IndustrialBistableSwitchBehavior
         return new IndustrialBistableSwitchState(
             isOn,
             isChecked is null,
-            isChecked is null ? "UNKNOWN" : isOn ? onCaption : offCaption,
+            isChecked is null ? ReadoutStrings.Text("Operator.Unknown") : isOn ? onCaption : offCaption,
             isInterlocked
                 ? string.Concat(
-                    "INTERLOCK — ",
+                    ReadoutStrings.Text("Operator.InterlockPrefix"),
                     interlockReason)
-                : canInvoke ? "SWITCHING AVAILABLE" : "DISABLED");
+                : canInvoke ? ReadoutStrings.Text("Operator.SwitchingAvailable") : ReadoutStrings.Text("Operator.Disabled"));
     }
 
     public static bool TryToggle(

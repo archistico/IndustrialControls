@@ -188,9 +188,9 @@ public sealed class ThumbwheelSwitch : TemplatedControl
         CommittedText = (_representable && _domain.TryEncode(Value, out var committedUnits)
             ? _domain.Format(committedUnits) : Value.ToString(CultureInfo.InvariantCulture)) +
             (string.IsNullOrWhiteSpace(Unit) ? "" : " " + Unit);
-        StatusText = !_configurationValid ? "INVALID CONFIGURATION" : !_representable ? "VALUE NOT REPRESENTABLE" :
-            !IsEffectivelyEnabled ? "DISABLED" : IsReadOnly ? "READ ONLY" : IsInterlocked ? "INTERLOCK — " + InterlockReason :
-            !allowed ? "OUTSIDE OPERATOR LIMITS" : IsDirty ? "PENDING — CONFIRM OR CANCEL" : "READY";
+        StatusText = !_configurationValid ? ReadoutStrings.Text("Operator.InvalidConfiguration") : !_representable ? ReadoutStrings.Text("Operator.ValueNotRepresentable") :
+            !IsEffectivelyEnabled ? ReadoutStrings.Text("Operator.Disabled") : IsReadOnly ? ReadoutStrings.Text("Operator.ReadOnly") : IsInterlocked ? ReadoutStrings.Text("Operator.InterlockPrefix") + InterlockReason :
+            !allowed ? ReadoutStrings.Text("Operator.OutsideLimits") : IsDirty ? ReadoutStrings.Text("Operator.PendingConfirmCancel") : ReadoutStrings.Text("Operator.Ready");
         IndustrialAutomationMetadata.Apply(this, Title,
             $"Value {Value} {Unit}; selector {DisplayText}; {StatusText}; digit {SelectedDigit + 1} of {Digits}", "ThumbwheelSwitch");
         var text = _representable ? _domain.Magnitude(_pendingUnits) : new string('-', Digits);

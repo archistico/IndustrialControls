@@ -652,3 +652,100 @@ release; retain M9J4 unchanged for acceptance.
 
 M9J4A: user-requested dot matrix alphabet and release panel. RC2 replaces RC1
 as current candidate, RC1 retained; M9J5 pending. See LED_MATRIX_FONT.md.
+
+## M12G2A — inventario incrementi e snap (B13)
+
+Audit del sorgente G1C e caratterizzazione numerica; nessuna modifica al
+runtime. Il riferimento B13 è [M12_AUDIT_DECISIONS.md](M12_AUDIT_DECISIONS.md);
+la correzione è G2B, il collaudo di focus/capture e concorrenza dei gesti G2C.
+
+| Controllo/percorso | Contratto esistente da mantenere | Rilievo G2A |
+|---|---|---|
+| `RotaryKnob` | `Increase/Decrease`, step `SmallChange`, coercizione scala; click per metà, frecce/Home/End, wheel verticale con focus e un passo/evento; niente snap sulle tacche grafiche | Somma double ripetuta; `SmallChange` valida solo `>0` (anche +Infinity, poi richiesta rifiutata); preservare comportamento legacy di fine corsa e valore non coercito del binding host |
+| `IndustrialKnob`, continuo | `KnobScale.Step`, Small/LargeChange, Shift/Page; preview da tastiera, rilascio o SET secondo configurazione; wheel con focus, nessuna scrittura Value | Somma double ripetuta; non quantizzare il feedback, il drag relativo o le richieste esplicite; limiti operatore prevalenti |
+| `IndustrialKnob`, detent | Array di detent rappresentabili, direzione stretta, coarse 10 detent, estremi inclusi; parità con oracolo esistente | Nessun difetto di ripetizione decimale individuato nel cammino per indice; mantenere i detent e l'acquisizione fuori detent |
+| `IndustrialSlider` legacy | `DeferOperatorCommit=false` e nessun limite operatore: input/range/coercizione nativi Avalonia; nessun evento managed | Non modificare la modalità legacy né il default. Verifica input e ripetizioni reali ancora aperta |
+| `IndustrialSlider` gestito | Preview tastiera/drag, commit al rilascio, Small/LargeChange, Home/End, inversione frecce/Page; snap uniforme o esplicito, limiti operatore prevalgono; wheel non è comando; commit esplicito e automation esatti | Somma double ripetuta e salto verso estremo nel fallback direzionale delle tacche uniformi; quasi-duplicati di tacca. I tick espliciti non ordinati rimangono supportati; non riordinare o mutare la collezione host |
+| `ThumbwheelSwitch` | `decimal` + unità `long` scalate, modifica cifra di magnitudine indipendente, no carry/rollover; limiti immediati o al commit esplicito, nessuna quantizzazione host | Nessun difetto di drift nel modello fixed point; mantenere segno, limiti e modalità Immediate/Explicit |
+| `SelectorSwitch` | Posizioni intere, saturazione ai bordi e interlock | Nessun incremento decimale; preservare coercizione legacy |
+| Altri comandi discreti/PID | Stati e azioni discreti; PID target numerico esplicito, non un accumulatore di step | Fuori dal perimetro numerico G2B salvo evidenza specifica; UI/focus in G2C/G3 |
+
+### Riproduzioni e priorità G2B
+
+1. **Salto di tacca uniforme (priorità alta).** `IndustrialSliderCommandModel.Step`, scala 0–1, frequenza 0,1, valore `3 * 0.1`, richiesto `current - 0.01`: `current / frequency` è 3,0000000000000004. Il nearest snap coincide con current, `Ceiling(index)-1` indica di nuovo la stessa tacca, il filtro strettamente decrescente la scarta, e `next` resta Minimum=0 invece della tacca 0,2. Analogo a `6 * 0.1` (atteso 0,5). Con current letterale 0,3 e richiesta 0,31 il candidato 0,30000000000000004 viene considerato un avanzamento invece di 0,4. Risultati dedotti dal sorgente e riprodotti in Python binary64, non esecuzione CLR/UI. Correggere confronto e ricerca direzionale tenendo distinti quasi-duplicati numerici e tacche realmente distinte; non usare un epsilon assoluto globale.
+2. **Drift continuo (B13).** Dieci addizioni di 0,1 da 0 producono 0,9999999999999999; dieci decrementi da 1 producono 1,3877787807814457e-16. I tre percorsi continui usano la somma diretta. Stabilizzare gli incrementi senza snap implicito di un valore iniziale off-grid, senza arrotondare in base al numero di decimali visualizzati, mantenendo scala e direzione, valori non finiti respinti, supporto ai range non rappresentabili in decimal e fine corsa. La soluzione numerica è da definire in G2B; non sostituire globalmente double con decimal.
+3. **Casi da verificare, non nuovi difetti confermati.** Step sub-ULP, overflow della somma di operandi finiti, frequenza non finita, tick espliciti quasi coincidenti, limiti non allineati e range molto piccoli/grandi. Il percorso knob continuo satura tramite Clamp, RotaryKnob rifiuta richiesta non finita; non uniformare senza verificare il contratto. Nessun cambio a parser PID, display, range binding o modello Thumbwheel.
+
+### Gate e separazione delle evidenze
+
+`M12G2AOperatorIncrementTests` contiene 16 casi: 9 caratterizzazioni legacy
+(6 drift, 2 salto, 1 quasi-duplicato) e 7 contratti da preservare (2 limiti
+slider, 3 fixed point/cifre, 2 detent). In G2B aggiornare le 9 asserzioni legacy
+per il comportamento corretto senza perdere copertura. Il modello slider non
+è una prova del routing nativo: Headless reale, ripetizioni tasto, inversione,
+Home/End, Shift/Page, focus, wheel, capture, interlock e commit singolo devono
+essere verificati separatamente. `tests/reference/check-operator-increment-reference.py`
+è il riferimento Python indipendente, incluso nel gate generale; non sostituisce CLR.
+
+## M12G2B — incrementi stabili e snap direzionale
+
+Implementazione circoscritta a `RotaryKnob`, `KnobScale` continuo, input
+da tastiera dello slider gestito e `IndustrialSliderCommandModel.Step`.
+Il nuovo `OperatorIncrement.Add` è interno e riguarda solo incrementi relativi:
+usa la rappresentazione decimale round-trip in cultura invariant su buffer
+stack, con verifica del round-trip degli operandi. Somma decimal e conversione
+tramite parser double; fallback al risultato binario originale in caso di
+overflow, non finiti, operandi non rappresentabili o mancato avanzamento.
+Uno step sotto risoluzione che non muove il double resta un no-op. Non è
+un'aritmetica decimale esatta generale né una quantizzazione del feedback.
+Nessun legame con `DecimalPlaces`, niente cambio della coercizione e delle
+politiche preesistenti di overflow. Detent, drag, richiesta esplicita,
+slider nativo legacy, Thumbwheel e PID rimangono invariati.
+
+Per lo slider gestito resta il nearest snap esistente; solo se il candidato
+non avanza nella direzione richiesta si cerca la tacca rappresentata successiva
+o precedente. Griglia uniforme: equivalenza limitata a rappresentazioni
+alternate (un ULP nel valore o nell'indice nominale) entro un quarto della
+frequenza; questo evita il falso avanzamento anche con origine non nulla.
+Estremi e tick espliciti dell'host restano confrontati esattamente; nessun
+riordino o mutazione di questi ultimi. Ricerca binaria monotona sulle tacche
+rappresentabili, senza enumerare tutta la griglia. Per indici oltre 2^53 vale
+la lattice binary64, non una garanzia di tutte le tacche matematiche; se
+il rapporto eccede double si mantiene il fallback Snap esistente. Range
+operatore applicato successivamente come prima.
+
+Regressioni: 38 casi nella classe G2A (9 asserzioni corrette, 7 contratti
+conservati, 22 nuovi), gate atteso 87 classi / 1.919 mirati / 2.823 cumulativi.
+Dodici reference Python passate, incluso confronto di 4.572 ricerche
+direzionali con griglia enumerata e quattro aspettative dei difetti;
+non prova CLR né misura prestazionale. G2C deve recuperare ripetizioni input
+reali, focus, capture, interlock, gesti simultanei e commit singolo. H1
+misurerà il costo degli step, se necessario; nessuna modifica al render loop.
+
+
+## M12G2C — ciclo di vita operatore
+
+Correzioni circoscritte: `IndustrialSlider` gestito, `IndustrialKnob`, `SpringReturnSwitch`.
+Lo slider controlla una revisione del contesto prima e dopo la chiusura del gesto:
+una callback sincrona su preview o stato del gesto può invalidare la richiesta,
+anche se un interlock viene revocato nello stesso callback. Rifiutare commit
+espliciti o automation rientranti durante la chiusura. Non alterare la semantica
+legacy o la proprietà Value posseduta dall'host; nessun rollback di commit già
+avvenuti. I tre controlli annullano l'interazione quando la finestra si disattiva
+o un antenato viene nascosto; iscrizioni rimosse al detach. La manopola scarta
+anche il candidato SET; il comando momentaneo torna al centro e non si riattiva
+per auto-repeat della chiave annullata dall'interlock. I tasti annullati sono
+bloccati fino al rilascio osservato (se il key-up avviene altrove, il primo ciclo
+successivo può essere ignorato: verificare su desktop). Input simultaneo mouse
+controllato nei percorsi modificati; nessuna modifica al renderer o all'API.
+CommandConfirmButton e KeySwitch dispongono già di percorsi Deactivated e
+invalidazione; gli altri controlli discreti non sono riscritti in questo lotto.
+
+Otto casi Headless predisposti: tre invalidazioni durante pubblicazione di fine
+gesto, un commit rientrante, due casi SET nascosto, auto-repeat dopo interlock e
+ritorno al centro su antenato nascosto. Nessun test CLR eseguito. Gate atteso
+88 classi / 1.927 mirati / 2.831 cumulativi. Checklist desktop ancora aperta:
+Alt+Tab durante drag, SET, tasto mantenuto; capture trasferita; interlock durante
+pressione e rilascio; ritorno focus con key-up perso; click simultanei; detach e
+reattach; verificare assenza di doppie richieste con contatore host. Non simulare
+un PLC o attribuire a questi controlli una garanzia di safety. Prossimo G3A.

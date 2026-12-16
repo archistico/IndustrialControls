@@ -11,7 +11,7 @@
     <Authors>Emilie Rollandin</Authors>
     <Title>IndustrialControls.Avalonia</Title>
     <Description>Reusable Avalonia controls inspired by 1990s industrial control panels.</Description>
-    <PackageReleaseNotes>IndustrialControls.Avalonia 1.2.0-dev.1: M9 instrumentation and 5x7 LED alphabet, plus six M10 controls: BitFieldIndicator, StateTimeline, PermissivePanel, CounterDisplay, AnalysisChart and PidFaceplate; M11 IndustrialKnob with independent PV and operator requests. Development candidate; E5 cumulative validation and F4B R2 targeted tests reported passed by the user; F4C through F4F3 readout revisions implemented; F4E R3 visual acceptance reported provisionally; final cumulative, visual and performance acceptance pending. Not a stable release.</PackageReleaseNotes>
+    <PackageReleaseNotes>IndustrialControls.Avalonia 1.2.0-dev.1: existing industrial instrumentation, operator controls, charts and diagnostics; R5 standard 7x9 displays; M13 CommandConfirmButton with explicit host authorization and separate local ARM/EXECUTE actions. Development candidate; M13C2 cumulative package, real catalog capture and manual acceptance pending. No stable release or safety certification.</PackageReleaseNotes>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
@@ -42,6 +42,7 @@
     <None Include="..\..\docs\M12F4F3_STATUS_READOUT.md" Pack="true" PackagePath="docs\" Link="M12F4F3_STATUS_READOUT.md" />
     <None Include="..\..\docs\M12F4G1_READOUT_RESOURCES.md" Pack="true" PackagePath="docs\" Link="M12F4G1_READOUT_RESOURCES.md" />
     <None Include="..\..\docs\M12F4G2A_VESSEL_RESOURCES.md" Pack="true" PackagePath="docs\" Link="M12F4G2A_VESSEL_RESOURCES.md" />
+    <None Include="..\..\docs\M13C1_COMMAND_CONFIRM_DEMO.md" Pack="true" PackagePath="docs\" Link="M13C1_COMMAND_CONFIRM_DEMO.md" />
     <None Include="..\..\docs\M12E_OSCILLOSCOPE_SPEC.md" Pack="true" PackagePath="docs\" Link="M12E_OSCILLOSCOPE_SPEC.md" />
     <None Include="..\..\docs\PUBLIC_API.md" Pack="true" PackagePath="docs\" Link="PUBLIC_API.md" />
     <None Include="..\..\docs\ACCESSIBILITY.md" Pack="true" PackagePath="docs\" Link="ACCESSIBILITY.md" />

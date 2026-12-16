@@ -1,5 +1,8 @@
 # M10D — CounterDisplay (D1–D4)
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 > Nota di stato HANDOFF R1 (13/12/2026): le indicazioni di gate aperto o test non eseguiti nelle sezioni storiche si riferiscono alla rispettiva consegna. L’utente ha confermato il gate automatico cumulativo M11A5C positivo; non certifica retroattivamente gli ZIP archiviati. Evidenze finali non ricevute. Collaudi manuali e benchmark restano aperti. Vedi [M11_VALIDATION_RECORD.md](M11_VALIDATION_RECORD.md).
 
 Source baseline M10C, 1.2.0-dev.1. M9J5 remains open on archived RC2. No runtime acceptance or publication. No new package dependencies.
@@ -41,3 +44,7 @@ counter.ResetRequested += (_, e) => { /* host validates e.Observation and handle
 ## D4 — Integration and pending validation
 
 Seven demo instances in Lamps & LED / Counters (COUNTERS & HOUR METERS): total hours, 16-digit production total above 2^53, shift partial with host request/confirmation, overflow, excess precision, valid zero and no observation. Demo host uses explicit confirmation and checks the requested observation and current authorization before replacing both shared snapshots; no automatic confirmation. Restore and authorization controls are demo-only. Consumer exercises the exact large integer and separate request/update. Prepared 25 xUnit cases for numeric formatting, precision, range, quality, elapsed ticks, presentation, request guards, accessibility and template. Runtime gate pending: `scripts\validate-m9.cmd`, local consumer if appropriate, inspect 100/150/200% DPI, 16-digit readability, zero suppression, decimal placement, both presentations, error messages, keyboard focus, disabled/unauthorized behavior, retemplate and real bindings; verify reset dispatch does not change observation until host confirmation. Next M10E AnalysisChart.
+
+## F4G2D — Risorse diagnostiche
+
+Le sei diagnostiche non numeriche di `CounterDisplayState` usano risorse neutre con capacità logica di 12 celle; TOTAL/PARTIAL e VALID provengono dalle risorse. Priorità, `decimal` esatto, leading zero, qualità e guardie della richiesta reset non cambiano. Pulsante fisso e metadata residui sono nel perimetro G2E. Collaudo differito, vedi [VALIDATION_STATUS.md](VALIDATION_STATUS.md).

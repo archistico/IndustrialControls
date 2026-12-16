@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -15,6 +16,7 @@ public sealed class ValveIndicator : TemplatedControl
     public static readonly StyledProperty<double> PositionProperty = AvaloniaProperty.Register<ValveIndicator, double>(nameof(Position), double.NaN);
     public static readonly StyledProperty<SignalQuality> PositionQualityProperty = AvaloniaProperty.Register<ValveIndicator, SignalQuality>(nameof(PositionQuality), SignalQuality.Good, validate: v => Enum.IsDefined(v));
     public static readonly StyledProperty<Orientation> OrientationProperty = AvaloniaProperty.Register<ValveIndicator, Orientation>(nameof(Orientation), Orientation.Horizontal, validate: v => Enum.IsDefined(v));
+    public static readonly StyledProperty<bool> IsCompactProperty = AvaloniaProperty.Register<ValveIndicator, bool>(nameof(IsCompact));
     public static readonly StyledProperty<bool> ShowPipesProperty = AvaloniaProperty.Register<ValveIndicator, bool>(nameof(ShowPipes), true);
     public static readonly StyledProperty<bool> ShowActuatorProperty = AvaloniaProperty.Register<ValveIndicator, bool>(nameof(ShowActuator), true);
     public static readonly StyledProperty<bool> ShowPositionProperty = AvaloniaProperty.Register<ValveIndicator, bool>(nameof(ShowPosition), true);
@@ -26,7 +28,7 @@ public sealed class ValveIndicator : TemplatedControl
     public static readonly DirectProperty<ValveIndicator, string> PositionTextProperty = AvaloniaProperty.RegisterDirect<ValveIndicator, string>(nameof(PositionText), c => c.PositionText);
     public static readonly DirectProperty<ValveIndicator, string> PositionStatusTextProperty = AvaloniaProperty.RegisterDirect<ValveIndicator, string>(nameof(PositionStatusText), c => c.PositionStatusText);
     public static readonly DirectProperty<ValveIndicator, IBrush> StatusBrushProperty = AvaloniaProperty.RegisterDirect<ValveIndicator, IBrush>(nameof(StatusBrush), c => c.StatusBrush);
-    private static readonly IBrush Muted = new SolidColorBrush(Color.Parse("#A8ADA8")), Green = new SolidColorBrush(Industrial90Palette.Green), Amber = new SolidColorBrush(Industrial90Palette.SignalAmber), Red = new SolidColorBrush(Industrial90Palette.Red);
+    private static readonly IImmutableBrush Muted = new ImmutableSolidColorBrush(Color.Parse("#A8ADA8")), Green = new ImmutableSolidColorBrush(Industrial90Palette.Green), Amber = new ImmutableSolidColorBrush(Industrial90Palette.SignalAmber), Red = new ImmutableSolidColorBrush(Industrial90Palette.Red);
     private ValveReading _reading = ValveIndicatorModel.Evaluate(ValveState.Unknown, SignalQuality.Good, double.NaN, SignalQuality.Good, false, 1);
     private string _statusText = "UNKNOWN", _positionText = "-- %", _positionStatusText = "NO POSITION";
     private IBrush _statusBrush = Muted;
@@ -51,6 +53,8 @@ public sealed class ValveIndicator : TemplatedControl
     public double Position { get => GetValue(PositionProperty); set => SetValue(PositionProperty, value); }
     public SignalQuality PositionQuality { get => GetValue(PositionQualityProperty); set => SetValue(PositionQualityProperty, value); }
     public Orientation Orientation { get => GetValue(OrientationProperty); set => SetValue(OrientationProperty, value); }
+    /// <summary>Hide the readouts while retaining the symbol and optional analog position bar.</summary>
+    public bool IsCompact { get => GetValue(IsCompactProperty); set => SetValue(IsCompactProperty, value); }
     public bool ShowPipes { get => GetValue(ShowPipesProperty); set => SetValue(ShowPipesProperty, value); }
     public bool ShowActuator { get => GetValue(ShowActuatorProperty); set => SetValue(ShowActuatorProperty, value); }
     public bool ShowPosition { get => GetValue(ShowPositionProperty); set => SetValue(ShowPositionProperty, value); }

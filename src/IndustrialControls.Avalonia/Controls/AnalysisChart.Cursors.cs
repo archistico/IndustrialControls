@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -12,8 +13,8 @@ public sealed partial class AnalysisChart
         AvaloniaProperty.RegisterDirect<AnalysisChart, AnalysisMeasurementSnapshot>(nameof(Measurements), c => c.Measurements);
     private AnalysisMeasurementSnapshot _measurements = new(default, []);
     private bool _activeB;
-    private static readonly Pen CursorAPen = new(Brush("#E3C83B"), 1.2);
-    private static readonly Pen CursorBPen = new(Brush("#E5E7DE"), 1.2);
+    private static readonly ImmutablePen CursorAPen = new(Brush("#E3C83B"), 1.2);
+    private static readonly ImmutablePen CursorBPen = new(Brush("#E5E7DE"), 1.2);
 
     public AnalysisCursorPair Cursors { get => GetValue(CursorsProperty); set => SetValue(CursorsProperty, value); }
     public AnalysisMeasurementSnapshot Measurements => _measurements;
@@ -65,7 +66,7 @@ public sealed partial class AnalysisChart
         double X(long t) => plot.X + StateTimelinePresentation.Fraction(t, Window.Geometry) * plot.Width;
         var pair = Cursors;
         using var clip = context.PushClip(plot);
-        void DrawLine(long? t, Pen pen, string caption, double labelY)
+        void DrawLine(long? t, ImmutablePen pen, string caption, double labelY)
         {
             if (t is not long time || !Visible(time)) return;
             double x = X(time);
@@ -82,7 +83,7 @@ public sealed partial class AnalysisChart
             var channel = Data.Channels[i];
             double min = channel.Samples[plan.Range.MinimumIndex].Value, max = channel.Samples[plan.Range.MaximumIndex].Value;
             var lane = new Rect(plot.X, plot.Y + i * height, plot.Width, height - 3);
-            void Mark(AnalysisCursorReading reading, Pen pen, double radius)
+            void Mark(AnalysisCursorReading reading, ImmutablePen pen, double radius)
             {
                 if (reading.Value is not double value || reading.SampleMicroseconds is not long time || !Visible(time)) return;
                 var point = new Point(X(time), lane.Bottom - 7 - AnalysisPlotPlan.ValueFraction(value, min, max) * Math.Max(0, lane.Height - 14));

@@ -1,5 +1,8 @@
 # M12F4G1 — Risorse testuali e stati elementari
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 15/12/2026. Baseline F4F6, test OK riferiti dall’utente senza log o totale. Primo sottolotto della localizzazione B7: nessuna modifica a template AXAML, demo, font, palette, renderer, enum, logica di comando, soglie, campioni o API pubbliche. Il layout R5 dell’utente resta il riferimento.
 
 ## Contratto
@@ -20,6 +23,8 @@ Le 22 diciture neutre sono identiche alle precedenti, incluse spaziatura/padding
 L'inglese neutro è l'unico catalogo consegnato. `ResourceManager` risolve `CurrentUICulture` a ogni aggiornamento delle letture. Per una traduzione futura, aggiungere al sorgente `Resources/ReadoutStrings.<cultura>.resx` (es. `it.resx`), con le medesime chiavi, compilare la libreria e distribuire la relativa assembly satellite. Non cambiare le chiavi o gli enum. Una risorsa mancante ricade sul catalogo neutro; una didascalia vuota, troppo lunga o non rappresentabile dal font ricade sul testo inglese neutro. I limiti sono quelli di capacità logica, non una garanzia che qualsiasi host abbia spazio fisico sufficiente. Le descrizioni assistive possono essere più lunghe. Non vengono tradotti testi arbitrari dell'host, unità, codici numerici Err/OF o messaggi composti. Il cambio di cultura a runtime non notifica automaticamente i controlli già istanziati: configurare la cultura prima della creazione della UI; cambio live e risorse sostituibili via host non fanno parte di questo incremento. Non fornire traduzioni non validate. Le proprietà testuali degli indicatori interessati seguirebbero la cultura con un satellite installato; il codice host deve usare enum/proprietà di stato, non confrontare etichette localizzate.
 
 ## Perimetro residuo F4G
+
+Aggiornamento G2E: A–D implementati, collaudi differiti; [inventario residuo M0–M17](M12F4G_TEXT_INVENTORY.md) completato staticamente; [audit G3A](M12F4G_TEXT_INVENTORY.md#g3a--audit-glifi-capacità-e-fallback) eseguito staticamente e regressioni predisposte; G3B statico e G3C consolidamento predisposti. B7 resta aperto, prossimo F5A. Le regole qui sotto conservano il contesto del piano originario.
 
 F4G2: separare semanticamente le stringhe composte di TankDisplay, ValveIndicator, InterlockIndicator, PermissivePanel, PID, switch/knob/slider e contatori; non tradurre le stringhe prima di rimuovere i parser che dipendono dai separatori e dalle parole inglesi. Inventariare anche gli altri testi fissi, mantenendo distinti contenuto host, metadata e serigrafie. Evitare sostituzioni globali. F4G3: audit glifi e contrasto delle superfici reali, parità con R5 e gate cumulativo/package. I test M12A3 già verificano contrasto delle lenti degli allarmi su tutte le priorità e fasi; non cambiare la palette senza evidenze. Prestazioni reali restano M12H. Nessuna traduzione completa o chiusura B7 dichiarata in F4G1.
 

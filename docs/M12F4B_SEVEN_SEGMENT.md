@@ -1,5 +1,8 @@
 # M12F4B — Contratto SevenSegmentDisplay senza fallback tipografico
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 **Stato corrente 14/12/2026:** R2 PASS riferito dall’utente dopo il launcher corretto. 34 classi / minimo 556 esecuzioni, log non ricevuto. F4C sbloccato; approvazione grafica e gate cumulativo aperti. Vedi [registro corrente](VALIDATION_STATUS.md). I conteggi e gli esiti di preparazione riportati sotto sono storici.
 
 Baseline M12F4A, manifest 465/465 verificato. Implementazione, non collaudo runtime. Versione 1.2.0-dev.1. Nessuna modifica di firma pubblica. Il cambiamento del rendering arbitrario è intenzionale, previsto dal piano [Industrial90](M12F4_INDUSTRIAL90.md).

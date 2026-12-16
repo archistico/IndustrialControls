@@ -1,5 +1,8 @@
 # M12F4F3 — Selezione, interlock, qualità e permissivi
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 **15/12/2026 — R5, revisione utente 7×9 approvata graficamente.** Il codice ricevuto sostituisce le revisioni R3/R4 dell’assistente; stato corrente nel [registro](VALIDATION_STATUS.md). Le sezioni R2 sotto sono storiche.
 
 ## Revisione 7×9

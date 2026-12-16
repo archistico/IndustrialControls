@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using System.Text.RegularExpressions;
 using IndustrialControls.Avalonia;
 
 namespace IndustrialControls.Avalonia.Tests;
@@ -101,7 +102,6 @@ public sealed class StableReleaseContractTests
 
         var gallery = ReadAsset("CONTROL_GUIDE.md");
         Assert.Contains("](docs/CONTROL_GUIDE.md)", readme);
-        Assert.Contains("](screenshot/controls/Catalog.png)", readme);
         var demo = XDocument.Parse(ReadAsset("DemoMainWindow.axaml"));
         XNamespace controls = "using:IndustrialControls.Avalonia.Controls";
         var controlNames = demo.Descendants()
@@ -112,6 +112,13 @@ public sealed class StableReleaseContractTests
         var targets = demo.Descendants().Attributes("Tag").Select(tag => tag.Value).ToArray();
         Assert.NotEmpty(controlNames);
         Assert.Distinct(targets);
+        // README is a curated visual abstract; Catalog.png remains mandatory in the full guide.
+        var selected = Regex.Matches(readme, @"!\[[^\]]*\]\(([^)]+)\)")
+            .Select(match => match.Groups[1].Value).ToArray();
+        Assert.NotEmpty(selected);
+        Assert.Distinct(selected);
+        Assert.All(selected, path => Assert.Contains(path, targets.Append("Catalog").Select(name => $"screenshot/controls/{name}.png")));
+
         Assert.All(controlNames, name => Assert.Contains(name, targets));
 
         foreach (var name in targets.Append("Catalog"))

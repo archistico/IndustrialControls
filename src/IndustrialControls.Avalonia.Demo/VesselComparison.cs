@@ -140,7 +140,7 @@ internal static class VesselComparison
     private static bool WriteGeometry(StreamWriter report, string family, int page, string scenario, Control owner)
     {
         Control Named(string name) => owner.GetVisualDescendants().OfType<Control>().Single(c => c.Name == name);
-        Rect At(Control part) => new(part.TranslatePoint(default, owner) ?? throw new InvalidOperationException("Unattached part"), part.Bounds.Size);
+        Rect At(Control part) => new Rect(part.Bounds.Size).TransformToAABB(part.TransformToVisual(owner) ?? throw new InvalidOperationException("Unattached part"));
         var tank = owner is TankDisplay;
         var symbol = At(tank ? owner.GetVisualDescendants().OfType<TankDial>().Single() : owner.GetVisualDescendants().OfType<ValveDial>().Single());
         var state = At(Named(tank ? "PART_TankStatusWindow" : "PART_ValveStatePrimary"));

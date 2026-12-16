@@ -5,6 +5,7 @@ using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -16,39 +17,39 @@ public enum TrendTimeLabelMode { AcquisitionSeconds, Relative, Clock }
 /// </summary>
 public sealed class TrendChart : TimeSeriesControlBase
 {
-    private static readonly IBrush FrameBrush =
-        new SolidColorBrush(Color.Parse("#080B0C"));
-    private static readonly IBrush PlotBrush =
-        new SolidColorBrush(Color.Parse("#101719"));
-    private static readonly IBrush TitleBrush =
-        new SolidColorBrush(Color.Parse("#E5E7DE"));
-    private static readonly IBrush LabelBrush =
-        new SolidColorBrush(Color.Parse("#A8ADA8"));
-    private static readonly IBrush LegendBrush =
-        new SolidColorBrush(Color.Parse("#D8DBD4"));
-    private static readonly IBrush UncertainBrush =
-        new SolidColorBrush(Color.Parse("#E3C83B"));
-    private static readonly IBrush BadBrush =
-        new SolidColorBrush(Color.Parse("#F14C4C"));
-    private static readonly IBrush UnavailableBrush =
-        new SolidColorBrush(Color.Parse("#7B7F80"));
+    private static readonly IImmutableBrush FrameBrush =
+        new ImmutableSolidColorBrush(Color.Parse("#080B0C"));
+    private static readonly IImmutableBrush PlotBrush =
+        new ImmutableSolidColorBrush(Color.Parse("#101719"));
+    private static readonly IImmutableBrush TitleBrush =
+        new ImmutableSolidColorBrush(Color.Parse("#E5E7DE"));
+    private static readonly IImmutableBrush LabelBrush =
+        new ImmutableSolidColorBrush(Color.Parse("#A8ADA8"));
+    private static readonly IImmutableBrush LegendBrush =
+        new ImmutableSolidColorBrush(Color.Parse("#D8DBD4"));
+    private static readonly IImmutableBrush UncertainBrush =
+        new ImmutableSolidColorBrush(Color.Parse("#E3C83B"));
+    private static readonly IImmutableBrush BadBrush =
+        new ImmutableSolidColorBrush(Color.Parse("#F14C4C"));
+    private static readonly IImmutableBrush UnavailableBrush =
+        new ImmutableSolidColorBrush(Color.Parse("#7B7F80"));
 
-    private static readonly Pen FramePen =
-        new(new SolidColorBrush(Color.Parse("#111315")), 5);
-    private static readonly Pen EdgePen =
-        new(new SolidColorBrush(Color.Parse("#7A8286")), 1);
-    private static readonly Pen PlotPen =
-        new(new SolidColorBrush(Color.Parse("#35464B")), 1);
-    private static readonly Pen MinorGridPen =
-        new(new SolidColorBrush(Color.Parse("#243236")), 1);
-    private static readonly Pen MajorGridPen =
-        new(new SolidColorBrush(Color.Parse("#34474C")), 1);
-    private static readonly Pen CursorPen =
-        new(new SolidColorBrush(Color.Parse("#F1F1DF")), 1);
-    private static readonly Pen UncertainPen =
+    private static readonly ImmutablePen FramePen =
+        new(new ImmutableSolidColorBrush(Color.Parse("#111315")), 5);
+    private static readonly ImmutablePen EdgePen =
+        new(new ImmutableSolidColorBrush(Color.Parse("#7A8286")), 1);
+    private static readonly ImmutablePen PlotPen =
+        new(new ImmutableSolidColorBrush(Color.Parse("#35464B")), 1);
+    private static readonly ImmutablePen MinorGridPen =
+        new(new ImmutableSolidColorBrush(Color.Parse("#243236")), 1);
+    private static readonly ImmutablePen MajorGridPen =
+        new(new ImmutableSolidColorBrush(Color.Parse("#34474C")), 1);
+    private static readonly ImmutablePen CursorPen =
+        new(new ImmutableSolidColorBrush(Color.Parse("#F1F1DF")), 1);
+    private static readonly ImmutablePen UncertainPen =
         new(UncertainBrush, 2);
-    private static readonly Pen BadPen = new(BadBrush, 2);
-    private static readonly Pen UnavailablePen = new(UnavailableBrush, 2);
+    private static readonly ImmutablePen BadPen = new(BadBrush, 2);
+    private static readonly ImmutablePen UnavailablePen = new(UnavailableBrush, 2);
 
     public static readonly StyledProperty<bool> ShowCursorProperty =
         AvaloniaProperty.Register<TrendChart, bool>(
@@ -535,7 +536,7 @@ public sealed class TrendChart : TimeSeriesControlBase
         }
     }
 
-    private static void DrawOverflow(DrawingContext context, Rect plot, double x, bool above, Pen pen)
+    private static void DrawOverflow(DrawingContext context, Rect plot, double x, bool above, IPen pen)
     {
         // Inward chevron, clipped to plot. No connection between overflow markers.
         var y = above ? plot.Top + 1 : plot.Bottom - 1;

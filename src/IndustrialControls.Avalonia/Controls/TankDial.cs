@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -23,11 +24,19 @@ public sealed class TankDial : Control
     public IBrush FillBrush { get => GetValue(FillBrushProperty); set => SetValue(FillBrushProperty, value); }
     public int DecimalPlaces { get => GetValue(DecimalPlacesProperty); set => SetValue(DecimalPlacesProperty, value); }
 
-    private static IBrush Brush(string color) => new SolidColorBrush(Color.Parse(color));
-    private static readonly IBrush Interior = Brush("#111416"), Text = Brush("#E5E7DE"), Muted = Brush("#A8ADA8"),
+    private static IImmutableBrush Brush(string color) => new ImmutableSolidColorBrush(Color.Parse(color));
+    private static readonly IImmutableBrush Interior = Brush("#111416"), Text = Brush("#E5E7DE"), Muted = Brush("#A8ADA8"),
         Amber = Brush("#E3C83B"), Red = Brush("#F14C4C"), Granule = Brush("#17191B");
-    private static readonly Pen Outer = new(Brush("#17191B"), 7), Rim = new(Brush("#969DA1"), 1.5),
+    private static readonly ImmutablePen Outer = new(Brush("#17191B"), 7), Rim = new(Brush("#969DA1"), 1.5),
+        CautionRim = new(Amber, 3.5), CriticalRim = new(Red, 3.5),
         Tick = new(Muted, 1), Surface = new(Brush("#B3D5E0"), 1.5), LowPen = new(Amber, 1), CriticalPen = new(Red, 1);
+    internal static ImmutablePen RimFor(TankLevelState? state) => state switch
+    {
+        TankLevelState.High or TankLevelState.Low => CautionRim,
+        TankLevelState.HighHigh or TankLevelState.LowLow or TankLevelState.AboveRange or TankLevelState.BelowRange => CriticalRim,
+        _ => Rim
+    };
+
     private (TankShape, double, double)? _geometryKey;
     private Geometry? _geometry;
 
@@ -70,7 +79,7 @@ public sealed class TankDial : Control
                     context.DrawLine(Surface, new Point(body.X, y), new Point(body.Right, y));
             }
         }
-        context.DrawGeometry(null, Rim, geometry);
+        context.DrawGeometry(null, RimFor(reading?.State), geometry);
         if (reading is not { HasLevel: true }) Label(context, "—", body.Center.X, body.Center.Y, Text, 40, true, 20);
         if (reading is not { RangeValid: true }) return;
         var tickCount = body.Height < 70 ? 2 : 4;

@@ -1,14 +1,109 @@
 # Performance and memory
 
-> Baseline M12F4B R2. Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+## M12H1B — Prima acquisizione locale, 16/12/2026
+
+Tre processi Release per scenario, nell’ordine M01, M02 e M03, con almeno 30 s tra processi. Eseguita direttamente la DLL già compilata dalla baseline con manifesto `982c48ab378eda957abdadfc34f54f5e3d8502a6721214b340291504c988694a`. CPU i5-13500, Windows 22631 x64, .NET 10.0.14, cultura it-IT. Sorgenti dei benchmark e binari misurati invariati durante la serie. Profilo energetico e carichi concorrenti non verificati, con attività di sviluppo durante la serie. Stato **INVALID per confronti**. Nessuna decisione H1C.
+
+| Operazione | Minimo ms | Mediana ms | Massimo ms |
+|---|---:|---:|---:|
+| M01 Gauge, totale per 100.000 aggiornamenti | 208,82 | 227,27 | 233,82 |
+| M01 LED marquee, totale per 100.000 avanzamenti in cache | 7,99 | 8,25 | 8,80 |
+| M02 piano completo, 1.800 colonne, media per operazione | 0,90633 | 1,12880 | 1,92942 |
+| M03 piano completo, 1.800 colonne, media per operazione | 9,55854 | 9,57074 | 9,65184 |
+
+Evidenze locali in `artifacts/h1/local-20261216/A`. Ogni replica M01 comprende 43 casi. M02 e M03 comprendono ciascuna 27 combinazioni per replica. I file summary.csv e ranges.csv conservano rispettivamente i risultati per replica e la dispersione fra repliche. Ripetere su banco controllato prima di confrontare le prestazioni.
+
+### Acquisizione L00 e L08
+
+Da radice, con una directory nuova per ogni prova, usare `scripts\run.cmd --h1-live L00 artifacts/h1/serie/A/L00/1` o `scripts\run.cmd --h1-live L08 artifacts/h1/serie/A/L08/1`. Al termine dei 10 s di avvio e 60 s di acquisizione la finestra si chiude. Una chiusura anticipata lascia il tentativo incompleto. Il processo restituisce errore anche in caso di perdita del focus durante la misura, ridimensionamento o blocchi mancanti.
+
+L00 misura il costo della raccolta comune. L08 usa 32 pompe con valori testuali precalcolati e 36 connessioni. Il timer controlla ogni 10 ms la scadenza monotona dei blocchi da 100 ms. Applica solo l’ultimo blocco dovuto. Il file blocks.csv contiene tempi, byte UI e scadenze saltate. Il conteggio draws_node_0 osserva il passaggio del primo simbolo nel renderer predefinito. callbacks.csv registra i tempi delle callback UI. La presentazione effettiva rimane da misurare con una traccia esterna. memory.csv campiona il working set. summary.json riporta CPU, GC, tempi, dimensioni e hash. Verificare separatamente monitor fisico, backend, alimentazione e profilo prima di accettare una misura OPEN. Le prove Headless coprono avvio e chiusura anticipata, senza certificare FHD o UHD.
+
+## M12H1A — Protocollo comparativo v1
+
+**16/12/2026 · Piano definito, misure H1B aperte.** Riferimento iniziale M12G3C con roadmap, codice invariato in H1A. Il [registro dei 20 scenari](M12H1_SCENARIOS.csv) contiene comandi e parametri, senza risultati. Undici righe usano strumenti esistenti, nove definiscono prove su finestra visibile da strumentare in H1B. M05 e R02 condividono una singola invocazione per replica. Nessun launcher aggiuntivo.
+
+### Preparazione e ordine di esecuzione
+
+1. Estrarre in una cartella pulita, verificare SHA256SUMS.txt e registrare il suo digest. Identificare sorgenti e binari effettivi. Usare Windows locale, build Release fuori dal debugger, stessa versione esatta di SDK, runtime .NET 10 e Avalonia 12.0.5. Conservare output di dotnet --info, configurazione GC, architettura e opzioni di compilazione. Ripristino, compilazione, avvio e scrittura risultati sono fuori dai tempi operativi.
+2. Fissare PC, CPU, RAM, GPU, driver, build OS, backend Avalonia effettivo, alimentazione da rete, profilo energetico, refresh, configurazione monitor, cultura it-IT e tema Industrial90. Chiudere carichi estranei. Annotare strumenti di profilazione e relative versioni. Un backend sconosciuto impedisce il confronto grafico. Usare NA solo per campi inapplicabili.
+3. Per ciascuna replica creare artifacts/h1/<serie>/<build>/<id>/<replica> vuota. Eseguire i comandi CSV da radice, sostituendo {out} con il percorso univoco senza spazi. Conservare stdout, stderr e codice di uscita anche per M01. Associare a M05 e R02 la stessa cartella. R01 crea una sottocartella univoca. W01 scrive in artifacts/crt-monitor, registrarne la cartella effettiva. Mai sovrascrivere una prova fallita.
+4. Eseguire in ordine di registro, un processo alla volta. Prima acquisire tre repliche indipendenti della baseline A. Se si introduce una modifica B in H1C ripetere sullo stesso banco con coppie A/B, B/A, A/B a processo nuovo. Lasciare 30 s tra processi e annotare eventuali pause ulteriori per temperatura o attività di fondo. Mantenere i warmup interni per ciascuna replica. Non usare il tempo del comando come costo della funzione.
+5. Confrontare solo a parità di scenario, parametri, versione del driver di prova, dispositivo e profilo. Se cambia la strumentazione, rieseguire A con lo stesso driver di B. Il gate cumulativo e la diagnostica mirata matrix mantengono lo scopo già documentato. Un loro campione isolato non riempie automaticamente tre repliche.
+
+### Carichi già disponibili
+
+| ID | Dati e confini della misura | Controllo di completezza per replica |
+|---|---|---|
+| M01 | Suite senza argomenti, inclusi trend, gauge, selettore, marquee, LevelMeter, StripChart e StateTimeline. Valori base 2.000 warmup e 100.000 iterazioni. Per i casi specializzati fanno fede i cicli dei sorgenti Program e StripChartBenchmarks identificati da hash. | Salvare log integrale, etichetta, iterazioni e tempo di ogni caso. Nessun percentile ricostruito dal totale. |
+| M02–M03 | AnalysisChart, 100.000 × 1 e 1.000.000 × 4. JIT su 10.000 × 1, generazione e indice una volta, altre azioni una volta prima del cronometraggio. Query/cache/cursori 1.000, piano pieno 10, pan e zoom 20, sparso 100. | Separare setup, canali, colonne e operazione. Conservare mean_ms, heap, GC e allocazioni per operazione. |
+| M04 | CRT Neutral, Fast e Vignette, CRT06 e Plan. Composizione 30 + 100. Scorrimento 10 di riscaldamento e 2 × frequenza aggiornamenti a 10/30/60 righe/s. | 24 misure e 3 setup, controllo di parità pixel. Costo managed, esclusi upload e presentazione. |
+| M05 + R02 | Oscilloscopio 512/4.096/65.536, riempimento e sovrascrittura singola o batch. Raster 960 × 420 DIP, legacy, roll e hold. | 6 righe di acquisizione, 27 raster e 27 PNG. Tenere separati ns/campione e ms/render. |
+| R01 | Protocollo C1 in questa pagina. 320 × 30 DIP, 1/10/50 istanze, cached/digit/marquee, raster e vettoriale, 96/120/144/192 DPI. | 72 righe, 24 PNG, stato e manifest. P95 dell’intero gruppo. |
+| R03, R04, R05 | 100.000 elementi per canale, 1 o 4 canali. StripChart e StateTimeline 960 × 420 DIP, AnalysisChart 960 × 640. Usare dati sintetici e modi dei rispettivi RasterBenchmark senza modifiche. | 24, 18 e 24 righe rispettivamente. R02–R05 a 96/144/192 DPI bitmap. Media per render, p95 solo dove emesso. |
+| W01 | Monitor CRT fuori schermo Fast e Vignette, 60 righe/s, dopo 10 s di avvio 24 intervalli di circa 5 s per profilo. | Conservare fast.csv, vignette.csv e summary.csv. CPU in percentuale di un core e aggiornamenti bitmap separati dai frame presentati. |
+
+Le misure storiche E5 e CRT sono riferimenti contestuali. Per attribuire un effetto a F3 o F5 servono versioni prima/dopo isolate con la stessa strumentazione. In loro assenza riportare solo il costo corrente.
+
+### Finestra reale da predisporre in H1B
+
+Due profili minimi per ciascuna variante L00–L08, schermo intero in primo piano. FHD = 1920 × 1080 fisici al 100%, UHD = 3840 × 2160 al 200%. Entrambi mirano a 1920 × 1080 DIP. Registrare area client effettiva e RenderScaling. Confrontare A e B entro lo stesso profilo. Eventuali scale 125% e 150% sono serie distinte. Una superficie bitmap da 192 DPI non dimostra l’esecuzione UHD. Monitor assente o sessione remota vanno registrati come prova locale mancante.
+
+Per ciascuna variante partire da stato noto, 10 s di avvio, 60 s misurati, tre processi indipendenti per profilo. Usare tempo monotono e indice logico a partire da zero nella finestra misurata. Precalcolare dati e sequenze fuori misura. Negli aggiornamenti a 10 Hz programmare 600 scadenze a 100 ms. Registrare scadenze perse, ritardo e accorpamenti senza accelerare il replay. Fissare geometria e ordine di inserimento tra repliche.
+
+| ID | Configurazione da riprodurre | Osservazione specifica |
+|---|---|---|
+| L00 | Stessa finestra vuota e stessa raccolta dati, nessun produttore. | Costo inattivo. Vietato dedurlo automaticamente dagli altri tempi. |
+| L01 | 1, 10 e 50 marquee, 12 celle 7×9, passo 3,2 DIP, testo ciclico INDUSTRIAL90 0123456789, 180 ms, griglia 5 colonne da 360 DIP e passo verticale 96 DIP. | Intervallo tra avanzamenti per istanza, caratteri saltati, aggiornamenti superficie. |
+| L02 | 1, 10 e 50 IndustrialLamp a 220 ms e poi 650 ms, separatamente. Dopo la misura distaccare tutte le istanze e osservare 5 s. | Ritardo rispetto al cambio fase atteso, fasi perse e iscrizioni residue. Verificare che il driver si fermi senza altri iscritti. |
+| L03 | 10 DigitalGauge, aggiornamento in blocco a 10 Hz. Valore (k+i) modulo 100, i indice da zero. Ripetere con nome accessibile locale fisso e con valore costante 50 senza override. | Byte thread UI per blocco, numero di variazioni effettive e conservazione dell’override. Tenere uguale la presenza di client UIA. |
+| L04 | Un grafico alla volta. TrendChart 1 serie con 600 campioni su 60 s, aggiungere 50 + 10 sin(k/10) a 10 Hz. Per StripChart, AnalysisChart e StateTimeline usare un canale dei fixture R03–R05 e avanzare la finestra di metà dominio di un campione a ogni tick da origine zero. | Separare append e pan. Registrare posizione finale e continuità del segnale. |
+| L05 | Oscilloscopio Timed, 4.096 campioni, finestra 2.048 intervalli, sinusoide di periodo 64 campioni a 1 kHz, batch di 100 a 10 Hz. Roll e poi prova separata con hold dopo 300 blocchi. | Registrare batch ricevuti e interrogare la stabilità della traccia congelata. |
+| L06 | Un CommandConfirmButton, un KeySwitch, una StackLight e un EquipmentIndicator nello stesso quadro. Alternare due stati host validi ogni 10 tick, lampada lampeggiante a 220 ms. | Registrare stati esatti nel fixture H1B. Zero richieste operatore causate dal solo aggiornamento host. |
+| L07 | Un CrtTerminal visibile, cronologia piena e flusso W01, 60 righe/s, Fast e Vignette separati. | 3.600 righe programmate per prova. Righe effettive, batch, aggiornamenti bitmap e intervalli frame separati. |
+| L08 | Profilo sintetico per HeatingPlantSim. Nodi 0–31 su griglia 8 × 4, passo 200 × 180 DIP. Collegare i a i+1 per i da 0 a 30 e i a i+8 per i da 0 a 4. Un BeginUpdate per tick, valori (k+i) modulo 100. | 32 nodi, 36 connessioni, 600 blocchi attesi. Verificare ultimo indice, ridisegni e documenti validi. Prova esterna del simulatore distinta in M24. |
+
+### Evidenze e decisioni
+
+Ogni replica conserva il manifest di input, hash SHA-256 di libreria, eseguibile di prova e fixture, parametri e ambiente, UTC iniziale, log grezzi, CSV e immagini disponibili. Calcolare il manifest dei risultati a scritture concluse, escludendo il manifest stesso. Per il riepilogo usare una riga per metrica, variante e replica con intestazione seguente.
+
+```csv
+series,build,scenario,variant,display,replica,metric,unit,n,value,status,raw_path,reason
+```
+
+Usare punto decimale e UTF-8. Stato OK solo con processo riuscito, profilo verificato, combinazioni univoche e complete, dati finiti, unità esplicite e controlli funzionali superati. Usare FAILED per errore, INVALID per ambiente o tracciato alterato, OPEN per misura mancante. Un dato assente resta vuoto con motivo. Conservare i tentativi scartati e ripetere in nuova cartella.
+
+- H1B live registra per blocco ID, scadenza, inizio UI e fine applicazione. Ritardo = inizio meno scadenza, costo applicazione = fine meno inizio. Gli intervalli fra callback di rendering descrivono il ritmo UI. Solo una traccia di presentazione correlata consente di dichiarare frame effettivi o latenza fino allo schermo. Se indisponibile, lasciare aperta quella metrica.
+- Acquisire delta CPU processo, allocazioni managed del thread misurato attorno al solo blocco sincrono, conteggi GC e working set iniziale/finale e di picco. Campionare memoria ogni secondo fuori dal percorso temporizzato. Tenere distinti memoria residente, allocazioni managed e memoria nativa. Registrare costo della raccolta con L00.
+- Per i nuovi campioni grezzi ordinati usare rango ceil(0,95 × n) partendo da 1. Conservare la convenzione degli strumenti esistenti. Riportare n, mediana, p95 e massimo quando disponibili. Per ogni metrica confrontare le mediane delle tre repliche e mostrare anche minimo e massimo. Non aggregare profili diversi né presentare la mediana dei p95 come percentile globale.
+- Riportare B−A e 100 × (B−A)/A, percentuale assente se A è zero. Se il segno cambia tra coppie o la variazione è compatibile con la dispersione, segnare esito inconcludente e ripetere. Nessuna soglia arbitraria. Per H1C richiedere collo di bottiglia riproducibile, modifica isolata, controllo di correttezza e parità grafica, nuova misura e ripristino in assenza di beneficio dimostrato.
+
+> Riferimento storico M12F4B R2. Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
 
 > Nota di stato HANDOFF R1 (13/12/2026): le indicazioni di gate aperto o test non eseguiti nelle sezioni storiche si riferiscono alla rispettiva consegna. L’utente ha confermato il gate automatico cumulativo M11A5C positivo; non certifica retroattivamente gli ZIP archiviati. Evidenze finali non ricevute. Collaudi manuali e benchmark restano aperti. Vedi [M11_VALIDATION_RECORD.md](M11_VALIDATION_RECORD.md).
+
+## CRT06A — software CRT optical benchmark (15/12/2026)
+
+Il launcher storico CRT06A non è più distribuito. Per ripetere le sole misure usare `scripts\run.cmd benchmark --crt06a artifacts/crt06a-benchmark/<run>` (sostituire `<run>` con un nome nuovo); per le tre catture `scripts\run.cmd --render-crt06a artifacts/crt06a-preview`. Il gate generale `scripts\validate.cmd` comprende i test CRT e le 24 misure managed, oltre alle evidenze M13–M17. Chiudere altri carichi significativi e usare lo stesso PC e profilo energetico per confronti ripetuti. Il precedente protocollo con 62 casi mirati e ZIP di evidenza specifico CRT06A rimane storico, non è un prerequisito per C1.
+
+I tre profili usano fosfori verdi, senza curvatura o maschera. Neutral disattiva gli effetti. Fast usa scanline al 40%. Vignette aggiunge una vignettatura con attenuazione massima del 18% agli angoli. Le tre catture mostrano i 95 caratteri stampabili in modalità normale, intensa e inversa. CRT06 reference e Plan su stesso runtime e stesso input, parità pixel prima delle misure. 30 warmup e 100 composizioni a frame costante per profilo/backend (forzate, non bitmap cache hit). Pipeline scroll: buffer pieno, 10 warmup, poi 2 s nominali ciascuno a 10/30/60 righe/s, una riga per aggiornamento; misura WriteLine + snapshot + rasterizzazione + composizione. 24 righe in benchmark.csv, 3 in setup.csv (10 costruzioni plan dopo warmup iniziale, payload lookup separato), environment.txt con OS/runtime/CPU/hash assembly. Timing Stopwatch, mean/p50/p95/max, managed bytes/update sul thread corrente, CPU process time e wall time per ogni scenario, ritardi rispetto alle scadenze. Sleep non garantisce precisione temporale, overhead GC/scheduler e ordine fisso influenzano risultati; ripetere se necessario. I byte managed non sono memoria residente o allocazioni native. CPU process ms/wall ms è l'equivalente di core occupati, non percentuale di tutto il sistema. Le catture desktop Avalonia sono separate dal benchmark e non sono una prova di throughput live; nessun upload bitmap, render UI, compositing GPU, input latency o timing end-to-end misurato. Obiettivo candidato p95 <5 ms per aggiornamento managed, non hard gate. Plan riusa 1.536.000 byte di buffer per faccia dopo il riscaldamento. La colonna lookup_bytes conta soltanto le tabelle ottiche. CRT06 continua ad allocare il risultato a ogni chiamata. Nella prova locale del 15 dicembre 2026 prima del riuso dei buffer a 60 righe/s, il p95 del Plan era 1,41 ms per Neutral, 1,84 ms per Fast e 2,04 ms per Vignette. Con il riuso dei buffer, la prova successiva ha misurato rispettivamente 0,95, 0,64 e 0,69 ms al p95, con 20.968 byte allocati per aggiornamento in scorrimento e zero per la sola composizione. Fast è il preset predefinito. Questi risultati sono riportati nel documento del pacchetto utente acquisito il 15/12/2026; non sono stati rieseguiti durante il consolidamento e i CSV originali non sono inclusi.
+
+### Monitoraggio continuo del CRT in Avalonia
+
+Eseguire `scripts\run.cmd monitor` dalla radice con .NET 10 e Windows PowerShell. La compilazione Release è seguita da due processi separati, Fast e Vignette. Il comando produce `fast.csv`, `vignette.csv` e `summary.csv` in `artifacts/crt-monitor/<run>/`. Per ricalcolare il riepilogo usare `powershell -NoProfile -File scripts/internal/summarize-crt.ps1 -Directory <run>` indicando il percorso della cartella.
+
+Ogni processo riempie la cronologia, apre una finestra Avalonia fuori schermo e alimenta il terminale a 60 righe/s. Dopo 10 secondi di riscaldamento raccoglie 24 intervalli di circa 5 secondi. Il thread UI può raggruppare righe in ritardo in un aggiornamento. La colonna bitmaps conta gli aggiornamenti della superficie durante il rendering. La versione iniziale creava una bitmap per aggiornamento. La versione CRT09 riusa una WriteableBitmap BGRA per controllo e la rilascia allo spegnimento, al cambio di ottica e al distacco. Il monitor aggiorna direttamente CrtFace senza input o animazioni del laboratorio. La frequenza di presentazione sul display e i costi della GPU richiedono una prova separata.
+
+- `cpu_core_pct` misura il tempo CPU del processo in rapporto al tempo trascorso. Il 100% equivale a un core.
+- Il working set include le pagine residenti condivise. I byte privati misurano la memoria privata impegnata. Minimi e massimi sono campionati e possono escludere picchi tra letture.
+- `managed_bytes` è la stima di GC.GetTotalMemory senza forzare raccolte. Le allocazioni includono tutti i thread del processo, Avalonia e la strumentazione. Le pause GC sono cumulative per intervallo. I conteggi per generazione includono anche le raccolte delle generazioni superiori.
+- Confrontare più cicli di crescita e rilascio, i minimi dopo le raccolte e il numero di handle. Una prova di due minuti per profilo può evidenziare anomalie, ma non esclude perdite lente.
 
 ## M12E5 — Oscilloscope diagnostic benchmark
 
 The [M12E5 run](M12E_VALIDATION.md) on 14 December 2026 recorded all 33 configurations. Performance review is pending.
 
-`scripts\benchmark-oscilloscope.cmd` (also part of the E5 gate): for 512/4096/65536 capacity, prefill and then overwrite one capacity of indexed samples, single versus batch, with identical pre-generated blocks. Stopwatch elapsed, per-sample cost and current-thread managed allocation include acquisition validation and metadata updates, not fixture generation. Raster: 960×420 DIP, 96/144/192 bitmap DPI, legacy/roll/single-hold, three warmup and ten measured renders per configuration; window contains capacity/2 sample intervals for timed paths. Output 6 acquisition CSV rows, 27 raster CSV rows, 27 PNGs and runtime environment, in artifacts only. Detached platform raster diagnostic, not live compositor, monitor DPI, GPU or end-to-end frame rate. Managed allocations exclude native/other-thread allocations. No timing threshold or speedup claim before real measurements. Rerun on the same machine and backend for comparison; review software and actual monitor scaling separately.
+`scripts\run.cmd --benchmark-oscilloscope artifacts/oscilloscope-benchmark` (also part of the E5 gate): for 512/4096/65536 capacity, prefill and then overwrite one capacity of indexed samples, single versus batch, with identical pre-generated blocks. Stopwatch elapsed, per-sample cost and current-thread managed allocation include acquisition validation and metadata updates, not fixture generation. Raster: 960×420 DIP, 96/144/192 bitmap DPI, legacy/roll/single-hold, three warmup and ten measured renders per configuration; window contains capacity/2 sample intervals for timed paths. Output 6 acquisition CSV rows, 27 raster CSV rows, 27 PNGs and runtime environment, in artifacts only. Detached platform raster diagnostic, not live compositor, monitor DPI, GPU or end-to-end frame rate. Managed allocations exclude native/other-thread allocations. No timing threshold or speedup claim before real measurements. Rerun on the same machine and backend for comparison; review software and actual monitor scaling separately.
 
 ## M12E2 — Planned oscilloscope measurements
 
@@ -29,7 +124,7 @@ When a capacity is reduced, existing buffers are trimmed immediately.
 ## Benchmark smoke suite
 
 ```powershell
-.\scripts\benchmark.ps1
+.\scripts\run.cmd benchmark
 ```
 
 The suite measures:
@@ -177,7 +272,7 @@ remain unmeasured; no latency or allocation claim.
 ### Run model and acquisition benchmarks
 
 ```powershell
-.\scripts\benchmark.cmd
+.\scripts\run.cmd benchmark
 ```
 
 The new cases use pre-generated 100k inputs, warm ring capacity, and current-
@@ -194,7 +289,7 @@ thresholds. Stopwatch overhead and pool misses may contribute to allocation.
 ### Run actual off-screen bitmap render diagnostic on desktop
 
 ```powershell
-.\scripts\benchmark-strip-chart-raster.cmd
+.\scripts\run.cmd --benchmark-strip-chart artifacts/strip-chart-raster
 ```
 
 Uses the existing desktop platform bootstrap, no new dependencies. Writes
@@ -212,13 +307,13 @@ measured result until the commands have been run on a desktop.
 
 ## M10B4 StateTimeline
 
-`./scripts/benchmark.cmd` includes cold plan, cache, exact durations and zoom with 1/4 channels × 100k events, at 900/1350/1800 columns. `scripts/benchmark-state-timeline-raster.cmd` produces 18 PNGs, a CSV and environment file under `artifacts/state-timeline-raster`. Detached raster DPI is not live monitor scaling. See M10_STATE_TIMELINE.md for budgets and acceptance; timings not yet measured.
+`./scripts/run.cmd benchmark` includes cold plan, cache, exact durations and zoom with 1/4 channels × 100k events, at 900/1350/1800 columns. `scripts/run.cmd --benchmark-state-timeline artifacts/state-timeline-raster` produces 18 PNGs, a CSV and environment file under `artifacts/state-timeline-raster`. Detached raster DPI is not live monitor scaling. See M10_STATE_TIMELINE.md for budgets and acceptance; timings not yet measured.
 
 ## AnalysisChart offline benchmarks (M10E5)
 
-Explicit opt-in: `scripts\benchmark-analysis-chart.cmd 100000 1` or
+Explicit opt-in: `scripts\run.cmd benchmark --analysis-chart artifacts/analysis-chart-benchmark 100000 1` or
 `1000000 4`; up to 10M samples/channel only with sufficient memory.
-`scripts\benchmark-analysis-chart-raster.cmd` prepares 24 detached raster cases.
+`scripts\run.cmd --benchmark-analysis-chart artifacts/analysis-chart-raster` prepares 24 detached raster cases.
 See [M10_ANALYSIS_CHART.md](M10_ANALYSIS_CHART.md#e5--performance-and-regression)
 for metric definitions, limits, scenarios and output locations. All .NET
 measurements remain pending; independent Python lookup counts are not timings.
@@ -237,3 +332,28 @@ evidence; see M10_VALIDATION.md.
 ### M12F3
 
 Generated automation metadata retains one observable property-store registration per field instead of creating/discarding a style registration on each value change. Equal values are ignored; overridden values can be updated while not effective and replayed on resubscription. Existing semantic refresh timing and text formatting are retained (including scope acquisition); reduction in allocations and CPU cost has not been measured. Compare with E5 in M12H; do not infer runtime gains from the static change alone.
+
+CRT11: il gate generale `scripts/validate.cmd` include il benchmark managed CRT06A con la libreria Release verificata, 24 misure + 3 setup. Nessun dato nuovo acquisito; p95 5 ms resta un riferimento candidato. Monitor live e UI/GPU sono misure separate.
+
+## CRT11 FIX1 — display a matrice
+
+Baseline utente validata 15/12/2026 (test PASS e visuale OK riferiti). `LedMatrixRaster` precalcola coverage e palette premoltiplicate, conserva bitmap e glifi e aggiorna i bit cambiati via XOR/TrailingZeroCount; copia il buffer intero solo se dirty. `LedMatrixDial` evita misura superflua quando capacità e lunghezza lo consentono; raster a riga singola, fallback vettoriale sopra 262.144 pixel, dispose al detach. `LedMarqueeDisplay` usa due copie Span e confronta la finestra prima di allocare/notificare. Memoria pixel stimata 9 B/pixel (coverage+BGRA+bitmap), esclusi overhead e copie del backend. Non è una misura.
+
+### C1 — metodologia comparativa predisposta
+
+Eseguire `scripts\validate.cmd matrix` (build Release, 6 test MatrixRenderingTests e benchmark). Non è necessario ripetere il benchmark CRT per acquisire questa misura. Il solo benchmark è accessibile con `scripts\run.cmd --benchmark-matrix artifacts/matrix-benchmark`. Il launcher mirato scrive `artifacts/matrix-validation/<run>/matrix-evidence.zip` con log build/test, conteggio MTP effettivo, manifest sorgente e benchmark verificato. Il solo benchmark scrive sotto `artifacts/matrix-benchmark/<run>/`: `matrix-benchmark.csv`, `environment.txt`, `status.txt`, 24 PNG e manifest SHA-256. Nessun risultato numerico allegato: attendere il run locale, non inferire accelerazioni.
+
+| Dimensione | Valore |
+|---|---|
+| Backend | LedMatrixRaster.Update/Draw esistente; LedMatrixDial.DrawRow esistente (delegate privato creato una volta fuori misura; nessun percorso alternativo introdotto in libreria) |
+| Carico | 1, 10, 50 istanze indipendenti; 320 × 30 DIP, 12 celle, passo 3,2 DIP, spacing 1, colore Industrial90 rosso, luminosità 0,9 |
+| Scenari | `cached`: testo uguale; `digit`: ultima cifra ciclica a lunghezza fissa; `marquee`: finestre di testo prelevate da LedMarqueeDisplay.AdvanceForDiagnostics, identiche per i due percorsi, generazione esclusa dalla misura |
+| DPI | 96/120/144/192, scala esplicita nella griglia raster e nel contesto RenderTargetBitmap; non è il RenderScaling di un TopLevel reale |
+| Campioni | 12 warmup + 60 frame per caso, ordine backend alternato; 4 × 3 × 3 × 2 = 72 righe CSV; 4 × 3 × 2 = 24 PNG (solo una istanza, stesso frame finale, render effettivo) |
+| Metriche | Media, mediana, p95 nearest-rank e massimo ms per frame aggregato; CPU processo, allocazioni managed thread corrente, incrementi Updates, byte logici BGRA copiati (`updates × width × height × 4`); zero update/copie per cached e vettoriale |
+
+Il microbenchmark include Update/Draw, creazione/dispose del contesto, fondo e clip identici per i due percorsi; esclude setup, timer, layout, binding, generazione delle finestre marquee, PNG, compositing della finestra, GPU e upload fisico. I byte BGRA sono il payload copiato nella WriteableBitmap (non misure di stride/GPU), il tempo CPU è del processo e non una percentuale. Non usare il p95 come misura del singolo display nei casi multi-display. L'ambiente registra runtime/OS/CPU, architettura e hash degli assembly. Ripetere su stesso PC e profilo energetico per confronti stabili. Il gate completo verifica dimensioni PNG, combinazioni, manifest, hash e metriche finite/non negative, ma non impone una soglia di velocità o una identità pixel tra algoritmi diversi.
+
+### Verifica visiva residua C1/H1
+
+Confrontare i PNG a DPI uguali, con attenzione a forma, passo, gutter, colore, antialiasing e glifi; aprire la demo via `scripts\run.cmd` e verificare Matrix & marquee e i readout embedded durante resize, variazione testi e spostamento tra monitor con scaling diverso. Controllare il fallback reale con griglia abbastanza grande da superare 262.144 pixel (se non raggiungibile nel catalogo, usare un host diagnostico largo a DPI elevato); verificare il ritorno al raster e il detach. Le catture offscreen non dimostrano questi percorsi live. Conservare il renderer approvato; correggere esclusivamente regressioni riprodotte e registrate, poi M12F4G2B.

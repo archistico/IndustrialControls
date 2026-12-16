@@ -12,6 +12,16 @@ namespace IndustrialControls.Avalonia.Controls;
 /// </summary>
 public sealed class BacklitAlarmIndicator : TemplatedControl
 {
+    public static readonly StyledProperty<bool> IsCompactProperty =
+        AvaloniaProperty.Register<BacklitAlarmIndicator, bool>(nameof(IsCompact), inherits: true);
+
+    /// <summary>Use compact square alarm windows.</summary>
+    public bool IsCompact
+    {
+        get => GetValue(IsCompactProperty);
+        set => SetValue(IsCompactProperty, value);
+    }
+
     public static readonly StyledProperty<string> AlarmIdProperty =
         AvaloniaProperty.Register<BacklitAlarmIndicator, string>(
             nameof(AlarmId),

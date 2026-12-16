@@ -39,18 +39,18 @@ internal static class CounterDisplayModel
     internal static CounterFrame Format(CounterReading reading, int digits, int places, bool leadingZeros)
     {
         if (digits is < 1 or > 16 || places < 0 || places >= digits)
-            return new(CounterDisplayState.InvalidConfiguration, "CONFIG ERROR");
+            return new(CounterDisplayState.InvalidConfiguration, ReadoutStrings.Caption("Counter.State.InvalidConfiguration", 12, null));
         if (reading.Quality == SignalQuality.Unavailable || reading.Value is null)
-            return new(CounterDisplayState.Unavailable, "NO DATA");
+            return new(CounterDisplayState.Unavailable, ReadoutStrings.Caption("Counter.State.Unavailable", 12, null));
         if (reading.Quality != SignalQuality.Good)
-            return new(CounterDisplayState.InvalidQuality, "BAD QUALITY");
+            return new(CounterDisplayState.InvalidQuality, ReadoutStrings.Caption("Counter.State.InvalidQuality", 12, null));
         var value = reading.Value.Value;
-        if (value < 0) return new(CounterDisplayState.Negative, "NEGATIVE");
+        if (value < 0) return new(CounterDisplayState.Negative, ReadoutStrings.Caption("Counter.State.Negative", 12, null));
         decimal limit = 1;
         for (var i = 0; i < digits - places; i++) limit *= 10;
-        if (value >= limit) return new(CounterDisplayState.Overflow, "OVERFLOW");
+        if (value >= limit) return new(CounterDisplayState.Overflow, ReadoutStrings.Caption("Counter.State.Overflow", 12, null));
         // Never silently round an acquired count or multiply a potentially huge decimal.
-        if (decimal.Round(value, places) != value) return new(CounterDisplayState.Precision, "PRECISION");
+        if (decimal.Round(value, places) != value) return new(CounterDisplayState.Precision, ReadoutStrings.Caption("Counter.State.Precision", 12, null));
         // Normalize negative decimal zero; decimal formatting stays invariant and exact.
         var text = (value == 0 ? 0m : value).ToString("F" + places, CultureInfo.InvariantCulture);
         if (leadingZeros) text = text.PadLeft(digits + (places == 0 ? 0 : 1), '0');

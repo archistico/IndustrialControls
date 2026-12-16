@@ -1,5 +1,8 @@
 # M11A — IndustrialKnob
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 **Stato corrente M11A5C:** Il 13/12/2026 l’utente conferma per M11A5C: «Test passati e validato.» Gate automatico cumulativo M10/M11 superato secondo conferma utente; log finali, conteggio effettivo, hash del manifest locale post-cattura e PNG IndustrialKnob non trasmessi. Non attribuire al run finale numeri del run A5B. Collaudo visivo, benchmark e approvazione della release stabile restano aperti. Vedi [registro](M11_VALIDATION_RECORD.md). I risultati non eseguiti citati nelle sezioni A1–A5 sono storici.
 
 Proposta approvata per prosecuzione il 13/12/2026. Nuovo controllo indipendente,
@@ -148,7 +151,7 @@ limiti e interlock; non usare A3 come autorizzazione di impianto.
 
 ## Evidenze e accettazione
 
-A3: `python scripts/check-knob-step-reference.py` confronta 10.000 passi
+A3: `python tests/reference/check-knob-step-reference.py` confronta 10.000 passi
 direzionali a scatti con scansione esaustiva. Rieseguite anche le 22.000
 verifiche A1. I 25 nuovi casi xUnit (inclusi 3 Headless) sono predisposti, non
 eseguiti. Verifica statica dei 18 TemplateBinding e dei 10 XML; la cattura
@@ -156,7 +159,7 @@ reale e il collaudo grafico restano aperti. Il test statico A2 sulla mancanza
 di pulsanti è aggiornato per verificare l’unico SET opt-in, mantenendo le
 asserzioni precedenti sul comportamento passivo di default e layout A2B.
 
-`python scripts/check-knob-model-reference.py`: confronto indipendente di 10.000
+`python tests/reference/check-knob-model-reference.py`: confronto indipendente di 10.000
 delta angolari, 10.000 agganci discreti e 2.000 casi di fine corsa/inversione.
 Non esegue il codice C#. I 41 casi xUnit sono predisposti, non eseguiti in assenza
 SDK .NET. Al momento di A1 M10G4–G6 rimanevano aperti: conservare il pacchetto documentale M10G2/G3
@@ -207,7 +210,7 @@ come baseline separata, non promuovere o pubblicare una release.
   solo tramite comandi esterni. Metadata di accessibilità includono SP, PV,
   limiti, qualità e interlock; non deducono qualità dal colore.
 
-Verifica indipendente: `python scripts/check-knob-limits-reference.py`
+Verifica indipendente: `python tests/reference/check-knob-limits-reference.py`
 (10.000 confronti ricerca binaria / scansione completa), più 32.000 A1/A3
 rieseguiti. I 24 nuovi casi xUnit, inclusi due Headless, sono predisposti,
 non eseguiti. Il test statico A2 verifica ora due coppie di renderer e il

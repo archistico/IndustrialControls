@@ -1,5 +1,8 @@
 # M12F4D — RadialGauge, sola lettura esterna
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 **14/12/2026 — implementazione proposta, collaudi differiti su richiesta dell’utente.** Baseline M12F4C R4 verificata; non costituisce approvazione della grafica R3/R4 o F4D. Stato ed esiti nel [registro canonico](VALIDATION_STATUS.md).
 
 ## Contratto

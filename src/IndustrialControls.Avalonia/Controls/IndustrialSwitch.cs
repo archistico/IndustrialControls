@@ -172,16 +172,16 @@ public sealed class IndustrialSwitch : TemplatedControl
         IsPositionValid = IndustrialSwitchModel.IsValid(Position, PositionCount);
         CanSelectPosition = IndustrialSwitchModel.CanSelect(IsEffectivelyEnabled, IsReadOnly, IsInterlocked, HasGuard, IsGuardOpen);
         CanMoveGuard = IndustrialSwitchModel.CanMoveGuard(IsEffectivelyEnabled, IsReadOnly, HasGuard);
-        StateText = !IsPositionValid ? "INVALID POSITION" : Position switch
+        StateText = !IsPositionValid ? ReadoutStrings.Text("Operator.InvalidPosition") : Position switch
         {
             IndustrialSwitchPosition.Off => OffCaption ?? "OFF",
             IndustrialSwitchPosition.Center => CenterCaption ?? "CENTER",
             _ => OnCaption ?? "ON"
         };
-        StatusText = !IsEffectivelyEnabled ? "DISABLED" : IsReadOnly ? "READ ONLY" :
-            IsInterlocked ? "INTERLOCK — " + InterlockReason : HasGuard && !IsGuardOpen ? "GUARD CLOSED" : "SWITCHING AVAILABLE";
-        GuardText = IsGuardOpen ? "CLOSE GUARD" : "OPEN GUARD";
-        LampText = IsLampOn ? "FEEDBACK ON" : "FEEDBACK OFF";
+        StatusText = !IsEffectivelyEnabled ? ReadoutStrings.Text("Operator.Disabled") : IsReadOnly ? ReadoutStrings.Text("Operator.ReadOnly") :
+            IsInterlocked ? ReadoutStrings.Text("Operator.InterlockPrefix") + InterlockReason : HasGuard && !IsGuardOpen ? ReadoutStrings.Text("Operator.GuardClosed") : ReadoutStrings.Text("Operator.SwitchingAvailable");
+        GuardText = IsGuardOpen ? ReadoutStrings.Text("Operator.CloseGuard") : ReadoutStrings.Text("Operator.OpenGuard");
+        LampText = IsLampOn ? ReadoutStrings.Text("Operator.FeedbackOn") : ReadoutStrings.Text("Operator.FeedbackOff");
         IndustrialAutomationMetadata.Apply(this, Title,
             $"Position {StateText}; {StatusText}" + (HasGuard ? (IsGuardOpen ? "; Guard open" : "; Guard closed") : "") +
             (ShowLamp ? (IsLampOn ? "; Lamp on" : "; Lamp off") : ""), "IndustrialSwitch");

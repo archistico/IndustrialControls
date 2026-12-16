@@ -1,39 +1,31 @@
 # IndustrialControls.Avalonia — Release checklist
 
-Current candidate `1.2.0-dev.1`, M12F4G2A (R5 renderer preserved). This is the operational checklist, not a release approval. Results: [VALIDATION_STATUS.md](VALIDATION_STATUS.md). Historical criteria and gate records are in the individual dossiers and the source chronology.
+Current development baseline: CRT11 FIX1, development M12G3C, `1.2.0-dev.1`. User reports test PASS and visual OK on 15/12/2026. This is not a release approval. See [VALIDATION_STATUS.md](VALIDATION_STATUS.md) for evidence and [DEVELOPMENT_HISTORY.md](DEVELOPMENT_HISTORY.md) for historical per-lot checklists.
 
 ## Current prerequisites
 
-Sequence revised by user on 15/12: focused F4G2A baseline gate → M13–M17 (each with its own acceptance gate) → resume remaining M12 localization and consolidation across the full catalog → explicit H4. No automatic release. Full M12H is no longer an entry prerequisite for the five approved controls.
-
-
-- [x] M12A/B accepted; E5 cumulative gate reported PASS (1,670 tests).
-- [x] F1–F4B targeted checks reported PASS via R2 (34 classes, minimum 556 executions, not a measured total).
-- [ ] At the next consolidation, run a fresh cumulative gate for all current changes, including the reorganized documentation assets. Minimum expected 1,924 (1,885 R5 + 5 F4F4 + 6 F4F5 + 4 F4F6 + 11 F4G1 + 13 F4G2A cases). Received validation register reports 1,885 Release tests passed, zero skipped; original log not attached. Full package gate remains separate.
-- [ ] F4E R2 targeted PASS reported, R3 visual acceptance provisional. Run `scripts\validate-m12f4f1.cmd` (includes F4C–E and vessel regressions) and `scripts\capture-m12f4f1.cmd`; retain missing comparison evidence including `scripts\capture-m12f4e.cmd` for R3.
-- [x] User matrix revision accepted visually (15/12); preserve its appearance and layout.
-- [x] F4F5 tests reported passed by user (no log or count supplied; expected launcher 48 classes, minimum 971).
-- [ ] Inspect maintained switches and legacy annunciators, including wrapped states and constrained hosts. Backlit lenses and renderer unchanged.
-- [x] F4F6 tests reported OK by user (no log or count supplied; expected launcher 50 classes, minimum 990).
-- [ ] Inspect screen header at narrow/wide sizes and after resize. All plot renderers unchanged.
-- [x] F4G1 R2: user reports all tests passed (51 classes / 1,001 expected minimum; no actual count or log).
-- [ ] F4G2A: run `scripts\validate-m12f4g2a.cmd` (52 classes, minimum 1,014), confirm vessel caption parity. Complete G2B–E and G3A–C after M17 per ROADMAP.md before closing B7; baseline focused gate precedes M13A1.
-- [ ] Complete remaining C3–C8/D/E/F visual matrices, M9–M11 outstanding manual checks and Industrial90 comparisons before final consolidation; preserve protected controls and keep deferred conversion scoped.
-- [ ] Assess real measurements in M12H; compare on the same hardware/runtime/backend.
-- [ ] After M17, complete remaining F4C–G, F5, M12G and M12H across all controls; API review, explicit release decision H4. No automatic promotion or NuGet publication.
-
-- [x] Initial README and full gallery refresh for M12F4G2A (47 user-supplied PNGs, 16 README references, provenance in DEMO_CATALOG.md). No full visual acceptance implied.
-- [ ] Repeat screenshot refresh after M13–M17 and at M12H; visually review staging before applying.
+- [x] User acceptance of CRT11 FIX1 (tests and visual); no repeat required to resume development.
+- [x] Static archive integrity and source preservation; updated gate coverage includes 6 MatrixRenderingTests.
+- [ ] Execute prepared C1 matrix benchmark and controlled DPI/live comparison (see PERFORMANCE.md); preserve approved visuals.
+- [x] G2E static text inventory ([scope and limits](M12F4G_TEXT_INVENTORY.md)).
+- [x] F5 static audit, corrective implementation and lexical guard ([inventory](M12F5_GRAPHICS_INVENTORY.md)).
+- [ ] Recover F4G3/B7 and F5 runtime acceptance (including both F5B regression classes, theme overrides, pixel parity and allocation review); complete G and H per ROADMAP.
+- [ ] Recover unified gate evidence with `scripts\validate.cmd`: minimum 2,844 cumulative, 89 classes / 1,940 targeted, 169 CRT expected; 86 geometry rows, 34 real PNGs, 24 managed CRT measurements, 72 matrix measurements, 24 matrix PNGs, NuGet consumer, fifteen Python reference checks, 18 pending M12G manual scenario groups, six catalog audit configurations (414 PNGs expected and 210 pending review rows). Record actual totals and no failed/skipped. No separate rerun of historical launchers required.
+- [ ] Import five authentic live PNGs with Tag/guide/manifest in sync, then registered-source gate. Preserve existing gallery until actual images received.
+- [x] M12G3A static accessibility inventory and 13 Headless cases prepared ([contract](ACCESSIBILITY.md#m12g3a--inventario-e-contratti-di-accessibilità)); runtime acceptance open.
+- [x] M12G3B static focus/layout audit and extended review register prepared ([contract](ACCESSIBILITY.md#m12g3b--focus-leggibilità-e-host-vincolati)); activated desktop evidence open.
+- [x] M12G3C static consolidation and source-bound manual review plan prepared; all 18 scenario groups OPEN.
+- [ ] Recover manual/UIA/DPI/desktop/performance evidence across full catalog M0–M17; keep previously accepted visuals, resolve only observed defects. H4 explicit approval remains required.
 
 ## Automated candidate gate
 
-Run in a fresh source extraction with .NET 10, Windows PowerShell, and the same-version local package isolated:
+Run in a fresh source extraction with .NET 10, Windows PowerShell, Python 3 available as `python`, and the same-version local package isolated:
 
 ```powershell
-.\scripts\validate.ps1
+.\scripts\validate.cmd
 ```
 
-Require restore, non-incremental Release build (warnings treated as errors), complete Microsoft Testing Platform suite, package and symbols, exact package contents and version, independent consumer restore/build/run. Check the actual total, failures and skipped tests; preserve logs, source and package hashes. Expected success markers, only after actual execution:
+Require the reference suite (separate Python logs), restore, non-incremental Release build (warnings treated as errors), complete Microsoft Testing Platform suite, package and symbols, exact package contents and version, independent consumer restore/build/run. Check the actual total, failures and skipped tests; preserve logs, source and package hashes. Expected success markers, only after actual execution:
 
 ```text
 PACKAGE CONTENT PASSED: IndustrialControls.Avalonia.1.2.0-dev.1.nupkg
@@ -48,7 +40,7 @@ The E5 wrapper is a historical gate with its original minimum; use the current g
 Run:
 
 ```powershell
-.\scripts\benchmark.ps1
+.\scripts\run.cmd benchmark
 ```
 
 Record:
@@ -67,13 +59,15 @@ continuous traces; quality and gap boundaries take precedence.
 
 ## Manual demo gate
 
+B7 remains open after G3C preparation. Review a copy of the archived `industrial90-audit/review.tsv` (all 210 rows initially OPEN), record reviewer, defects and outcomes, retain the original hashed evidence. Follow the [G3C closure criteria](M12F4G_TEXT_INVENTORY.md#g3c--consolidamento-e-debito-b7); actual Windows scaling and interaction are separate from raster captures.
+
 Run:
 
 ```powershell
-dotnet run --project .\src\IndustrialControls.Avalonia.Demo\
+.\scripts\run.cmd
 ```
 
-Verify the current nine families, 31 nested pages and the direct Diagram view (32 views); see [DEMO_CATALOG.md](DEMO_CATALOG.md).
+Verify all 35 current catalog pages (34 nested pages and direct Diagram view); see [DEMO_CATALOG.md](DEMO_CATALOG.md).
 
 ### Foundation and static controls
 
@@ -119,7 +113,7 @@ Verify the current nine families, 31 nested pages and the direct Diagram view (3
 In a separate Avalonia application:
 
 1. add the local package source;
-2. install `IndustrialControls.Avalonia` version `1.0.0`;
+2. install `IndustrialControls.Avalonia` version `1.2.0-dev.1` (current local candidate);
 3. add `IndustrialControlsTheme` after the application theme;
 4. render at least one gauge, one operator control and one alarm indicator;
 5. confirm keyboard focus and automation metadata;
@@ -152,3 +146,6 @@ For the stable `1.0.0` API lock, confirm:
 - Scope: [M12E_VALIDATION.md](M12E_VALIDATION.md), E-V01–E-V10 and 33 benchmark configurations.
 - Clock, alarms, automation and palette/segments: consult the F1–F4B dossiers and Industrial90 plan in the source documentation.
 - M9, M10, M11: retain the dedicated manual and benchmark matrices in the original dossiers. Historical commands are not instructions to repeat every gate.
+
+
+- New controls: use the combined C2 gate above and the manual checklists in the [M13 dossier](M13C1_COMMAND_CONFIRM_DEMO.md) and [M14 dossier](M14A1_KEY_SWITCH.md). M15 acceptance criteria are in [StackLight](M15A1_STACK_LIGHT.md).

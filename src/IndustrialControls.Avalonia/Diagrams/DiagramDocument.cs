@@ -129,7 +129,7 @@ public static class DiagramJson
     public static DiagramDocument Deserialize(string json)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(json);
-        if (json.Length > 8_000_000) throw new JsonException("Diagram exceeds the 8 MB document limit.");
+        if (json.Length > 8_000_000) throw new JsonException("Diagram exceeds the 8,000,000 UTF-16 code unit document limit.");
         var file = JsonSerializer.Deserialize<DiagramFile>(json, Options) ?? throw new JsonException("Empty diagram.");
         if (file.SchemaVersion != 1 || file.Document is null) throw new JsonException("Unsupported diagram schema.");
         ThrowIfInvalid(file.Document);

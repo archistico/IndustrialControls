@@ -32,6 +32,11 @@ public sealed partial class IndustrialDiagram : Control
     private DiagramDocument? _routeDocument;
     private readonly Dictionary<string, DiagramRoute> _routes = new(StringComparer.Ordinal);
     private Point? _dragOrigin;
+    private Size _dragThreshold;
+    private bool _dragStarted;
+    private MouseButton _dragButton;
+    private double _dragRenderScaling;
+    private Point? _hoverPosition;
     private Vector _panOrigin;
     private DiagramNode? _dragNode;
     private Point _nodeOrigin;
@@ -43,14 +48,18 @@ public sealed partial class IndustrialDiagram : Control
     {
         AffectsRender<IndustrialDiagram>(DocumentProperty, ZoomProperty, PanOffsetProperty, ShowGridProperty, SelectedElementIdProperty, AnimationTimeProperty, SymbolRendererProperty, IsAnimationEnabledProperty, IsFocusedProperty);
         DocumentProperty.Changed.AddClassHandler<IndustrialDiagram>((c, _) => c.OnDocumentChanged());
+        ZoomProperty.Changed.AddClassHandler<IndustrialDiagram>((c, _) => { c.EndDrag(); if (c._hoverPosition is not null) c.RefreshHoverTip(); });
+        PanOffsetProperty.Changed.AddClassHandler<IndustrialDiagram>((c, _) => { if (c._hoverPosition is not null) c.RefreshHoverTip(); });
         SelectedElementIdProperty.Changed.AddClassHandler<IndustrialDiagram>((c, _) => c.OnSelectionChanged());
         IsAnimationEnabledProperty.Changed.AddClassHandler<IndustrialDiagram>((c, _) => c.UpdateAnimation());
         IsVisibleProperty.Changed.AddClassHandler<IndustrialDiagram>((c, _) =>
         {
+            if (!c.IsVisible) { c.EndDrag(); c.ClearHover(); }
             c.UpdateAnimation();
             if (c.VisualRoot is not null) Dispatcher.UIThread.Post(c.UpdateAnimation);
         });
-        IsEnabledProperty.Changed.AddClassHandler<IndustrialDiagram>((c, _) => { if (!c.IsEnabled) c.EndDrag(); c.UpdateAnimation(); });
+        IsEnabledProperty.Changed.AddClassHandler<IndustrialDiagram>((c, _) => { if (!c.IsEnabled) { c.EndDrag(); c.ClearHover(); } c.UpdateAnimation(); });
+        IsEffectivelyEnabledProperty.Changed.AddClassHandler<IndustrialDiagram>((c, _) => { if (!c.IsEffectivelyEnabled) { c.EndDrag(); c.ClearHover(); } c.UpdateAnimation(); });
         IsEditingEnabledProperty.Changed.AddClassHandler<IndustrialDiagram>((c, _) => { if (!c.IsEditingEnabled) c.EndDrag(); });
     }
 
@@ -154,7 +163,7 @@ public sealed partial class IndustrialDiagram : Control
     }
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        EndDrag(); UnsubscribeDocument(); _animationTimer.Stop(); _animationClock.Stop();
+        EndDrag(); ClearHover(); UnsubscribeDocument(); _animationTimer.Stop(); _animationClock.Stop();
         foreach (var ancestor in _visibilityAncestors) ancestor.PropertyChanged -= OnAncestorPropertyChanged;
         _visibilityAncestors.Clear();
         base.OnDetachedFromVisualTree(e);
@@ -162,14 +171,23 @@ public sealed partial class IndustrialDiagram : Control
     private void OnAncestorPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
         if (e.Property == IsVisibleProperty || e.Property == IsEnabledProperty)
-            Dispatcher.UIThread.Post(UpdateAnimation);
+        {
+            if (sender is Visual ancestor && (!ancestor.IsVisible || sender is InputElement { IsEnabled: false }))
+            { EndDrag(); ClearHover(); }
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (!CanInteract()) { EndDrag(); ClearHover(); }
+                UpdateAnimation();
+            });
+        }
     }
     private void OnDocumentChanged()
     {
         EndDrag();
+        ClearHover();
         UnsubscribeDocument();
         if (VisualRoot is not null) SubscribeDocument();
-        if (SelectedElementId is not null && Document?.FindElement(SelectedElementId) is null) SelectedElementId = null;
+        if (SelectedElementId is not null && Document?.FindElement(SelectedElementId) is not { IsVisible: true }) SelectedElementId = null;
         _routeRevision = -1;
         _textCache.Clear();
         RefreshAccessibility();
@@ -189,8 +207,10 @@ public sealed partial class IndustrialDiagram : Control
     }
     private void OnModelChanged(object? sender, EventArgs e)
     {
+        if (!IsDragNodeCurrent()) EndDrag();
         if (SelectedElementId is not null && Document?.FindElement(SelectedElementId) is not { IsVisible: true }) SelectedElementId = null;
         InvalidateVisual();
+        if (_hoverPosition is not null) RefreshHoverTip();
         RefreshAccessibility();
         UpdateAnimation();
     }

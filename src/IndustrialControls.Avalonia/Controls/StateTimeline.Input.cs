@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -18,7 +19,7 @@ public sealed partial class StateTimeline
     public string InspectionText => _inspectionText;
     /// <summary>Ordered exact events at cursor, or the complete raw group after clicking the event rail.</summary>
     public IReadOnlyList<StateTimelineEvent> InspectedEvents => _inspectedEvents;
-    private static readonly Pen CursorPen = new(Brush("#E3C83B"), 1);
+    private static readonly ImmutablePen CursorPen = new(Brush("#E3C83B"), 1);
     private double InspectionHeight => IsNavigationEnabled || InspectionCursor.HasValue ? 28 : 0;
 
     private static void InitializeNavigation()

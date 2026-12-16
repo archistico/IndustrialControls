@@ -1,5 +1,8 @@
 # M12E — OscilloscopeDisplay: contratto di acquisizione e visualizzazione
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 Stato: M12E5, implementate acquisizione, finestra Roll, macchina trigger, renderer, demo, consumer e gate di consolidamento. Specifica originaria M12E1 del 14/12/2026; i paragrafi E2–E4 descrivono il codice effettivo, E5 è documentato nel registro [M12E_VALIDATION.md](M12E_VALIDATION.md). Gate automatico M12E5 superato il 14/12/2026. Revisione visiva e prestazionale aperta.
 
 ## 1. Fonti e diagnosi

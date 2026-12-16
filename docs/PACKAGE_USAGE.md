@@ -18,7 +18,7 @@ Versione candidata `1.2.0-dev.1`, non stabile. Compilare e validare da una nuova
 Compila e genera il pacchetto:
 
 ```powershell
-.\scripts\validate.ps1
+.\scripts\validate.cmd package
 ```
 
 Il pacchetto viene creato in:
@@ -224,7 +224,7 @@ Per acquisizioni dense:
 Benchmark diagnostico:
 
 ```powershell
-.\scripts\benchmark.ps1
+.\scripts\run.cmd benchmark
 ```
 
 ## Personalizzazione
@@ -258,15 +258,15 @@ Per personalizzazioni profonde è consigliabile:
 Avvia il catalogo:
 
 ```powershell
-dotnet run --project .\src\IndustrialControls.Avalonia.Demo\
+.\scripts\run.cmd
 ```
 
 Le 9 famiglie raccolgono 31 sottopagine e la pagina diretta Diagram (32 viste complessive). Consulta il [catalogo visuale](CONTROL_GUIDE.md) e la [mappa delle schede](DEMO_CATALOG.md).
 
-La cattura M11A5 è storica e già presente. Per diagnostica lo script `scripts\capture-m11-catalog.cmd` continua a importare solo IndustrialKnob.png. Il seguente comando è riservato alla rigenerazione integrale del catalogo, dopo il collaudo; richiede poi il riallineamento del manifest.
+La cattura M11A5 è storica e già presente. Per diagnostica usare una cartella di staging; non sovrascrivere il catalogo prima della revisione. Per le immagini del README usare `scripts\run.cmd refresh`, poi `refresh -Apply` con il percorso del run approvato.
 
 ```powershell
-dotnet run --project src/IndustrialControls.Avalonia.Demo -c Release -- --render-controls screenshot/controls
+.\scripts\run.cmd --render-controls artifacts/catalog
 ```
 
 La demo impagina le schede in una finestra fuori schermo e salva i controlli in PNG.
@@ -293,7 +293,7 @@ In caso di errore di avvio della demo, il log viene scritto in:
 Gate completo:
 
 ```powershell
-.\scripts\validate.ps1
+.\scripts\validate.cmd
 ```
 
 Il gate esegue:
@@ -305,9 +305,10 @@ Il gate esegue:
 5. controllo del codice di uscita dei comandi;
 6. creazione dei pacchetti NuGet e simboli, sostituendo solo gli output della versione corrente;
 7. verifica di contenuto, versione e immagini del pacchetto;
-8. restore, build ed esecuzione di un consumer indipendente e calcolo SHA-256 dei pacchetti.
+8. restore, build ed esecuzione di un consumer indipendente e calcolo SHA-256 dei pacchetti;
+9. controllo dei minimi per classe e cumulativo, catture M13–M17, misure managed CRT e confronto matrix, con manifest di evidenza.
 
-Le evidenze sono conservate in `artifacts/m10-package-validation/<run>/`.
+Le evidenze del gate generale sono conservate in `artifacts/crt11-consolidation/<run>/`; il sottogate package mantiene `artifacts/m10-package-validation/<run>/`.
 Lo script non cancella le esecuzioni precedenti; usare comunque una nuova
 estrazione per evitare di confondere pacchetti con la stessa versione.
 
@@ -321,7 +322,7 @@ Comandi separati:
 dotnet restore
 dotnet build
 dotnet test --project .\tests\IndustrialControls.Avalonia.Tests\IndustrialControls.Avalonia.Tests.csproj -c Release
-dotnet run --project .\src\IndustrialControls.Avalonia.Demo\
+.\scripts\run.cmd
 ```
 
 
@@ -367,7 +368,7 @@ This avoids repeated name lookup and is the preferred path for dense acquisition
 The repository validates the generated package through:
 
 ```powershell
-.\scripts\validate-package-consumer.ps1
+.\scripts\validate.cmd package
 ```
 
 The script creates a temporary standalone `.NET 10` application, restores
@@ -391,3 +392,7 @@ The package includes the updated catalog images and user-facing documentation.
 The package-content gate checks every catalog PNG reference in CONTROL_GUIDE.md and README.md,
 in addition to the historical images and required documentation. Headless
 regression tests remain in the source test project, not the consumer package.
+
+M15C2 adds the public StackLight consumer smoke (default, immutable ordered snapshot, status summary, orientation, animation opt-in and snapshot replacement). Covered by the current `scripts\validate.cmd` unified gate; no NuGet publication.
+
+M16C2 extends the independent public consumer with EquipmentIndicator (passive defaults, immutable snapshot replacement, zero/missing/overflow speed, independent qualities, display-only settings). Covered by the current `scripts\validate.cmd` unified gate; previous M15C2/M16C2 wrappers are retired, no separate build or publication.

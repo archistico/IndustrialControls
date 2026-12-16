@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Media;
 using IndustrialControls.Avalonia.Controls;
 
 namespace IndustrialControls.Avalonia.Tests;
@@ -6,6 +7,21 @@ namespace IndustrialControls.Avalonia.Tests;
 public sealed class M9TankDisplayTests
 {
     private static readonly TankThresholds Limits = new(10, 20, 80, 90, 2);
+
+    [Theory]
+    [InlineData(50, "#969DA1")]
+    [InlineData(20, "#E3C83B")]
+    [InlineData(80, "#E3C83B")]
+    [InlineData(10, "#F14C4C")]
+    [InlineData(90, "#F14C4C")]
+    [InlineData(-1, "#F14C4C")]
+    [InlineData(101, "#F14C4C")]
+    public void RimTracksLevelState(double value, string expected)
+    {
+        var tank = new TankDisplay { Thresholds = Limits, Value = value };
+        var brush = Assert.IsAssignableFrom<ISolidColorBrush>(TankDial.RimFor(tank.LevelState).Brush);
+        Assert.Equal(Color.Parse(expected), brush.Color);
+    }
 
     [Fact]
     public void StartsUnknownRatherThanEmpty()

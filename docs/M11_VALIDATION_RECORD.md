@@ -1,5 +1,8 @@
 # Registro di validazione — M11A5C / HANDOFF R1
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 > Registro storico della baseline indicata. Stato operativo corrente in [VALIDATION_STATUS.md](VALIDATION_STATUS.md); non ripetere un gate già confermato per il solo handoff.
 
 > M12 PLAN R1: l'approvazione dell'audit e della roadmap non modifica il risultato storico A5C né aggiunge esiti di test. Le evidenze originali locali restano non ricevute; acquisirle quando disponibili, senza bloccare la pianificazione M12. Vedi [registro M12](M12_AUDIT_DECISIONS.md).

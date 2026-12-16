@@ -1,5 +1,8 @@
 # M12F4F1 — TankDisplay e ValveIndicator
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 **14/12/2026 — implementazione proposta; test .NET e grafica da acquisire.** Baseline M12F4E R3; l'utente accetta per ora IlluminatedPushButton e autorizza la prosecuzione. Vedi [registro corrente](VALIDATION_STATUS.md). Non costituisce promozione di release.
 
 ## Contratto circoscritto

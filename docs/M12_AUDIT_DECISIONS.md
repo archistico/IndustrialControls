@@ -1,5 +1,8 @@
 # Registro decisioni audit M12
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 Fonte integrale [audit originale Claude](M12_AUDIT_CLAUDE_ORIGINAL.md), SHA-256 `2b51c767ff34139ba2480fc6fb01d817adbba6574edc4722552aa2d19f96bcde`. Stato effettivo in [VALIDATION_STATUS.md](VALIDATION_STATUS.md), sequenza in [ROADMAP.md](ROADMAP.md). Le sezioni di implementazione in fondo descrivono i rispettivi lotti storici; non sono richieste di ripetizione del gate.
 
 ## Decisioni approvate esplicitamente dall’utente
@@ -17,6 +20,7 @@ Fonte integrale [audit originale Claude](M12_AUDIT_CLAUDE_ORIGINAL.md), SHA-256 
 
 
 11. Decisione utente 15/12/2026: anticipare i cinque controlli già approvati (M13–M17) e sospendere M12 dopo F4G2A; riprendere localizzazione e consolidamento di tutto il catalogo dopo M17. Questa modifica sostituisce il solo vincolo temporale delle decisioni 8–10; perimetro, sicurezza, stile e gate H4 invariati. Sequenza e micro nel [piano vigente](ROADMAP.md).
+12. Decisione utente 15/12/2026: non può verificare ora M13C2, autorizza la prosecuzione. Collaudo differito, non superato; recuperare prima dell’accettazione M14C2, nessuna modifica ai criteri di collaudo o H4.
 
 ## Stato delle verifiche
 
@@ -58,17 +62,19 @@ M12A–B accettati; gate E5 cumulativo PASS riferito; F1–F4B R2 mirati PASS ri
 | B4 | M12C2 | Implementato; test e grafica C1–C2 approvati riferiti | No duplicato 360°; posizione valore coerente con arco. | Sweep 360 e altri angoli, catture. |
 | B5 | M12A1 | Gate e visivo approvati (M12A7 R1) | ON/OFF/Unavailable distinguibili senza imporre minimo GlowIntensity. | Glow 0/nominale, qualità, pattern. |
 | B6 | M12F3 | Implementato; F3 PASS riferito tramite R2, accessibilità/prestazioni aperte | Registrazione osservabile stabile a Style, override host, ID espliciti; no suffissi instabili. | 13 casi, inclusi style/binding/local values, riattivazione fallback, titoli uguali. |
-| B7 | M12F4 | F4A palette e F4B implementati; F4G1 R2 PASS riferito; F4G2A implementato; F4G2B–E/G3 aperti | Separare enum e testo, inglese predefinito. Vedi [piano Industrial90](M12F4_INDUSTRIAL90.md). | Stati e risorse sostituibili, nessun cambio enum. |
+| B7 | M12F4 | F4A palette e F4B implementati; F4G1 R2 PASS riferito; F4G2A–D implementati, E/G3A/G3B statici eseguiti, G3C consolidamento predisposto; B7 aperto per evidenze runtime/visive | Separare enum e testo, inglese predefinito. Vedi [piano Industrial90](M12F4_INDUSTRIAL90.md). | Stati e risorse sostituibili, nessun cambio enum. |
 | B8 | M12A4 | Gate e visivo approvati (M12A7 R1) | Conteggi incoerenti non validi, niente Reason obsoleto in permitted. | Conteggi negativi/eccessivi, motivazioni, stato unknown. |
 | B9 | M12C7 | Implementato; gate E5 PASS riferito, grafica aperta | Soglie nullable additive; API legacy e validazione preservate. | 32 nuovi casi, 38 M9; grafica e consumer pendenti. |
 | B10 | M12C1 | Implementato; test e grafica C1–C2 approvati riferiti | Titoli/sottotitoli/unità vuoti non occupano spazio. | Layout con/senza testi. |
 | B11 | M12C8 | Implementato; gate E5 PASS riferito, grafica aperta | ONLINE/OFFLINE coerente, scanline reali senza calo leggibilità. | Stato, override host, on/off scanline, PNG. |
 | B12 | M12B8 R1 | Implementato; gate B9/E5 PASS riferito, grafica B approvata | Punto/virgola solo decimale, regola indipendente dalla cultura, niente raggruppamento. | 48 casi: parser, it-IT/en-US, input misti/ripetuti, template SP/OUT e limiti. |
-| B13 | M12D3 / M12G2 | Trend D3 gate E5 PASS riferito; incrementi G2 aperti | Cursore limitato a finestra; formato tempo configurabile; incrementi stabili senza snap indesiderato. | Cursore, orario/tempo relativo, ripetizioni decimali. |
-| B14 | M12F5 | Correggere | Commento obsoleto e messaggio limite caratteri DiagramJson. | Documentazione e limite effettivo. |
+| B13 | M12D3 / M12G2 | Trend D3 gate E5 PASS riferito; incrementi G2B implementati, CLR/input G2C aperti | Cursore limitato a finestra; formato tempo configurabile; incrementi stabili senza snap indesiderato. | Cursore, orario/tempo relativo, ripetizioni decimali. |
+| B14 | M12F5 | F5B2 implementato; regressione CLR predisposta, esito aperto | Commento obsoleto e messaggio limite caratteri DiagramJson. | Documentazione e limite effettivo. |
 
 
 ## Osservazioni trasversali
+
+**Estensione F5A (15/12/2026):** audit sistematico delle risorse grafiche statiche mutabili sull'intero catalogo M0–M17, inclusi brush/pen/geometrie e cache/collezioni condivise, non soltanto le classi già segnalate. Inventariare ownership, affinità dispatcher e mutazioni effettive; distinguere risorse intenzionalmente mutabili da quelle convertibili senza cambiare il rendering. Prove mirate di istanze/dispatcher concorrenti e confronto grafico ove pertinente. Nessuna conversione indiscriminata; le correzioni FIX1 restano protette. Vedi ROADMAP F5A–C.
 
 | Area | Decisione / vincolo |
 |---|---|

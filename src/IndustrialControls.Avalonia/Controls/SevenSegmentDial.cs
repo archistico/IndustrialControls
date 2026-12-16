@@ -41,19 +41,20 @@ public sealed class SevenSegmentDial : Control
     private double _geometryThickness = -1;
     private StreamGeometry[] _geometry = [];
     private StreamGeometry? _positiveGeometry;
-    private (string? Text, string? Unit, int Digits, bool Limit, bool Gauge) _frameKey;
+    private (string? Text, string? Unit, int Digits, bool Limit, bool SeparateUnit) _frameKey;
     private SevenSegmentFrame? _frame;
 
     internal SevenSegmentFrame Frame()
     {
-        var key = (Text, Unit, Digits, LimitToDigits, IsGaugeReadout);
+        // PID and gauge templates supply a bare number and a separate unit.
+        // Only gauges reserve digit slots and use the larger gauge type size.
+        var separateUnit = IsGaugeReadout || TemplatedParent is PidFaceplate;
+        var key = (Text, Unit, Digits, LimitToDigits, separateUnit);
         if (_frame is null || key != _frameKey)
         {
             _frameKey = key;
             var frame = SevenSegmentModel.Create(Text, Unit, Digits, LimitToDigits);
-            // Gauge adapters supply the number without a suffix. Keep the configured
-            // unit on the illuminated face even for placeholders and diagnostics.
-            _frame = IsGaugeReadout ? frame with { Unit = Unit ?? string.Empty } : frame;
+            _frame = separateUnit ? frame with { Unit = Unit ?? string.Empty } : frame;
         }
         return _frame;
     }

@@ -26,6 +26,33 @@ public sealed class M12F4F1VesselReadoutTests
         Assert.Equal(second.PadRight(cells), rows.Secondary);
     }
 
+    [Fact]
+    public Task CompactTankHidesReadoutsAndScalesTitleWithDial() => InWindow((window, host) =>
+    {
+        window.Styles.Add(new IndustrialControlsTheme());
+        var tank = new TankDisplay { Title = "T-01", Value = 85, Thresholds = new(10, 20, 80, 90, 2) };
+        host.Children.Add(tank);
+        foreach (var compact in new[] { false, true, false })
+        foreach (var (width, height) in new[] { (140, 280), (420, 120), (400, 350) })
+        {
+            tank.IsCompact = compact;
+            tank.Width = width;
+            tank.Height = height;
+            window.UpdateLayout();
+            Assert.Equal(new Size(width, height), tank.Bounds.Size);
+            Assert.Equal(!compact, Part<Border>(tank, "PART_TankReadoutWindow").IsVisible);
+            Assert.Equal(!compact, Part<Border>(tank, "PART_TankStatusWindow").IsVisible);
+            var dial = Assert.Single(tank.GetVisualDescendants().OfType<TankDial>());
+            var title = Assert.Single(tank.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == tank.Title);
+            var transform = dial.TransformToVisual(tank)!.Value;
+            Assert.True(transform.M11 > 0);
+            Assert.Equal(transform.M11, transform.M22, 6);
+            Assert.Equal(transform.M11, title.TransformToVisual(tank)!.Value.M11, 6);
+            Assert.Equal(TankLevelState.High, dial.Reading!.State);
+            CheckOrder(tank, title, dial);
+        }
+    }, width: 600, height: 500);
+
     [Theory]
     [InlineData(160, 205, 1)]
     [InlineData(160, 205, 8)]
@@ -96,6 +123,57 @@ public sealed class M12F4F1VesselReadoutTests
         CheckOrder(valve, dial, Part<Border>(valve, "PART_ValveReadoutWindow"), Part<Border>(valve, "PART_ValveStateWindow"));
     }, width: 600, height: 500);
 
+    [Theory]
+    [InlineData(ValveKind.Gate, Orientation.Horizontal)]
+    [InlineData(ValveKind.Ball, Orientation.Vertical)]
+    [InlineData(ValveKind.Butterfly, Orientation.Horizontal)]
+    [InlineData(ValveKind.Control, Orientation.Vertical)]
+    public Task CompactValvePreservesSymbolAndIndependentPosition(ValveKind kind, Orientation orientation) =>
+        InWindow((window, host) =>
+    {
+        window.Styles.Add(new IndustrialControlsTheme());
+        var valve = new ValveIndicator { Title = "V-01", Kind = kind, Orientation = orientation,
+            State = ValveState.Closed, Position = 42, CheckEndPositions = true };
+        host.Children.Add(valve);
+        var reading = valve.Reading;
+        foreach (var compact in new[] { false, true, false })
+        foreach (var (width, height) in new[] { (110, 260), (360, 110) })
+        {
+            valve.Width = width;
+            valve.Height = height;
+            valve.IsCompact = compact;
+            window.UpdateLayout();
+            Assert.Equal(new Size(width, height), valve.Bounds.Size);
+            var dial = Assert.Single(valve.GetVisualDescendants().OfType<ValveDial>());
+            var title = Assert.Single(valve.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "V-01");
+            Assert.Equal(!compact, Part<Border>(valve, "PART_ValveReadoutWindow").IsEffectivelyVisible);
+            Assert.Equal(!compact, Part<Border>(valve, "PART_ValveStateWindow").IsEffectivelyVisible);
+            Assert.True(dial.ShowPosition);
+            Assert.Same(reading, dial.Reading);
+            var transform = dial.TransformToVisual(valve)!.Value;
+            Assert.True(transform.M11 > 0);
+            Assert.Equal(transform.M11, transform.M22, 6);
+            Assert.Equal(transform.M11, title.TransformToVisual(valve)!.Value.M11, 6);
+            CheckOrder(valve, title, dial);
+        }
+        Assert.Equal(Color.Parse("#E3C83B"), RimColor());
+        valve.Position = 112;
+        Assert.Equal(Color.Parse("#F14C4C"), RimColor());
+        valve.Position = 0;
+        Assert.Equal(Color.Parse("#555D60"), RimColor());
+        valve.PositionQuality = SignalQuality.Uncertain;
+        Assert.Equal(Color.Parse("#E3C83B"), RimColor());
+        valve.PositionQuality = SignalQuality.Bad;
+        Assert.Equal(Color.Parse("#F14C4C"), RimColor());
+        valve.IsCompact = true;
+        valve.ShowPosition = false;
+        window.UpdateLayout();
+        Assert.False(Assert.Single(valve.GetVisualDescendants().OfType<ValveDial>()).ShowPosition);
+        Assert.False(Part<StackPanel>(valve, "PART_ValveReadouts").IsVisible);
+
+        Color RimColor() => Assert.IsAssignableFrom<ISolidColorBrush>(ValveDial.PositionRim(valve.Reading).Brush).Color;
+    }, width: 600, height: 500);
+
     [Fact]
     public Task HiddenPositionHidesEntireReadoutAndPreservesModel() => InWindow((window, host) =>
     {
@@ -105,11 +183,11 @@ public sealed class M12F4F1VesselReadoutTests
         valve.ShowPosition = false; window.UpdateLayout();
         Assert.False(Part<StackPanel>(valve, "PART_ValvePositionGroup").IsVisible);
         Assert.False(Assert.Single(valve.GetVisualDescendants().OfType<ValveDial>()).ShowPosition);
-        Assert.Equal(164d, valve.MinHeight);
+        Assert.Equal(new Size(180, 190), valve.Bounds.Size);
         Assert.Equal(42d, valve.Position);
         valve.ShowPosition = true; window.UpdateLayout();
         Assert.True(Part<StackPanel>(valve, "PART_ValvePositionGroup").IsVisible);
-        Assert.Equal(218d, valve.MinHeight);
+        Assert.Equal(new Size(180, 190), valve.Bounds.Size);
         Assert.Equal("42.0 %", Part<SevenSegmentDial>(valve, "PART_ValveReadout").Text);
     });
 
@@ -137,7 +215,7 @@ public sealed class M12F4F1VesselReadoutTests
         double previousBottom = 0;
         foreach (var part in parts)
         {
-            var rect = new Rect(part.TranslatePoint(default, owner)!.Value, part.Bounds.Size);
+            var rect = new Rect(part.Bounds.Size).TransformToAABB(part.TransformToVisual(owner)!.Value);
             Assert.True(rect.Width > 0 && rect.Height > 0);
             Assert.True(rect.Top >= previousBottom - .5 && rect.Bottom <= owner.Bounds.Height + .5);
             previousBottom = rect.Bottom;

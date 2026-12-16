@@ -1,6 +1,9 @@
 # Demo catalog
 
-The demo is the visual acceptance catalog for the library. Current source: M12F4G2A (demo and R5 renderer unchanged from F4F6), 1.2.0-dev.1. There are 46 unique capture tags plus Catalog.png (47 PNGs refreshed on 15/12/2026 from user-supplied exports), plus eight historical family images. The timed Scope Lab capture is present. User confirms the R5 matrix displays are visually correct. The root README caption and the record below identify the current gallery provenance; the new captures are not a full visual acceptance gate. Other manual checks and live performance remain open; see [full visual guide](CONTROL_GUIDE.md) and [validation status](VALIDATION_STATUS.md).
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
+Current functional baseline: CRT11 FIX1 C1, 1.2.0-dev.1. User reports test PASS and visual OK. The catalog starts centered and maximized with native window controls. F11 toggles fullscreen and Escape restores the previous window state. Annunciators shows both the standard and compact layouts. Gallery: 46 registered tags plus Catalog.png (47 PNGs refreshed 15/12/2026), eight historical family images, five new live panels still staged. Import authentic captures only; see [validation status](VALIDATION_STATUS.md) and [full visual guide](CONTROL_GUIDE.md).
 
 ## Catalog navigation
 
@@ -11,10 +14,10 @@ Each example page scrolls independently. The diagram uses its own zoom and pan c
 | --- | --- |
 | Diagram | Live plant diagram with selection, animated flows, editing, synthetic fault, ACK and layout reload |
 | Foundation | Panels & labels · Instrument bezels |
-| Lamps & LED | Lamps & buttons · Matrix & marquee · Seven-segment · Counters |
-| Diagnostics | Bit fields · Permissives · PID faceplates |
+| Lamps & LED | Lamps & buttons · Signal towers · Matrix & marquee · Seven-segment · Counters |
+| Diagnostics | Bit fields · Permissives · Equipment · CRT terminal · PID faceplates |
 | Gauges | Radial · Linear, digital & deviation · Tanks · Valves · Level meters |
-| Operator Controls | Sliders & knob · Slider feedback · Operator commit · Switches & interlocks · Maintained switches · Thumbwheels |
+| Operator Controls | Sliders & knob · Slider feedback · Operator commit (including CommandConfirmButton) · Switches & interlocks · Maintained switches · Thumbwheels |
 | Trends & Screens | Live signals · Scope lab · Recorder samples · Scale & axes · State timeline · Signal analysis |
 | Alarm Indicators | Alarm sequence · Annunciators |
 | Static & Release | Safety placards · Data plates · Build info |
@@ -25,22 +28,22 @@ share **Live signals**.
 
 ## M12F4C comparison
 
-Run `scripts\capture-m12f4c.cmd` for paired real Avalonia captures at 96/144/192 raster DPI. Classic F4B and Industrial90 F4C have identical data and DIP dimensions; the four configurations and 12 scenarios are defined in [F4C](M12F4C_GAUGE_COMPARISON.md). R4 additionally writes 48 layout rows, a summary with assembly hashes, and a 52-entry evidence manifest (53 files including the manifest). Layout flags are diagnostic only. Output stays in artifacts, not the historical gallery. Live monitor scaling and visual approval are separate. Run `scripts\capture-m12f4d.cmd` for the separate radial comparison (48 PNG and 48 layout rows); see [F4D](M12F4D_RADIAL_READOUT.md). Run `scripts\capture-m12f4e.cmd` for 18 paired pushbutton PNGs and 18 layout rows (R3 geometry); see [F4E](M12F4E_PUSHBUTTON_LENS.md). Run `scripts\capture-m12f4f1.cmd` for 24 tank/valve PNGs and 16 layout rows; see [F4F1](M12F4F1_VESSEL_READOUT.md). Run `scripts\capture-m12f4f2.cmd` for 18 paired rotary/slider PNGs and 12 layout rows; see [F4F2](M12F4F2_OPERATOR_READOUT.md). Run `scripts\capture-m12f4f3.cmd` for 24 paired status PNGs and 16 layout rows; see [F4F3](M12F4F3_STATUS_READOUT.md).
+Run `scripts\run.cmd --render-m12f4c artifacts/m12f4c-preview` for paired real Avalonia captures at 96/144/192 raster DPI. Classic F4B and Industrial90 F4C have identical data and DIP dimensions; the four configurations and 12 scenarios are defined in [F4C](M12F4C_GAUGE_COMPARISON.md). R4 additionally writes 48 layout rows, a summary with assembly hashes, and a 52-entry evidence manifest (53 files including the manifest). Layout flags are diagnostic only. Output stays in artifacts, not the historical gallery. Live monitor scaling and visual approval are separate. Run `scripts\run.cmd --render-m12f4d artifacts/m12f4d-preview` for the separate radial comparison (48 PNG and 48 layout rows); see [F4D](M12F4D_RADIAL_READOUT.md). Run `scripts\run.cmd --render-m12f4e artifacts/m12f4e-preview` for 18 paired pushbutton PNGs and 18 layout rows (R3 geometry); see [F4E](M12F4E_PUSHBUTTON_LENS.md). Run `scripts\run.cmd --render-m12f4f1 artifacts/m12f4f1-preview` for 24 tank/valve PNGs and 16 layout rows; see [F4F1](M12F4F1_VESSEL_READOUT.md). Run `scripts\run.cmd --render-m12f4f2 artifacts/m12f4f2-preview` for 18 paired rotary/slider PNGs and 12 layout rows; see [F4F2](M12F4F2_OPERATOR_READOUT.md). Run `scripts\run.cmd --render-m12f4f3 artifacts/m12f4f3-preview` for 24 paired status PNGs and 16 layout rows; see [F4F3](M12F4F3_STATUS_READOUT.md).
 
 ## Catalog screenshots
 
 ### README refresh (15/12/2026)
 
-The README links to 16 PNGs: Catalog, Scope Lab and the 14 requested controls. The complete gallery and README were refreshed on 15/12/2026 (see import record below). For future updates, capture from the current source, not a previous revision. The following Windows procedure replaces only the PNGs referenced by README.md after visual review (currently 16). R2 derives this selection directly from the Markdown image references rather than maintaining a second list. Preflight checks duplicate names, exact demo targets, tracked PNGs, source hashes and unexpected project files; `scripts\refresh-readme.cmd -CheckOnly` runs only these checks and lists the selected images. Capture and import compare file sets independent of order. It does not modify any renderer or demo source. Use a fresh extraction and .NET 10; do not overlay older source packages.
+The user-supplied README in M13B1 links to 15 PNGs: Scope Lab and the 14 requested controls. Catalog.png is still in the full control guide and is still captured. The complete gallery and README were refreshed on 15/12/2026 (see import record below). For future updates, capture from the current source, not a previous revision. The following Windows procedure replaces only the PNGs referenced by README.md after visual review (currently 15). R2 derives this selection directly from the Markdown image references rather than maintaining a second list. Preflight checks duplicate names, exact demo targets, tracked PNGs, source hashes and unexpected project files; `scripts\run.cmd refresh -CheckOnly` runs only these checks and lists the selected images. Capture and import compare file sets independent of order. It does not modify any renderer or demo source. Use a fresh extraction and .NET 10; do not overlay older source packages.
 
 ```powershell
-.\scripts\refresh-readme.cmd
+.\scripts\run.cmd refresh
 ```
 
-This runs the existing real Avalonia exporter into a new `artifacts/readme-capture/<run>/controls` directory at 96 raster DPI, verifies the exact set of 46 tags plus Catalog, decodes PNGs to check dimensions and records their SHA-256 hashes and the input source manifest hash. The command prints the absolute run path and creates `readme-captures.zip` with the selected images and hashes for review/sharing. No source file or screenshot is replaced during capture. Inspect the 16 selected captures, including compact matrix rows, layout, clipping and colors. If satisfactory, apply **that exact run**:
+This runs the existing real Avalonia exporter into a new `artifacts/readme-capture/<run>/controls` directory at 96 raster DPI, verifies the exact set of 46 tags plus Catalog, decodes PNGs to check dimensions and records their SHA-256 hashes and the input source manifest hash. The command prints the absolute run path and creates `readme-captures.zip` with the selected images and hashes for review/sharing. No source file or screenshot is replaced during capture. Inspect the 15 selected captures, including compact matrix rows, layout, clipping and colors. If satisfactory, apply **that exact run**:
 
 ```powershell
-.\scripts\refresh-readme.cmd -Apply "artifacts/readme-capture/<run>"
+.\scripts\run.cmd refresh -Apply "artifacts/readme-capture/<run>"
 ```
 
 Replace `<run>` with the actual directory printed by capture. Apply verifies the source manifest and the capture hashes again, refuses stale or incomplete runs, backs up the old PNGs and README under the run's `backup` directory, copies just the README images, updates the README caption and regenerates the source manifest. This local apply command updates only README images; for a full gallery refresh also provide the entire controls export for verified integration, as recorded below. The eight family screenshots outside screenshot/controls are historical and remain unchanged. Repeat the full catalog refresh after new controls and at M12H. Visual acceptance, actual monitor DPI, 4K performance and manual interaction remain separate. If a capture is defective, do not apply it; provide the run ZIP and observations. After import, keep the modified source package or send the capture ZIP for consolidation in the next handoff.
@@ -51,7 +54,7 @@ Replace `<run>` with the actual directory printed by capture. Apply verifies the
 - `readme-captures.zip` SHA-256: `82e11302e33979d8aa20c7720f8d020638794de14f7dd36e53753793515d21c9`. Verified CRC, 16/16 supplied capture hashes and exact equality to the corresponding PNGs in the full export.
 - `controls.zip` SHA-256: `6139202190c24030c801bc953babbe5f9a8ecf413de18bd87ee70cea9681e017`. Verified CRC, exact 47-file catalog set (46 tags + Catalog), PNG decoding and dimensions, and visual thumbnail inspection. The 31 additional PNGs have no separately supplied capture manifest; their hashes are recorded in the new package manifest.
 - Replaced all 47 tracked `screenshot/controls/*.png` byte for byte with the received captures; README (16 references) and CONTROL_GUIDE (47 references) share these files. All 47 differ from the prior gallery. No recompression, synthetic screenshots or modifications to the renderer/demo. Eight historical family images retained.
-- Imported at the user's request; not a new local .NET test run, multi-DPI comparison, performance measurement or explicit acceptance of every control. The F4G2A focused gate still precedes M13A1.
+- Imported at the user's request; not a new local .NET test run, multi-DPI comparison, performance measurement or explicit acceptance of every control. The F4G2A focused gate remains open and is included in M13B1. The original import had 16 README references; the user subsequently removed the introductory Catalog.png from README only.
 
 ### Raw catalog exporter (historical / technical)
 
@@ -274,7 +277,7 @@ TIC-102 has three recorded lanes and a diagnostic-only conditions panel; host bu
 La pagina esistente **Operator Controls / Sliders & knob** include sei
 IndustrialKnob: tre operativi (SPEED SETPOINT con SET, VOLTAGE REFERENCE con rilascio diretto, DISCRETE SELECTOR a scatti) e tre diagnostici passivi. La checkbox HOST SIMULATOR consente di applicare o ignorare le richieste, con log testuale. In A2B il display è separato dalla scala e SPEED SETPOINT usa un arco di 330° per la verifica visiva. Il pannello dei sei esempi ha Tag="IndustrialKnob". Restano 31 pagine; 44 immagini M10 presenti, 45 attese dopo la cattura A5.
 
-A4: SPEED SETPOINT mostra PV indipendente e limiti 10–90%; UPDATE PV, CYCLE PV QUALITY, CYCLE SP QUALITY e TOGGLE INTERLOCK simulano input host. DISCRETE SELECTOR limita gli scatti a 1–3. Cattura locale implicata dal gate positivo riferito; PNG non ricevuto nel presente handoff. Per A5 usare `scripts\capture-m11-catalog.cmd` prima del gate: esporta tutte le immagini in evidenze, importa soltanto IndustrialKnob.png, aggiorna README e manifest. Non sovrascrivere le immagini M10 durante questa fase.
+A4: SPEED SETPOINT mostra PV indipendente e limiti 10–90%; UPDATE PV, CYCLE PV QUALITY, CYCLE SP QUALITY e TOGGLE INTERLOCK simulano input host. DISCRETE SELECTOR limita gli scatti a 1–3. Cattura locale implicata dal gate positivo riferito; PNG non ricevuto nel presente handoff. Per A5 il launcher storico `scripts\capture-m11-catalog.cmd` esportava tutte le immagini in evidenze e importava IndustrialKnob.png. Ora ritirato; usare refresh/staging e gate generale. Non sovrascrivere le immagini M10 durante questa fase.
 
 M12C5: Lamps & LED → Matrix & marquee → TECHNICAL GLYPHS / CASE COMPARISON. Confrontare mA/MA, mW/MW, k/K, n/N, s/S, h/H, m², m³/h, μ/µ, ‰, € in 7×9 e marquee. Grafica in attesa di approvazione; PNG storici invariati.
 
@@ -305,3 +308,34 @@ Gli ultimi argomenti indicano la larghezza della finestra in DIP e i DPI del ras
 Ogni cartella contiene le schermate complete, le catture dei singoli strumenti in `controls`
 e il rapporto `geometry.tsv`. Il rapporto controlla la capienza dei testi e i limiti della pagina.
 La verifica grafica e le misure di fluidità durante lo scorrimento restano distinte.
+
+### M13B1 R3 / B2 — dedicated non-operational face preview
+
+Run `scripts\run.cmd --render-m13b1 artifacts/m13b1-preview` for the six fixtures at three widths and three raster DPIs; see [B1](M13B1_COMMAND_CONFIRM_FACE.md). This separate exporter does not change the 46 catalog tags or the 47 imported PNGs. Main demo integration and new catalog target are reserved for M13C1.
+
+R1 user evidence: [280 DIP / 144 DPI](evidence/M13B1/CommandConfirmButton-280dip-144dpi-R1.webp). R2 fixes preview focus and chooses matrix by individual state width. The current gallery remains unchanged; repeat dedicated capture before B2.
+
+B2 introduces the public wrapper and isolated simulated-request lab (`scripts\run.cmd --lab-m13b2`), but not a live catalog sample (C1). The separate preview remains inert; the geometry report now requires a complete matrix at every standard width. No changes to the 47 imported gallery PNGs or README.
+
+### M13C1 — Command confirmation live
+
+**Operator Controls / Operator commit**, first panel, three real controls (READY, BLOCKED, UNAVAILABLE) with an independent simulated host. Request count and observed feedback remain separate. The named panel is deliberately not yet a registered `Tag`: capture with `scripts\run.cmd --render-m13c1 artifacts/m13c1-live` and review the staged PNG before registration. Existing full-catalog exporter remains 47 images; no placeholder or broken gallery link. The current unified `scripts\validate.cmd` also captures the nine preview sheets and the live panel, and packages them with the cumulative gate evidence. Review and import the live PNG before the final registered-source gate. See [C1/C2](M13C1_COMMAND_CONFIRM_DEMO.md).
+
+### M14C1 — KeySwitch live
+
+**Operator Controls / Maintained switches**, first panel. Three real instances at 340 DIP: three positions READY, two positions BLOCKED, three positions KEY OUT. The active synthetic host has one pending request; host APPLY and REJECT are explicit, independent observation and gate changes invalidate pending requests. `scripts\run.cmd --render-m14c1 artifacts/m14c1-live` exports the real panel; use the full gate for geometry checks and hashed evidence. The named panel is not yet a registered Tag. Review/import the real PNG before C2 acceptance; the existing 46 tags + Catalog, 47 images and README remain unchanged. The current full gate includes both live PNGs and preview sheets. [Contract, MVVM and capture](M14A1_KEY_SWITCH.md#i--m14c1-integrazione-live-mvvm-e-cattura).
+
+
+### M15C1 — StackLight live
+
+**Lamps & LED / Signal towers**. Three public instances: 3 vertical modules with both flash modes, 5 horizontal with diagnostics, and one unavailable module without a face legend. Each has a separate textual status/quality summary. The synthetic host publishes immutable snapshots via one-way bindings; external buttons change observations and display options. Initial animation OFF for reproducible capture; toggle it for live review. `scripts\run.cmd --render-m15c1 artifacts/m15c1-live` exports the real panel as `StackLight.png` in staging (full gate provides hashed evidence). C1 R2 tests and visual validation reported OK; no PNG has been received or generated here, no new capture Tag or README change. The current full gate includes all three live PNGs and preview sheets. [Contract, MVVM and capture](M15A1_STACK_LIGHT.md#i--m15c1-demo-live-mvvm-e-cattura).
+
+### M16C1 — EquipmentIndicator live
+
+**Diagnostics / Equipment**. Three public static indicators at 392 DIP: motor RUNNING / 1450 rpm, pump FAULT / valid zero rpm, fan RUNNING with uncertain state quality / missing speed. The separate synthetic motor host exposes eight simulation buttons (state and both qualities, four speed scenarios, speed visibility); the pump and fan observations never change. The summary remains available even when speed is hidden. `scripts\run.cmd --render-m16c1 artifacts/m16c1-live` exports the real panel `EquipmentIndicator.png` in staging; no registered Tag or new screenshot until review/import. The existing 46 tags plus Catalog and all gallery assets are unchanged. [Contract and capture](M16A1_EQUIPMENT_INDICATOR.md#j--m16c1-demo-live-e-cattura).
+
+The current unified `scripts\validate.cmd` captures all five staged panels plus previews and CRT09 (86 geometry rows / 34 PNGs M13–M17 expected) and includes matrix diagnostics separately. No registered tags or new gallery PNGs are added by the gate. See the [C2 contract and manual checklist](M16A1_EQUIPMENT_INDICATOR.md#k--m16c2-gate-unificato-predisposto).
+
+### CRT11 — CrtTerminal live
+
+**Diagnostics / CRT terminal**. A full fixed-grid local sample with Unicode table and immediate row scroll; seven external buttons for append, history/live, phosphor, vignette, power and sample reset. Static Fast default; lab CRT09 remains the interactive input/typewriter sample. Capture via `--render-crt11` or the unified `scripts\validate.cmd` gate. Screenshot staged, no registered Tag until authentic PNG review.

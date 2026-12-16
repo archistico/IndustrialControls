@@ -20,23 +20,40 @@ public sealed partial class IndustrialDiagram
     {
         base.OnPointerPressed(e);
         var buttons = e.GetCurrentPoint(this).Properties;
-        if (!buttons.IsLeftButtonPressed && !buttons.IsMiddleButtonPressed) return;
+        if (!CanInteract() || _capturedPointer is not null ||
+            (!buttons.IsLeftButtonPressed && !buttons.IsMiddleButtonPressed)) return;
         Focus();
+        ClearHover();
         var position = e.GetPosition(this);
+        var document = Document;
         var element = HitTestElement(position);
         if (buttons.IsLeftButtonPressed)
         {
             SelectElement(element?.Id);
-            if (e.ClickCount == 2 && element is not null) { InvokeSelectedElement(); e.Handled = true; return; }
+            // Selection handlers may synchronously replace the document or disable editing.
+            if (!CanInteract() || !ReferenceEquals(document, Document) ||
+                (element is not null && (!element.IsVisible || !ReferenceEquals(Document?.FindElement(element.Id), element))))
+            { e.Handled = true; return; }
+            if (e.ClickCount == 2 && element is not null)
+            {
+                if (SelectedElementId == element.Id) InvokeSelectedElement();
+                e.Handled = true; return;
+            }
         }
         _dragNode = buttons.IsLeftButtonPressed && IsEditingEnabled ? element as DiagramNode : null;
         if (_dragNode is not null || buttons.IsMiddleButtonPressed || element is null)
         {
             _dragOrigin = position;
+            _dragStarted = false;
+            _dragButton = buttons.IsLeftButtonPressed ? MouseButton.Left : MouseButton.Middle;
+            _dragRenderScaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+            var tap = Application.Current?.PlatformSettings?.GetTapSize(e.Pointer.Type);
+            _dragThreshold = new Size(ValidDragTolerance(tap?.Width), ValidDragTolerance(tap?.Height));
             _panOrigin = PanOffset;
             _nodeOrigin = _dragNode is null ? default : new Point(_dragNode.X, _dragNode.Y);
             _capturedPointer = e.Pointer;
             e.Pointer.Capture(this);
+            if (e.Pointer.Captured != this) EndDrag();
         }
         e.Handled = true;
     }
@@ -47,41 +64,110 @@ public sealed partial class IndustrialDiagram
         var position = e.GetPosition(this);
         if (_dragOrigin is { } origin)
         {
+            if (e.Pointer != _capturedPointer) return;
+            var buttons = e.GetCurrentPoint(this).Properties;
+            if (!CanInteract() || e.Pointer.Captured != this || !IsDragNodeCurrent() ||
+                (TopLevel.GetTopLevel(this)?.RenderScaling ?? 1) != _dragRenderScaling ||
+                (e.Pointer.Type == PointerType.Mouse &&
+                    (_dragButton == MouseButton.Left ? !buttons.IsLeftButtonPressed : !buttons.IsMiddleButtonPressed)))
+            { EndDrag(); return; }
             var delta = position - origin;
+            e.Handled = true;
+            if (!_dragStarted)
+            {
+                if (Math.Abs(delta.X) < _dragThreshold.Width && Math.Abs(delta.Y) < _dragThreshold.Height) return;
+                _dragStarted = true;
+            }
             if (_dragNode is not null) TryMoveNode(_dragNode.Id, _nodeOrigin.X + delta.X / Zoom, _nodeOrigin.Y + delta.Y / Zoom);
             else PanOffset = _panOrigin + delta;
-            e.Handled = true;
         }
         else
         {
-            var element = HitTestElement(position);
-            ToolTip.SetTip(this, element is null ? null : string.Join("\n", new[] {
-                $"{element.Label} · {element.Id}", element.Description,
-                element is DiagramNode n ? n.ValueText : element is DiagramConnection c ? c.ValueText : string.Empty,
-                element.AlarmSeverity == DiagramAlarmSeverity.None ? string.Empty
-                    : $"{element.AlarmSeverity} · {(element.IsAlarmAcknowledged ? "ACK" : "UNACK")} · {element.AlarmText}",
-            }.Where(s => s.Length > 0)));
+            _hoverPosition = position;
+            RefreshHoverTip();
         }
     }
-    protected override void OnPointerReleased(PointerReleasedEventArgs e) { EndDrag(); base.OnPointerReleased(e); }
-    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e) { EndDrag(); base.OnPointerCaptureLost(e); }
-    private void EndDrag()
+
+    private bool CanInteract() => VisualRoot is not null && IsEffectivelyEnabled && IsEffectivelyVisible;
+
+    private bool IsDragNodeCurrent() => _dragNode is null ||
+        (IsEditingEnabled && _dragNode.IsVisible && ReferenceEquals(Document?.FindNode(_dragNode.Id), _dragNode));
+
+    private static double ValidDragTolerance(double? value) =>
+        value is { } size && double.IsFinite(size) && size > 0 ? size : 4;
+
+    private void RefreshHoverTip()
+    {
+        if (_hoverPosition is not { } position || _dragOrigin is not null ||
+            !IsEffectivelyEnabled || !IsEffectivelyVisible || !new Rect(Bounds.Size).Contains(position))
+        {
+            SetHoverTip(null);
+            return;
+        }
+        var element = HitTestElement(position);
+        SetHoverTip(element is null ? null : string.Join("\n", new[] {
+            $"{element.Label} · {element.Id}", element.Description,
+            element is DiagramNode n ? n.ValueText : element is DiagramConnection c ? c.ValueText : string.Empty,
+            element.AlarmSeverity == DiagramAlarmSeverity.None ? string.Empty
+                : $"{element.AlarmSeverity} · {(element.IsAlarmAcknowledged ? "ACK" : "UNACK")} · {element.AlarmText}",
+        }.Where(s => s.Length > 0)));
+    }
+
+    private void SetHoverTip(string? text)
+    {
+        if (!Equals(ToolTip.GetTip(this), text)) ToolTip.SetTip(this, text);
+    }
+
+    private void ClearHover()
+    {
+        _hoverPosition = null;
+        SetHoverTip(null);
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        ClearHover();
+        base.OnPointerExited(e);
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        if (e.Pointer == _capturedPointer)
+        {
+            var buttons = e.GetCurrentPoint(this).Properties;
+            if (e.Pointer.Type != PointerType.Mouse ||
+                (_dragButton == MouseButton.Left ? !buttons.IsLeftButtonPressed : !buttons.IsMiddleButtonPressed)) EndDrag();
+        }
+        base.OnPointerReleased(e);
+    }
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        if (e.Pointer == _capturedPointer) EndDrag(releaseCapture: false);
+        base.OnPointerCaptureLost(e);
+    }
+    private void EndDrag(bool releaseCapture = true)
     {
         var pointer = _capturedPointer;
         _capturedPointer = null;
         _dragOrigin = null;
         _dragNode = null;
-        pointer?.Capture(null);
+        _dragStarted = false;
+        if (releaseCapture && pointer is not null && pointer.Captured == this) pointer.Capture(null);
     }
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
         EndDrag();
-        ZoomAt(e.GetPosition(this), Math.Pow(1.15, Math.Clamp(e.Delta.Y, -5, 5)));
-        e.Handled = true;
+        if (CanInteract() && (e.KeyModifiers & KeyModifiers.Control) != 0 &&
+            double.IsFinite(e.Delta.Y) && e.Delta.Y != 0)
+        {
+            ZoomAt(e.GetPosition(this), Math.Pow(1.15, Math.Clamp(e.Delta.Y, -5, 5)));
+            e.Handled = true;
+        }
         base.OnPointerWheelChanged(e);
     }
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (!CanInteract()) { base.OnKeyDown(e); return; }
         var center = new Point(Bounds.Width / 2, Bounds.Height / 2);
         switch (e.Key)
         {

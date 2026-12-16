@@ -1,6 +1,6 @@
 # M12F4 — Serigrafie, display e pulsanti illuminati
 
-**Piano di lavoro · 14 dicembre 2026 · F4A–B implementati, PASS mirato riferito tramite R2; F4C–E R1 collaudo riferito OK salvo pulsante, F4E R3 grafica accettata per ora; F4F1–F6 implementati, R5 utente riferimento grafico; F4F6 test OK riferiti, grafica F5–F6 aperta; F4G1 risorse elementari implementate, F4G2–G3 aperti.** La [roadmap](ROADMAP.md) mantiene M12F1–F3 prima di questo intervento. La selezione dei controlli è una proposta per la revisione visiva. Il solo componente per cui è previsto un ridisegno completo della superficie è `IlluminatedPushButton`.
+**Piano di lavoro · 14 dicembre 2026 · F4A–B implementati, PASS mirato riferito tramite R2; F4C–E R1 collaudo riferito OK salvo pulsante, F4E R3 grafica accettata per ora; F4F1–F6 implementati, R5 utente riferimento grafico; F4F6 test OK riferiti, grafica F5–F6 aperta; F4G1 e F4G2A–D implementati (collaudi residui aperti), [F4G2E inventario](M12F4G_TEXT_INVENTORY.md) completato staticamente, F4G3 consolidamento predisposto, B7 ancora aperto. Prossimo F5A.** La [roadmap](ROADMAP.md) mantiene M12F1–F3 prima di questo intervento. La selezione dei controlli è una proposta per la revisione visiva. Il solo componente per cui è previsto un ridisegno completo della superficie è `IlluminatedPushButton`.
 
 Vedi [inventario e sequenza F4A–G](M12F4A_INVENTORY_PALETTE.md). Prima della conversione grafica, [F4B](M12F4B_SEVEN_SEGMENT.md) ha definito e implementato il contratto a segmenti e la migrazione.
 
@@ -60,3 +60,5 @@ Nella [demo attuale](../screenshot/controls/IlluminatedPushButton.png) la piccol
 Confrontare prima e dopo per DigitalGauge, letture radiali esterne e pulsanti START, STOP, ENABLE e REMOTE. Usare gli stessi valori, dimensioni e DPI. Affiancare un quadrante con lettura interna e Diagram come riferimenti invariati.
 
 Verificare a 96, 144 e 192 DPI numeri negativi, variazioni di larghezza, stati lunghi, dati mancanti e overflow. Controllare che cifre e unità restino allineate, che i messaggi siano leggibili e che il valore accessibile includa l'unità. Conservare le catture di confronto in `artifacts` fino alla revisione visiva. Registrare separatamente esiti automatici e approvazione grafica.
+
+L’audit [G3B](M12F4G_TEXT_INVENTORY.md#g3b--contrasto-layout-e-dpi) registra i rapporti teorici della palette e il protocollo di acquisizione del catalogo completo. Le verifiche visive restano aperte; nessuna modifica preventiva alla grafica.

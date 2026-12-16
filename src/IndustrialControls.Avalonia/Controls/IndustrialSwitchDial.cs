@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -24,12 +25,12 @@ public sealed class IndustrialSwitchDial : Control
     public bool IsGuardOpen { get => GetValue(IsGuardOpenProperty); set => SetValue(IsGuardOpenProperty, value); }
     public bool CanSelectPosition { get => GetValue(CanSelectPositionProperty); set => SetValue(CanSelectPositionProperty, value); }
 
-    private static IBrush Solid(string value) => new SolidColorBrush(Color.Parse(value));
-    private static readonly IBrush Plate = Solid("#292C2F"), Recess = Solid("#111416"), Edge = Solid("#17191B"), Metal = Solid("#B8BDC0"),
+    private static IImmutableBrush Solid(string value) => new ImmutableSolidColorBrush(Color.Parse(value));
+    private static readonly IImmutableBrush Plate = Solid("#292C2F"), Recess = Solid("#111416"), Edge = Solid("#17191B"), Metal = Solid("#B8BDC0"),
         Muted = Solid("#666B6E"), Screw = Solid("#858B8E"), Green = Solid("#58D46C"), Ivory = Solid("#F1F1DF"),
         Olive = Solid("#8C8F42"), LightOlive = Solid("#B4B85A"), DarkOlive = Solid("#747738"),
         Guard = Solid("#A83C36"), GuardLight = Solid("#D2645B"), GuardDark = Solid("#6F1616");
-    private static readonly Pen Outline = new(Edge, 2), Frame = new(Edge, 4), LightEdge = new(Solid("#969DA1"), 1),
+    private static readonly ImmutablePen Outline = new(Edge, 2), Frame = new(Edge, 4), LightEdge = new(Solid("#969DA1"), 1),
         Mark = new(Muted, 2), ActiveMark = new(Ivory, 2), GreenMark = new(Green, 2), GuardPen = new(GuardDark, 2);
 
     static IndustrialSwitchDial() => AffectsRender<IndustrialSwitchDial>(KindProperty, PositionProperty, PositionCountProperty,

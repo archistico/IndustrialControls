@@ -1,5 +1,295 @@
 # Changelog
 
+## Annunciator and PID layouts
+
+- Allow `compact lamp-left` to place the alarm lamp before the label. Align the three PID readout borders and use small lower-right units matching the active digit or matrix color.
+
+## Horizontal selector
+
+- Add a compact horizontal SelectorSwitch with two to five fixed positions, a selection light, pointer preview and release to commit. The demo shows three examples under Operator Controls → Switches & interlocks.
+
+## Demo and alarm annunciators
+
+- Start the catalog centered and maximized. Restore the previous window state when exiting fullscreen.
+- Reduce annunciator spacing, extend the priority strip to the full inner height and add the optional `compact` class for label and lamp only.
+
+## M12H1B — Initial performance diagnostics
+
+- Add the L00 empty-window and L08 synthetic diagram probes to the demo, with six tests. Record the first three local M01–M03 runs per scenario and their limitations. Physical display and controlled baseline measurements remain open.
+
+## M12H1A — Reproducible performance protocol
+
+- Define 20 scenarios, including nine visible-window profiles pending instrumentation and a synthetic 10 Hz diagram. Keep runtime code and launchers unchanged. Measurements follow in H1B.
+
+## M12G3C — Interaction and accessibility consolidation
+
+- Consolidate 18 manual scenario groups and source-bound review register in unified gate; 15 Python reference checks, 93 prepared G cases included in unchanged 89 classes / 1,940 targeted / 2,844 cumulative expected. No production changes. Runtime and desktop acceptance open.
+
+## M12G3B — Focus and layout review
+
+- Audit all 48 ControlTheme declarations, shared focus geometry, opaque candidate contrast and direct minimum sizes. Extend existing review rows with live focus, action reachability, narrow host and non-color state criteria; no new captures or production changes. Fourteen Python checks passed; 89 classes / 1,940 targeted / 2,844 cumulative expected unchanged. Desktop evidence open.
+
+## M12G3A — Accessibility inventory
+
+- Review 81 visual types (48 catalog surfaces, 33 support types), metadata routing, host precedence and focus roles. Add reproducible inventory, 13 Headless cases and native UIA/keyboard checklist. No production changes. 89 classes / 1,940 targeted / 2,844 cumulative expected; thirteen Python checks in the gate. Runtime and visual acceptance open; next G3B.
+
+## M12G2C — Operator gesture lifecycle
+
+- Cancel pending slider/knob/momentary interactions on window deactivation or ancestor hiding; guard managed slider release against synchronous context invalidation and reentrant commit. Eight Headless cases prepared; 88 classes / 1,927 targeted / 2,831 cumulative expected. Twelve Python references passed; CLR and native desktop checks deferred. Next G3A.
+
+## M12G2B — Operator increment and directional snap fixes
+
+- Internal guarded decimal round-trip relative increment for RotaryKnob, continuous KnobScale and managed slider keyboard; preserve binary fallback and native legacy mode. Search represented uniform ticks directionally without merging explicit ticks or changing acquisition/drag. Retain all G2A cases, correct nine legacy assertions and add 22 (38 total); 87 classes / 1,919 targeted / 2,823 cumulative expected. Twelve Python references passed, CLR/input and performance deferred; next G2C.
+
+## M12G2A — Operator increment characterization
+
+- Inventory B13: continuous binary64 drift, uniform slider tick backward jump and near-duplicate; preserve native slider legacy mode, fixed-point digits and detents. 16 cases prepared (9 legacy characterization, 7 invariant), 87 classes / 1,897 targeted / 2,801 cumulative expected. Twelve Python checks executed; CLR and desktop deferred. No production changes. Next G2B.
+
+## M12G1C — Diagram input lifecycle
+
+- Preserve capture ownership, cancel invalidated gestures on node replacement/removal, disabled/hidden context, zoom and changed render scale at next move; guard selection callback reentrancy. 13 new Headless cases (34 total), 86 classes / 1,881 targeted / 2,785 cumulative expected. Eleven Python checks executed; CLR and desktop validation deferred. No renderer or demo changes. Next G2A.
+
+## M12G1B — Diagram input corrections
+
+- Ctrl+vertical wheel zoom, ordinary/horizontal wheel bubbles, platform tap tolerance with 4 DIP fallback, sticky drag threshold, hover tooltip refresh on model/viewport changes and invalidation on exit/replacement/detach. Retain G1A coverage and add nine Headless cases (21 total). 86 classes / 1,868 targeted / 2,772 cumulative expected. No renderer changes; demo instruction text updated. Runtime validation deferred; next G1C.
+
+## M12G1A — Diagram input characterization
+
+- Document current wheel, drag and tooltip paths; prepare 12 Headless input cases (including legacy defect characterization to update in G1B). No production or demo changes. 86 classes / 1,859 targeted / 2,763 cumulative expected. Eleven reference checks passed directly; CLR and desktop evidence remain deferred.
+
+## M12F5C — Static graphics consolidation
+
+- Enforce the reviewed zero-candidate lexical guard even on inventory regeneration; extend source completeness checks to docs, screenshots and integrations. Keep production, demo, CLR tests and gallery unchanged. F5 runtime acceptance, B7 and C1 remain open; next M12G1A. Expected counts unchanged.
+
+## M12F5B2 — Remaining fixed resources and conservative cleanup
+
+- Convert fixed chart and face resources to immutable equivalents; ValveDial lazy per-instance geometry cache with unchanged vertices. Keep dynamic theme resources and series-owned brushes/pens; remove an unused internal slider converter, retain regression parsers, correct DiagramJson limit diagnostic. Fourteen CLR cases prepared; 85 classes / 1,847 targeted / 2,751 cumulative expected. Eleven reference checks passed directly; CLR, visual and performance evidence deferred. Next F5C.
+
+## M12F5B1 — Fixed graphics resources
+
+- Make TankDisplay default fill and TankDisplay/ValveIndicator status brushes immutable; convert fixed brushes/pens of 11 dials. No palette, geometry, host brush, theme, raster or CRT changes. 16 CLR regression cases prepared, 84 classes / 1,833 targeted / 2,737 cumulative expected. Eleven reference checks passed directly; CLR and visual gate deferred. F5B2 covers remaining charts, geometry, XAML and helper review.
+
+## M12F5A — Graphics ownership inventory (15/12/2026)
+
+- Static lexical inventory of graphics and related resource declarations across M0–M17, risk classification, helper/asset review and F5B regression plan. No runtime, demo or CLR test changes. Eleven Python checks passed directly; CLR, PowerShell and visual evidence remain deferred. Expected counts unchanged.
+
+## M12F4G3C — Localization gate consolidation (15/12/2026)
+
+- Integrate the existing Python reference suite into the full evidence gate; shared reference-only path, per-check logs, fail-fast. Add pending page/configuration review index to catalog evidence. Align canonical checklist and handoff with 83 classes / 1,817 targeted / 2,721 cumulative expected. Ten Python checks passed directly; no CLR, PowerShell or visual run. B7 remains open; next F5A.
+
+## M12F4G3B — Contrast and catalog capture audit (15/12/2026)
+
+- Static opaque palette audit (8 text pairs and 8 candidate state pairs); no production changes. Add catalog capture diagnostic to existing demo and unified evidence gate: 35 pages, two nominal sizes, three raster densities, 414 expected PNGs and layout TSV. Ten Python checks passed; no new CLR test cases, build or graphic evidence. G3C next, B7 remains open.
+
+## M12F4G3A — Matrix resource audit (15/12/2026)
+
+- Static audit of 98 glyph masks, 216 neutral keys and 110 bounded captions; retain documented SI aliases, no font or runtime changes. 34 CLR regression cases prepared, 83 classes / 1,817 targeted / 2,721 cumulative expected. Nine Python checks; CLR and visual evidence deferred. Next G3B.
+
+## M12F4G2E — Text inventory (15/12/2026)
+
+- Static M0–M17 inventory: 189 source files, 216 neutral resource keys, 2,787 candidate source lines. Classify host text, fixed legends, UI actions, assistive metadata and legacy language contracts; no runtime changes or satellites.
+- Deterministic reference check added to existing reference mode. 8/8 Python checks passed; no new .NET cases or runtime evidence. Next F4G3A; counts remain 1,783 targeted / 2,687 cumulative expected.
+
+## M12F4G2D — Operator and counter presentation (15/12/2026)
+
+- 70 neutral resource keys; state-derived switch/selector/knob/slider/counter captions, unchanged host captions. Knob contexts and slider PV readout no longer parse English status text. One new read-only slider property and one binding; no renderer or layout change.
+- 24 regression cases prepared: 82 classes, 1,783 targeted / 2,687 cumulative expected. Runtime, visual and C1 benchmark evidence deferred; next F4G2E.
+
+## M12F4G2C — PID presentation (15/12/2026)
+
+- 42 neutral resource keys; preserve readout values, host text, request correlation and feedback/ACK independence. No AXAML, renderer or public API changes.
+- 15 regression cases integrated into the unified gate: 81 classes, 1,759 targeted / 2,663 cumulative expected. Runtime, visual and C1 benchmark evidence deferred; next F4G2D.
+
+## M12F4G2B — permissivi e interlock (15/12/2026)
+
+- Conteggi tipizzati e risorse neutre; sostituiti cinque binding di dettaglio, nessuna variazione geometrica o del modello.
+- 12 casi nuovi integrati nel gate esistente: 80 classi, 1.744 mirati / 2.648 cumulativi attesi; collaudo C1 e B differito su indicazione utente. Prossimo F4G2C.
+
+## CRT11 FIX1 C1 — consolidamento matrix e script (15/12/2026)
+
+- Baseline FIX1 confermata dall’utente: test PASS e visivo OK riferiti. Libreria, asserzioni di test, font e asset invariati.
+- Benchmark diagnostico raster/vettoriale predisposto nella demo: 72 misure e 24 PNG attesi, nessun risultato .NET o visivo acquisito.
+- Tre ingressi pubblici clean/run/validate, modalità mirata matrix integrata senza wrapper temporaneo; 79 minimi mirati preservati nel gate generale. Oracoli Python conservati in tests/reference.
+- Roadmap M12F4G2B invariata, F5 esteso all’audit sistematico delle risorse grafiche statiche mutabili. Versione 1.2.0-dev.1 invariata.
+
+
+## Unreleased — CRT11 FIX1 HANDOFF R1 (1.2.0-dev.1)
+
+- Adopt user FIX1 with reported test PASS and visual OK (15/12/2026). Preserve incremental matrix raster, marquee Span reuse, seven-segment leading blanks, immutable drawing resources, fullscreen shortcuts, package script output fix and all six new test cases. Update unified gate coverage to 79 classes / 1,732 targeted and 2,636 cumulative expected; no new runtime count or release promotion. Consolidate current documentation, retain historical validation records and plan dedicated matrix benchmark then M12F4G2B. No production, demo, test, benchmark or screenshot changes in handoff.
+
+## Unreleased — CRT11 candidate (1.2.0-dev.1)
+
+- Add declarative CRT live catalog page, host-only sample actions, actual-window capture and 3 regression cases (169 CRT expected; cumulative minimum 2,630). Extend independent NuGet consumer and add unified M13–M17 gate: 34 staged PNGs, 86 previous geometry rows and 24 managed benchmark measurements. Preserve all library and prior test bytes. No runtime result or release promotion.
+
+## Unreleased — CRT10 candidate (1.2.0-dev.1)
+
+- Export CrtTerminal and data contracts from the validated CRT09 baseline; OneWay styled properties, read-only accessible text and offset, explicit input permission, guarded owned buffer, weak owner subscription, host metadata precedence. Preserve software renderer, default Fast, font and scroll semantics. Add 8 proposed cases (166 CRT expected; cumulative estimate 2,627), update CRT02 visibility assertions and add validation launcher. No SDK run or release promotion.
+
+## Unreleased — CRT09 user-validated development baseline (1.2.0-dev.1)
+
+- Adopt user-supplied `IndustrialControls-main.zip` as the validated development baseline (15/12/2026); preserve all source, test and script bytes. Fast default (40% scanline), optional 18% vignette, revised glyphs and 40 box-drawing characters, reusable raster/BGRA/bitmap, internal CRT09 terminal with cursor, Blink, bounded typewriter, host-mediated input and anchored scrollback. Add CRT09 lab, 7-class/158-case CRT validation launcher, continuous monitor and cleanup scripts. Reported local p95 managed timings documented in PERFORMANCE.md; no raw run evidence or new cumulative test result supplied. No release promotion. CRT10 audit/API next proposed; residual CRT07/08 optional.
+
+## Unreleased — CRT06A candidate (1.2.0-dev.1)
+
+- Add per-face optical lookup, retain CRT06 reference for byte-exact comparison, candidate Fast/Classic/Retro presets with unchanged defaults. Add 11 proposed cases; 75 classes / 1,703 targeted, 2,607 cumulative expected. Add one-command benchmark with CPU timings, allocations, setup and five expected Avalonia PNGs. No measured results, no new API, shader or animations.
+
+## Unreleased — CRT06 candidate (1.2.0-dev.1)
+
+- Add static software optical compositor and immutable normalized settings: three phosphor palettes, bounded inverse curvature, alternating scanlines and monochrome mask. CrtFace retains neutral green by default and caches its bitmap by frame/settings; CRT05 probe stays isolated. Add 22 proposed cases and nine expected Avalonia captures; minimum 1,692 targeted / 2,596 cumulative, not measured. No public API, package or animation changes.
+
+## Unreleased — CRT05 candidate (1.2.0-dev.1)
+
+- Add isolated demo SkSL probe with identity/alternating-line test, unchanged CRT04 fallback and local native resource scope. Explicit demo references to existing desktop dependencies Avalonia.Skia 12.0.5 and SkiaSharp 3.119.4. Add 9 proposed tests and launchers for raster captures, CPU timings and live backend diagnostics. Minimum 1,670 targeted / 2,574 cumulative, not measured. No production source, API, theme, clock or geometry changes; shader adoption and GPU/CPU gate open.
+
+## Unreleased — CRT04 candidate (1.2.0-dev.1)
+
+- Add internal static CRT face, uniform geometry, metal frame and cached BGRA bitmap from CRT03; preserve all cells, immediate row scroll at bottom, no new public API or effects. Add 15 proposed cases, focused launcher and isolated capture route (six PNGs expected). Minimum 1,661 targeted / 2,565 cumulative, not measured. Previous runtime gates open.
+
+## Unreleased — CRT03 candidate (1.2.0-dev.1)
+
+- Add original MIT ASCII bitmap alphabet, immutable indexed 640×480 framebuffer, per-owner content-based cache and static Intense/Inverse/Blink semantics. Reference atlas generated from bitmap masks (not Avalonia). Add 26 proposed cases and focused launcher (71 classes, 1,646 minimum; cumulative minimum 2,550). No public API, native rendering resources, effects, clock, dependencies or changes to prior source/test/demo assets. Runtime and visual gates open.
+
+## Unreleased — CRT02 candidate (1.2.0-dev.1)
+
+- Implement the internal 80×30 ASCII buffer, combined cell attributes, deferred wrap, bounded circular history, immutable viewport/history snapshots and synchronous post-commit notifications. Add 63 proposed test cases and focused regression launcher (70 classes, 1,620 minimum; cumulative minimum 2,524). No public API, graphics, font, clock, dependencies or changes to prior source/test/demo assets. .NET execution and previous gates remain open.
+
+## Unreleased — CRT01 proposal (1.2.0-dev.1)
+
+- Extend the canonical CRT plan in place with a candidate 80×30 / 640×480 contract, bounded buffer, API, optical effects, fallback and lifecycle, plus vector reference in three phosphor colors. Documentary proposal only, M16C2 gate open. All production/demo/test/script/gallery files preserved; no new tests, runtime evidence, font or dependency.
+
+## Unreleased — M16C2 candidate (1.2.0-dev.1)
+
+- Prepare one cumulative M13–M16 Release/package/consumer gate, 69 focused classes / minimum 1,557 and cumulative minimum 2,461; verify 86 geometry rows and 31 real PNGs, stage four catalog captures, preserve detailed logs and source/package hashes. Extend public consumer with EquipmentIndicator passive defaults and independent zero/missing/overflow observations. No source, xUnit, registered screenshot or release-version changes; R2/FIX1 runtime, visual review, registration and manual acceptance remain open.
+
+## Unreleased — M16C1 R2 (1.2.0-dev.1)
+
+- User reports two CS0234 build errors in M16B1EquipmentFaceTests (lines 114 and 116). Explicit global::Avalonia qualification for both immutable drawing resource type assertions. No assertion, production, demo, launcher or expected-count changes; build and tests pending.
+
+## Unreleased — M16C1 candidate (1.2.0-dev.1)
+
+- Add EquipmentIndicator live catalog page in Diagnostics / Equipment, three independent MVVM hosts, eight external observation/display simulation buttons and staged real PNG capture. Add seven proposed integration cases including real MainWindow navigation and mouse input. Entire library, prior tests and gallery preserved. No new runtime or visual acceptance; C2 remains open.
+
+## Unreleased — M16B2 candidate (1.2.0-dev.1)
+
+- Publish passive EquipmentIndicator, EquipmentKind/State and immutable EquipmentSnapshot, OneWay styled properties, read-only summary, shared metadata and default theme hosting the unchanged B1 face. Add 12 proposed regressions and update historical internality assertion to public API contract. No animation, timers, live catalog or release promotion. Runtime, FIX1 and B1 visual gates remain open.
+
+## Unreleased — M16B1 candidate (1.2.0-dev.1)
+
+- Add internal static EquipmentFace/EquipmentDial/EquipmentPilotDial for Motor, Pump and Fan, independent state/quality/speed, existing seven-segment and 7×9 renderers, immutable static drawing resources. Add standalone real preview CLI and 85 proposed test cases; no public API, live catalog or timer. M15 FIX1 and all existing library renderers preserved. Runtime, captures, visual acceptance and M15C2 gate open.
+
+## Unreleased — M16A2 R4 FIX1 (1.2.0-dev.1)
+
+- Integrate the user-supplied FIX1 verbatim: replace shared mutable StackLightDial drawing resources with immutable brushes and pens, independent of the UI dispatcher. Drawing parameters, Render body, geometry, all other sources, tests and scripts unchanged. Regenerate the stale manifest and reconcile canonical documentation. No explicit new runtime counts or visual result supplied; no gate promotion.
+
+## Unreleased — M16A2 R4 (1.2.0-dev.1)
+
+- R3 compiles; C1 7/8, outer tab selected but its content is detached with zero bounds. Run the existing MainWindow regression in a dedicated per-test headless session initialized with the real Demo.App and its compiled App.axaml, not late window-local themes. Preserve assembly, visual-tree, visibility and geometry assertions; add selected-content/template assertions and diagnostic presenter details. No navigation behavior, AXAML, library, renderer, other test or count changes. R4 runtime and desktop startup remain open.
+
+## Unreleased — M16A2 R3 (1.2.0-dev.1)
+
+- User reports R2 build failure CS0436 (exit 1, no new tests executed). Remove three duplicate linked demo source files from test project; retain the compiled demo project reference and existing friend-assembly access. Assert identity of all three factory/host pairs and StackLightDemoView in the existing real MainWindow regression. No warning suppression, production changes, navigation changes or count changes. Build and runtime remain pending.
+
+## Unreleased — M16A2 R2 (1.2.0-dev.1)
+
+- User reports 7/8 C1 cases (exit 2), with real MainWindow navigation failing at the visual panel lookup, not at construction. Separate outer and inner tab realization; share navigation with live StackLight capture and keep independent visual-tree, visibility and geometry assertions. Bounded dispatcher/layout passes with diagnostic failures; no synthetic content or relaxed tests. Library, AXAML, EquipmentIndicator model and test counts unchanged; runtime confirmation pending.
+
+## Unreleased — M16A2 candidate (1.2.0-dev.1)
+
+- Internal EquipmentIndicator observation model, independent raw/effective quality and speed, five-digit rounding/overflow, marker semantics and additive neutral resources. 84 new cases; 66 focused classes / minimum 1,453; cumulative expected 2,357. No public API, renderer, animation or demo change. M15C2 R2 startup and unified gate remain open; no runtime result.
+
+## Unreleased — M16A1 design preview (1.2.0-dev.1)
+
+- Candidate EquipmentIndicator contract and Industrial90 vector reference for motor, pump and fan. Design only, production/test/script parity with M15C2 R2. Startup and unified gate remain open; no acceptance or new runtime result.
+
+## Unreleased — M15C2 R2 (1.2.0-dev.1)
+
+- User reports startup NullReferenceException in MainWindow constructor, line 30 (StackLight demo content assignment). Compose the demo via a declarative AXAML host with standard ContentControl styling, remove the generated-name dereference, resolve the visible panel during capture, add a real compiled MainWindow startup/navigation test. Library, renderer and gallery unchanged; runtime confirmation pending. Focused minimum 1,369 / 65 classes; cumulative minimum 2,273.
+
+## Unreleased — M15C2 (1.2.0-dev.1)
+
+- User confirms M15C1 R2 tests and visual validation OK; no numeric log or PNG supplied. Unified M13–M15 cumulative/package/consumer/capture gate prepared (2,272 minimum, 65 classes / 1,368 minimum, 77 geometries / 27 PNGs expected). Public StackLight package smoke added. Production, xUnit tests and artwork unchanged. Runtime execution, real PNG import, registered gate and remaining manual checks open.
+
+## Unreleased — M15C1 R2 (1.2.0-dev.1)
+
+- User reports 6/7 C1 cases passed, one actual-button test failed (expected Fault, actual FlashFast). Align the input fixture with Demo/App.axaml (Fluent Dark + Industrial90), drain pending headless resize/layout before pointer input and assert a real Click; check mode cycling separately. Test-only changes, no runtime verification here; production code, screenshots and expected counts unchanged.
+
+## Unreleased — M15C1 (1.2.0-dev.1)
+
+- Live StackLight demo in Lamps & LED / Signal towers: 3/5/1 modules, one-way MVVM inputs, independent host observations and text summaries, external simulation controls. XML docs and staged real capture launcher; no PNG generated here. 7 new cases, 65 focused classes / minimum 1,368, cumulative expected 2,272. B2/C1 runtime and M13/M14 C2 open; renderer, clock, README/gallery unchanged.
+
+## Unreleased — M15B2 (1.2.0-dev.1)
+
+- Public StackLight API and immutable snapshots, opt-in 650/220 ms shared-clock phases, lifecycle cleanup, phase-independent accessible summary and host overrides. Preserved B1 renderer/geometry/palette; no demo, screenshots or clock changes. 38 new cases, 64 focused classes / minimum 1,361, cumulative expected 2,265; no .NET run here. M13/M14 C2 and M15C1/C2 remain open.
+
+## Unreleased — M15B1 HANDOFF R1 (1.2.0-dev.1)
+
+- User reports M15B1 tests passed and visual validation OK. No command, measured count, log or additional PNG received. Consolidate current status and entry instructions; preserve static renderer, all sources, tests, scripts, README and assets. Historical provenance retained in existing history, redundant operational recaps removed. M13/M14 C2 still open; next M15B2.
+
+## Unreleased — M15B1 (1.2.0-dev.1)
+
+- Static internal StackLight Industrial90 renderer: approved fixed geometry, ribbed lenses, shared existing lamp palette, horizontal/vertical orientation, shape-coded diagnostics and wrapped legends. 38 new cases; 63 focused classes / minimum 1,323; cumulative expected 2,227. Capture launcher prepared for 14 layouts / 6 real PNGs, not executed. No public API or timers, no change to README/gallery.
+
+## Unreleased — M15A2 (1.2.0-dev.1)
+
+- Internal immutable StackLight module/snapshot model, independent raw quality and mode, fail-closed optical presentation, neutral captions and phase-independent summary. 59 new cases; 62 focused classes / minimum 1,285; cumulative expected 2,189. User approved A1 Industrial90 concept; preserve it in B1. Runtime tests deferred; no public API, renderer, timer, README or gallery change.
+
+## Unreleased — M15A1 (1.2.0-dev.1)
+
+- Specify StackLight candidate API and immutable ordered 1–5 module snapshot, independent host optical modes/quality, vertical/horizontal geometry, accessible legend and opt-in shared-clock animation plan. Documentation only; M13/M14 gates deferred; no new tests or runtime changes.
+
+## Unreleased — M14C2 (1.2.0-dev.1)
+
+- Prepared combined M13/M14 cumulative Release/package/consumer gate, minimum 2,130, 61 focused classes / 1,226 minimum, 63 geometry rows and 20 real PNGs expected. Public KeySwitch consumer smoke; staged/registered catalog states tracked separately, both manual checklists pending. No new xUnit cases, runtime changes or screenshots; no executed gate.
+
+## Unreleased — M14C1 (1.2.0-dev.1)
+
+- Live KeySwitch examples and one-way MVVM synthetic host with separate receipt, apply/reject and independent observation; public XML documentation and staged real-capture exporter. Six new cases, 61 focused classes / minimum 1,226, cumulative minimum 2,130. No runtime logic/renderer change or new gallery PNG; tests and captures deferred.
+
+## Unreleased — M14B2 (1.2.0-dev.1)
+
+- Public KeySwitch and immutable request/observation/configuration contracts; explicit detent/legend selection, separate removal, keyboard adjacency, single-use gesture revisions, lifecycle and command cleanup, generated metadata. Same B1 renderer and layout; 24 new cases, 60 focused classes / minimum 1,220, cumulative minimum 2,124. Runtime tests deferred; no new screenshots, demo or promotion. M13C2 remains deferred.
+
+## Unreleased — M14B1 (1.2.0-dev.1)
+
+- Passive KeySwitch vector dial and internal Industrial90 face. Two or three observed positions, independent confirmed key presence, fixed 104 DIP bezel, two standard 7×9 rows, full neutral captions at 340 DIP; custom label fallback preserves host text. 39 new cases; 59 focused classes / minimum 1,196; cumulative minimum 2,100. Capture launcher prepares 45 geometry rows and nine PNGs, not executed here. No public API or host dispatch; M13C2 still deferred.
+
+## Unreleased — M14A2 (1.2.0-dev.1)
+
+- Internal KeySwitch model with immutable position configuration, independent observed mode/key quality, fail-closed host gates, per-action availability, single-use gesture revisions, reentrancy protection and distinct select/remove requests. Nine neutral captions, 59 new cases, 58 focused classes / minimum 1,157, cumulative minimum 2,061; execution pending. No public API, template, renderer, demo or gallery changes; M13C2 remains deferred.
+
+## Unreleased — M14A1 (1.2.0-dev.1)
+
+- KeySwitch candidate specification and schematic: two/three maintained positions, host-owned observed mode and key presence, distinct select/remove requests, default deny and R5 display contract. M13C2 validation deferred at user request; recovery gate retained. Documentation only; no new runtime, public API, tests, screenshots or PASS.
+
+## Unreleased — M13C2 (1.2.0-dev.1)
+
+- Prepare cumulative Release gate (minimum 2,002; 57 focused classes / 1,098 minimum), extend local NuGet consumer smoke to CommandConfirmButton, verify nine real preview PNGs / 18 geometry rows and one live catalog capture, archive evidence with source/package hashes. Staged and registered catalog states distinguished; real PNG import and manual acceptance pending. Update package release notes without version change. No new xUnit cases, runtime, renderer, demo, README or gallery changes; no new PASS.
+
+## Unreleased — M13C1 (1.2.0-dev.1)
+
+- Live CommandConfirmButton sample under Operator commit, three initial states, host MVVM bindings and independent observed feedback; 5 new cases, 57 focused classes / minimum 1,098, cumulative minimum 2,002. XML API comments, staged real catalog capture with source and PNG hashes; final tag/PNG registration pending C2. Preserve all 47 current images and user README. No runtime logic or template changes; no new PASS.
+
+## Unreleased — M13B2 (1.2.0-dev.1)
+
+- Public CommandConfirmButton and CommandConfirmState, reusing the R3 face: separate release gestures, host gates, focus/lifecycle cancellation, one logical shared timer while armed, command subscription cleanup and revalidation after dispatch-state notification. 22 new integration cases, 56 focused classes / minimum 1,093, cumulative minimum 1,997. R2 PASS reported; R3/B2 validation pending. Correct B1 narrow-host regression with explicit 270 DIP override; update preview diagnostics to require matrix at all standard widths. No renderer, other controls, README or gallery changes; isolated simulated-request lab available, live catalog demo and package acceptance remain C1/C2.
+
+## Unreleased — M13B1 R2–R3 (1.2.0-dev.1)
+
+- R3: use zero additional character spacing only on the confirmation face so all five standard statuses fit at 280 DIP; preserve pitch and geometry. R2 tests reported passed; new R3 capture and run pending.
+- R2: fix five reported Focusable failures by setting local focus/hit-test values on the three preview parts at template application. Select matrix by actual state width (short states fit at 280 DIP); keep fixed geometry, standard pitch and complete fallback. Five added cases: 13 B1, 55 focused classes / minimum 1,071, cumulative minimum 1,975. Preserve original R1 user screenshot separately; new gate and captures pending. No changes to existing controls, model, template, README or gallery.
+
+## Unreleased — M13B1 (1.2.0-dev.1)
+
+- Internal non-operational confirmation face with two 74-DIP optical buttons, amber local-arm indication, compact R5 status and narrow-host text fallback. Five neutral resource keys; existing public templates and A2 model unchanged. 8 new cases; 55 focused classes / 1,066 minimum including A2/F4G2A and 6 existing release-contract cases; cumulative minimum 1,970. Dedicated 9-PNG capture pending. Replace README verbatim with user version (15 images; Catalog retained in guide), adapt its existing screenshot-selection contract without dropping complete gallery coverage. No new runtime PASS or visual acceptance.
+
+## Unreleased — M13A2 (1.2.0-dev.1)
+
+- Internal confirmation model with explicit host gates, single-use ARM/EXECUTE, monotonic expiry, context invalidation and reentrancy/exception protection. 38 deterministic cases; 53 focused classes / 1,052 minimum including pending F4G2A gate; cumulative minimum 1,962. No public API, templates, timers or gallery changes; runtime validation pending.
+
+## Unreleased — M13A1 (design only; 1.2.0-dev.1)
+
+- Draft CommandConfirmButton contract, state transitions, cancellation, candidate API and Industrial90 sketches. Two distinct ARM/EXECUTE gestures, separate CANCEL, host authorization and feedback boundaries. Approval and F4G2A focused gate required before M13A2. No production, demo, tests or gallery changes; cumulative minimum remains 1,924.
+
 ## Unreleased — Roadmap revision / M12F4G2A (1.2.0-dev.1)
 
 - Gallery refresh: import 47 real M12F4G2A demo PNGs provided by the user, including 16/16 verified README captures; record source identity and validation limits. Preserve code, templates, tests, scripts, roadmap sequence and eight historical family screenshots.

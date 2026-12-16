@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -21,14 +22,14 @@ public sealed class IndustrialSliderScale : Control
     public int Divisions { get => GetValue(DivisionsProperty); set => SetValue(DivisionsProperty, value); }
     public Orientation Orientation { get => GetValue(OrientationProperty); set => SetValue(OrientationProperty, value); }
     public bool IsDirectionReversed { get => GetValue(IsDirectionReversedProperty); set => SetValue(IsDirectionReversedProperty, value); }
-    private static readonly IBrush Text = new SolidColorBrush(Color.Parse("#E5E7DE"));
-    private static readonly IBrush Green = new SolidColorBrush(Color.Parse("#58D46C"));
-    private static readonly IBrush Blue = new SolidColorBrush(Color.Parse("#81B3D2"));
-    private static readonly IBrush Amber = new SolidColorBrush(Color.Parse("#E3C83B"));
-    private static readonly Pen TickPen = new(new SolidColorBrush(Color.Parse("#969DA1")), 1);
-    private static readonly Pen SpPen = new(Green, 2);
-    private static readonly Pen PvPen = new(Blue, 2);
-    private static readonly Pen WarningPen = new(Amber, 2);
+    private static readonly IImmutableBrush Text = new ImmutableSolidColorBrush(Color.Parse("#E5E7DE"));
+    private static readonly IImmutableBrush Green = new ImmutableSolidColorBrush(Color.Parse("#58D46C"));
+    private static readonly IImmutableBrush Blue = new ImmutableSolidColorBrush(Color.Parse("#81B3D2"));
+    private static readonly IImmutableBrush Amber = new ImmutableSolidColorBrush(Color.Parse("#E3C83B"));
+    private static readonly ImmutablePen TickPen = new(new ImmutableSolidColorBrush(Color.Parse("#969DA1")), 1);
+    private static readonly ImmutablePen SpPen = new(Green, 2);
+    private static readonly ImmutablePen PvPen = new(Blue, 2);
+    private static readonly ImmutablePen WarningPen = new(Amber, 2);
 
     static IndustrialSliderScale()
     {

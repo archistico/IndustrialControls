@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -22,10 +23,10 @@ public sealed partial class AnalysisChart : Control
     public bool ShowOverview { get => GetValue(ShowOverviewProperty); set => SetValue(ShowOverviewProperty, value); }
     public bool IsNavigationEnabled { get => GetValue(IsNavigationEnabledProperty); set => SetValue(IsNavigationEnabledProperty, value); }
 
-    private static IBrush Brush(string color) => new SolidColorBrush(Color.Parse(color));
-    private static readonly IBrush Frame = Brush("#303436"), Interior = Brush("#111416"), Text = Brush("#E5E7DE"), Muted = Brush("#A8ADA8"), Selection = Brush("#40555D");
-    private static readonly Pen Outer = new(Brush("#151719"), 4), Rim = new(Brush("#969DA1"), 1), Grid = new(Brush("#555D60"), 1), Uncertain = new(Brush("#E3C83B"), 1), Gap = new(Brush("#A8ADA8"), 1), Bad = new(Brush("#F3A19A"), 1);
-    private static readonly Pen[] Traces = [new(Brush("#58D46C"), 1.4), new(Brush("#57A8E8"), 1.4), new(Brush("#D0B060"), 1.4), new(Brush("#D6A0DE"), 1.4)];
+    private static IImmutableBrush Brush(string color) => new ImmutableSolidColorBrush(Color.Parse(color));
+    private static readonly IImmutableBrush Frame = Brush("#303436"), Interior = Brush("#111416"), Text = Brush("#E5E7DE"), Muted = Brush("#A8ADA8"), Selection = Brush("#40555D");
+    private static readonly ImmutablePen Outer = new(Brush("#151719"), 4), Rim = new(Brush("#969DA1"), 1), Grid = new(Brush("#555D60"), 1), Uncertain = new(Brush("#E3C83B"), 1), Gap = new(Brush("#A8ADA8"), 1), Bad = new(Brush("#F3A19A"), 1);
+    private static readonly ImmutablePen[] Traces = [new(Brush("#58D46C"), 1.4), new(Brush("#57A8E8"), 1.4), new(Brush("#D0B060"), 1.4), new(Brush("#D6A0DE"), 1.4)];
     private AnalysisChartData? _cachedData, _overviewData;
     private AnalysisChartWindow _cachedWindow;
     private int _cachedColumns, _overviewColumns;
@@ -132,7 +133,7 @@ public sealed partial class AnalysisChart : Control
         if (ShowOverview) DrawOverview(context);
     }
 
-    private static void DrawTrace(DrawingContext context, AnalysisChannelSnapshot channel, AnalysisPlotPlan plan, AnalysisChartWindow window, Rect lane, Pen pen)
+    private static void DrawTrace(DrawingContext context, AnalysisChannelSnapshot channel, AnalysisPlotPlan plan, AnalysisChartWindow window, Rect lane, ImmutablePen pen)
     {
         using var clip = context.PushClip(lane);
         if (!plan.Range.HasUsableSamples) { Label(context, plan.Range.SampleCount == 0 ? "NO SAMPLES" : "NO USABLE SAMPLES", lane, 10, Muted); }

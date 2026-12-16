@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -28,12 +29,12 @@ public sealed class DeviationGaugeDial : Control
     public GaugeStatus Status { get => GetValue(StatusProperty); set => SetValue(StatusProperty, value); }
     public IBrush? StatusBrush { get => GetValue(StatusBrushProperty); set => SetValue(StatusBrushProperty, value); }
 
-    private static readonly IBrush Track = new SolidColorBrush(Color.Parse("#252A2C"));
-    private static readonly IBrush Band = new SolidColorBrush(Color.Parse("#345446"));
-    private static readonly IBrush Reference = new SolidColorBrush(Color.Parse("#F1F1DF"));
-    private static readonly IBrush Label = new SolidColorBrush(Color.Parse("#A8ADA8"));
-    private static readonly Pen ReferencePen = new(Reference, 2);
-    private static readonly Pen OverflowPen = new(Reference, 2);
+    private static readonly IImmutableBrush Track = new ImmutableSolidColorBrush(Color.Parse("#252A2C"));
+    private static readonly IImmutableBrush Band = new ImmutableSolidColorBrush(Color.Parse("#345446"));
+    private static readonly IImmutableBrush Reference = new ImmutableSolidColorBrush(Color.Parse("#F1F1DF"));
+    private static readonly IImmutableBrush Label = new ImmutableSolidColorBrush(Color.Parse("#A8ADA8"));
+    private static readonly ImmutablePen ReferencePen = new(Reference, 2);
+    private static readonly ImmutablePen OverflowPen = new(Reference, 2);
 
     static DeviationGaugeDial() => AffectsRender<DeviationGaugeDial>(MinimumProperty,
         MaximumProperty, EffectiveDeviationProperty, DeadbandProperty, StatusProperty, StatusBrushProperty);

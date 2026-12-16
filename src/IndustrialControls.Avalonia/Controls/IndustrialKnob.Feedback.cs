@@ -59,18 +59,18 @@ public sealed partial class IndustrialKnob
                 _feedbackAgain = false;
                 var value = FeedbackValue ?? double.NaN;
                 var frame = Presentation.WithFeedback(value, FeedbackQuality);
-                var formatted = frame.Format(value, DecimalPlaces, Digits);
+                var formatted = frame.Format(value, DecimalPlaces, Digits, feedback: true);
                 SetAndRaise(FeedbackPresentationProperty, ref _feedbackPresentation, ShowFeedback ? frame : null);
                 SetAndRaise(FeedbackNumberProperty, ref _feedbackNumber, formatted.Number);
                 SetAndRaise(FeedbackDiagnosticProperty, ref _feedbackDiagnostic, formatted.Diagnostic);
                 SetAndRaise(HasFeedbackDiagnosticProperty, ref _hasFeedbackDiagnostic, formatted.Diagnostic.Length != 0);
-                SetAndRaise(FeedbackStatusTextProperty, ref _feedbackStatusText, formatted.Status == "READ ONLY" ? "PV / GOOD" : "PV / " + formatted.Status.Replace(" / READ ONLY", "", StringComparison.Ordinal));
+                SetAndRaise(FeedbackStatusTextProperty, ref _feedbackStatusText, formatted.Status);
             } while (_feedbackAgain);
         }
         finally { _refreshingFeedback = false; }
     }
 
     private string DescribeLimits() => AllowedRange is { } range
-        ? $"OPERATOR RANGE {range.Minimum.ToString("G17", CultureInfo.InvariantCulture)} – {range.Maximum.ToString("G17", CultureInfo.InvariantCulture)} {Unit}"
-        : "INVALID OPERATOR LIMITS";
+        ? ReadoutStrings.Text("Operator.RangePrefix") + $"{range.Minimum.ToString("G17", CultureInfo.InvariantCulture)} – {range.Maximum.ToString("G17", CultureInfo.InvariantCulture)} {Unit}"
+        : ReadoutStrings.Text("Operator.InvalidLimits");
 }

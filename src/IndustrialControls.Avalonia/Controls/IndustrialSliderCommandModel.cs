@@ -69,24 +69,78 @@ internal static class IndustrialSliderCommandModel
     internal static double Step(double current, double requested, double minimum, double maximum,
         bool enabled, double frequency, IEnumerable<double>? ticks)
     {
+        if (!enabled || requested == current || !double.IsFinite(requested) || !double.IsFinite(current))
+            return Snap(requested, minimum, maximum, enabled, frequency, ticks);
+        // Materialize only an explicit tick sequence if it is not already a collection:
+        // the snap and directional search must see the same values. No sorting/mutation.
+        if (ticks is not null && ticks is not IReadOnlyCollection<double> && ticks is not ICollection<double>)
+            ticks = ticks.ToArray();
         var snapped = Snap(requested, minimum, maximum, enabled, frequency, ticks);
-        if (!enabled || requested == current || !double.IsFinite(requested)) return snapped;
         var up = requested > current;
-        if (up ? snapped > current : snapped < current) return snapped;
+        bool explicitTicks = ticks is not null && ticks.Any();
+        bool uniform = !explicitTicks && double.IsFinite(frequency) && frequency > 0;
+        if (!explicitTicks && !uniform) return snapped;
+
+        // For a well-separated uniform grid, alternate binary64 representations
+        // of a nominal tick are equivalent. The index comparison also handles
+        // cancellation at a nonzero origin. Never merge explicit ticks, endpoints
+        // or neighboring grid positions. No absolute epsilon across engineering scales.
+        static bool NearIndex(double index, double integer) =>
+            index >= Math.BitDecrement(integer) && index <= Math.BitIncrement(integer);
+        bool SameUniformIndex(double tick)
+        {
+            var a = (current - minimum) / frequency;
+            var b = (tick - minimum) / frequency;
+            if (!double.IsFinite(a) || !double.IsFinite(b) || a < 0 || a >= 4503599627370496d) return false;
+            var integer = Math.Round(a);
+            return NearIndex(a, integer) && NearIndex(b, integer);
+        }
+        int Compare(double tick)
+        {
+            if (tick == current) return 0;
+            if (uniform && tick > minimum && tick < maximum && current > minimum && current < maximum &&
+                Math.Abs(tick - current) <= frequency / 4 &&
+                (Math.BitIncrement(Math.Min(tick, current)) == Math.Max(tick, current) || SameUniformIndex(tick))) return 0;
+            return tick.CompareTo(current);
+        }
+        bool IsForward(double tick) => up ? Compare(tick) > 0 : Compare(tick) < 0;
+        if (IsForward(snapped)) return snapped;
         var next = up ? maximum : minimum;
         void Consider(double tick)
         {
-            if (!double.IsFinite(tick) || tick < minimum || tick > maximum) return;
-            if (up ? tick > current && tick < next : tick < current && tick > next) next = tick;
+            if (!double.IsFinite(tick) || tick < minimum || tick > maximum || !IsForward(tick)) return;
+            if (up ? tick < next : tick > next) next = tick;
         }
-        bool explicitTicks = false;
-        if (ticks is not null)
-            foreach (var tick in ticks) { explicitTicks = true; Consider(tick); }
-        if (!explicitTicks && double.IsFinite(frequency) && frequency > 0)
+        if (explicitTicks)
         {
-            var index = (current - minimum) / frequency;
-            if (double.IsFinite(index))
-                Consider(minimum + (up ? Math.Floor(index) + 1 : Math.Ceiling(index) - 1) * frequency);
+            foreach (var tick in ticks!) Consider(tick);
+        }
+        else
+        {
+            // Search monotone represented uniform ticks rather than trusting
+            // floor/ceil of a quotient that can round across an integer boundary.
+            // Above 2^53 the index itself is a binary64 lattice; search that
+            // representable lattice without iterating through every tick.
+            var last = Math.Floor((maximum - minimum) / frequency);
+            if (!double.IsFinite(last)) return snapped; // unrepresentable index range
+            if (last > 0)
+            {
+                double Tick(double index) => minimum + index * frequency;
+                bool Past(double index) => up ? Compare(Tick(index)) > 0 : Compare(Tick(index)) >= 0;
+                if (Past(0)) Consider(minimum);
+                else if (!Past(last)) Consider(Tick(last));
+                else
+                {
+                    double lo = 0, hi = last;
+                    while (true)
+                    {
+                        var mid = Math.Floor(lo + (hi - lo) / 2);
+                        if (mid <= lo || mid >= hi) break;
+                        if (Past(mid)) hi = mid; else lo = mid;
+                    }
+                    Consider(Tick(up ? hi : lo));
+                }
+            }
         }
         return next;
     }

@@ -11,6 +11,7 @@ namespace IndustrialControls.Avalonia.Controls;
 /// <summary>Passive multichannel level indicator with a shared engineering scale and independent peaks.</summary>
 public sealed class LevelMeter : TemplatedControl
 {
+    public static readonly StyledProperty<bool> IsCompactProperty = AvaloniaProperty.Register<LevelMeter, bool>(nameof(IsCompact));
     public static readonly StyledProperty<string> TitleProperty = AvaloniaProperty.Register<LevelMeter, string>(nameof(Title), "LEVEL METER");
     public static readonly StyledProperty<double> MinimumProperty = AvaloniaProperty.Register<LevelMeter, double>(nameof(Minimum), 0);
     public static readonly StyledProperty<double> MaximumProperty = AvaloniaProperty.Register<LevelMeter, double>(nameof(Maximum), 100);
@@ -56,6 +57,8 @@ public sealed class LevelMeter : TemplatedControl
         _timer.Tick += (_, _) => { SyncClock(); Publish(); };
         SetCurrentValue(ChannelsProperty, new LevelMeterChannelCollection());
     }
+    /// <summary>Hide the numeric and status readouts for all channels.</summary>
+    public bool IsCompact { get => GetValue(IsCompactProperty); set => SetValue(IsCompactProperty, value); }
     public string Title { get => GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public double Minimum { get => GetValue(MinimumProperty); set => SetValue(MinimumProperty, value); }
     public double Maximum { get => GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }

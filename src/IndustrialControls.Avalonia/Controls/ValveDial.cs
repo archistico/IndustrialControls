@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -24,15 +25,26 @@ public sealed class ValveDial : Control
     public bool ShowPosition { get => GetValue(ShowPositionProperty); set => SetValue(ShowPositionProperty, value); }
     public IBrush StatusBrush { get => GetValue(StatusBrushProperty); set => SetValue(StatusBrushProperty, value); }
 
-    private static IBrush Brush(string color) => new SolidColorBrush(Color.Parse(color));
-    private static readonly IBrush Interior = Brush("#111416"), Text = Brush("#E5E7DE"), Feedback = Brush("#477E96"), Amber = Brush("#E3C83B");
-    private static readonly Pen Pipe = new(Brush("#969DA1"), 2), Rim = new(Brush("#555D60"), 1), Mark = new(Text, 2);
-    private static class Shapes
+    private static IImmutableBrush Brush(string color) => new ImmutableSolidColorBrush(Color.Parse(color));
+    private static readonly IImmutableBrush Interior = Brush("#111416"), Text = Brush("#E5E7DE"), Feedback = Brush("#477E96"), Amber = Brush("#E3C83B");
+    private static readonly ImmutablePen Pipe = new(Brush("#969DA1"), 2), Rim = new(Brush("#555D60"), 1), Mark = new(Text, 2);
+    private static readonly ImmutablePen CautionRim = new(Amber, 2.5), ErrorRim = new(Brush("#F14C4C"), 2.5);
+    internal static ImmutablePen PositionRim(ValveReading? reading) => reading switch
     {
-        internal static readonly Geometry Left = Polygon(new(40, 43), new(90, 60), new(40, 77));
-        internal static readonly Geometry Right = Polygon(new(140, 43), new(90, 60), new(140, 77));
-        internal static readonly Geometry Butterfly = Polygon(new(74, 43), new(90, 54), new(106, 43), new(106, 77), new(90, 66), new(74, 77));
-        internal static readonly Geometry Actuator = Polygon(new(66, 27), new(66, 19), new(76, 11), new(104, 11), new(114, 19), new(114, 27));
+        { PositionQuality: SignalQuality.Bad } or
+        { PositionStatus: ValvePositionStatus.BelowRange or ValvePositionStatus.AboveRange } => ErrorRim,
+        { EndpointMismatch: true } or { PositionStatus: ValvePositionStatus.Uncertain } => CautionRim,
+        _ => Rim
+    };
+
+    // Geometry is UI-owned, lazily built once for each dial.
+    private Shapes? _shapes;
+    private sealed class Shapes
+    {
+        internal readonly Geometry Left = Polygon(new(40, 43), new(90, 60), new(40, 77));
+        internal readonly Geometry Right = Polygon(new(140, 43), new(90, 60), new(140, 77));
+        internal readonly Geometry Butterfly = Polygon(new(74, 43), new(90, 54), new(106, 43), new(106, 77), new(90, 66), new(74, 77));
+        internal readonly Geometry Actuator = Polygon(new(66, 27), new(66, 19), new(76, 11), new(104, 11), new(114, 19), new(114, 27));
     }
     private static Geometry Polygon(params Point[] points)
     {
@@ -84,6 +96,7 @@ public sealed class ValveDial : Control
 
     private void DrawSymbol(DrawingContext context)
     {
+        var shapes = _shapes ??= new Shapes();
         var state = Reading?.DisplayState ?? ValveState.Unknown;
         var pen = new Pen(StatusBrush, 2.5);
         if (ShowPipes)
@@ -95,7 +108,7 @@ public sealed class ValveDial : Control
         if (ShowActuator)
         {
             context.DrawLine(Pipe, new Point(90, 27), new Point(90, 60));
-            if (Kind == ValveKind.Control) context.DrawGeometry(Interior, Pipe, Shapes.Actuator);
+            if (Kind == ValveKind.Control) context.DrawGeometry(Interior, Pipe, shapes.Actuator);
             else context.DrawRectangle(Interior, Pipe, new Rect(76, 11, 28, 16));
         }
         var leftFill = state is ValveState.Closed or ValveState.Transit ? StatusBrush : Interior;
@@ -105,12 +118,12 @@ public sealed class ValveDial : Control
             context.DrawLine(Pipe, new Point(40, 60), new Point(74, 60));
             context.DrawLine(Pipe, new Point(106, 60), new Point(140, 60));
             context.DrawEllipse(Interior, pen, new Point(90, 60), 19, 19);
-            context.DrawGeometry(state == ValveState.Closed ? StatusBrush : Interior, pen, Shapes.Butterfly);
+            context.DrawGeometry(state == ValveState.Closed ? StatusBrush : Interior, pen, shapes.Butterfly);
         }
         else
         {
-            context.DrawGeometry(leftFill, pen, Shapes.Left);
-            context.DrawGeometry(rightFill, pen, Shapes.Right);
+            context.DrawGeometry(leftFill, pen, shapes.Left);
+            context.DrawGeometry(rightFill, pen, shapes.Right);
             if (Kind == ValveKind.Ball) context.DrawEllipse(Interior, pen, new Point(90, 60), 10, 10);
             if (Kind == ValveKind.Control) context.DrawEllipse(StatusBrush, null, new Point(90, 60), 3, 3);
         }
@@ -131,7 +144,7 @@ public sealed class ValveDial : Control
     private void DrawPosition(DrawingContext context)
     {
         var area = new Rect(10, SymbolHeight + 1, SymbolWidth - 20, 10);
-        context.DrawRectangle(Interior, Rim, area);
+        context.DrawRectangle(Interior, PositionRim(Reading), area);
         if (Reading is not { HasPosition: true } reading)
         {
             context.DrawLine(Rim, new Point(area.X + 3, area.Bottom - 2), new Point(area.Right - 3, area.Y + 2));
@@ -140,10 +153,7 @@ public sealed class ValveDial : Control
         if (reading.NormalizedPosition > 0)
         {
             using var opacity = context.PushOpacity(reading.PositionQuality == SignalQuality.Uncertain ? .45 : 1);
-            context.DrawRectangle(reading.EndpointMismatch || reading.PositionStatus is ValvePositionStatus.BelowRange or ValvePositionStatus.AboveRange ? Amber : Feedback,
-                null, new Rect(area.X + 1, area.Y + 1, (area.Width - 2) * reading.NormalizedPosition, area.Height - 2));
+            context.DrawRectangle(Feedback, null, new Rect(area.X + 1, area.Y + 1, (area.Width - 2) * reading.NormalizedPosition, area.Height - 2));
         }
-        if (reading.PositionStatus is ValvePositionStatus.BelowRange or ValvePositionStatus.AboveRange || reading.EndpointMismatch)
-            context.DrawRectangle(null, new Pen(Amber, 1), area);
     }
 }

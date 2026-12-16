@@ -1,5 +1,8 @@
 # M10C — PermissivePanel (C1–C3)
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 > Nota di stato HANDOFF R1 (13/12/2026): le indicazioni di gate aperto o test non eseguiti nelle sezioni storiche si riferiscono alla rispettiva consegna. L’utente ha confermato il gate automatico cumulativo M11A5C positivo; non certifica retroattivamente gli ZIP archiviati. Evidenze finali non ricevute. Collaudi manuali e benchmark restano aperti. Vedi [M11_VALIDATION_RECORD.md](M11_VALIDATION_RECORD.md).
 
 Baseline M10B4, identity 1.2.0-dev.1. Source implementation, no runtime acceptance. M9J5 remains open on archived RC2. No dependencies, controller algorithms, PLC communications or command events added.
@@ -44,3 +47,11 @@ panel.Filter = PermissiveFilter.Attention;
 ## Deferred acceptance
 
 Run `scripts\validate-m9.cmd` on the cumulative development line, verify actual theme compilation and bindings, run consumer after local pack if appropriate (not publish), inspect the three demos at 100/150/200% DPI, scroll a bounded panel with 256 rows, test long labels, compare all filters and all four row states, read automation metadata with assistive technology and verify no command emitted. M9 acceptance separately on RC2. Tests prepared; no .NET or PowerShell available in authoring environment. Next M10D CounterDisplay.
+
+## M12F4G2B — risorse e conteggi strutturati
+
+Il template Industrial90 ricava le tre righe di dettaglio dalla proprietà direct read-only `DetailReading` (`PermissiveDetailReading`: `Summary`, `VisibleCount`, `PhaseCount`), non dal parsing di `DetailText`. Il testo completo resta disponibile per host e fallback. Le tre righe neutre conservano OK/BLK, UNK/BYP e SHOW con capacità 16/16/12 celle, spazi ridotti soltanto quando necessario; conteggi 0–256 senza troncamento. Fase e stato aggregato provengono dal modello; la risorsa neutra inglese conserva le 10 combinazioni di riepilogo (massimo 22 celle). Le etichette delle righe, ADV e assenza di righe sono risorse, mentre ID, Label e Description host non vengono tradotti. Filtro, precedenza dei dati non utilizzabili sul bypass, aggregazione e layout standalone/embedded invariati.
+
+InterlockIndicator usa risorse distinte per stato, conteggio mancante e motivi generati; il motivo host resta letterale quando interlocked. Zero esplicitamente disponibile non equivale a dato assente, contatori incoerenti o disponibilità falsa. Il fallback testo già esistente preserva diciture non rappresentabili. Nessun satellite o cambio live di cultura introdotto. Le descrizioni tecniche per riga dei metadata (nomi enum, qualità, required/advisory e bypass) e i titoli predefiniti restano nel perimetro F4G2E.
+
+12 regressioni predisposte nel gate generale (80 classi / 1.744 mirati e 2.648 cumulativi attesi). Nessun nuovo PASS .NET o visivo. C1 e B da collaudare quando possibile, prossimo C (PID).

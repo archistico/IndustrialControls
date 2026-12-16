@@ -1,5 +1,8 @@
 # M12F2 — Regole condivise degli allarmi
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 **Stato corrente 14/12/2026:** PASS riferito tramite il launcher M12F4B R2, che include questo lotto. Verifiche grafiche/prestazionali ancora aperte. Vedi [registro corrente](VALIDATION_STATUS.md). I conteggi e gli esiti di preparazione riportati sotto sono storici.
 
 **Aggiornamento 14/12/2026:** utente: «m12f2 test ok». Esito positivo riferito; log e comando non ricevuti. Il launcher standard comprende F1; la successiva conferma R2 comprende entrambi. Non attribuire un conteggio effettivo né approvazione visiva. I conteggi sottostanti descrivono la consegna originale.

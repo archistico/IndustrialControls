@@ -1,5 +1,8 @@
 # M12F4C — Primo confronto gauge Industrial90
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 **14/12/2026 — R4, diagnostica delle catture; grafica produttiva identica alla R3.** F4C iniziale: test PASS riferito dall’utente, prime catture ricevute; R2/R3: collaudo e approvazione grafica da acquisire. Baseline R4 verificata M12F4C R3; stato corrente e minimi in [VALIDATION_STATUS.md](VALIDATION_STATUS.md). Non è un nuovo tema pubblico, né un'approvazione per F4D–G.
 
 ## Contratto visivo

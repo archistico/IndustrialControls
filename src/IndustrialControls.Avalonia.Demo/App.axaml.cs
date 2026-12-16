@@ -32,10 +32,15 @@ public sealed partial class App : Application
         {
             try
             {
-                desktop.MainWindow = new MainWindow();
+                desktop.MainWindow = Program.LiveProbe is { } probe ? probe.CreateWindow()
+                    : Program.Crt05LabDirectory is { } directory
+                    ? CrtShaderProbe.CreateLab(directory)
+                    : Program.CommandConfirmLabMode ? CommandConfirmLab.Create()
+                    : CreateCatalogWindow();
             }
             catch (Exception exception)
             {
+                if (Program.LiveProbe is not null) throw;
                 DemoStartupDiagnostics.WriteException(
                     "Main window construction",
                     exception);
@@ -47,6 +52,12 @@ public sealed partial class App : Application
 
         base.OnFrameworkInitializationCompleted();
     }
+
+    internal static MainWindow CreateCatalogWindow() => new()
+    {
+        WindowStartupLocation = WindowStartupLocation.CenterScreen,
+        WindowState = WindowState.Maximized
+    };
 
     private static Window CreateStartupFailureWindow(
         Exception exception) =>

@@ -1,5 +1,8 @@
 # M12B9 — Affidabilità dei comandi
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 > Registro storico della baseline indicata. Stato operativo corrente in [VALIDATION_STATUS.md](VALIDATION_STATUS.md); non ripetere un gate già confermato per il solo handoff.
 
 Il 14/12/2026 gli otto lotti M12B hanno superato 166 prove su 166. Il gate automatico `20261214-113847-79885c3a` di `1.2.0-dev.1` ha superato 1.316 casi con zero falliti e zero ignorati. Il run cumulativo `20261214-113854-d60c1659` ha verificato pacchetto, simboli e consumer. Il [log iniziale B8](evidence/M12B8/tests.log) documenta i sei errori risolti caricando il tema nelle finestre Headless.

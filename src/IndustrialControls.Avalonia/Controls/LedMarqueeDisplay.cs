@@ -302,17 +302,11 @@ public sealed class LedMarqueeDisplay : LedMatrixDisplay
             return;
         }
 
-        for (var index = 0;
-             index < _windowBuffer.Length;
-             index++)
-        {
-            _windowBuffer[index] =
-                _scrollSource[
-                    (_offset + index) %
-                    _scrollSource.Length];
-        }
-
-        DisplayText =
-            new string(_windowBuffer);
+        // The source includes a full window of padding, so at most one wrap is needed.
+        var first = Math.Min(_windowBuffer.Length, _scrollSource.Length - _offset);
+        _scrollSource.AsSpan(_offset, first).CopyTo(_windowBuffer);
+        _scrollSource.AsSpan(0, _windowBuffer.Length - first).CopyTo(_windowBuffer.AsSpan(first));
+        if (!DisplayText.AsSpan().SequenceEqual(_windowBuffer))
+            DisplayText = new string(_windowBuffer);
     }
 }

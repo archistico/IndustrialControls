@@ -110,7 +110,7 @@ internal sealed class KnobScale
         if (FractionOf(current) is null || direction is not (-1 or 1) ||
             !double.IsFinite(increment) || increment <= 0) return null;
         if (_detents is null)
-            return Math.Clamp(current + direction * increment, Minimum, Maximum);
+            return Math.Clamp(OperatorIncrement.Add(current, direction * increment), Minimum, Maximum);
         var index = Array.BinarySearch(_detents, current);
         var count = coarse ? 10 : 1;
         var target = index >= 0 ? index + direction * count :

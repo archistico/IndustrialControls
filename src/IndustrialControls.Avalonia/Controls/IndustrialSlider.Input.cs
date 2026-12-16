@@ -3,6 +3,7 @@ using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
+using Avalonia.Controls;
 using Avalonia.Controls.Automation.Peers;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -46,7 +47,8 @@ public sealed partial class IndustrialSlider
     private IPointer? _gesturePointer;
     private Key? _gestureKey, _blockedKey;
     private double _pointerOffset;
-    private bool _committing;
+    private bool _committing, _finishingGesture;
+    private long _gestureRevision;
     private double[]? _gestureTicks;
     private INotifyCollectionChanged? _gestureTickSource;
 
@@ -97,17 +99,17 @@ public sealed partial class IndustrialSlider
         SetAndRaise(IsOperatorGestureActiveProperty, ref _operatorGestureActive, _gesture is not null);
         var range = OperatorRange;
         var authorized = OperatorAuthorized;
-        InterlockText = IsInterlocked ? "INTERLOCK — " + InterlockReason
-            : IsReadOnly ? "READ ONLY"
-            : !IsEffectivelyEnabled ? "DISABLED"
-            : authorized ? "COMMAND AVAILABLE"
-            : managed ? "COMMAND BLOCKED" : "INVALID SCALE";
+        InterlockText = IsInterlocked ? ReadoutStrings.Text("Operator.InterlockPrefix") + InterlockReason
+            : IsReadOnly ? ReadoutStrings.Text("Operator.ReadOnly")
+            : !IsEffectivelyEnabled ? ReadoutStrings.Text("Operator.Disabled")
+            : authorized ? ReadoutStrings.Text("Operator.CommandAvailable")
+            : managed ? ReadoutStrings.Text("Operator.CommandBlocked") : ReadoutStrings.Text("Operator.InvalidScale");
         string F(double v) => v.ToString("F" + DecimalPlaces, CultureInfo.InvariantCulture);
-        var status = !managed ? string.Empty : range is null ? "INVALID OPERATOR LIMITS" :
-            authorized && _gesture is not null ? $"PENDING {F(_gesture.Preview)} · RELEASE TO COMMIT" :
-            !range.Value.Contains(Value) ? $"OUTSIDE OPERATOR LIMITS · {F(range.Value.Minimum)} – {F(range.Value.Maximum)}" :
-            $"OPERATOR LIMITS {F(range.Value.Minimum)} – {F(range.Value.Maximum)}" +
-                (authorized ? " · RELEASE TO COMMIT" : string.Empty);
+        var status = !managed ? string.Empty : range is null ? ReadoutStrings.Text("Operator.InvalidLimits") :
+            authorized && _gesture is not null ? ReadoutStrings.Text("Operator.PendingPrefix") + $"{F(_gesture.Preview)}" + ReadoutStrings.Text("Operator.CommitSuffix") :
+            !range.Value.Contains(Value) ? ReadoutStrings.Text("Operator.OutsideRangePrefix") + $"{F(range.Value.Minimum)} – {F(range.Value.Maximum)}" :
+            ReadoutStrings.Text("Operator.LimitsPrefix") + $"{F(range.Value.Minimum)} – {F(range.Value.Maximum)}" +
+                (authorized ? ReadoutStrings.Text("Operator.CommitSuffix") : string.Empty);
         SetAndRaise(OperatorStatusTextProperty, ref _operatorStatusText, status);
         RefreshAutomationMetadata();
     }
@@ -119,7 +121,7 @@ public sealed partial class IndustrialSlider
         var p = change.Property;
         if (p == ValueProperty || p == MinimumProperty || p == MaximumProperty ||
             p == OperatorMinimumProperty || p == OperatorMaximumProperty || p == DeferOperatorCommitProperty ||
-            p == IsInterlockedProperty || p == IsReadOnlyProperty || p == IsEffectivelyEnabledProperty ||
+            p == IsInterlockedProperty || p == IsReadOnlyProperty || p == IsEffectivelyEnabledProperty || p == IsVisibleProperty || p == TemplateProperty ||
             p == OrientationProperty || p == IsDirectionReversedProperty || p == TickFrequencyProperty ||
             p == TicksProperty || p == IsSnapToTickEnabledProperty || p == SmallChangeProperty || p == LargeChangeProperty)
         {
@@ -135,8 +137,34 @@ public sealed partial class IndustrialSlider
         base.OnApplyTemplate(e);
     }
 
+    private WindowBase? _operatorWindow;
+    private readonly List<Visual> _operatorAncestors = new();
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _operatorWindow = TopLevel.GetTopLevel(this) as WindowBase;
+        if (_operatorWindow is not null) _operatorWindow.Deactivated += OnOperatorWindowDeactivated;
+        foreach (var ancestor in this.GetVisualAncestors())
+        {
+            _operatorAncestors.Add(ancestor);
+            ancestor.PropertyChanged += OnOperatorAncestorChanged;
+        }
+    }
+
+    private void OnOperatorWindowDeactivated(object? sender, EventArgs e) => CancelOperatorGesture();
+
+    private void OnOperatorAncestorChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == IsVisibleProperty && sender is Visual { IsVisible: false }) CancelOperatorGesture();
+    }
+
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        if (_operatorWindow is not null) _operatorWindow.Deactivated -= OnOperatorWindowDeactivated;
+        _operatorWindow = null;
+        foreach (var ancestor in _operatorAncestors) ancestor.PropertyChanged -= OnOperatorAncestorChanged;
+        _operatorAncestors.Clear();
         CancelOperatorGesture();
         _blockedKey = null;
         base.OnDetachedFromVisualTree(e);
@@ -145,6 +173,7 @@ public sealed partial class IndustrialSlider
     /// <summary>Cancel a pending gesture without changing Value or raising ValueCommitted.</summary>
     public void CancelOperatorGesture()
     {
+        _gestureRevision++;
         if (_gesture is null) return;
         _gesture.Cancel();
         ClearGesture(blockKey: true);
@@ -176,18 +205,27 @@ public sealed partial class IndustrialSlider
     private void FinishGesture(SliderCommitOrigin origin)
     {
         if (_gesture is not { } gesture) return;
+        if (_finishingGesture) return;
+        var revision = _gestureRevision;
         var ticks = _gestureTicks;
-        var candidate = gesture.Finish(Value, OperatorRange, OperatorAuthorized && GestureTicksUnchanged());
+        var candidate = gesture.Finish(Value, OperatorRange, OperatorAuthorized && IsEffectivelyVisible && GestureTicksUnchanged());
         var initial = gesture.Initial;
-        ClearGesture(blockKey: false);
-        if (candidate.HasValue && Value == initial &&
-            (ticks is null || IsSnapToTickEnabled && ticks.SequenceEqual((IEnumerable<double>?)Ticks ?? Enumerable.Empty<double>())))
-            Commit(candidate.Value, origin);
+        _finishingGesture = true;
+        try
+        {
+            ClearGesture(blockKey: false);
+            // Clearing capture and publishing preview can synchronously change host context.
+            if (revision == _gestureRevision && candidate.HasValue && Value == initial && IsEffectivelyVisible &&
+                (ticks is null || IsSnapToTickEnabled && ticks.SequenceEqual((IEnumerable<double>?)Ticks ?? Enumerable.Empty<double>())))
+                Commit(candidate.Value, origin);
+        }
+        finally { _finishingGesture = false; }
     }
 
     /// <summary>Commit an exact local operator request. Rejects invalid/out-of-range values and no-op requests.</summary>
     public bool TryCommitOperatorValue(double requested)
     {
+        if (_finishingGesture || _committing) return false;
         CancelOperatorGesture();
         return Commit(requested, SliderCommitOrigin.Explicit);
     }
@@ -232,10 +270,12 @@ public sealed partial class IndustrialSlider
     {
         if (!HasManagedInput || !OnTrack(e)) return;
         e.Handled = true;
-        if (!e.Properties.IsLeftButtonPressed || !e.Pointer.IsPrimary || !OperatorAuthorized || _gesture is not null ||
+        if (!e.Properties.IsLeftButtonPressed || !e.Pointer.IsPrimary || !OperatorAuthorized || !IsEffectivelyVisible || _finishingGesture || _committing || _gesture is not null ||
+            e.Properties.IsRightButtonPressed || e.Properties.IsMiddleButtonPressed ||
             Track is not { } track || track.Thumb is not { } thumb) return;
+        var revision = _gestureRevision;
         Focus(NavigationMethod.Pointer);
-        if (!OperatorAuthorized) return;
+        if (revision != _gestureRevision || !OperatorAuthorized || !IsFocused || !IsEffectivelyVisible || _gesture is not null) return;
         var point = e.GetPosition(thumb);
         var vertical = Orientation == global::Avalonia.Layout.Orientation.Vertical;
         // Preserve the grab offset when pressing the thumb; clicks on the track jump to the requested point.
@@ -246,7 +286,7 @@ public sealed partial class IndustrialSlider
         _gesturePointer = e.Pointer;
         e.PreventGestureRecognition();
         e.Pointer.Capture(this);
-        if (e.Pointer.Captured != this) { CancelOperatorGesture(); return; }
+        if (_gesturePointer != e.Pointer || e.Pointer.Captured != this) { CancelOperatorGesture(); return; }
         if (!onThumb) UpdateGesture(requested);
         else RefreshOperatorInput();
     }
@@ -259,7 +299,7 @@ public sealed partial class IndustrialSlider
             return;
         }
         e.Handled = true;
-        if (!OperatorAuthorized || e.Pointer.Captured != this || !e.Properties.IsLeftButtonPressed ||
+        if (!OperatorAuthorized || !IsEffectivelyVisible || e.Pointer.Captured != this || !e.Properties.IsLeftButtonPressed ||
             e.Properties.IsRightButtonPressed || e.Properties.IsMiddleButtonPressed) { CancelOperatorGesture(); return; }
         if (TryPointerValue(e, out var requested)) UpdateGesture(requested);
     }
@@ -268,7 +308,7 @@ public sealed partial class IndustrialSlider
     {
         if (_gesturePointer != e.Pointer) return;
         e.Handled = true;
-        if (e.Pointer.Captured != this || (e.Pointer.Type == PointerType.Mouse && e.InitialPressMouseButton != MouseButton.Left)) { CancelOperatorGesture(); return; }
+        if (e.Pointer.Captured != this || e.Properties.IsRightButtonPressed || e.Properties.IsMiddleButtonPressed || (e.Pointer.Type == PointerType.Mouse && e.InitialPressMouseButton != MouseButton.Left)) { CancelOperatorGesture(); return; }
         FinishGesture(SliderCommitOrigin.Pointer);
     }
 
@@ -281,7 +321,6 @@ public sealed partial class IndustrialSlider
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         CancelOperatorGesture();
-        _blockedKey = null;
         base.OnLostFocus(e);
     }
 
@@ -295,7 +334,7 @@ public sealed partial class IndustrialSlider
         if (e.Key == Key.Escape && _gesture is not null) { CancelOperatorGesture(); e.Handled = true; return; }
         if (!IsCommandKey(e.Key)) { base.OnKeyDown(e); return; }
         e.Handled = true;
-        if (e.KeyModifiers != KeyModifiers.None || !OperatorAuthorized || _gesturePointer is not null || _blockedKey == e.Key) return;
+        if (e.KeyModifiers != KeyModifiers.None || !OperatorAuthorized || !IsEffectivelyVisible || _finishingGesture || _committing || _gesturePointer is not null || _blockedKey == e.Key) return;
         if (_gestureKey.HasValue && _gestureKey != e.Key) return;
         if (_gesture is null) BeginGesture();
         _gestureKey = e.Key;
@@ -305,10 +344,10 @@ public sealed partial class IndustrialSlider
         {
             Key.Home => Minimum,
             Key.End => Maximum,
-            Key.Up or Key.Right => current + direction * SmallChange,
-            Key.Down or Key.Left => current - direction * SmallChange,
-            Key.PageUp => current + direction * LargeChange,
-            _ => current - direction * LargeChange
+            Key.Up or Key.Right => OperatorIncrement.Add(current, direction * SmallChange),
+            Key.Down or Key.Left => OperatorIncrement.Add(current, -direction * SmallChange),
+            Key.PageUp => OperatorIncrement.Add(current, direction * LargeChange),
+            _ => OperatorIncrement.Add(current, -direction * LargeChange)
         };
         if (requested != current)
         {
@@ -339,6 +378,7 @@ public sealed partial class IndustrialSlider
             var owner = SliderOwner;
             if (!owner.HasManagedInput) { owner.SetCurrentValue(ValueProperty, value); return; }
             if (owner.OperatorRange is not { } range || !range.Contains(value)) throw new ArgumentOutOfRangeException(nameof(value));
+            if (owner._finishingGesture || owner._committing) return;
             owner.CancelOperatorGesture();
             owner.Commit(value, SliderCommitOrigin.Automation);
         }

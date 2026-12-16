@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -13,10 +14,10 @@ public sealed class PidFaceplateBars : Control
     public PidSnapshot Data { get => GetValue(DataProperty); set => SetValue(DataProperty, value); }
     public PidFaceplateConfiguration Configuration { get => GetValue(ConfigurationProperty); set => SetValue(ConfigurationProperty, value); }
     static PidFaceplateBars() => AffectsRender<PidFaceplateBars>(DataProperty, ConfigurationProperty);
-    private static IBrush Brush(string hex) => new SolidColorBrush(Color.Parse(hex));
-    private static readonly IBrush Interior = Brush("#111416"), Off = Brush("#29322D"), Text = Brush("#E5E7DE"),
+    private static IImmutableBrush Brush(string hex) => new ImmutableSolidColorBrush(Color.Parse(hex));
+    private static readonly IImmutableBrush Interior = Brush("#111416"), Off = Brush("#29322D"), Text = Brush("#E5E7DE"),
         Green = Brush("#58D46C"), Red = Brush("#F14C4C"), Blue = Brush("#57A8E8"), Amber = Brush("#E3C83B");
-    private static readonly Pen Rim = new(Brush("#969DA1"), 1), Invalid = new(Amber, 1.4);
+    private static readonly ImmutablePen Rim = new(Brush("#969DA1"), 1), Invalid = new(Amber, 1.4);
     protected override Size MeasureOverride(Size availableSize) => new(Math.Min(118, availableSize.Width), Math.Min(190, availableSize.Height));
     public override void Render(DrawingContext context)
     {

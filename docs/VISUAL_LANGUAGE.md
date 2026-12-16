@@ -21,6 +21,10 @@ Industrial90 resta il riferimento approvato: nessun redesign globale. Centralizz
 
 Fault (X) e Unavailable (barra diagonale) sono marcatori vettoriali su fondo scuro al centro della lente attenuata, sempre leggibili indipendentemente da IsOn e ShowLabel. Nessuna cifra dinamica 0/1; nessuna sostituzione delle forme Round, Square, Rectangular, Capsule. Il glow nominale e i colori restano quelli approvati; sotto 0.85 aumenta la separazione fra luce ON e OFF. Le immagini del catalogo precedenti ad A1 non documentano la nuova resa.
 
+## CrtTerminal — CRT01 (proposta)
+
+Riferimento progettuale 4:3 con cornice esterna, fosfori verde/ambra/bianco e disturbi disattivati: [contratto e tavola](CRT_TERMINAL_PLAN.md). Nessuna modifica alla palette globale e nessuna cattura Avalonia o approvazione reale.
+
 ## Palette iniziale
 
 | Risorsa | Impiego |
@@ -150,3 +154,8 @@ Finestre a matrice 7×9 per selezione, interlock e qualità con cornice compatta
 ### M12F4F6 — Cornice schermi
 
 La sola lettura esterna IndustrialScreen usa una riga 7×9 da 30 DIP per stati brevi rappresentabili in massimo sette celle, quando lo schermo è largo almeno 360 DIP. In caso contrario conserva il testo tipografico completo. Titolo, contenuto, grafici e scanlines restano distinti; nessuna alterazione ai renderer interni. Vedi [F4F6](M12F4F6_SCREEN_READOUT.md).
+
+
+### M15B1 — StackLight
+
+Il bozzetto [Industrial90 approvato](STACK_LIGHT_A1_REFERENCE.svg) e il renderer statico sono validati dall’utente. Proteggere corpo 64 DIP, lenti 48 DIP con 14 rigature, separatori 4 DIP, calotta 8 DIP, base 80 × 16 DIP, palette IndustrialLamp, legende e marcatori. B2 implementa soltanto la fase ottica in funzione di snapshot e clock condiviso; a animazione disattivata resa statica B1 invariata. Nessun glow esterno. [Contratto](M15A1_STACK_LIGHT.md).

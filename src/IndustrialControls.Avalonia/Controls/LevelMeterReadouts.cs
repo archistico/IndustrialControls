@@ -7,7 +7,7 @@ using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
-/// <summary>Template-only channel readouts, arranged in actual DIP rather than scaled with the bar.</summary>
+/// <summary>Numeric and status readouts for each channel.</summary>
 internal sealed class LevelMeterReadouts : UniformGrid
 {
     public static readonly StyledProperty<IReadOnlyList<LevelMeterReading>> ReadingsProperty =
@@ -27,6 +27,16 @@ internal sealed class LevelMeterReadouts : UniformGrid
         UnitProperty.Changed.AddClassHandler<LevelMeterReadouts>((c, _) => c.Refresh());
         DecimalPlacesProperty.Changed.AddClassHandler<LevelMeterReadouts>((c, _) => c.Refresh());
     }
+    private static readonly int StatusCells = "OVER RANGE".Length;
+    internal static readonly double HorizontalWidth = Math.Ceiling(
+        LedMatrixLayout.ContentColumns(StatusCells, 7, 0) * LedMatrixLayout.NominalPitch) + 12;
+
+    internal void SetHorizontal(bool horizontal)
+    {
+        foreach (var (_, status) in _parts)
+            status.ScrollCells = horizontal ? StatusCells : 0;
+    }
+
     internal const int ChannelHeight = 76;
     internal const int Gap = 4;
 
@@ -76,14 +86,24 @@ internal sealed class LevelMeterReadouts : UniformGrid
 /// <summary>Reserve room for the bars even when a long diagnostic arrives in a narrow host.</summary>
 internal sealed class LevelMeterPanel : DockPanel
 {
+    // The Viewbox measures its child with infinite space. Use the actual host width for docking.
+    public static readonly StyledProperty<double> HostWidthProperty =
+        AvaloniaProperty.Register<LevelMeterPanel, double>(nameof(HostWidth));
+    public double HostWidth { get => GetValue(HostWidthProperty); set => SetValue(HostWidthProperty, value); }
+    static LevelMeterPanel() => AffectsMeasure<LevelMeterPanel>(HostWidthProperty);
+
     protected override Size MeasureOverride(Size availableSize)
     {
         if (Children.Count == 2 && Children[0] is LevelMeterReadouts readouts && Children[1] is LevelMeterDial dial)
         {
-            var side = dial.Orientation == Orientation.Horizontal && availableSize.Width >= 740;
+            var horizontal = dial.Orientation == Orientation.Horizontal;
+            var side = horizontal && HostWidth >= 600;
+            readouts.SetHorizontal(horizontal && readouts.IsVisible);
             readouts.Columns = dial.Orientation == Orientation.Vertical ? Math.Max(1, dial.Readings.Count) : 1;
             SetDock(readouts, side ? Dock.Right : Dock.Bottom);
-            readouts.Width = side ? 510 : double.NaN;
+            // Stable design widths keep the scale unchanged when the status text changes.
+            readouts.Width = horizontal ? LevelMeterReadouts.HorizontalWidth :
+                250 * readouts.Columns + LevelMeterReadouts.Gap * (readouts.Columns - 1);
         }
         return base.MeasureOverride(availableSize);
     }

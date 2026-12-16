@@ -1,13 +1,14 @@
 using System;
 using System.Threading;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 
 namespace IndustrialControls.Avalonia.Controls;
 
 /// <summary>
-/// Selettore rotativo da due a cinque posizioni.
+/// Selettore da due a cinque posizioni, rotativo o lineare con Classes="horizontal".
 /// </summary>
 public sealed class SelectorSwitch : TemplatedControl
 {
@@ -66,6 +67,8 @@ public sealed class SelectorSwitch : TemplatedControl
     private string _statusText = "SELECTION AVAILABLE";
     private string[] _labels = Array.Empty<string>();
     private bool _automationRefreshPending;
+    private SelectorSwitchDial? _slide;
+    private IPointer? _drag;
 
     static SelectorSwitch()
     {
@@ -189,11 +192,76 @@ public sealed class SelectorSwitch : TemplatedControl
             Position - 1,
             0));
 
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        CancelSlide();
+        base.OnApplyTemplate(e);
+        _slide = e.NameScope.Find<SelectorSwitchDial>("PART_HorizontalSelector");
+    }
+
+    private void CancelSlide()
+    {
+        var pointer = _drag;
+        _drag = null;
+        _slide?.Preview(null);
+        if (pointer?.Captured == this) pointer.Capture(null);
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (e.Pointer != _drag || _slide == null) return;
+        _slide.Preview(_slide.SlotAt(e.GetPosition(_slide)));
+        e.Handled = true;
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (e.Pointer != _drag || _slide == null || e.InitialPressMouseButton != MouseButton.Left) return;
+        var slot = _slide.SlotAt(e.GetPosition(_slide));
+        CancelSlide();
+        if (slot is int position) Select(position);
+        e.Handled = true;
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        if (e.Pointer == _drag) CancelSlide();
+        base.OnPointerCaptureLost(e);
+    }
+
+    protected override void OnLostFocus(FocusChangedEventArgs e)
+    {
+        CancelSlide();
+        base.OnLostFocus(e);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        CancelSlide();
+        base.OnDetachedFromVisualTree(e);
+    }
+
     protected override void OnPointerPressed(
         PointerPressedEventArgs e)
     {
         if (IsInterlocked || !IsEffectivelyEnabled)
         {
+            e.Handled = true;
+            return;
+        }
+
+        if (_slide is { } slide)
+        {
+            if (_drag != null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed ||
+                slide.SlotAt(e.GetPosition(slide)) is not int slot) return;
+            Focus();
+            if (IsInterlocked || !IsEffectivelyEnabled || _slide != slide) return;
+            _drag = e.Pointer;
+            e.Pointer.Capture(this);
+            if (e.Pointer.Captured == this) slide.Preview(slot);
+            else CancelSlide();
             e.Handled = true;
             return;
         }
@@ -215,6 +283,16 @@ public sealed class SelectorSwitch : TemplatedControl
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (_drag != null)
+        {
+            CancelSlide();
+            if (e.Key == Key.Escape) { e.Handled = true; return; }
+        }
+        if (_slide != null && (e.KeyModifiers != KeyModifiers.None || IsInterlocked || !IsEffectivelyEnabled))
+        {
+            base.OnKeyDown(e);
+            return;
+        }
         if (IsInterlocked || !IsEffectivelyEnabled)
         {
             e.Handled = true;
@@ -283,6 +361,7 @@ public sealed class SelectorSwitch : TemplatedControl
     private void RefreshState(
         bool refreshAutomationImmediately)
     {
+        if (_drag != null) CancelSlide();
         var count = Math.Max(
             2,
             PositionCount);
@@ -294,14 +373,14 @@ public sealed class SelectorSwitch : TemplatedControl
         SelectedLabel = Position < _labels.Length
             ? _labels[Position]
             : string.Concat(
-                "POSITION ",
+                ReadoutStrings.Text("Operator.PositionPrefix"),
                 Position + 1);
 
         StatusText = IsInterlocked
             ? string.Concat(
-                "INTERLOCK — ",
+                ReadoutStrings.Text("Operator.InterlockPrefix"),
                 InterlockReason)
-            : IsEffectivelyEnabled ? "SELECTION AVAILABLE" : "DISABLED";
+            : IsEffectivelyEnabled ? ReadoutStrings.Text("Operator.SelectionAvailable") : ReadoutStrings.Text("Operator.Disabled");
 
         if (IsInterlocked)
         {

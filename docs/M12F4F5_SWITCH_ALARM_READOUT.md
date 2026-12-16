@@ -1,5 +1,8 @@
 # M12F4F5 — Stati residui di interruttori e allarmi
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 15/12/2026. Baseline F4F4, derivata dalla revisione grafica R5 dell'utente. Solo due ControlTheme modificati; nessuna modifica a renderer, modelli C#, API, colori funzionali, demo o immagini.
 
 | Controllo | Decisione |

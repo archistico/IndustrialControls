@@ -9,7 +9,7 @@ namespace IndustrialControls.Avalonia.Controls;
 /// <summary>
 /// Renderer vettoriale interno per selettori rotativi e comandi a ritorno a molla.
 /// </summary>
-public sealed class SelectorSwitchDial : Control
+public sealed partial class SelectorSwitchDial : Control
 {
     public static readonly StyledProperty<int> PositionCountProperty =
         AvaloniaProperty.Register<SelectorSwitchDial, int>(nameof(PositionCount), 3);
@@ -26,6 +26,7 @@ public sealed class SelectorSwitchDial : Control
 
     static SelectorSwitchDial()
     {
+        AffectsMeasure<SelectorSwitchDial>(PositionCountProperty, PositionLabelsProperty);
         AffectsRender<SelectorSwitchDial>(
             PositionCountProperty,
             PositionProperty,
@@ -71,6 +72,12 @@ public sealed class SelectorSwitchDial : Control
         var labels = PositionLabels.Split(
             '|',
             StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+        if (Name == "PART_HorizontalSelector")
+        {
+            DrawSlide(context, count, position, labels);
+            return;
+        }
 
         var center = new Point(Bounds.Width / 2.0, (Bounds.Height / 2.0) + 12.0);
         var plateRadius = Math.Max(

@@ -11,6 +11,7 @@ internal static partial class Program
 
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--crt06a") return RunCrt06A(args[1]);
         if (args.Length != 0) return RunAnalysisCommand(args);
         Console.WriteLine(
             "IndustrialControls.Avalonia benchmark smoke suite");

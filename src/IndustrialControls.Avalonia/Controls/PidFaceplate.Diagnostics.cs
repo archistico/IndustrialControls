@@ -19,8 +19,8 @@ public sealed partial class PidFaceplate
     public string PermissivesTitle => _permissivesTitle;
     private void RefreshDiagnosticTitles()
     {
-        SetAndRaise(HistoryTitleProperty, ref _historyTitle, Title + " / RECORDED HISTORY");
-        SetAndRaise(PermissivesTitleProperty, ref _permissivesTitle, Title + " / HOST CONDITIONS");
+        SetAndRaise(HistoryTitleProperty, ref _historyTitle, Title + " / " + ReadoutStrings.Text("Pid.Diagnostic.History"));
+        SetAndRaise(PermissivesTitleProperty, ref _permissivesTitle, Title + " / " + ReadoutStrings.Text("Pid.Diagnostic.Permissives"));
     }
 
     /// <summary>Show the optional passive, host-fed history. No sampling or automatic fitting.</summary>

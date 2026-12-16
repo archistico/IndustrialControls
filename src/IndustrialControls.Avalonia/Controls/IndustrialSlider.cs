@@ -44,12 +44,14 @@ public sealed partial class IndustrialSlider : Slider
     public static readonly StyledProperty<bool> IsReadOnlyProperty = AvaloniaProperty.Register<IndustrialSlider, bool>(nameof(IsReadOnly));
     public static readonly DirectProperty<IndustrialSlider, SliderFeedbackReading> FeedbackReadingProperty = AvaloniaProperty.RegisterDirect<IndustrialSlider, SliderFeedbackReading>(nameof(FeedbackReading), c => c.FeedbackReading);
     public static readonly DirectProperty<IndustrialSlider, string> FeedbackTextProperty = AvaloniaProperty.RegisterDirect<IndustrialSlider, string>(nameof(FeedbackText), c => c.FeedbackText);
+    public static readonly DirectProperty<IndustrialSlider, string> FeedbackReadoutProperty = AvaloniaProperty.RegisterDirect<IndustrialSlider, string>(nameof(FeedbackReadout), c => c.FeedbackReadout);
     public static readonly DirectProperty<IndustrialSlider, string> FeedbackStatusTextProperty = AvaloniaProperty.RegisterDirect<IndustrialSlider, string>(nameof(FeedbackStatusText), c => c.FeedbackStatusText);
     public static readonly DirectProperty<IndustrialSlider, bool> ShowInstrumentScaleProperty = AvaloniaProperty.RegisterDirect<IndustrialSlider, bool>(nameof(ShowInstrumentScale), c => c.ShowInstrumentScale);
     public static readonly DirectProperty<IndustrialSlider, bool> ShowLegacyEndpointsProperty = AvaloniaProperty.RegisterDirect<IndustrialSlider, bool>(nameof(ShowLegacyEndpoints), c => c.ShowLegacyEndpoints);
 
     private SliderFeedbackReading _feedbackReading = new(SliderFeedbackState.Hidden, null, null, null, null);
     private string _feedbackText = string.Empty, _feedbackStatusText = string.Empty;
+    private string _feedbackReadout = string.Empty;
     private bool _showInstrumentScale, _showLegacyEndpoints = true;
 
     public bool ShowFeedback { get => GetValue(ShowFeedbackProperty); set => SetValue(ShowFeedbackProperty, value); }
@@ -61,6 +63,8 @@ public sealed partial class IndustrialSlider : Slider
     public bool IsReadOnly { get => GetValue(IsReadOnlyProperty); set => SetValue(IsReadOnlyProperty, value); }
     public SliderFeedbackReading FeedbackReading { get => _feedbackReading; private set => SetAndRaise(FeedbackReadingProperty, ref _feedbackReading, value); }
     public string FeedbackText { get => _feedbackText; private set => SetAndRaise(FeedbackTextProperty, ref _feedbackText, value); }
+    /// <summary>Numeric feedback with its host unit, or the unavailable placeholder; independent of the PV caption.</summary>
+    public string FeedbackReadout => _feedbackReadout;
     public string FeedbackStatusText { get => _feedbackStatusText; private set => SetAndRaise(FeedbackStatusTextProperty, ref _feedbackStatusText, value); }
     public bool ShowInstrumentScale { get => _showInstrumentScale; private set => SetAndRaise(ShowInstrumentScaleProperty, ref _showInstrumentScale, value); }
     public bool ShowLegacyEndpoints { get => _showLegacyEndpoints; private set => SetAndRaise(ShowLegacyEndpointsProperty, ref _showLegacyEndpoints, value); }
@@ -172,25 +176,10 @@ public sealed partial class IndustrialSlider : Slider
         ShowLegacyEndpoints = !ShowInstrumentScale;
         FeedbackReading = IndustrialSliderModel.Evaluate(ShowFeedback, Value, FeedbackValue,
             FeedbackQuality, Minimum, Maximum, DeviationThreshold);
-        FeedbackText = FeedbackReading.NormalizedFeedback.HasValue ||
-            FeedbackReading.State == SliderFeedbackState.InvalidScale && FeedbackValue is double raw && double.IsFinite(raw)
-            ? string.Concat("PV ", FeedbackValue!.Value.ToString(format, CultureInfo.InvariantCulture),
-                string.IsNullOrWhiteSpace(Unit) ? string.Empty : " " + Unit)
-            : "PV —";
-        var feedbackStatus = FeedbackReading.State switch
-        {
-            SliderFeedbackState.Hidden => string.Empty,
-            SliderFeedbackState.Missing => "FEEDBACK MISSING",
-            SliderFeedbackState.Invalid => "FEEDBACK INVALID",
-            SliderFeedbackState.Bad => "FEEDBACK BAD",
-            SliderFeedbackState.Unavailable => "FEEDBACK UNAVAILABLE",
-            SliderFeedbackState.Uncertain => "FEEDBACK UNCERTAIN",
-            SliderFeedbackState.BelowRange => "PV BELOW RANGE",
-            SliderFeedbackState.AboveRange => "PV ABOVE RANGE",
-            SliderFeedbackState.InvalidScale => "INVALID SCALE",
-            SliderFeedbackState.Deviation => "DEVIATION",
-            _ => "FEEDBACK GOOD"
-        };
+        var feedback = OperatorReadoutPresentation.SliderFeedback(FeedbackReading, DecimalPlaces, Unit);
+        SetAndRaise(FeedbackReadoutProperty, ref _feedbackReadout, feedback.Readout);
+        FeedbackText = feedback.Text;
+        var feedbackStatus = OperatorReadoutPresentation.SliderStatus(FeedbackReading.State);
         if (FeedbackReading.AbsoluteDeviation is double delta)
             feedbackStatus += " · Δ " + delta.ToString(format, CultureInfo.InvariantCulture) +
                 (string.IsNullOrWhiteSpace(Unit) ? string.Empty : " " + Unit);

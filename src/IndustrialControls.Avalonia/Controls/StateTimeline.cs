@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -24,13 +25,13 @@ public sealed partial class StateTimeline : Control
     public bool ShowTransitions { get => GetValue(ShowTransitionsProperty); set => SetValue(ShowTransitionsProperty, value); }
     public StripChartTimeLabelMode TimeLabelMode { get => GetValue(TimeLabelModeProperty); set => SetValue(TimeLabelModeProperty, value); }
 
-    private static IBrush Brush(string color) => new SolidColorBrush(Color.Parse(color));
-    private static readonly IBrush Frame = Brush("#303436"), Interior = Brush("#111416"), Text = Brush("#E5E7DE"), Muted = Brush("#A8ADA8"), Unknown = Brush("#373B3C"), Bad = Brush("#572D2C");
-    private static readonly IBrush Neutral = Brush("#555D60"), Green = Brush("#315E42"), Red = Brush("#963B35"), Amber = Brush("#735521"), Blue = Brush("#345A74"), White = Brush("#D0D3CB");
-    private static readonly Pen Outer = new(Brush("#151719"), 4), Rim = new(Brush("#969DA1"), 1), GridPen = new(Brush("#555D60"), 1), BandEdge = new(Interior, 1);
-    private static readonly Pen UnknownHatch = new(Brush("#8C9295"), 1), BadHatch = new(Brush("#F3A19A"), 1), UncertainHatch = new(Brush("#E3C83B"), 1);
-    private static readonly Pen MixedHatch = new(Brush("#81B3D2"), 1);
-    private static readonly Pen EventPen = new(Text, 1), MultipleEventPen = new(Brush("#81B3D2"), 1);
+    private static IImmutableBrush Brush(string color) => new ImmutableSolidColorBrush(Color.Parse(color));
+    private static readonly IImmutableBrush Frame = Brush("#303436"), Interior = Brush("#111416"), Text = Brush("#E5E7DE"), Muted = Brush("#A8ADA8"), Unknown = Brush("#373B3C"), Bad = Brush("#572D2C");
+    private static readonly IImmutableBrush Neutral = Brush("#555D60"), Green = Brush("#315E42"), Red = Brush("#963B35"), Amber = Brush("#735521"), Blue = Brush("#345A74"), White = Brush("#D0D3CB");
+    private static readonly ImmutablePen Outer = new(Brush("#151719"), 4), Rim = new(Brush("#969DA1"), 1), GridPen = new(Brush("#555D60"), 1), BandEdge = new(Interior, 1);
+    private static readonly ImmutablePen UnknownHatch = new(Brush("#8C9295"), 1), BadHatch = new(Brush("#F3A19A"), 1), UncertainHatch = new(Brush("#E3C83B"), 1);
+    private static readonly ImmutablePen MixedHatch = new(Brush("#81B3D2"), 1);
+    private static readonly ImmutablePen EventPen = new(Text, 1), MultipleEventPen = new(Brush("#81B3D2"), 1);
     private StateTimelineData? _projectedData;
     private StateTimelineWindow _projectedWindow;
     private StateTimelineRenderPlan[] _rows = [];

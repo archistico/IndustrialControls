@@ -223,7 +223,7 @@ public sealed class IndustrialLamp : TemplatedControl
         };
     }
 
-    private static (Color Active, Color Inactive) GetPalette(IndustrialLampColor color)
+    internal static (Color Active, Color Inactive) GetPalette(IndustrialLampColor color)
     {
         return color switch
         {

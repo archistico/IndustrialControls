@@ -2,16 +2,18 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
 /// <summary>Passive level indication with two geometric silhouettes and optional hysteretic thresholds.</summary>
 public sealed class TankDisplay : TemplatedControl
 {
-    private static readonly IBrush Muted = new SolidColorBrush(Color.Parse("#A8ADA8"));
-    private static readonly IBrush Normal = new SolidColorBrush(Industrial90Palette.Green);
-    private static readonly IBrush Caution = new SolidColorBrush(Industrial90Palette.SignalAmber);
-    private static readonly IBrush Warning = new SolidColorBrush(Industrial90Palette.Red);
+    private static readonly IImmutableBrush Muted = new ImmutableSolidColorBrush(Color.Parse("#A8ADA8"));
+    private static readonly IImmutableBrush Normal = new ImmutableSolidColorBrush(Industrial90Palette.Green);
+    private static readonly IImmutableBrush Caution = new ImmutableSolidColorBrush(Industrial90Palette.SignalAmber);
+    private static readonly IImmutableBrush Warning = new ImmutableSolidColorBrush(Industrial90Palette.Red);
+    public static readonly StyledProperty<bool> IsCompactProperty = AvaloniaProperty.Register<TankDisplay, bool>(nameof(IsCompact));
     public static readonly StyledProperty<double> MinimumProperty = AvaloniaProperty.Register<TankDisplay, double>(nameof(Minimum), 0.0);
     public static readonly StyledProperty<double> MaximumProperty = AvaloniaProperty.Register<TankDisplay, double>(nameof(Maximum), 100.0);
     public static readonly StyledProperty<double> ValueProperty = AvaloniaProperty.Register<TankDisplay, double>(nameof(Value), double.NaN);
@@ -24,7 +26,7 @@ public sealed class TankDisplay : TemplatedControl
     public static readonly StyledProperty<TankMaterial> MaterialProperty = AvaloniaProperty.Register<TankDisplay, TankMaterial>(nameof(Material), TankMaterial.Liquid, validate: v => Enum.IsDefined(v));
     public static readonly StyledProperty<double> AspectRatioProperty = AvaloniaProperty.Register<TankDisplay, double>(nameof(AspectRatio), 0.8, validate: v => v is >= 0.35 and <= 3);
     public static readonly StyledProperty<double> CornerFractionProperty = AvaloniaProperty.Register<TankDisplay, double>(nameof(CornerFraction), 0.14, validate: v => v is >= 0 and <= 0.5);
-    public static readonly StyledProperty<IBrush> FillBrushProperty = AvaloniaProperty.Register<TankDisplay, IBrush>(nameof(FillBrush), new SolidColorBrush(Color.Parse("#477E96")));
+    public static readonly StyledProperty<IBrush> FillBrushProperty = AvaloniaProperty.Register<TankDisplay, IBrush>(nameof(FillBrush), new ImmutableSolidColorBrush(Color.Parse("#477E96")));
     public static readonly DirectProperty<TankDisplay, TankReading> ReadingProperty = AvaloniaProperty.RegisterDirect<TankDisplay, TankReading>(nameof(Reading), c => c.Reading);
     public static readonly DirectProperty<TankDisplay, double> NormalizedLevelProperty = AvaloniaProperty.RegisterDirect<TankDisplay, double>(nameof(NormalizedLevel), c => c.NormalizedLevel);
     public static readonly DirectProperty<TankDisplay, TankLevelState> LevelStateProperty = AvaloniaProperty.RegisterDirect<TankDisplay, TankLevelState>(nameof(LevelState), c => c.LevelState);
@@ -54,6 +56,8 @@ public sealed class TankDisplay : TemplatedControl
 
     public TankDisplay() => Refresh(true);
 
+    /// <summary>Hide both lower readouts while retaining the title, scale and alarm rim.</summary>
+    public bool IsCompact { get => GetValue(IsCompactProperty); set => SetValue(IsCompactProperty, value); }
     public double Minimum { get => GetValue(MinimumProperty); set => SetValue(MinimumProperty, value); }
     public double Maximum { get => GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }
     public double Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }

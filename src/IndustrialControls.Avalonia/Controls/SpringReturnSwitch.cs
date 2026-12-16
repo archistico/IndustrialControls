@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Avalonia.Input;
 
 namespace IndustrialControls.Avalonia.Controls;
@@ -64,7 +66,7 @@ public sealed class SpringReturnSwitch : TemplatedControl
             control => control.StatusText);
 
     private IPointer? _capturedPointer;
-    private Key? _heldKey;
+    private Key? _heldKey, _blockedKey;
     private SpringReturnPosition _position =
         SpringReturnPosition.Center;
     private int _positionIndex = 1;
@@ -86,6 +88,7 @@ public sealed class SpringReturnSwitch : TemplatedControl
             (control, _) => control.RefreshState());
         IsEffectivelyEnabledProperty.Changed.AddClassHandler<SpringReturnSwitch>(
             (control, _) => control.OnAvailabilityChanged());
+        IsVisibleProperty.Changed.AddClassHandler<SpringReturnSwitch>((control, _) => { if (!control.IsVisible) control.Release(); });
         IsInterlockedProperty.Changed.AddClassHandler<SpringReturnSwitch>(
             (control, _) => control.OnAvailabilityChanged());
         InterlockReasonProperty.Changed.AddClassHandler<SpringReturnSwitch>(
@@ -201,6 +204,7 @@ public sealed class SpringReturnSwitch : TemplatedControl
         // Clear ownership first. Releasing capture can synchronously raise CaptureLost.
         var pointer = _capturedPointer;
         _capturedPointer = null;
+        if (_heldKey.HasValue) _blockedKey = _heldKey;
         _heldKey = null;
         if (pointer?.Captured == this)
         {
@@ -219,7 +223,7 @@ public sealed class SpringReturnSwitch : TemplatedControl
         }
 
         e.Handled = true;
-        if (!CanPress || Position != SpringReturnPosition.Center || _capturedPointer is not null)
+        if (!CanPress || !IsEffectivelyVisible || _blockedKey == e.Key || e.KeyModifiers != KeyModifiers.None || Position != SpringReturnPosition.Center || _capturedPointer is not null)
         {
             return;
         }
@@ -232,8 +236,10 @@ public sealed class SpringReturnSwitch : TemplatedControl
 
     protected override void OnKeyUp(KeyEventArgs e)
     {
+        if (_blockedKey == e.Key) { _blockedKey = null; e.Handled = true; return; }
         if (_heldKey == e.Key)
         {
+            _heldKey = null;
             Release();
             e.Handled = true;
             return;
@@ -245,14 +251,14 @@ public sealed class SpringReturnSwitch : TemplatedControl
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         e.Handled = true;
-        if (!CanPress || Position != SpringReturnPosition.Center || _capturedPointer is not null ||
-            !e.Pointer.IsPrimary || !e.Properties.IsLeftButtonPressed)
+        if (!CanPress || !IsEffectivelyVisible || Position != SpringReturnPosition.Center || _capturedPointer is not null ||
+            !e.Pointer.IsPrimary || !e.Properties.IsLeftButtonPressed || e.Properties.IsRightButtonPressed || e.Properties.IsMiddleButtonPressed)
         {
             return;
         }
 
         Focus();
-        if (!CanPress || Position != SpringReturnPosition.Center)
+        if (!CanPress || !IsEffectivelyVisible || !IsFocused || Position != SpringReturnPosition.Center)
         {
             return;
         }
@@ -294,9 +300,36 @@ public sealed class SpringReturnSwitch : TemplatedControl
         base.OnLostFocus(e);
     }
 
+    private WindowBase? _operatorWindow;
+    private readonly List<Visual> _operatorAncestors = new();
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _operatorWindow = TopLevel.GetTopLevel(this) as WindowBase;
+        if (_operatorWindow is not null) _operatorWindow.Deactivated += OnOperatorWindowDeactivated;
+        foreach (var ancestor in this.GetVisualAncestors())
+        {
+            _operatorAncestors.Add(ancestor);
+            ancestor.PropertyChanged += OnOperatorAncestorChanged;
+        }
+    }
+
+    private void OnOperatorWindowDeactivated(object? sender, EventArgs e) => Release();
+
+    private void OnOperatorAncestorChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == IsVisibleProperty && sender is Visual { IsVisible: false }) Release();
+    }
+
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        if (_operatorWindow is not null) _operatorWindow.Deactivated -= OnOperatorWindowDeactivated;
+        _operatorWindow = null;
+        foreach (var ancestor in _operatorAncestors) ancestor.PropertyChanged -= OnOperatorAncestorChanged;
+        _operatorAncestors.Clear();
         Release();
+        _blockedKey = null;
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -347,12 +380,12 @@ public sealed class SpringReturnSwitch : TemplatedControl
 
         StatusText = IsInterlocked
             ? string.Concat(
-                "INTERLOCK — ",
+                ReadoutStrings.Text("Operator.InterlockPrefix"),
                 InterlockReason)
-            : !IsEffectivelyEnabled ? "DISABLED"
+            : !IsEffectivelyEnabled ? ReadoutStrings.Text("Operator.Disabled")
             : Position == SpringReturnPosition.Center
-                ? "SPRING RETURN READY"
-                : "COMMAND HELD";
+                ? ReadoutStrings.Text("Operator.SpringReturnReady")
+                : ReadoutStrings.Text("Operator.CommandHeld");
 
         if (IsInterlocked)
         {

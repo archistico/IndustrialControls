@@ -180,11 +180,12 @@ public sealed class InterlockIndicator : TemplatedControl
                         (required > 0 || IsAvailable == true);
 
         IsPermitted = available && !IsInterlocked && satisfied == required;
-        StatusText = !available ? "UNKNOWN" : IsPermitted ? "PERMITTED" : "INTERLOCKED";
-        CountText = available ? string.Concat(satisfied, " / ", required) : "— / —";
+        var state = !available ? InterlockReadoutState.Unknown : IsPermitted ? InterlockReadoutState.Permitted : InterlockReadoutState.Interlocked;
+        StatusText = ReadoutStrings.Text("Interlock.State." + state);
+        CountText = available ? string.Concat(satisfied, " / ", required) : ReadoutStrings.Text("Interlock.Count.Missing");
         DisplayReason = !available
-            ? (IsAvailable != false && invalid ? "INVALID PERMISSIVE COUNTS" : "DATA UNAVAILABLE")
-            : IsPermitted ? "ALL PERMISSIVES SATISFIED" : Reason ?? string.Empty;
+            ? ReadoutStrings.Text(IsAvailable != false && invalid ? "Interlock.Reason.Invalid" : "Interlock.Reason.Unavailable")
+            : IsPermitted ? ReadoutStrings.Text("Interlock.Reason.Permitted") : Reason ?? string.Empty;
         StatusBrush = new SolidColorBrush(
             !available ? Industrial90Palette.UnavailableGray : IsPermitted ? Industrial90Palette.Green : Industrial90Palette.Red);
         LampColor = !available ? IndustrialLampColor.White :

@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:industrial="using:IndustrialControls.Avalonia.Controls"
+    xmlns:demo="using:IndustrialControls.Avalonia.Demo"
     Title="IndustrialControls.Avalonia — Complete Control Catalog"
     Width="1520"
     Height="980"
@@ -82,7 +83,7 @@
                            Foreground="#E3EDF3" FontWeight="Bold" TextWrapping="Wrap" />
               </StackPanel>
               <TextBlock x:Name="DiagramDetails" Grid.Column="1" Foreground="#B5C9D5" FontSize="11" TextWrapping="Wrap"
-                         Text="Ruota per lo zoom. Trascina lo sfondo per spostarti. Doppio clic o Invio per i dettagli." />
+                         Text="Ctrl+rotella per lo zoom; rotella per scorrere. Trascina lo sfondo per spostarti. Doppio clic o Invio per i dettagli." />
               <TextBlock x:Name="DiagramAlarmDetails" Grid.Column="2" Text="NESSUN ALLARME"
                          Foreground="#EDBD78" FontSize="11" TextWrapping="Wrap" />
               <StackPanel Grid.Column="3" Spacing="6">
@@ -294,6 +295,15 @@
                       <TextBlock Text="REMOTE" />
                     </industrial:IlluminatedPushButton>
                   </WrapPanel>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Signal towers">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel x:Name="StackLightDemoPanel" MaxWidth="1200" Header="STACK LIGHT" Subtitle="INDEPENDENT OPTICAL STATES / HOST QUALITY">
+                  <demo:StackLightDemoView x:Name="StackLightDemoContent" HorizontalContentAlignment="Stretch" />
                 </industrial:IndustrialPanel>
               </StackPanel>
             </ScrollViewer>
@@ -515,6 +525,26 @@
                     <industrial:PermissivePanel x:Name="RunningPermissives" Title="PUMP P-102 / RUN INTERLOCK CONDITIONS" Phase="Running" />
                     <industrial:PermissivePanel Title="NO REQUIRED OBSERVATIONS" />
                   </StackPanel>
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Equipment">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18" MaxWidth="1680">
+                <industrial:IndustrialPanel x:Name="EquipmentDemoPanel" Header="EQUIPMENT INDICATORS"
+                                            Subtitle="M16 / PASSIVE HOST OBSERVATIONS">
+                  <demo:EquipmentDemoView x:Name="EquipmentDemoContent" HorizontalContentAlignment="Stretch" />
+                </industrial:IndustrialPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="CRT terminal">
+            <ScrollViewer>
+              <StackPanel Margin="8,14,8,8" Spacing="18" MaxWidth="780">
+                <industrial:IndustrialPanel x:Name="CrtDemoPanel" Header="CRT TEXT TERMINAL"
+                                            Subtitle="M17 / LOCAL HOST OBSERVATIONS">
+                  <demo:CrtCatalogView HorizontalContentAlignment="Stretch" />
                 </industrial:IndustrialPanel>
               </StackPanel>
             </ScrollViewer>
@@ -752,7 +782,12 @@
                       <industrial:TankDisplay x:Name="TankHorizontal" Grid.Column="2" Title="HORIZONTAL / GRANULAR" Height="310" Value="62" AspectRatio="2.5" Material="Granular" FillBrush="#A89468" />
                     </Grid>
                     <Slider x:Name="TankDemoLevel" Minimum="-10" Maximum="110" Value="62" />
-                    <TextBlock Text="Move level through 10 / 20 / 80 / 90; hysteresis 2 units. Outside scale the raw value remains visible." TextWrapping="Wrap" />
+                    <TextBlock Text="Yellow rim at L (20) or H (80). Red rim at LL (10) or HH (90). Hysteresis is 2 units." TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                      <industrial:TankDisplay IsCompact="True" x:Name="TankCompactCircular" Title="COMPACT / CIRCULAR" Shape="Circle" Height="200" Value="62" />
+                      <industrial:TankDisplay IsCompact="True" x:Name="TankCompactVertical" Grid.Column="1" Title="COMPACT / VERTICAL" Height="200" Value="62" AspectRatio="0.7" />
+                      <industrial:TankDisplay IsCompact="True" x:Name="TankCompactHorizontal" Grid.Column="2" Title="COMPACT / HORIZONTAL" Height="200" Value="62" AspectRatio="2.5" Material="Granular" FillBrush="#A89468" />
+                    </Grid>
                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="10" ColumnSpacing="12">
                       <industrial:TankDisplay Title="EMPTY" Shape="Circle" Height="270" Value="0" />
                       <industrial:TankDisplay Grid.Column="1" Title="FULL" Height="270" Value="100" />
@@ -776,6 +811,15 @@
               <StackPanel Margin="8,14,8,8" Spacing="18" MaxWidth="1680">
                 <industrial:IndustrialPanel Tag="ValveIndicator" Header="VALVE INDICATORS" Subtitle="DISCRETE STATE / INDEPENDENT POSITION FEEDBACK">
                   <StackPanel Spacing="12">
+                    <TextBlock Text="COMPACT / STATE AND POSITION" FontWeight="Bold" />
+                    <WrapPanel HorizontalAlignment="Center" MaxWidth="1360">
+                      <industrial:ValveIndicator IsCompact="True" Width="216" Height="172" Margin="2" Title="GATE / CLOSED" Kind="Gate" State="Closed" Position="0" />
+                      <industrial:ValveIndicator IsCompact="True" Width="216" Height="172" Margin="2" Title="BALL / OPEN" Kind="Ball" State="Open" Position="100" />
+                      <industrial:ValveIndicator IsCompact="True" Width="216" Height="172" Margin="2" Title="BUTTERFLY / TRANSIT" Kind="Butterfly" State="Transit" Position="42" />
+                      <industrial:ValveIndicator IsCompact="True" Width="216" Height="172" Margin="2" Title="CONTROL / FAULT" Kind="Control" State="Fault" Position="65" />
+                      <industrial:ValveIndicator IsCompact="True" Width="216" Height="172" Margin="2" Title="GATE / MISMATCH" Kind="Gate" State="Closed" Position="42" CheckEndPositions="True" />
+                      <industrial:ValveIndicator IsCompact="True" Width="216" Height="172" Margin="2" Title="BALL / RANGE" Kind="Ball" State="Open" Position="112" Orientation="Vertical" />
+                    </WrapPanel>
                     <TextBlock Text="GATE" FontWeight="Bold" />
                     <WrapPanel HorizontalAlignment="Center" MaxWidth="1360">
                       <industrial:ValveIndicator Width="268" Margin="2" Title="UNKNOWN" Kind="Gate" State="Unknown" Height="238"
@@ -850,16 +894,46 @@
                 <industrial:IndustrialPanel Tag="LevelMeter" Header="LEVEL METERS" Subtitle="INDEPENDENT CHANNELS · PEAK HOLD · SIGNAL QUALITY">
                   <StackPanel Spacing="12">
                     <Grid ColumnDefinitions="1*,1.45*,1*" ColumnSpacing="12">
-                      <industrial:LevelMeter x:Name="MeterPeak" MinWidth="280" Title="PEAK HOLD DEMO" Height="374"
+                      <industrial:LevelMeter x:Name="MeterPeak" Title="PEAK HOLD DEMO" Height="374"
                           WarningThreshold="75" ErrorThreshold="90" PeakHoldSeconds="1.5" PeakDecayPerSecond="20" />
                       <industrial:LevelMeter x:Name="MeterStereo" Grid.Column="1" Title="STEREO / dB" Height="374"
                           Minimum="-60" Maximum="0" Unit="dB" WarningThreshold="-12" ErrorThreshold="-3" PeakDecayPerSecond="15" />
-                      <industrial:LevelMeter x:Name="MeterContinuous" MinWidth="280" Grid.Column="2" Title="CONTINUOUS LEVEL" Height="374"
+                      <industrial:LevelMeter x:Name="MeterContinuous" Grid.Column="2" Title="CONTINUOUS LEVEL" Height="374"
                           MeterStyle="Continuous" WarningThreshold="75" ErrorThreshold="90" ShowPeak="False" />
                     </Grid>
-                    <TextBlock Text="PEAK HOLD: raise the level, then lower it to observe hold and decay." />
-                    <Slider x:Name="MeterDemoValue" Minimum="0" Maximum="100" Value="68" />
-                    <industrial:LevelMeter x:Name="MeterQuality" Title="HORIZONTAL / INDEPENDENT SIGNALS"
+                    <TextBlock TextWrapping="Wrap" Text="Peak hold demo · Yellow at 75% · Red at 90% · Lower the level to see the peak decay." />
+                    <Slider x:Name="MeterDemoValue" Minimum="0" Maximum="110" Value="68" />
+                    <Grid ColumnDefinitions="1*,1.45*,1*" ColumnSpacing="12">
+                      <industrial:LevelMeter IsCompact="True" x:Name="MeterCompactPeak" Title="COMPACT / PEAK HOLD DEMO" Height="220"
+                          WarningThreshold="75" ErrorThreshold="90" PeakHoldSeconds="1.5" PeakDecayPerSecond="20" />
+                      <industrial:LevelMeter IsCompact="True" x:Name="MeterCompactStereo" Grid.Column="1" Title="COMPACT / STEREO / dB" Height="220"
+                          Minimum="-60" Maximum="0" Unit="dB" WarningThreshold="-12" ErrorThreshold="-3" PeakDecayPerSecond="15" />
+                      <industrial:LevelMeter IsCompact="True" x:Name="MeterCompactContinuous" Grid.Column="2" Title="COMPACT / CONTINUOUS LEVEL" Height="220"
+                          MeterStyle="Continuous" WarningThreshold="75" ErrorThreshold="90" ShowPeak="False" />
+                    </Grid>
+                  </StackPanel>
+                </industrial:IndustrialPanel>
+                <industrial:IndustrialPanel Header="HORIZONTAL LEVEL METERS" Subtitle="STANDARD AND COMPACT">
+                  <StackPanel Spacing="12">
+                    <TextBlock TextWrapping="Wrap" Text="Peak hold and continuous level · Yellow at 75% · Red at 90%" />
+                    <Slider x:Name="HorizontalDemoValue" Minimum="0" Maximum="110" Value="82" />
+                    <Grid ColumnDefinitions="1.5*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                      <industrial:LevelMeter x:Name="HorizontalPeak" Orientation="Horizontal" Title="PEAK HOLD" Height="196"
+                          WarningThreshold="75" ErrorThreshold="90" PeakHoldSeconds="1.5" PeakDecayPerSecond="20" />
+                      <industrial:LevelMeter x:Name="HorizontalCompactPeak" Grid.Column="1" Orientation="Horizontal" IsCompact="True"
+                          Title="COMPACT / PEAK HOLD" Height="128" WarningThreshold="75" ErrorThreshold="90" PeakHoldSeconds="1.5" PeakDecayPerSecond="20" />
+                      <industrial:LevelMeter x:Name="HorizontalContinuous" Grid.Row="1" Orientation="Horizontal" Title="CONTINUOUS LEVEL" Height="196"
+                          MeterStyle="Continuous" WarningThreshold="75" ErrorThreshold="90" ShowPeak="False" />
+                      <industrial:LevelMeter x:Name="HorizontalCompactContinuous" Grid.Row="1" Grid.Column="1" Orientation="Horizontal" IsCompact="True"
+                          Title="COMPACT / CONTINUOUS LEVEL" Height="128" MeterStyle="Continuous" WarningThreshold="75" ErrorThreshold="90" ShowPeak="False" />
+                      <industrial:LevelMeter x:Name="HorizontalStereo" Grid.Row="2" Orientation="Horizontal" Title="STEREO / dB" Height="310"
+                          Minimum="-60" Maximum="0" Unit="dB" WarningThreshold="-12" ErrorThreshold="-3" PeakDecayPerSecond="15" />
+                      <industrial:LevelMeter x:Name="HorizontalCompactStereo" Grid.Row="2" Grid.Column="1" Orientation="Horizontal" IsCompact="True"
+                          Title="COMPACT / STEREO / dB" Height="200" Minimum="-60" Maximum="0" Unit="dB" WarningThreshold="-12" ErrorThreshold="-3" PeakDecayPerSecond="15" />
+                    </Grid>
+                    <industrial:LevelMeter x:Name="MeterQuality" MaxHeight="600" Title="HORIZONTAL / INDEPENDENT SIGNALS"
+                        Orientation="Horizontal" WarningThreshold="70" ErrorThreshold="90" ShowPeak="False" />
+                    <industrial:LevelMeter IsCompact="True" x:Name="MeterCompactQuality" Title="COMPACT / HORIZONTAL" Height="420"
                         Orientation="Horizontal" WarningThreshold="70" ErrorThreshold="90" ShowPeak="False" />
                   </StackPanel>
                 </industrial:IndustrialPanel>
@@ -996,6 +1070,9 @@
           <TabItem Header="Operator commit">
             <ScrollViewer>
               <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel x:Name="ConfirmDemoPanel" MaxWidth="1100" Header="COMMAND CONFIRM BUTTON" Subtitle="TWO DISTINCT ACTIONS / SIMULATED HOST">
+                  <ContentControl x:Name="ConfirmDemoContent" HorizontalContentAlignment="Stretch" />
+                </industrial:IndustrialPanel>
                 <industrial:IndustrialPanel Tag="OperatorCommit" Header="OPERATOR COMMIT" Subtitle="PREVIEW · LIMITS · RELEASE">
                   <StackPanel Spacing="10">
                     <industrial:IndustrialSlider x:Name="CommitDemoSlider" Title="VALVE COMMAND" Value="54" Unit="%"
@@ -1021,6 +1098,19 @@
           <TabItem Header="Switches &amp; interlocks">
             <ScrollViewer>
               <StackPanel Margin="8,14,8,8" Spacing="18" MaxWidth="1680">
+                <industrial:IndustrialPanel Header="HORIZONTAL SELECTOR SWITCH" Subtitle="FIXED POSITIONS / CLICK OR DRAG">
+                  <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <industrial:SelectorSwitch Classes="horizontal" Title="PUMP POWER" Width="128" Margin="12,0"
+                        PositionCount="2" PositionLabels="OFF|ON" Position="1"
+                        IsInterlocked="{Binding #ModeSelector.IsInterlocked}" InterlockReason="TRANSFER IN PROGRESS" />
+                    <industrial:SelectorSwitch Classes="horizontal" Title="CONTROL SOURCE" Width="216" Margin="12,0"
+                        PositionCount="3" PositionLabels="LOCAL|OFF|REMOTE" Position="0"
+                        IsInterlocked="{Binding #ModeSelector.IsInterlocked}" InterlockReason="TRANSFER IN PROGRESS" />
+                    <industrial:SelectorSwitch Classes="horizontal" Title="FAN SPEED" Width="300" Margin="12,0"
+                        PositionCount="5" PositionLabels="OFF|LOW|MED|HIGH|MAX" Position="2"
+                        IsInterlocked="{Binding #ModeSelector.IsInterlocked}" InterlockReason="TRANSFER IN PROGRESS" />
+                  </WrapPanel>
+                </industrial:IndustrialPanel>
                 <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="12"
                       ColumnSpacing="16">
                   <industrial:IndustrialPanel Tag="SelectorSwitch" Header="SELECTOR SWITCH"
@@ -1122,6 +1212,9 @@
           <TabItem Header="Maintained switches">
             <ScrollViewer>
               <StackPanel Margin="8,14,8,8" Spacing="18">
+                <industrial:IndustrialPanel x:Name="KeySwitchDemoPanel" MaxWidth="1200" Header="KEY SWITCH" Subtitle="OBSERVED MODE / SEPARATE HOST REQUESTS">
+                  <ContentControl x:Name="KeySwitchDemoContent" HorizontalContentAlignment="Stretch" />
+                </industrial:IndustrialPanel>
                 <industrial:IndustrialPanel Tag="IndustrialSwitch" MaxWidth="1210" Header="MAINTAINED INDUSTRIAL SWITCHES" Subtitle="M9F / GUARDS AND INDEPENDENT FEEDBACK">
                   <StackPanel Spacing="12">
                     <WrapPanel Orientation="Horizontal">
@@ -1518,9 +1611,16 @@
           <TabItem Header="Alarm sequence">
             <ScrollViewer>
               <StackPanel Margin="8,14,8,8" Spacing="18" MaxWidth="1680">
+                <CheckBox Content="Compact square panel" IsChecked="{Binding #AlarmPanel.IsCompact, Mode=TwoWay}" />
                 <industrial:AlarmIndicatorPanel Tag="AlarmIndicatorPanel" x:Name="AlarmPanel"
                                                 Title="PRIMARY PLANT ALARM INDICATORS"
                                                 Columns="3">
+                  <industrial:AlarmIndicatorPanel.Styles>
+                    <Style Selector="industrial|AlarmIndicatorPanel[IsCompact=True]">
+                      <Setter Property="Width" Value="300" />
+                      <Setter Property="Height" Value="300" />
+                    </Style>
+                  </industrial:AlarmIndicatorPanel.Styles>
                   <industrial:AlarmIndicatorPanel.Indicators>
                     <industrial:BacklitAlarmIndicator Tag="BacklitAlarmIndicator" AlarmId="STEAM_LOW"
                                                       Text="MAIN STEAM"
@@ -1600,9 +1700,9 @@
           <TabItem Header="Annunciators">
             <ScrollViewer>
               <StackPanel Margin="8,14,8,8" Spacing="18">
-                <industrial:IndustrialPanel Tag="AlarmAnnunciatorPanel" MaxWidth="900" Header="LEGACY ALARM ANNUNCIATORS"
-                                            Subtitle="M3 ANNUNCIATOR AND ANNUNCIATOR PANEL">
-                  <industrial:AlarmAnnunciatorPanel Columns="3">
+                <industrial:IndustrialPanel Tag="AlarmAnnunciatorPanel" MaxWidth="720" Header="LEGACY ALARM ANNUNCIATORS"
+                                            Subtitle="PRIORITY STRIP / LAMP / ALARM STATE">
+                  <industrial:AlarmAnnunciatorPanel Columns="2">
                     <industrial:AlarmAnnunciator Tag="AlarmAnnunciator" x:Name="LegacySteamAlarm"
                                                   Text="STEAM PRESSURE LOW"
                                                   Priority="Warning"
@@ -1617,6 +1717,19 @@
                     <industrial:AlarmAnnunciator Text="FEEDWATER LEVEL"
                                                   Priority="Caution"
                                                   IsActive="False" />
+                  </industrial:AlarmAnnunciatorPanel>
+                </industrial:IndustrialPanel>
+                <industrial:IndustrialPanel MaxWidth="720" Header="COMPACT ALARM ANNUNCIATORS"
+                                            Subtitle="LABEL AND LAMP / HOVER FOR ALARM STATE">
+                  <industrial:AlarmAnnunciatorPanel Columns="2">
+                    <industrial:AlarmAnnunciator Classes="compact lamp-left" Text="STEAM PRESSURE LOW"
+                                                  Priority="Warning" IsActive="True" />
+                    <industrial:AlarmAnnunciator Classes="compact" Text="PUMP AVAILABLE"
+                                                  Priority="Advisory" />
+                    <industrial:AlarmAnnunciator Classes="compact lamp-left" Text="CONDENSER VACUUM LOW"
+                                                  Priority="Critical" IsActive="True" IsAcknowledged="True" />
+                    <industrial:AlarmAnnunciator Classes="compact" Text="FEEDWATER LEVEL"
+                                                  Priority="Caution" />
                   </industrial:AlarmAnnunciatorPanel>
                 </industrial:IndustrialPanel>
               </StackPanel>

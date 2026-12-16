@@ -117,13 +117,8 @@ public sealed partial class PidFaceplate : TemplatedControl
         var output = PidReadoutFrame.Create(PidFaceplateModel.Read(snapshot.Output, configuration.OutputScale), Digits, DecimalPlaces);
         var mode = snapshot.Mode.EffectiveMode;
         var normal = pv.IsNormal && sp.IsNormal && output.IsNormal && mode.HasValue;
-        var summary = !mode.HasValue ? "MODE UNKNOWN" : normal ? "FEEDBACK OK" : "CHECK FEEDBACK";
-        var location = snapshot.Location switch
-        {
-            PidControlLocation.Local => "LOCAL",
-            PidControlLocation.Remote => "REMOTE",
-            _ => "LOCATION UNKNOWN"
-        };
+        var summary = PidReadoutStrings.Summary(mode, normal);
+        var location = PidReadoutStrings.Location(snapshot.Location);
         SetAndRaise(ProcessNumberProperty, ref _processNumber, pv.Number);
         SetAndRaise(ProcessDiagnosticProperty, ref _processDiagnostic, pv.Diagnostic);
         SetAndRaise(ProcessHasDiagnosticProperty, ref _processHasDiagnostic, pv.Diagnostic.Length != 0);
@@ -148,7 +143,7 @@ public sealed partial class PidFaceplate : TemplatedControl
         RefreshRequests();
         IndustrialAutomationMetadata.Apply(this, Title,
             $"PV {pv.Number} {ProcessUnit}: {pv.Status}; SP {sp.Number} {ProcessUnit}: {sp.Status}; " +
-            $"OUT {output.Number} {OutputUnit}: {output.Status}; mode {mode?.ToString() ?? "Unknown"}; " +
-            $"{location}; {summary}; feedback independent of requests; {RequestText}; {RequestDetail}; {AttemptText}.", "PidFaceplate");
+            $"OUT {output.Number} {OutputUnit}: {output.Status}; {ReadoutStrings.Text("Pid.Automation.Mode")} {PidReadoutStrings.Mode(mode)}; " +
+            $"{location}; {summary}; {ReadoutStrings.Text("Pid.Automation.Independent")}; {RequestText}; {RequestDetail}; {AttemptText}.", "PidFaceplate");
     }
 }

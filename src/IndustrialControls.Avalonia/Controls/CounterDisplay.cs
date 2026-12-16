@@ -107,8 +107,8 @@ public sealed class CounterDisplay : TemplatedControl
         var reading = Channel == CounterChannel.Total ? Data.Total : Data.Partial;
         var frame = CounterDisplayModel.Format(reading, Digits, DecimalPlaces, ShowLeadingZeros);
         var numeric = frame.State == CounterDisplayState.Numeric;
-        var channel = Channel.ToString().ToUpperInvariant();
-        var status = channel + (numeric ? " / VALID" : " / " + frame.Text);
+        var channel = Channel == CounterChannel.Total ? ReadoutStrings.Text("Counter.Channel.Total") : ReadoutStrings.Text("Counter.Channel.Partial");
+        var status = channel + (" / " + (numeric ? ReadoutStrings.Text("Counter.State.Numeric") : frame.Text));
         SetAndRaise(StateProperty, ref _state, frame.State);
         SetAndRaise(DisplayTextProperty, ref _displayText, frame.Text);
         SetAndRaise(StatusTextProperty, ref _statusText, status);

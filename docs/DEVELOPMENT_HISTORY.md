@@ -1,5 +1,8 @@
 # Cronologia e registri storici consolidati
 
+> Archivio storico: i nomi dei launcher descrivono il rispettivo run; dopo CRT11 FIX1 C1 i comandi correnti sono quelli di [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). Non eseguire i wrapper storici, non più distribuiti.
+
+
 Questa pagina conserva informazioni storiche originariamente disperse in PROJECT_HANDOFF, ROADMAP e RELEASE_CHECKLIST. Le diciture current/next/pending e i comandi appartengono alle baseline citate, non sono istruzioni operative. Per stato e attività attuali usare [VALIDATION_STATUS.md](VALIDATION_STATUS.md), [ROADMAP.md](ROADMAP.md), [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 ## Cronologia dei candidati e provenienza
@@ -1098,3 +1101,186 @@ M12B9 passed the full suite (1,316 passed, zero failed or skipped), including 16
 
 <!-- Provenienza: RELEASE_CHECKLIST -->
 M12A–M12H approved; M12A0–A7 R1 accepted by user. A9/M2 not reproduced in tested scenarios. M12B1–B8 automated validation passed. Historical PNGs are not A1–A6 evidence. Post-M12H only: CommandConfirmButton, KeySwitch, StackLight, EquipmentIndicator and CrtTerminal approved for later development, not part of M12 release criteria. Close or explicitly disposition all 40 audit findings with evidence, run cumulative tests after changes, validate affected visual states and DPI, measure performance, audit public API and documentation. H1 original A5C evidence when available; H2 manual and H3 comparative benchmarks; H4 stable release requires explicit approval after M12. No prior PASS implies M12 PASS. See [ROADMAP](ROADMAP.md) and [M12 audit decisions](M12_AUDIT_DECISIONS.md).
+
+
+## Provenienza dei collaudi M12F (registro consolidato precedente a M15B1)
+
+Le annotazioni seguenti documentano lo stato alle rispettive consegne, non il debito corrente. Il registro VALIDATION_STATUS.md prevale per gli esiti successivi.
+
+- M12E5: `scripts\validate-m12e5.cmd`, exit 0 riportato nella baseline locale `IndustrialControls-main(1).zip`. Vedi [registro E5](M12E_VALIDATION.md). Conservate le correzioni alle penne immutabili, ai dati xUnit nullable e la cattura Scope Lab. Non sono presenti i log/CSV originali del run.
+- R1 F4B: il rebuild pulito ha eliminato i sei errori CS0117/CS1061, ma xUnit2031 ha bloccato i test. R2 corregge solo Assert.Single; l'utente ha riferito «test passati» il 14/12/2026. Non sono stati ricevuti log, totale eseguito, numero di ignorati o approvazione visiva.
+- La copertura F1–F4B si ricava dal comando R2 `scripts\validate-m12f4b.cmd`: 34 classi, **minimo 556 esecuzioni** (90 nuovi casi unici rispetto a E5, 466 regressioni). La conferma è riferita, non un conteggio misurato qui. Nessun ulteriore debito mirato F1–F4B noto; resta il nuovo gate cumulativo.
+- **1.873 era il minimo cumulativo atteso per R2**, 1.760 prima di F4C + 23 casi iniziali + 8 R3 + 9 F4D + 10 F4E R1 + 10 R2 + 15 F4F1 + 16 F4F2 + 22 F4F3. Il minimo precedente era 1.670 + 19 + 12 + 13 + 19 + 27 = 1.760; non è un nuovo PASS cumulativo. Il gate E5 da solo non certifica le modifiche successive. La revisione utente aggiunge 12 casi (minimo atteso 1.885); il registro ricevuto riporta 1.885/1.885 Release. Resta distinto il gate di packaging alla prossima milestone.
+- F4C: baseline SHA-256 471/471, CRC e radice verificati. `scripts\validate-m12f4c.cmd`: 19 classi, minimo 377 esecuzioni; `scripts\capture-m12f4c.cmd` genera 48 PNG effettivi quando eseguito. Dopo il primo feedback grafico il layout dei tre gauge è stato corretto per portare l’unità dentro il display, aumentare il margine superiore del DeviationGauge e separare meglio il readout del LinearGauge verticale. R3: unità presente nel frame anche senza suffisso, test effettivo del frame e geometria (8 casi), due PNG originali selezionati conservati; catture non ricevute. R4 mantiene il codice produttivo R3 e aggiunge soltanto report geometrico e integrità del run nella demo; minimi dei test invariati. SDK .NET assente in ambiente di preparazione, nessun PASS eseguito qui né PNG R3 ricevuto. Due test preesistenti adeguati alla presentazione (A6/C2), non rimossi. Il dossier F4C è aggiunto al contratto package; gate package non eseguito. Vedi [contratto F4C](M12F4C_GAUGE_COMPARISON.md).
+- F4D: l’utente autorizza il 14/12/2026 a proseguire senza collaudi immediati. Il successivo PASS mirato riferito su F4E R1 recupera il collaudo incluso nel suo launcher; nessun PASS cumulativo nuovo. RadialGauge esterno implementato, quadrante interno e RadialGaugeDial protetti. `validate-m12f4d.cmd` include F4C e regressioni radiali; le catture non sono state ricevute. Vedi [F4D](M12F4D_RADIAL_READOUT.md).
+- F4E: tema esclusivo del pulsante, riuso IndustrialLamp, solo calotta mobile, legenda e ghiera fisse. R1: test passati e manuale OK riferiti il 14/12, con riserva sul pulsante. `validate-m12f4e.cmd` include F4C–D; nessun log/totale o nuove catture ricevuti. R2: solo tema del pulsante e convertitore ottico interno, regressioni e demo comparativa; test passati riferiti, ma l’utente richiede tre piccoli aggiustamenti estetici. R3: nessuna modifica ai minimi o ai lanciatori; luce centrata nella ghiera, ombra della luce rimossa, rientro simmetrico con scala 0,656. Grafica accettata per ora dall’utente; nessuna nuova conferma automatica esplicita per R3. Vedi [F4E](M12F4E_PUSHBUTTON_LENS.md).
+- F4F1: nuovi template TankDisplay/ValveIndicator, 15 casi aggiunti, 108 regressioni specifiche incluse nel launcher cumulativo da 599 minimi. Corretto anche il report demo F4E R3 obsoleto; nessuna modifica al pulsante. SDK assente, nessun nuovo PASS. Vedi [F4F1](M12F4F1_VESSEL_READOUT.md).
+- F4F2: letture RotaryKnob e IndustrialSlider, 16 nuovi casi, 125 regressioni preesistenti aggiunte al launcher F4F1; nessuna modifica a comando, feedback o preview. Test e catture F4F1–F2 differiti; vedi [F4F2](M12F4F2_OPERATOR_READOUT.md).
+- F4F3: stati a matrice e fallback testuale integrale per testi non rappresentabili; dettaglio permissivi su tre righe. 22 nuovi casi e 55 regressioni aggiunte al launcher F4F2. F4F1–F3 collaudi differiti, incluse geometrie del pannello nel PidFaceplate; vedi [F4F3](M12F4F3_STATUS_READOUT.md).
+- Handoff: sorgenti C#, AXAML, demo, benchmark e immagini invariati. Sono cambiati documenti e contratti di packaging/asset di test; non affermare che le modifiche al gate siano già state compilate o eseguite. Nessuna promozione o pubblicazione.
+
+- Acquisizione R5: sorgente `IndustrialControls-main(2).zip`, SHA-256 `0a69dde98d377a77801c0d8245f8b17db8532360ba3864d8c8e5835fb056a194`, 511 file, 510/510 hash, CRC integro, radice unica, nessun output rigenerabile. Rispetto a R2: 39 file modificati (manifest incluso), 3 aggiunti, nessun rimosso. Rispetto a R4: 50 modificati (manifest incluso), 1 aggiunto, nessun rimosso. R3/R4 assistente respinte e sostituite dalla revisione utente; non applicare il piano di ripristino R5A–G. Il consolidamento R5 non altera codice, test, launcher o immagini ricevuti.
+
+- F4F4: inventario residui e protezione dei cinque strumenti, nessuna nuova resa grafica. Vedi [F4F4](M12F4F4_READOUT_REVIEW.md).
+
+- F4F5: due template circoscritti, nessuna modifica C# produttiva o demo. PASS riferito dall’utente il 15/12, senza log, comando o totale. Vedi [F4F5](M12F4F5_SWITCH_ALARM_READOUT.md).
+- F4F6: solo testata IndustrialScreen e convertitore interno; quattro nuovi casi e 15 regressioni C8 nel launcher (50 classi, 990 minimi). Minimo cumulativo atteso 1.900; ultimo totale Release riportato resta 1.885 R5. Nessun nuovo run o cattura qui. Vedi [F4F6](M12F4F6_SCREEN_READOUT.md).
+
+- F4F6: PASS riferito dall’utente il 15/12, senza comando, log o totale. F4G1: 22 diciture neutre + descrizione assistiva, 11 casi, nessun nuovo run .NET; localizzazione residua F4G2 e consolidamento F4G3 aperti. Vedi [F4G1](M12F4G1_READOUT_RESOURCES.md).
+
+## Registro precedente al consolidamento CRT11 FIX1 — 15/12/2026
+
+Le informazioni che seguono descrivono lo stato precedente alla conferma utente. Non sono gate correnti. Per la ripresa vale VALIDATION_STATUS.md.
+
+
+**CRT11 — candidato (15/12/2026).** CRT11 candidato su CRT09 validata: pagina live Diagnostics / CRT terminal, consumer NuGet e gate unificato M13–M17 predisposti. Tre nuovi casi: 169 CRT attesi in 9 classi; 78 classi mirate / minimo 1.726, minimo cumulativo atteso 2.630. Eseguire `scripts/validate-crt11.cmd`. Nessun nuovo PASS; catture, misure, UIA, accettazione e import immagini aperti.
+
+**15/12/2026 — CRT09, baseline di sviluppo validata dall’utente.** Pacchetto `IndustrialControls-main.zip` fornito dall’utente e da lui esplicitamente indicato come punto validato. Sorgenti, test e script acquisiti integralmente, senza modifiche. CRC e 662/662 hash del manifest originale verificati. La validazione è riferita globalmente alla baseline, non certifica un totale xUnit, uno specifico gate precedente o una release. Nessun log/CSV/PNG di esecuzione allegato; misure locali riportate nel documento PERFORMANCE.md.
+
+CRT09 integra anticipatamente cursore, Blink, typewriter, input opzionale via richieste host, scrollback ancorato e 40 bordi Unicode; riusa raster, buffer BGRA e WriteableBitmap. Fast è il default effettivo (scanline 40%, curvatura e maschera 0); Vignette è opzionale (attenuazione angoli 18%). Clean/Classic/Retro restano disponibili, non sono il default. CRT07 è parzialmente realizzato (vignettatura); bloom/aberrazione/RGB e CRT08 (disturbi) restano da decidere, non prerequisiti per completare CRT10. Nessun nuovo effetto senza approvazione. CRT09 era interno; CRT10 pubblica l’API e CRT11 aggiunge la pagina live.
+
+Set storico CRT09: 7 classi / 158 casi staticamente contati (63+27+15+9+22+13+9), soglia del launcher `scripts\validate-crt09.cmd`; 2 PNG attesi. Stima cumulativa 2.619 = minimo storico M16C2 2.461 + 158; non è un totale eseguito né una soglia già aggiornata in tutti i launcher. I vecchi minimi CRT06A rimangono storici. Benchmark mirato: 62 casi (27+22+13), 24 righe CSV, 3 setup e 3 PNG attesi. Monitor live `scripts\monitor-crt.cmd` separato.
+
+**15/12/2026 — M16C2 candidata su M16C1 R2 / FIX1, versione 1.2.0-dev.1; baseline M15C2 R2 ancora aperta.** L’utente conferma test PASS e validazione visiva OK per M15C1 R2, dopo R1 6/7. Nessun comando, totale, log o PNG allegato al PASS; B2 senza esito separato. Gate unificato C2 predisposto, non eseguito qui (SDK .NET/PowerShell assenti). Segnalato crash di avvio in M15C2 (NullReferenceException, MainWindow riga 30); R2 corregge la composizione AXAML e aggiunge regressione sulla finestra reale. Nuovo run riferito: classe C1 7/8 (exit 2, zero ignorati), costruttore superato ma ricerca del pannello visuale fallita a riga 54. M16A2 R2 corregge la navigazione a due stadi e la cattura; la ricompilazione R2 riferita fallisce con CS0436 (exit 1, nessun test eseguito): i tre sorgenti demo sono inclusi nei test oltre al ProjectReference e diventano duplicati con InternalsVisibleTo. R3 rimuove i tre Compile Include, mantiene il riferimento all’assembly reale e verifica l’identità dei tipi nel test MainWindow. R3: compilazione riuscita, classe C1 7/8; selezione LAMPS & LED corretta ma contenuto non agganciato, bounds 0×0. R4: sessione headless isolata con la vera App (App.axaml caricato prima di MainWindow), senza temi locali tardivi; verifica SelectedContent/template e diagnostica dei presenter. R4 non modifica la navigazione o il renderer. FIX1 fornita dall’utente: risorse grafiche statiche di StackLightDial convertite in ImmutableSolidColorBrush e ImmutablePen, indipendenti dal dispatcher; colori, spessori, geometria e metodo Render invariati. Nessun nuovo esito numerico o visivo esplicito ricevuto; regressione C1, avvio desktop e gate completi da confermare. M16C1 R1: build utente fallita con due CS0234 in M16B1EquipmentFaceTests.cs (righe 114 e 116); nessun test eseguito. R2 qualifica entrambi i tipi Immutable con global::Avalonia, senza modificare le asserzioni, la libreria o la demo. Ricompilazione e runtime aperti. M16C2 anticipata su richiesta di continuare: gate unificato M13–M16 e consumer EquipmentIndicator predisposti, non eseguiti. Nessun PASS implicito. Nessuna promozione. Il registro prevale sulle diciture storiche.
+
+CRT01: proposta documentale anticipata su M16C2, manifest verificato, tavola vettoriale 4:3 e contratto candidato nel [piano CRT](CRT_TERMINAL_PLAN.md). CRT02: modello interno e 63 casi predisposti su richiesta di continuare, nessun esito nuovo o approvazione grafica. CRT03: atlante bitmap originale MIT e framebuffer indicizzato con cache, 26 casi predisposti; tavola derivata dai dati, non cattura Avalonia. SDK assente. CRT04: cornice, geometria e faccia statica, 15 casi predisposti. CRT05: probe SkSL isolato nella demo, 9 casi predisposti. CRT06: ottica software, 22 casi predisposti; verifica numerica Python della formula su sei livelli (tutte le celle campionate), non esecuzione .NET. Minimi attesi 1.692 mirato e 2.596 cumulativo; nessuna cattura reale né esito runtime/benchmark.
+
+CRT06A storico: lookup e benchmark iniziali con 11 casi. Nella baseline utente CRT06A conta 13 casi e CRT03 27; il preset Fast sostituisce Classic come default. Le misure locali sono riportate in PERFORMANCE.md, non rieseguite qui.
+
+## Stato operativo e debito residuo
+
+| Verifica | Stato corrente |
+|---|---|
+| StackLight M15A1–B1 | Bozzetto e renderer statico approvati dall’utente; test B1 riferiti PASS. Geometria/palette protette in B2; non ripetere il collaudo statico come prerequisito. |
+| StackLight M15B2 | API pubblica, due cadenze condivise, lifecycle e metadata implementati. 38 casi predisposti; nessun esito B2 separato ricevuto. Verifica statica di parità dei sorgenti grafici protetti; nessun nuovo PASS o cattura. |
+| StackLight M15C1 | Demo live, binding, riepiloghi testuali e cattura staging implementati; 7 casi: R1 6 PASS / 1 FAIL riferiti; **R2 test PASS e visivo OK riferiti**. PNG non ricevuti; UIA nativa non documentata. |
+| Copertura mirata | `scripts\validate-m15c1.cmd`: 65 classi, minimo 1.369 (8 casi C1/R2); comprende B2, A2/B1 e precedenti regressioni. Il PASS B1 resta riferito senza comando o log; non attribuire PASS indipendenti ai singoli gate. |
+| Totale Release | Ultimo totale numerico riportato 1.885/1.885 R5 (zero ignorati); minimo cumulativo atteso 2.630 (CRT11; non eseguito), M16C2 storico 2.461; gate storico M15C2 2.273. Nessun nuovo totale misurato o riferito. |
+| M13C2 / M14C2 | Gate cumulativo completo, pack/consumer, 63 geometrie / 20 PNG, importazione di due PNG live, run registered e 24 prove manuali ancora aperti. Il PASS B1 non equivale a queste verifiche. Recupero nel gate congiunto corrente `scripts\validate-m16c2.cmd`, con StackLight ed EquipmentIndicator inclusi. |
+| M15C2 | Gate unico predisposto: minimo cumulativo 2.273, 65 classi / minimo 1.369, consumer NuGet di tutti e tre i controlli, 77 geometrie / 27 PNG attesi (24 tavole + 3 live). Run, importazione PNG, registrazione e checklist aperti. |
+| Avvio MainWindow M15C2 R2 / M16A2 R4 FIX1 | Crash iniziale riferito; nel nuovo run il costruttore e Show sono superati ma il test `MainWindowStartsAndShowsRealStackLightPage` fallisce nella ricerca del pannello (7/8, exit 2). Diagnosi probabile: materializzazione dei tab annidati; nuova navigazione condivisa con la cattura, controlli di attachment e bounds, diagnostica per stadio. R2: build fallita CS0436, exit 1, nessun nuovo run. R3: compilazione riuscita, classe C1 7/8; selezione LAMPS & LED corretta ma contenuto non agganciato, bounds 0×0. R4: sessione headless isolata con la vera App (App.axaml caricato prima di MainWindow), senza temi locali tardivi; verifica SelectedContent/template e diagnostica dei presenter. R4 non modifica la navigazione o il renderer. FIX1 fornita dall’utente: risorse grafiche statiche di StackLightDial convertite in ImmutableSolidColorBrush e ImmutablePen, indipendenti dal dispatcher; colori, spessori, geometria e metodo Render invariati. Nessun nuovo esito numerico o visivo esplicito ricevuto; regressione C1, avvio desktop e gate completi da confermare. |
+| M15B1 evidenze | `scripts\capture-m15b1.cmd` predisposto (14 geometrie / 6 PNG); visivo OK riferito, nessun archivio ricevuto. Recuperare file reali se disponibili, senza riaprire l’approvazione statica; acquisizione riproducibile nel gate successivo. |
+| M16A1 | Proposta documentale anticipata su baseline M15C2 R2, senza catture Avalonia. Approvazione grafica esplicita e gate C2 precedente aperti. |
+| M16A2 | Modello interno candidato e 84 nuovi casi; `scripts\validate-m16a2.cmd`: 66 classi / minimo 1.453, cumulativo atteso 2.357. Nessun run .NET locale, nessun nuovo PASS; A2 senza renderer/API/animazione. |
+| M16B1 | Renderer interno statico candidato, autorizzato dall’utente; 85 nuovi casi, `scripts\validate-m16b1.cmd`: 67 classi / minimo 1.538; cumulativo atteso 2.442. Cattura `scripts\capture-m16b1.cmd`: 9 geometrie / 3 PNG attesi. Nessun run locale, PNG o approvazione visiva reale. Nessuna API pubblica, animazione o integrazione catalogo nel lotto B1. |
+| M16B2 | API pubblica statica candidata, anticipata su «continua», senza nuovo PASS o approvazione grafica; 12 nuovi casi, `scripts\validate-m16b2.cmd`: 68 classi / minimo 1.550; cumulativo atteso 2.454. Nessun run locale, nessuna animazione o integrazione live. |
+| M16C1 | Demo live candidata in Diagnostics / Equipment, 7 nuovi casi; `scripts\validate-m16c1.cmd`: 69 classi / minimo 1.557; cumulativo atteso 2.461. `scripts\capture-m16c1.cmd`: 1 PNG reale atteso, non generato o registrato. Nessun run locale, nuovo PASS o approvazione; libreria B2 e FIX1 intatte. |
+| M16C2 | Gate unico predisposto: `scripts\validate-m16c2.cmd`, minimo cumulativo 2.461, 69 classi / minimo 1.557, consumer pubblico M13–M16, 86 geometrie e 31 PNG attesi (27 tavole + 4 live). Nessun nuovo caso xUnit. R2/FIX1, desktop, runtime, catture, importazione PNG, registrazione, run registered, accettazione visiva e UIA nativa ancora aperti. Evidenza attesa `artifacts/m16c2-consolidation/<run>/m16c2-evidence.zip`. |
+| CRT01 | Contratto candidato e bozzetto SVG predisposti; approvazione aperta, font/licenza e backend da verificare nei lotti previsti. M16C2 ancora aperto. Nessun nuovo caso xUnit. |
+| CRT02 | Buffer interno, storia circolare, snapshot e notifiche implementati; `scripts\validate-crt02.cmd`: 70 classi / minimo 1.620, cumulativo 2.524 attesi (63 nuovi casi); nessun run .NET o PASS. Nessun cambiamento grafico. M16C2 aperto. |
+| CRT03 | Atlante ASCII originale MIT, frame 640×480 e cache implementati; `scripts\validate-crt03.cmd`: 71 classi / minimo 1.646, cumulativo 2.550 attesi (26 nuovi casi); compilazione, test e approvazione estetica aperti. Nessun PASS .NET. |
+| CRT04 | Faccia interna statica, scala uniforme, sei PNG attesi; `scripts\validate-crt04.cmd`: 72 classi / minimo 1.661, cumulativo 2.565 atteso. Compilazione, test, DPI e approvazione aperti. |
+| CRT05 | Probe SkSL nella sola demo, fallback CRT04, 9 casi predisposti; `scripts\validate-crt05.cmd`: 73 classi / minimo 1.670, cumulativo 2.574 atteso. `probe-crt05.cmd` (4 PNG attesi) e `lab-crt05.cmd` (contesto live) non eseguiti. Build, backend e confronto GPU/CPU aperti. |
+| CRT06 | Ottica software statica integrata, 22 casi predisposti; `scripts\validate-crt06.cmd`: 74 classi / minimo 1.692, cumulativo 2.596 atteso. `capture-crt06.cmd` (9 PNG attesi) non eseguito. Formula verificata separatamente in Python; build/test, catture, leggibilità e performance aperti. |
+| CRT06A | 13 casi attuali; benchmark 62 casi, 24 misure + 3 setup, 3 PNG. Misure p95 locali riportate in PERFORMANCE.md; CSV originali non inclusi. |
+| CRT09 | Baseline accettata dall’utente globalmente. 9 casi propri, 158 CRT complessivi attesi dal launcher; nessun riepilogo di esecuzione allegato. CRT07/08 residui da decidere; CRT10 candidato implementato, CRT11 aperto. |
+| CRT10 | 8 nuovi casi, API e lifecycle predisposti; collaudo aperto. |
+| CRT11 | 3 casi aggiunti, 169 CRT attesi; gate M13–M17, consumer, 34 PNG e 24 misure software predisposti; nessun esito runtime, UIA/import/accettazione aperti. |
+| M12 residuo | Sospeso dopo F4G2A; riprendere F4G2B–H4 dopo M17/CRT11. Nessuna promozione. |
+
+## Registro dei lotti (provenienza storica)
+
+Le righe precedenti a M15C1 descrivono le singole consegne; non costituiscono richieste di rieseguire ogni launcher. Per il debito corrente vale la tabella sopra.
+
+| Area | Esito automatico | Grafica / evidenza |
+|---|---|---|
+| M0–M8 / 1.0.0 | Storica, 167 test riportati | Baseline distinta |
+| M9–M11 / M11A5C | PASS confermato dall'utente, totale finale non comunicato | Matrici manuali/benchmark da completare; non confondere con run A5B 1.033/1.038 |
+| M12A0–A7 R1 | PASS riferito, 112 mirati inclusi nel gate | A approvata; A9/M2 non riprodotti, W01–W04 4/4 riferiti |
+| M12B1–B9 | 166 mirati; gate 1.316/1.316, zero falliti/ignorati, consumer/simboli | Grafica B approvata globalmente |
+| M12C1–C3 | 8 + 20 + 19 mirati PASS riferiti | C1–C2 approvate; C3 aperta |
+| M12C4–E5 | Gate E5 1.670/1.670, zero falliti/ignorati; 306 casi differiti recuperati | C3–C8/D/E grafica aperta; 47 catture e 33 scenari prodotti localmente; CSV non ricevuti |
+| M12F1 | PASS riferito tramite launcher F4B R2 (19 nuovi casi inclusi) | Fasi, lifecycle e prestazioni da valutare |
+| M12F2 | PASS riferito esplicitamente «m12f2 test ok», confermato nel gruppo R2 (12 nuovi) | Parità grafica da verificare |
+| M12F3 | PASS riferito tramite launcher F4B R2 (13 nuovi) | Accessibilità e prestazioni da valutare |
+| M12F4A | PASS riferito tramite launcher F4B R2 (19 nuovi) | Parità RGB statica; pixel non approvati |
+| M12F4B R2 | PASS riferito dall'utente «test passati» dopo R2 (27 nuovi) | Confronto grafico e DPI aperti |
+| Handoff R1 | Verifiche documentali/statiche soltanto | Nessuna modifica runtime; packaging/test asset aggiornati, da eseguire nel prossimo gate |
+| M12F4C iniziale | PASS riferito dall’utente «Test passati»; nessun log/totale | 48 PNG ricevuti; difetti segnalati, non approvato |
+| M12F4C R2/R3 | R3 incluso nel launcher F4E R1; PASS riferito per il pacchetto F4E | Manuale OK riferito sul pacchetto; catture R3 non ricevute |
+| M12F4C R4 | Solo demo/documentazione, incluso nella baseline F4E R1 | Report e catture R4 non ricevuti |
+| M12F4D | 9 casi inclusi nel launcher F4E R1; PASS riferito per il pacchetto F4E | Manuale OK riferito sul pacchetto; catture radiali non ricevute |
+| M12F4E R1 | PASS riferito, launcher 26 classi / minimo 466; nessun log o totale effettivo | Manuale OK salvo distinzione luce, disponibilità e posizione del pulsante |
+| M12F4E R2 | 10 casi aggiunti; 26 classi / minimo 476; test passati riferiti, nessun log/totale | Tre piccole rifiniture richieste sulla calotta |
+| M12F4E R3 | Minimi invariati (26 classi / 476); nessuna nuova conferma automatica esplicita | Utente: «illuminted button per ora ok»; catture non ricevute |
+| M12F4F1 | 15 nuovi casi; 30 classi / minimo 599; non eseguito qui | 24 PNG e 16 righe geometriche previsti; da validare |
+| M12F4F2 | 16 nuovi casi; 35 classi / minimo 740; non eseguito qui | 18 PNG e 12 righe geometriche previsti; da validare |
+| M12F4F3 R1 | Build Windows riferita: libreria, benchmark e demo riusciti; test bloccati da CS0234 in M12F4F3StatusReadoutTests.cs:66 | Nessun esito test del launcher; catture da validare |
+| M12F4F3 R2 | Qualificazione globale di Ellipse nel solo test; 22 casi, 39 classi / minimo 817 invariati; rebuild da eseguire | Grafica produttiva identica a R1 |
+| M12F4F3 R5 — revisione utente 7×9 | 1.885/1.885 test Release, 0 ignorati, riportati nel registro incluso nello ZIP ricevuto; log non allegato, non rieseguiti qui. 12 casi nuovi; 40 classi / minimo 829 mirati. | Utente: «Ora sono a posto» riferito ai matrix display. Catture nuove non incluse; prestazioni live da misurare. |
+| M12F4F4 | 5 nuovi casi, 41 classi / minimo 834; inclusi nel PASS F4F5 riferito, se eseguito il launcher previsto. Minimo cumulativo atteso 1.890. | Nessun cambiamento produttivo o demo; parità dei file con R5 verificata staticamente. |
+| M12F4F5 | Utente: «test passati». Launcher previsto 48 classi / minimo 971; nessun log o totale comunicato. Cumulativo atteso 1.896, non misurato. | Solo template IndustrialSwitch e AlarmAnnunciator; grafica da verificare. |
+| M12F4F6 | Utente: «test ok»; launcher previsto 50 classi / minimo 990; nessun log o totale. Cumulativo atteso 1.900. | Solo testata IndustrialScreen; catture da eseguire. |
+| M12F4G1 | 11 nuovi casi; 51 classi / minimo 1.001; cumulativo atteso 1.911. Non eseguito qui. | Risorse neutre e chiarimento assistivo ACK; template invariati. |
+| M12F4G1 R1, run riferito | M12F4F5SwitchAlarmReadoutTests: 5/6, 1 fallito, 0 ignorati; riga 56 IsVisible | Nessuna nuova evidenza grafica; il launcher non è PASS. |
+| M12F4G1 R2 | Corretto e rafforzato lo stesso caso; minimi invariati; utente «Tutti i test sono passati» 15/12, nessun log o totale | Sorgenti produttivi, template e demo invariati. |
+| M12F4G2A | 13 nuovi casi; 52 classi / minimo 1.014; cumulativo atteso 1.924. Non eseguito qui. | Tre binding tipizzati, 23 chiavi neutre; geometria R5 invariata. |
+| M13A1 | Solo progetto; zero nuovi test, gate F4G2A aperto. | [Contratto e bozzetti](M13A1_COMMAND_CONFIRM_BUTTON.md) in revisione, nessun nuovo controllo o PNG. |
+| M13A2 | 38 casi nuovi; 53 classi / minimo 1.052; cumulativo atteso 1.962; non eseguito qui | Solo modello interno, nessun template o PNG nuovo. |
+| M13B1 | 8 nuovi casi e 6 regressioni preesistenti; 55 classi / minimo 1.066; cumulativo atteso 1.970; non eseguito qui | Faccia grafica non operativa; nove PNG previsti, nessuna cattura reale nuova; README utente 15 immagini. |
+| M13B1 R1, run riferito | Classe M13B1CommandConfirmFaceTests: 3/8 riusciti, 5 falliti, 0 ignorati (riga 36, Focusable) | Cattura reale R1 a 280 DIP / 144 DPI ricevuta, nessuna approvazione esplicita. |
+| M13B1 R2 | 5 casi aggiunti (13 B1), 55 classi / minimo 1.071, cumulativo atteso 1.975; utente «Test passati», nessun log/totale | Correzione focus/hit test e capienza per stato. Cattura R2 a 280 DIP: UNAVAILABLE/DISPATCHING ancora tipografici, rifiutati. |
+| M13B1 R3 | 13 casi, minimi invariati; nessun PASS R3 riferito | Spaziatura caratteri 0 solo sulla nuova faccia per 11 celle a 280 DIP. |
+| M13B2 | 22 nuovi casi, 56 classi / minimo 1.093; cumulativo atteso 1.997, non eseguito qui | Wrapper pubblico, modello e lifecycle; renderer R5 e catalogo invariati; collaudo grafico R3 e desktop aperti. |
+| M13C1 | 5 nuovi casi, 57 classi / minimo 1.098; cumulativo atteso 2.002, non eseguito qui | Demo live e binding host; cattura dedicata in staging, 47 PNG preesistenti invariati; R3/B2/C1 gate aperti. |
+| M13C2 | Gate cumulativo predisposto, minimi invariati; consumer NuGet esteso alla nuova API; nessun run eseguito qui | 18 geometrie, 10 PNG attesi, archivio evidenze; registrazione PNG e accettazione manuale aperte. Utente autorizza prosecuzione 15/12 senza poter verificare ora. |
+| M14A1 | Solo progetto; zero nuovi test; minimi invariati 2.002 cumulativi / 1.098 mirati | [Contratto candidato KeySwitch](M14A1_KEY_SWITCH.md); nessun nuovo controllo o PNG. |
+| M14A2 | 59 nuovi casi, 58 classi / minimo 1.157; cumulativo atteso 2.061; non eseguito qui | Modello interno e 9 risorse neutre; nessun template, API pubblica o PNG nuovo. M13C2 resta differito. |
+| M14B1 | 39 nuovi casi, 59 classi / minimo 1.196; cumulativo atteso 2.100; non eseguito qui | Faccia passiva, nove stati in matrice al minimo 340 DIP, 45 geometrie e 9 PNG previsti; verifica reale aperta. Nessuna API pubblica nuova. |
+| M14B2 | 24 nuovi casi, 60 classi / minimo 1.220; cumulativo atteso 2.124; non eseguito qui | API pubblica e interazioni implementate; gate runtime, touch/UIA e approvazione grafica aperti; M13C2 differito. |
+| M14C1 | 6 nuovi casi, 61 classi / minimo 1.226; cumulativo atteso 2.130; non eseguito qui | Demo live, esempio MVVM e cattura dedicata predisposti; PNG reale non ricevuto; C2 e M13C2 aperti. |
+| M14C2 | Gate predisposto, nessun nuovo xUnit; 2.130 cumulativi attesi, 61 classi / minimo 1.226; consumer KeySwitch aggiunto, non eseguito | Recupero automatico M13C2 incluso; 63 geometrie / 20 PNG attesi, due PNG live in staging; gate registered e checklist di entrambi aperti. |
+| M15A1 | Solo progetto; zero nuovi test; minimo cumulativo atteso 2.130, 61 classi / 1.226 minimi | [Contratto StackLight](M15A1_STACK_LIGHT.md); niente nuovi sorgenti, API o PNG; bozzetto approvato successivamente, M13/M14 differiti |
+| M15A2 | 59 nuovi casi, 62 classi / minimo 1.285; cumulativo atteso 2.189. Inclusi nel launcher B1; nessun esito A2 separato. | Modello puro, nessuna API pubblica o grafica; approvazione bozzetto A1 acquisita; M13/M14 differiti |
+| M15B1 | **PASS riferito dall’utente**, 15/12. 38 nuovi casi; launcher previsto 63 classi / minimo 1.323, cumulativo atteso 2.227; comando e totale non comunicati. | **Validazione visiva OK riferita**; renderer statico approvato. 14 geometrie / 6 PNG previsti, report e immagini non ricevuti; nessuna API pubblica o timer. |
+| M15B2 | 38 nuovi casi, 64 classi / minimo 1.361; cumulativo atteso 2.265. Nessun run .NET locale né esito utente al rilascio. | API, fase ottica e lifecycle; parità statica del metodo Render, faccia, clock, lampada e risorse; collaudo live B2 aperto. M13/M14 C2 invariati. |
+
+| M15C1 / R2 | 7 casi; R1 6 PASS / 1 FAIL / 0 ignorati (exit 2), `ActualDemoButtonsChangeOnlyActiveHost` (Fault atteso, FlashFast effettivo). R2: FluentTheme locale, sincronizzazione input headless, verifica Click reale e controllo separato del ciclo modi; riesecuzione PASS riferita dall’utente il 15/12. 65 classi / minimo 1.368; cumulativo atteso 2.272. B2 senza esito separato. | Demo live 3/5/1, XML doc, cattura reale in staging predisposta (`capture-m15c1.cmd`); validazione visiva OK riferita; nessun PNG ricevuto o registrato. |
+| M15C2 | Gate unificato predisposto; nessun nuovo xUnit, consumer pubblico esteso. Non eseguito qui. | 77 geometrie e 27 PNG attesi, registrazione e checklist aperte. |
+
+## Riferimenti
+
+Procedure e gate: [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md). Provenienza dettagliata e conteggi storici: [DEVELOPMENT_HISTORY.md](DEVELOPMENT_HISTORY.md). Matrici specifiche nei dossier indicati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). Le cinque evidenze originali in `docs/evidence/` restano intatte; la galleria ha provenienza in [DEMO_CATALOG.md](DEMO_CATALOG.md).
+
+
+### Checklist pre-FIX1 (storica)
+
+Sequence revised by user on 15/12: focused F4G2A baseline gate → M13–M17 (each with its own acceptance gate) → resume remaining M12 localization and consolidation across the full catalog → explicit H4. No automatic release. Full M12H is no longer an entry prerequisite for the five approved controls.
+
+
+- [x] M12A/B accepted; E5 cumulative gate reported PASS (1,670 tests).
+- [x] F1–F4B targeted checks reported PASS via R2 (34 classes, minimum 556 executions, not a measured total).
+- [ ] At the next consolidation run a fresh cumulative gate for all current changes, including documentation assets. Current planning estimate 2,619 (2,461 historical M16C2 + 158 current CRT cases); not yet a configured cumulative gate; latest reported numeric Release total 1,885. Use the actual count and zero failures/skips; package/consumer is separate.
+- [ ] F4E R2 targeted PASS reported, R3 visual acceptance provisional. Run `scripts\validate-m12f4f1.cmd` (includes F4C–E and vessel regressions) and `scripts\capture-m12f4f1.cmd`; retain missing comparison evidence including `scripts\capture-m12f4e.cmd` for R3.
+- [x] User matrix revision accepted visually (15/12); preserve its appearance and layout.
+- [x] F4F5 tests reported passed by user (no log or count supplied; expected launcher 48 classes, minimum 971).
+- [ ] Inspect maintained switches and legacy annunciators, including wrapped states and constrained hosts. Backlit lenses and renderer unchanged.
+- [x] F4F6 tests reported OK by user (no log or count supplied; expected launcher 50 classes, minimum 990).
+- [ ] Inspect screen header at narrow/wide sizes and after resize. All plot renderers unchanged.
+- [x] F4G1 R2: user reports all tests passed (51 classes / 1,001 expected minimum; no actual count or log).
+- [ ] F4G2A: focused coverage is included in M15B1; user reported PASS without command/count. Confirm vessel caption parity and recover any missing evidence in the next cumulative gate. Complete G2B–E and G3A–C after M17 per ROADMAP.md.
+- [ ] Complete remaining C3–C8/D/E/F visual matrices, M9–M11 outstanding manual checks and Industrial90 comparisons before final consolidation; preserve protected controls and keep deferred conversion scoped.
+- [ ] Assess real measurements in M12H; compare on the same hardware/runtime/backend.
+- [ ] After M17, complete remaining F4C–G, F5, M12G and M12H across all controls; API review, explicit release decision H4. No automatic promotion or NuGet publication.
+
+- [x] Initial README and full gallery refresh for M12F4G2A (47 user-supplied PNGs, 15 current README references, provenance in DEMO_CATALOG.md). No full visual acceptance implied.
+- [ ] M13–M16 C2 combined: run `scripts\validate-m16c2.cmd` (minimum 2,461, 69 classes / 1,557 minimum; four public API consumer markers, 86 geometry rows, 31 PNGs). Review m16c2-evidence.zip, register four real live PNGs, rerun on registered source and complete M13–M16 manual checklists. Historical M15C2 gate is subsumed, no separate build needed.
+- [x] M15B1: user reports test PASS and visual OK. Preserve static renderer, approved SVG, and optical geometry. No log/command/count or new PNG received; recover capture report when available.
+- [ ] M15B2: implemented public API and opt-in animation/lifecycle on shared clock; run the B2 cases in `scripts\validate-m15c1.cmd` (65 focused classes, minimum 1,369). Verify no idle callbacks, stop/restart, independent phases, snapshot replacement and stable metadata; live review in C1/C2.
+- [x] M15C1 R2: user reports test PASS and visual OK; no numeric result or PNG supplied.
+- [ ] M16A2: focused model/regression launcher (66 classes / minimum 1,453); cumulative expected minimum 2,357, not measured. R4 FIX1 startup regression / desktop startup still open.
+- [ ] M16B1: `scripts\validate-m16b1.cmd` (67 classes / 1,538 minimum), `scripts\capture-m16b1.cmd` (9 geometry rows / 3 PNGs expected); review three shapes, layout and contrast. Cumulative expected 2,442, not measured. B2 prepared without recording acceptance.
+- [ ] M16B2: `scripts\validate-m16b2.cmd` (68 classes / 1,550 minimum), public wrapper, binding, metadata, lifecycle and no new clock handles; cumulative minimum 2,454, not measured.
+- [ ] M16C1: `scripts\validate-m16c1.cmd` (69 classes / 1,557 minimum); real MainWindow, host isolation, actual mouse input, metadata and no new clock handles. `scripts\capture-m16c1.cmd`: review actual PNG and register only after acceptance; cumulative minimum 2,461, not measured.
+- [ ] M15C2 R2: desktop startup and compiled MainWindow navigation regression; unified gate above; import actual PNGs, registered-source gate and native UIA/manual acceptance remain open.
+- [ ] M16C2: verify real desktop startup, B1/C1 appearance, UIA and manual checklist in [Equipment contract](M16A1_EQUIPMENT_INDICATOR.md#k--m16c2-gate-unificato-predisposto); C1 R2 compile/runtime not yet confirmed. No new PASS.
+- [ ] CRT02: `scripts\validate-crt02.cmd` (70 classes / 1,620 minimum), including 63 internal buffer cases; no measured results. Approve CRT01 contract/visual proposal. M16C2 gate remains separate.
+- [ ] CRT03: `scripts\validate-crt03.cmd` (71 classes / 1,646 minimum); review the original MIT bitmap alphabet and reference atlas; verify .NET framebuffer tests, then proceed with geometry/DPI in CRT04. No new measured results.
+- [ ] CRT04: `scripts\validate-crt04.cmd` (72 classes / 1,661 minimum); `scripts\capture-crt04.cmd` for six real PNGs and geometry report. Review legibility, actual DPI and scroll at bottom.
+- [ ] CRT05: `scripts\validate-crt05.cmd` (73 classes / 1,670 minimum), `scripts\probe-crt05.cmd` (four expected PNGs, CPU raster report) and `scripts\lab-crt05.cmd` (close live window for context report); verify identity, invalid-shader fallback and actual backend. No GPU completion measurement yet; adoption gate open.
+- [ ] CRT06: `scripts\validate-crt06.cmd` (74 classes / 1,692 minimum), `scripts\capture-crt06.cmd` (9 expected PNGs); review all palettes, distortion at edges, scanlines/mask, off and DPI. No measured .NET results or timing.
+- [ ] CRT06A: preserve reported local measurements (PERFORMANCE.md); collect raw evidence at consolidation if needed. Benchmark expects 62 focused cases, 24 measurements, 3 setup rows and 3 PNGs. Fast default, vignette optional. Historical `validate-crt06a.cmd` minimum unchanged.
+- [ ] CRT10: `scripts\validate-crt10.cmd` (8 CRT classes, 166 expected, 2 regression PNGs); verify public API, input, binding, metadata, clock and resource lifecycle. CRT11 incorporates this suite; native UIA remains open.
+- [ ] CRT11: `scripts\validate-crt11.cmd`, 2,630 minimum cumulative, 78 focused classes / 1,726 minimum, 169 CRT expected; 34 real PNGs, 24 managed benchmark measurements, consumer. Inspect five staged panels, import approved PNGs and repeat registered-source gate. Native UIA/live performance separate.
+- [ ] CRT09 (historical baseline): `scripts\validate-crt09.cmd` (7 CRT classes, 158 expected, 2 PNGs); `scripts\lab-crt09.cmd`; `scripts\monitor-crt.cmd` for separate live memory/CPU diagnostics. Global user acceptance recorded; precise results not supplied. Audit CRT10 and settle optional CRT07/08 before CRT11.
+- [ ] Repeat screenshot refresh after M13–M17 and at M12H; visually review staging before applying.

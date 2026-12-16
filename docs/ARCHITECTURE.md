@@ -1,6 +1,6 @@
 # Architecture
 
-> Baseline M12F4G2A (renderer R5 protetto; risorse testuali elementari). Lo stato dei test e le prossime attività sono in [VALIDATION_STATUS.md](VALIDATION_STATUS.md) e [ROADMAP.md](ROADMAP.md); i riferimenti di lotto qui conservano il contesto tecnico storico.
+> Baseline M15C1 (StackLight demo, public wrapper and shared-clock optical phases; B1 user-reported visual acceptance; R5 preserved). Current test status and next activities: [VALIDATION_STATUS.md](VALIDATION_STATUS.md) and [ROADMAP.md](ROADMAP.md).
 
 ## Obiettivo
 
@@ -19,6 +19,10 @@
 ## Direttive M12 e componenti condivisi
 
 Vedi [registro M12](M12_AUDIT_DECISIONS.md). Separare proprietà host, richieste e feedback, preservare binding e contratti legacy; non introdurre logica PLC o safety. Clock, macchina allarmi, metadata e modello temporale dell'oscilloscopio sono implementati; la revisione Industrial90 prosegue per lotti, palette e testi semantici inizialmente a parità grafica, cache vettoriali misurate. Lo stato corrente non è duplicato qui: vedi VALIDATION_STATUS.md.
+
+## M12F5 — Ownership delle risorse grafiche
+
+Vedi [inventario F5A](M12F5_GRAPHICS_INVENTORY.md). `static readonly` non rende immutabile un oggetto; preferire risorse immutabili per costanti grafiche, preservare brush host e cache di istanza, non condividere bitmap mutabili globali. Il censimento non prova sicurezza multithread; le correzioni e regressioni F5B devono rispettare il dispatcher titolare e la parità grafica.
 
 ## M12F4E — Pushbutton lens
 
@@ -298,6 +302,10 @@ and navigation belong to E3; cursor measurements to E4. See M10_ANALYSIS_CHART.m
 
 M10E4: AnalysisCursorPair → AnalysisMeasurements (binary lookup on original channels, gap checks) → immutable AnalysisMeasurementSnapshot → read-only property / raw-sample markers / host table. Cursor changes do not invalidate main or overview projections.
 
+### M12F4G2C — PID readout text
+
+`PidReadoutStrings` maps typed reading/mode/location/outcome/assessment to `ReadoutStrings` neutral resources. `PidReadoutFrame` retains numeric formatting and state decisions; the command lifecycle only consumes typed assessments and GUIDs. Request detail uses the captured configuration, not current display units. No new parser or renderer.
+
 ## M10F2 — PidFaceplate
 
 PidSnapshot + PidFaceplateConfiguration → PidFaceplateModel.Read →
@@ -345,7 +353,7 @@ Only the internal `LedMatrixFont.Glyph` repertoire changes. Nine masks extend th
 
 ### M12C8 — Screen overlay
 
-IndustrialScreen remains a ContentControl. DisplayStatusText is a derived direct property; host caption binding is not rewritten. IndustrialScreenScanlines draws bounded rectangles over the content area, never intercepting pointer input. No timers, shaders, Skia dependency or raster cache. Future CrtTerminal remains separate: [preliminary plan](CRT_TERMINAL_PLAN.md).
+IndustrialScreen remains a ContentControl. DisplayStatusText is a derived direct property; host caption binding is not rewritten. IndustrialScreenScanlines draws bounded rectangles over the content area, never intercepting pointer input. No timers, shaders, Skia dependency or raster cache. Future CrtTerminal remains separate: [CRT candidate contract and roadmap](CRT_TERMINAL_PLAN.md). CRT02 implements the internal, UI-independent fixed-grid buffer with bounded circular history, copy-on-write rows, immutable snapshots and synchronous post-commit notifications. CRT03 adds an internal original bitmap alphabet and indexed immutable 640×480 text frame, with per-owner single-frame cache keyed by effective cell contents. CRT04 adds a separate internal static CrtFace and uniform CrtGeometry. It caches a copied BGRA bitmap per indexed frame and releases it on change, power off or detach; immutable static brushes and pens. Final palette, effects, cursor/Blink compositing and buffer event integration remain downstream. CRT05 isolates the SkSL experiment in the demo (explicit Avalonia.Skia 12.0.5 and SkiaSharp 3.119.4 references already transitively used by desktop). A custom draw operation overlays the unchanged CRT04 face only with a valid Skia lease and shader; local native resources, no clock, no production dependency or API. CPU raster and live-context submission diagnostics are separate, not a measured GPU benchmark. CRT06 adds immutable normalized optical settings and a backend-independent static software compositor. The indexed frame remains untouched; phosphor palette, bounded inverse sampling, scanline and monochrome mask are applied to a new BGRA image, and the face invalidates only its native bitmap when optics change. Neutral green preserves CRT04 and CRT05 probe behavior; no shader adopted or animation added. CRT06A replaces repeated optical arithmetic with an owner-scoped immutable sampling/color plan. One plan per face, released on change/off/detach; managed read-only frame span, original CRT06 loop retained as parity oracle. No shared native cache or new shader. Existing IndustrialScreen unchanged. CRT09 user baseline adds internal CrtTerminal hosting CrtFace with a per-instance buffer and immediate scroll, anchored history, host-mediated input, shared logical timers for cursor/Blink and bounded typewriter, and 40 box-drawing glyphs. Per-face raster/BGRA storage and WriteableBitmap are reused; Fast scanlines 40% default, vignette optional. Public API and lifecycle/accessibility audit remain CRT10; shader adoption not implied.
 
 ### M12D1 — Decimazione condivisa
 
@@ -366,3 +374,47 @@ ReadoutStrings risolve le chiavi di quattro famiglie enum con ResourceManager e 
 ### M12F4G2A — Stati vessel tipizzati
 
 Tre TemplateBinding leggono gli snapshot TankReading/ValveReading invece dei testi completi. Risorse per stato esteso e abbreviazioni, con qualità indipendente; nessuna modifica al modello. [Contratto](M12F4G2A_VESSEL_RESOURCES.md).
+
+### M13A2 — Conferma locale
+
+Modello interno `CommandConfirmModel` con contesto tipizzato, clock monotono iniettabile, consumo dell’armamento prima di Execute e guard di rientranza. Nessun timer o dipendenza UI. Integrazione e notifiche riservate a B2; [contratto](M13A2_COMMAND_CONFIRM_MODEL.md).
+
+### M13B1 — Faccia grafica interna
+
+`CommandConfirmFace` presenta fixture tipizzate, senza comando o handler di attivazione. R2 disabilita localmente focus e hit test delle tre parti in OnApplyTemplate e verifica la capienza del singolo stato; renderer e geometria invariati. Due temi privati, cinque risorse neutre, R5 invariato. Il wrapper B2 dovrà collegare i gate del modello A2 senza esporre lo stato di anteprima al consumer. [Contratto B1](M13B1_COMMAND_CONFIRM_FACE.md).
+
+### M13B2 — Wrapper pubblico e lifecycle
+
+`CommandConfirmButton` owns the internal face only while attached. Its typed model controls availability and consumes confirmation before host invocation. One logical shared-clock subscription while armed; UI publication during dispatch is followed by revalidation. The existing controls and matrix renderer are unchanged. See [B2](M13B2_COMMAND_CONFIRM_BUTTON.md).
+
+M13C1: `CommandConfirmDemoHost` è un view model esclusivamente dimostrativo; binding OneWay, ICommand host e feedback osservato separati. Il codice della demo è riutilizzato nei test, non referenziato dalla libreria. La faccia e il modello B2 non cambiano.
+
+M14A2: `KeySwitchModel` is UI-independent and internal, with immutable configuration/observation/request snapshots and per-gesture revision. Host `CanExecute` is rechecked immediately before dispatch; no optimistic feedback or retry. B1 adds the passive `KeySwitchFace` and `KeySwitchDial`: the face receives a presentation snapshot, never a request command, and the renderer derives its angle only from a confirmed observation. Two standard 7×9 rows use the existing renderer without changes. Public Avalonia integration and lifecycle were added in B2 (below). See [contract](M14A1_KEY_SWITCH.md).
+
+`KeySwitch` owns a passive B1 face only while attached. The A2 model validates explicit destination or removal requests using a single-use gesture revision. Observations remain host-owned; pointer and keyboard dispatch share the model, with no timer. See [M14](M14A1_KEY_SWITCH.md#h--m14b2-controllo-pubblico-e-interazioni).
+
+
+### M15B2 — StackLight
+
+Public `StackLightSnapshot` and `StackLightModule` preserve ordered immutable host observations. `StackLight` owns styled input properties, the read-only summary, a single template face and at most two phase-aligned `SharedControlTimer` registrations (650/220 ms). `StackLightFace` owns the passive `StackLightDial`; geometry, palette and rendering code are unchanged. Only the optical gate is animated. Template loss, detach, hidden ancestors, opt-out and loss of the corresponding Good flash mode stop registrations. The wrapper subscribes to ancestor visibility only while attached; on reattach phase follows the clock epoch. Disabled is not a process veto. Optical callbacks never rebuild the face or update metadata; snapshot publication handles synchronous reentrant observers. See [StackLight contract](M15A1_STACK_LIGHT.md) and [shared clock](M12F1_SHARED_CLOCK.md).
+
+
+### M16B1 — EquipmentIndicator (internal candidate)
+
+`EquipmentSnapshot` is independent of UI. `EquipmentFace` consumes a complete snapshot, composes a static `EquipmentDial` (Motor/Pump/Fan) and separate `EquipmentPilotDial`, plus existing seven-segment and 7×9 matrix renderers. No inference, commands, timers, public wrapper or live catalog entry. Drawing resources shared across UI sessions are immutable; local gradients/geometries are not shared. Only B1 preview CLI and internal tests are added. See [contract](M16A1_EQUIPMENT_INDICATOR.md#h--implementazione-candidata-m16b1).
+
+### M16B2 — EquipmentIndicator (public static candidate)
+
+The public wrapper hosts the unchanged B1 face via `PART_Face`. Its immutable snapshot and kind/state types are public; presentation types remain internal. One-way styled properties publish on the UI thread, with reentrant publication replay and generated metadata at existing style priority. `StatusSummary` is read-only and available without the face. Template replacement clears the old reference. No timer, animation, ancestor subscriptions, process logic or live demo entry. See the [contract](M16A1_EQUIPMENT_INDICATOR.md#i--implementazione-candidata-m16b2).
+
+### M16C1 — EquipmentIndicator live catalog
+
+`EquipmentDemoView` is a demo-only ContentControl created by compiled AXAML. Its three `EquipmentDemoHost` instances own immutable observations and implement INotifyPropertyChanged; explicit OneWay bindings update the unchanged B2 wrapper. External buttons mutate only the motor host, never infer state from speed. Summary binding remains independent of ShowSpeed. No library changes, animation, timer, direct source inclusion in tests or registered screenshot tag. Real window navigation and capture share the existing two-stage tab realization contract.
+
+## CrtTerminal CRT10
+
+API pubblica su Grid con faccia interna, modello buffer autonomo (dispatcher UI per owner visuale), snapshot immutabili. Renderer software CRT03–CRT06A/09 invariati. Il buffer non radica il controllo attraverso la notifica; metadata esatti aggiornati anche detached, rendering al riattacco. Due handle condivisi CRT09, nessuna nuova dipendenza o timer. Vedere [contratto pubblico](PUBLIC_API.md) e [piano](CRT_TERMINAL_PLAN.md).
+
+CRT11: `CrtCatalogView` demo-only host with declared AXAML content, shared two-stage navigation and capture from the actual MainWindow. No production renderer or API changes.
+
+CRT11 FIX1: `LedMatrixRaster` is the single-row fixed-pitch incremental bitmap path of `LedMatrixDial` (precomputed coverage, premultiplied palette, XOR glyph deltas, reusable WriteableBitmap, full dirty upload). Oversized surfaces retain vector fallback; detach releases the bitmap. Marquee reuses its visible window via spans. Preserve font/geometry and immutable shared resources; benchmark and DPI validation debt tracked in PERFORMANCE.md and VALIDATION_STATUS.md.

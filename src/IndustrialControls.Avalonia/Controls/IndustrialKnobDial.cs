@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -24,16 +25,16 @@ public sealed class IndustrialKnobDial : Control
     public bool ShowRing { get => GetValue(ShowRingProperty); set => SetValue(ShowRingProperty, value); }
 
     private static readonly Point Center = new(130, 130);
-    private static IBrush Brush(string hex) => new SolidColorBrush(Color.Parse(hex));
-    private static readonly IBrush Recess = Brush("#111416"), Shadow = Brush("#080A0B"), Edge = Brush("#969DA1"),
+    private static IImmutableBrush Brush(string hex) => new ImmutableSolidColorBrush(Color.Parse(hex));
+    private static readonly IImmutableBrush Recess = Brush("#111416"), Shadow = Brush("#080A0B"), Edge = Brush("#969DA1"),
         Text = Brush("#E5E7DE"), Green = Brush("#58D46C"), Off = Brush("#29322D"), Amber = Brush("#E3C83B"),
         Knurled = Brush("#444A4D"), Face = Brush("#50575B"), Metal = Brush("#929BA0"), Grip = Brush("#596065");
-    private static readonly Pen Outline = new(Shadow, 2), Rim = new(Edge, 1), Fine = new(Text, .8), Major = new(Text, 1.8),
+    private static readonly ImmutablePen Outline = new(Shadow, 2), Rim = new(Edge, 1), Fine = new(Text, .8), Major = new(Text, 1.8),
         OnRing = new(Green, 4), PreviewRing = new(Amber, 4), OffRing = new(Off, 4), Knurl = new(Shadow, 2.8),
         MetalGroove = new(Brush("#B5BDC1"), .6), LightPointer = new(Text, 5), DarkPointer = new(Recess, 5),
         PreviewPointer = new(Amber, 5), Warning = new(Amber, 2), GripLine = new(Recess, 1.2);
 
-    private static readonly Pen PvMarker = new(Brush("#57A8E8"), 2.5), PvUncertain = new(Amber, 2.5);
+    private static readonly ImmutablePen PvMarker = new(Brush("#57A8E8"), 2.5), PvUncertain = new(Amber, 2.5);
 
     static IndustrialKnobDial() => AffectsRender<IndustrialKnobDial>(PresentationProperty, FeedbackPresentationProperty, KnobStyleProperty,
         MajorDivisionsProperty, MinorDivisionsProperty, ShowScaleLabelsProperty, ShowRingProperty);

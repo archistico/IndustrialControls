@@ -59,6 +59,7 @@ public sealed partial class IndustrialKnob : TemplatedControl
         RequireSetProperty.Changed.AddClassHandler<IndustrialKnob>((c, _) => c.OnKnobContextChanged());
         SmallChangeProperty.Changed.AddClassHandler<IndustrialKnob>((c, _) => c.OnKnobContextChanged());
         LargeChangeProperty.Changed.AddClassHandler<IndustrialKnob>((c, _) => c.OnKnobContextChanged());
+        IsVisibleProperty.Changed.AddClassHandler<IndustrialKnob>((c, _) => { if (c._inputInitialized && !c.IsVisible) c.CancelOperatorEdit(); });
         IsEffectivelyEnabledProperty.Changed.AddClassHandler<IndustrialKnob>((c, _) => c.OnKnobContextChanged());
     }
 
@@ -94,13 +95,12 @@ public sealed partial class IndustrialKnob : TemplatedControl
     private void RefreshPresentation()
     {
         var frame = IndustrialKnobPresentation.Create(Minimum, Maximum, Value, DetentCount, StartAngle, Sweep, Clockwise, ValueQuality);
-        var numeric = frame.Format(Value, DecimalPlaces, Digits);
+        var numeric = frame.Format(Value, DecimalPlaces, Digits, commandEnabled: IsCommandEnabled);
         SetAndRaise(PresentationProperty, ref _presentation, frame);
         SetAndRaise(DisplayNumberProperty, ref _displayNumber, numeric.Number);
         SetAndRaise(DisplayDiagnosticProperty, ref _displayDiagnostic, numeric.Diagnostic);
         SetAndRaise(HasDiagnosticProperty, ref _hasDiagnostic, numeric.Diagnostic.Length != 0);
-        var status = IsCommandEnabled && ValueQuality == SignalQuality.Good ? numeric.Status == "READ ONLY" ? "HOST FEEDBACK" : numeric.Status.Replace(" / READ ONLY", "", StringComparison.Ordinal) : numeric.Status;
-        SetAndRaise(StatusTextProperty, ref _statusText, status);
+        SetAndRaise(StatusTextProperty, ref _statusText, numeric.Status);
         RefreshFeedback();
         RefreshOperatorPresentation();
     }

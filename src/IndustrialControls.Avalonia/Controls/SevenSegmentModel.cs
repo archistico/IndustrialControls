@@ -49,6 +49,7 @@ internal static class SevenSegmentModel
             return new(SevenSegmentState.Overflow, Status("OF"), actualUnit);
 
         var glyphs = new List<SevenSegmentGlyph>();
+        var padding = number.AsSpan().IndexOfAnyExcept(' ');
         var seenDigit = false;
         var placeholder = false;
         var seenDot = false;
@@ -58,6 +59,11 @@ internal static class SevenSegmentModel
             if (c is >= '0' and <= '9')
             {
                 seenDigit = true;
+                glyphs.Add(new(Mask(c)));
+            }
+            else if (i < padding && char.IsAsciiDigit(number[padding]))
+            {
+                // Preserve leading blank cells in fixed-width numeric displays.
                 glyphs.Add(new(Mask(c)));
             }
             else if (c == '+' && i == 0 && number.Length > 1 && char.IsAsciiDigit(number[1]))

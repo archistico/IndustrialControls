@@ -111,7 +111,7 @@ public sealed partial class PidFaceplate
         try
         {
             var status = Assess(request, Data, Configuration);
-            if (status != PidRequestStatus.Allowed) { SetAttempt(status.ToString()); return false; }
+            if (status != PidRequestStatus.Allowed) { SetAttempt(PidReadoutStrings.Attempt(status)); return false; }
             SetAttempt("");
             Publish(new(request, PidCommandOutcome.Pending));
             // Notification subscribers may change feedback, authorization, configuration or event subscription.
@@ -240,20 +240,8 @@ public sealed partial class PidFaceplate
         SetAndRaise(CanRequestOutputProperty, ref _canRequestOutput, NumericAllowed(false));
         var progress = CommandProgress;
         SetAndRaise(ShowRequestStatusProperty, ref _showRequestStatus, IsCommandEnabled || progress.Outcome != PidCommandOutcome.Idle);
-        var status = progress.Outcome switch
-        {
-            PidCommandOutcome.Pending => "PENDING", PidCommandOutcome.Accepted => "ACK ACCEPTED",
-            PidCommandOutcome.Rejected => "ACK REJECTED", PidCommandOutcome.NotDispatched => "NOT SENT",
-            PidCommandOutcome.NotConfirmed => "NOT CONFIRMED", _ => "NO REQUEST"
-        };
-        SetAndRaise(RequestTextProperty, ref _requestText, status);
-        var detail = progress.Request is { } req ? req.Kind switch
-        {
-            PidCommandKind.Mode => $"MODE REQUEST: {req.TargetMode}",
-            PidCommandKind.Setpoint => $"SP REQUEST: {req.TargetValue?.ToString("G", CultureInfo.InvariantCulture)} {req.Configuration.ProcessUnit}",
-            _ => $"OUT REQUEST: {req.TargetValue?.ToString("G", CultureInfo.InvariantCulture)} {req.Configuration.OutputUnit}"
-        } : "";
-        SetAndRaise(RequestDetailProperty, ref _requestDetail, detail);
+        SetAndRaise(RequestTextProperty, ref _requestText, PidReadoutStrings.Outcome(progress.Outcome));
+        SetAndRaise(RequestDetailProperty, ref _requestDetail, PidReadoutStrings.RequestDetail(progress.Request));
         SetAndRaise(RequestColorProperty, ref _requestColor, progress.Outcome switch
         {
             PidCommandOutcome.Pending or PidCommandOutcome.NotConfirmed => LedDisplayColor.Amber,
@@ -315,7 +303,7 @@ public sealed partial class PidFaceplate
     {
         if (!CanStart) return;
         if (!TryParseTarget(entry?.Text, out var value))
-        { SetAttempt("INVALID INPUT (DECIMAL . OR ,; NO GROUPING)"); return; }
+        { SetAttempt(ReadoutStrings.Text("Pid.Attempt.InvalidInput")); return; }
         if (setpoint ? TryRequestSetpoint(value) : TryRequestOutput(value))
             if (entry is not null) entry.Text = "";
     }

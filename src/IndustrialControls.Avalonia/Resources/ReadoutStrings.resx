@@ -150,4 +150,174 @@
   <data name="ValvePosition.CompactHighUncertain" xml:space="preserve">
     <value>HIGH / UNC</value>
   </data>
+  <data name="Confirmation.Unavailable" xml:space="preserve"><value>UNAVAILABLE</value></data>
+  <data name="Confirmation.Ready" xml:space="preserve"><value>READY</value></data>
+  <data name="Confirmation.Armed" xml:space="preserve"><value>ARMED</value></data>
+  <data name="Confirmation.Dispatching" xml:space="preserve"><value>DISPATCHING</value></data>
+  <data name="Confirmation.Blocked" xml:space="preserve"><value>BLOCKED</value></data>
+  <data name="KeySwitch.Ready" xml:space="preserve"><value>READY</value></data>
+  <data name="KeySwitch.Blocked" xml:space="preserve"><value>BLOCKED</value></data>
+  <data name="KeySwitch.NoAuthorization" xml:space="preserve"><value>NO AUTH</value></data>
+  <data name="KeySwitch.KeyOut" xml:space="preserve"><value>KEY OUT</value></data>
+  <data name="KeySwitch.KeyUnknown" xml:space="preserve"><value>KEY UNKNOWN</value></data>
+  <data name="KeySwitch.NoData" xml:space="preserve"><value>NO DATA</value></data>
+  <data name="KeySwitch.BadSignal" xml:space="preserve"><value>BAD SIGNAL</value></data>
+  <data name="KeySwitch.InvalidConfiguration" xml:space="preserve"><value>INVALID CFG</value></data>
+  <data name="KeySwitch.Unavailable" xml:space="preserve"><value>UNAVAILABLE</value></data>
+  <data name="StackLight.Off" xml:space="preserve"><value>OFF</value></data>
+  <data name="StackLight.On" xml:space="preserve"><value>ON</value></data>
+  <data name="StackLight.FlashSlow" xml:space="preserve"><value>FLASH SLOW</value></data>
+  <data name="StackLight.FlashFast" xml:space="preserve"><value>FLASH FAST</value></data>
+  <data name="StackLight.Fault" xml:space="preserve"><value>FAULT</value></data>
+  <data name="StackLight.Unknown" xml:space="preserve"><value>UNKNOWN</value></data>
+  <data name="StackLight.Uncertain" xml:space="preserve"><value>UNCERTAIN</value></data>
+  <data name="StackLight.BadSignal" xml:space="preserve"><value>BAD SIGNAL</value></data>
+  <data name="StackLight.Unavailable" xml:space="preserve"><value>UNAVAILABLE</value></data>
+  <data name="Equipment.Unknown" xml:space="preserve"><value>UNKNOWN</value></data>
+  <data name="Equipment.Stopped" xml:space="preserve"><value>STOPPED</value></data>
+  <data name="Equipment.Starting" xml:space="preserve"><value>STARTING</value></data>
+  <data name="Equipment.Running" xml:space="preserve"><value>RUNNING</value></data>
+  <data name="Equipment.Stopping" xml:space="preserve"><value>STOPPING</value></data>
+  <data name="Equipment.Fault" xml:space="preserve"><value>FAULT</value></data>
+  <data name="Equipment.Overflow" xml:space="preserve"><value>OVERFLOW</value></data>
+  <data name="Permissive.Phase.Startup" xml:space="preserve"><value>START</value></data>
+  <data name="Permissive.Phase.Running" xml:space="preserve"><value>RUN</value></data>
+  <data name="Permissive.Summary.Satisfied" xml:space="preserve"><value>CONDITIONS OK</value></data>
+  <data name="Permissive.Summary.Blocked" xml:space="preserve"><value>BLOCKED</value></data>
+  <data name="Permissive.Summary.Unknown" xml:space="preserve"><value>UNKNOWN</value></data>
+  <data name="Permissive.Summary.Bypassed" xml:space="preserve"><value>BYPASS REPORTED</value></data>
+  <data name="Permissive.Summary.NoRequiredConditions" xml:space="preserve"><value>NO REQUIRED DATA</value></data>
+  <data name="Permissive.Count.Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Permissive.Count.Block" xml:space="preserve"><value>BLOCK</value></data>
+  <data name="Permissive.Count.Unknown" xml:space="preserve"><value>UNKNOWN</value></data>
+  <data name="Permissive.Count.Bypass" xml:space="preserve"><value>BYPASS</value></data>
+  <data name="Permissive.Count.Show" xml:space="preserve"><value>SHOW</value></data>
+  <data name="Permissive.Compact.Block" xml:space="preserve"><value>BLK</value></data>
+  <data name="Permissive.Compact.Unknown" xml:space="preserve"><value>UNK</value></data>
+  <data name="Permissive.Compact.Bypass" xml:space="preserve"><value>BYP</value></data>
+  <data name="Permissive.Row.Satisfied" xml:space="preserve"><value>SATISFIED</value></data>
+  <data name="Permissive.Row.Blocked" xml:space="preserve"><value>BLOCKED</value></data>
+  <data name="Permissive.Row.Unknown" xml:space="preserve"><value>UNKNOWN</value></data>
+  <data name="Permissive.Row.Bypassed" xml:space="preserve"><value>BYPASSED</value></data>
+  <data name="Permissive.Row.Empty" xml:space="preserve"><value>NO VISIBLE CONDITIONS</value></data>
+  <data name="Permissive.Row.Advisory" xml:space="preserve"><value>[ADV]</value></data>
+  <data name="Interlock.State.Unknown" xml:space="preserve"><value>UNKNOWN</value></data>
+  <data name="Interlock.State.Permitted" xml:space="preserve"><value>PERMITTED</value></data>
+  <data name="Interlock.State.Interlocked" xml:space="preserve"><value>INTERLOCKED</value></data>
+  <data name="Interlock.Count.Missing" xml:space="preserve"><value>— / —</value></data>
+  <data name="Interlock.Reason.Unavailable" xml:space="preserve"><value>DATA UNAVAILABLE</value></data>
+  <data name="Interlock.Reason.Invalid" xml:space="preserve"><value>INVALID PERMISSIVE COUNTS</value></data>
+  <data name="Interlock.Reason.Permitted" xml:space="preserve"><value>ALL PERMISSIVES SATISFIED</value></data>
+  <data name="Pid.Reading.Valid" xml:space="preserve"><value>GOOD</value></data>
+  <data name="Pid.Reading.Uncertain" xml:space="preserve"><value>UNCERTAIN</value></data>
+  <data name="Pid.Reading.Unavailable" xml:space="preserve"><value>NO DATA</value></data>
+  <data name="Pid.Reading.InvalidQuality" xml:space="preserve"><value>BAD QUALITY</value></data>
+  <data name="Pid.Reading.NonFinite" xml:space="preserve"><value>NON FINITE</value></data>
+  <data name="Pid.Reading.InvalidScale" xml:space="preserve"><value>INVALID SCALE</value></data>
+  <data name="Pid.Reading.OutsideScale" xml:space="preserve"><value>OUT OF SCALE</value></data>
+  <data name="Pid.Reading.Invalid" xml:space="preserve"><value>INVALID</value></data>
+  <data name="Pid.Reading.Overflow" xml:space="preserve"><value>OVERFLOW</value></data>
+  <data name="Pid.Summary.Unknown" xml:space="preserve"><value>MODE UNKNOWN</value></data>
+  <data name="Pid.Summary.Normal" xml:space="preserve"><value>FEEDBACK OK</value></data>
+  <data name="Pid.Summary.Check" xml:space="preserve"><value>CHECK FEEDBACK</value></data>
+  <data name="Pid.Location.Local" xml:space="preserve"><value>LOCAL</value></data>
+  <data name="Pid.Location.Remote" xml:space="preserve"><value>REMOTE</value></data>
+  <data name="Pid.Location.Unknown" xml:space="preserve"><value>LOCATION UNKNOWN</value></data>
+  <data name="Pid.Outcome.Idle" xml:space="preserve"><value>NO REQUEST</value></data>
+  <data name="Pid.Outcome.Pending" xml:space="preserve"><value>PENDING</value></data>
+  <data name="Pid.Outcome.Accepted" xml:space="preserve"><value>ACK ACCEPTED</value></data>
+  <data name="Pid.Outcome.Rejected" xml:space="preserve"><value>ACK REJECTED</value></data>
+  <data name="Pid.Outcome.NotDispatched" xml:space="preserve"><value>NOT SENT</value></data>
+  <data name="Pid.Outcome.NotConfirmed" xml:space="preserve"><value>NOT CONFIRMED</value></data>
+  <data name="Pid.Mode.Manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="Pid.Mode.Automatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Pid.Mode.Cascade" xml:space="preserve"><value>Cascade</value></data>
+  <data name="Pid.Mode.Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Pid.Attempt.Unauthorized" xml:space="preserve"><value>Unauthorized</value></data>
+  <data name="Pid.Attempt.Allowed" xml:space="preserve"><value>Allowed</value></data>
+  <data name="Pid.Attempt.UnknownMode" xml:space="preserve"><value>UnknownMode</value></data>
+  <data name="Pid.Attempt.WrongMode" xml:space="preserve"><value>WrongMode</value></data>
+  <data name="Pid.Attempt.InvalidConfiguration" xml:space="preserve"><value>InvalidConfiguration</value></data>
+  <data name="Pid.Attempt.InvalidFeedback" xml:space="preserve"><value>InvalidFeedback</value></data>
+  <data name="Pid.Attempt.InvalidTarget" xml:space="preserve"><value>InvalidTarget</value></data>
+  <data name="Pid.Attempt.OutsideLimits" xml:space="preserve"><value>OutsideLimits</value></data>
+  <data name="Pid.Attempt.NoChange" xml:space="preserve"><value>NoChange</value></data>
+  <data name="Pid.Attempt.InvalidInput" xml:space="preserve"><value>INVALID INPUT (DECIMAL . OR ,; NO GROUPING)</value></data>
+  <data name="Pid.Request.Mode" xml:space="preserve"><value>MODE REQUEST:</value></data>
+  <data name="Pid.Request.Setpoint" xml:space="preserve"><value>SP REQUEST:</value></data>
+  <data name="Pid.Request.Output" xml:space="preserve"><value>OUT REQUEST:</value></data>
+  <data name="Pid.Diagnostic.History" xml:space="preserve"><value>RECORDED HISTORY</value></data>
+  <data name="Pid.Diagnostic.Permissives" xml:space="preserve"><value>HOST CONDITIONS</value></data>
+  <data name="Pid.Automation.Mode" xml:space="preserve"><value>mode</value></data>
+  <data name="Pid.Automation.Independent" xml:space="preserve"><value>feedback independent of requests</value></data>
+  <data name="Counter.Channel.Partial" xml:space="preserve"><value>PARTIAL</value></data>
+  <data name="Counter.Channel.Total" xml:space="preserve"><value>TOTAL</value></data>
+  <data name="Counter.State.InvalidConfiguration" xml:space="preserve"><value>CONFIG ERROR</value></data>
+  <data name="Counter.State.InvalidQuality" xml:space="preserve"><value>BAD QUALITY</value></data>
+  <data name="Counter.State.Negative" xml:space="preserve"><value>NEGATIVE</value></data>
+  <data name="Counter.State.Numeric" xml:space="preserve"><value>VALID</value></data>
+  <data name="Counter.State.Overflow" xml:space="preserve"><value>OVERFLOW</value></data>
+  <data name="Counter.State.Precision" xml:space="preserve"><value>PRECISION</value></data>
+  <data name="Counter.State.Unavailable" xml:space="preserve"><value>NO DATA</value></data>
+  <data name="Knob.Diagnostic.BadData" xml:space="preserve"><value>BAD DATA</value></data>
+  <data name="Knob.Diagnostic.NoData" xml:space="preserve"><value>NO DATA</value></data>
+  <data name="Knob.Diagnostic.Overflow" xml:space="preserve"><value>OVERFLOW</value></data>
+  <data name="Knob.Diagnostic.ScaleError" xml:space="preserve"><value>SCALE ERROR</value></data>
+  <data name="Knob.Status.BadQuality" xml:space="preserve"><value>BAD QUALITY</value></data>
+  <data name="Knob.Status.DisplayOverflow" xml:space="preserve"><value>DISPLAY OVERFLOW</value></data>
+  <data name="Knob.Status.Good" xml:space="preserve"><value>GOOD</value></data>
+  <data name="Knob.Status.HostFeedback" xml:space="preserve"><value>HOST FEEDBACK</value></data>
+  <data name="Knob.Status.InvalidScale" xml:space="preserve"><value>INVALID SCALE</value></data>
+  <data name="Knob.Status.InvalidValue" xml:space="preserve"><value>INVALID VALUE</value></data>
+  <data name="Knob.Status.Outside" xml:space="preserve"><value>OUT OF SCALE</value></data>
+  <data name="Knob.Status.Overflow" xml:space="preserve"><value>OVERFLOW</value></data>
+  <data name="Knob.Status.Pv" xml:space="preserve"><value>PV</value></data>
+  <data name="Knob.Status.ReadOnly" xml:space="preserve"><value>READ ONLY</value></data>
+  <data name="Knob.Status.Uncertain" xml:space="preserve"><value>UNCERTAIN</value></data>
+  <data name="Operator.CloseGuard" xml:space="preserve"><value>CLOSE GUARD</value></data>
+  <data name="Operator.CommandAvailable" xml:space="preserve"><value>COMMAND AVAILABLE</value></data>
+  <data name="Operator.CommandBlocked" xml:space="preserve"><value>COMMAND BLOCKED</value></data>
+  <data name="Operator.CommandHeld" xml:space="preserve"><value>COMMAND HELD</value></data>
+  <data name="Operator.CommitSuffix" xml:space="preserve"><value> · RELEASE TO COMMIT</value></data>
+  <data name="Operator.Disabled" xml:space="preserve"><value>DISABLED</value></data>
+  <data name="Operator.FeedbackOff" xml:space="preserve"><value>FEEDBACK OFF</value></data>
+  <data name="Operator.FeedbackOn" xml:space="preserve"><value>FEEDBACK ON</value></data>
+  <data name="Operator.GuardClosed" xml:space="preserve"><value>GUARD CLOSED</value></data>
+  <data name="Operator.InterlockPrefix" xml:space="preserve"><value>INTERLOCK — </value></data>
+  <data name="Operator.InterlockedPrefix" xml:space="preserve"><value>INTERLOCKED / </value></data>
+  <data name="Operator.InvalidConfiguration" xml:space="preserve"><value>INVALID CONFIGURATION</value></data>
+  <data name="Operator.InvalidLimits" xml:space="preserve"><value>INVALID OPERATOR LIMITS</value></data>
+  <data name="Operator.InvalidPosition" xml:space="preserve"><value>INVALID POSITION</value></data>
+  <data name="Operator.InvalidScale" xml:space="preserve"><value>INVALID SCALE</value></data>
+  <data name="Operator.InvalidValue" xml:space="preserve"><value>INVALID VALUE</value></data>
+  <data name="Operator.LimitsPrefix" xml:space="preserve"><value>OPERATOR LIMITS </value></data>
+  <data name="Operator.OpenGuard" xml:space="preserve"><value>OPEN GUARD</value></data>
+  <data name="Operator.OutsideLimits" xml:space="preserve"><value>OUTSIDE OPERATOR LIMITS</value></data>
+  <data name="Operator.OutsideRangePrefix" xml:space="preserve"><value>OUTSIDE OPERATOR LIMITS · </value></data>
+  <data name="Operator.OutsideSuffix" xml:space="preserve"><value> / OUTSIDE OPERATOR LIMITS</value></data>
+  <data name="Operator.PendingConfirmCancel" xml:space="preserve"><value>PENDING — CONFIRM OR CANCEL</value></data>
+  <data name="Operator.PendingPrefix" xml:space="preserve"><value>PENDING </value></data>
+  <data name="Operator.PositionPrefix" xml:space="preserve"><value>POSITION </value></data>
+  <data name="Operator.PreviewPrefix" xml:space="preserve"><value>PREVIEW </value></data>
+  <data name="Operator.ReadOnly" xml:space="preserve"><value>READ ONLY</value></data>
+  <data name="Operator.Ready" xml:space="preserve"><value>READY</value></data>
+  <data name="Operator.ReleaseSuffix" xml:space="preserve"><value> / RELEASE</value></data>
+  <data name="Operator.SelectionAvailable" xml:space="preserve"><value>SELECTION AVAILABLE</value></data>
+  <data name="Operator.SetSuffix" xml:space="preserve"><value> / SET TO REQUEST</value></data>
+  <data name="Operator.SpringReturnReady" xml:space="preserve"><value>SPRING RETURN READY</value></data>
+  <data name="Operator.SwitchingAvailable" xml:space="preserve"><value>SWITCHING AVAILABLE</value></data>
+  <data name="Operator.Unknown" xml:space="preserve"><value>UNKNOWN</value></data>
+  <data name="Operator.ValueNotRepresentable" xml:space="preserve"><value>VALUE NOT REPRESENTABLE</value></data>
+  <data name="Slider.Feedback.AboveRange" xml:space="preserve"><value>PV ABOVE RANGE</value></data>
+  <data name="Slider.Feedback.Bad" xml:space="preserve"><value>FEEDBACK BAD</value></data>
+  <data name="Slider.Feedback.BelowRange" xml:space="preserve"><value>PV BELOW RANGE</value></data>
+  <data name="Slider.Feedback.Deviation" xml:space="preserve"><value>DEVIATION</value></data>
+  <data name="Slider.Feedback.Invalid" xml:space="preserve"><value>FEEDBACK INVALID</value></data>
+  <data name="Slider.Feedback.InvalidScale" xml:space="preserve"><value>INVALID SCALE</value></data>
+  <data name="Slider.Feedback.Missing" xml:space="preserve"><value>FEEDBACK MISSING</value></data>
+  <data name="Slider.Feedback.Normal" xml:space="preserve"><value>FEEDBACK GOOD</value></data>
+  <data name="Slider.Feedback.Unavailable" xml:space="preserve"><value>FEEDBACK UNAVAILABLE</value></data>
+  <data name="Slider.Feedback.Uncertain" xml:space="preserve"><value>FEEDBACK UNCERTAIN</value></data>
+  <data name="Slider.PvPrefix" xml:space="preserve"><value>PV </value></data>
+  <data name="Operator.RangePrefix" xml:space="preserve"><value>OPERATOR RANGE </value></data>
 </root>

@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -14,10 +15,10 @@ public sealed class BitFieldDial : Control
     public IReadOnlyList<BitFieldReading> Readings { get => GetValue(ReadingsProperty); set => SetValue(ReadingsProperty, value); }
     public int Columns { get => GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
     public LedDisplayColor LedColor { get => GetValue(LedColorProperty); set => SetValue(LedColorProperty, value); }
-    private static IBrush Brush(string color) => new SolidColorBrush(Color.Parse(color));
-    private static readonly IBrush Interior = Brush("#111416"), Text = Brush("#E5E7DE"), Muted = Brush("#A8ADA8"), Off = Brush("#29322D"), Unknown = Brush("#E3C83B");
-    private static readonly IBrush Green = Brush("#58D46C"), Red = Brush("#F14C4C"), Amber = Brush("#FFB238"), Blue = Brush("#57A8E8"), White = Brush("#F1F1DF");
-    private static readonly Pen Rim = new(Brush("#555D60"), 1), LensRim = new(Brush("#969DA1"), 1), Cross = new(Interior, 1.5);
+    private static IImmutableBrush Brush(string color) => new ImmutableSolidColorBrush(Color.Parse(color));
+    private static readonly IImmutableBrush Interior = Brush("#111416"), Text = Brush("#E5E7DE"), Muted = Brush("#A8ADA8"), Off = Brush("#29322D"), Unknown = Brush("#E3C83B");
+    private static readonly IImmutableBrush Green = Brush("#58D46C"), Red = Brush("#F14C4C"), Amber = Brush("#FFB238"), Blue = Brush("#57A8E8"), White = Brush("#F1F1DF");
+    private static readonly ImmutablePen Rim = new(Brush("#555D60"), 1), LensRim = new(Brush("#969DA1"), 1), Cross = new(Interior, 1.5);
     private int _lastCount;
     private int EffectiveColumns => Math.Min(Columns, Math.Max(1, Readings.Count));
     private Size NaturalSize => new(EffectiveColumns * 58, Math.Max(1, (Readings.Count + EffectiveColumns - 1) / EffectiveColumns) * 65);

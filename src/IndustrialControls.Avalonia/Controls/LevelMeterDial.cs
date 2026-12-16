@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -33,16 +34,25 @@ public sealed class LevelMeterDial : Control
     public int SegmentCount { get => GetValue(SegmentCountProperty); set => SetValue(SegmentCountProperty, value); }
     public bool ShowInactiveSegments { get => GetValue(ShowInactiveSegmentsProperty); set => SetValue(ShowInactiveSegmentsProperty, value); }
     public bool ShowPeak { get => GetValue(ShowPeakProperty); set => SetValue(ShowPeakProperty, value); }
-    private static IBrush Brush(string color) => new SolidColorBrush(Color.Parse(color));
-    private static readonly IBrush Interior = Brush("#111416"), Text = Brush("#E5E7DE"), Muted = Brush("#A8ADA8"),
+    private static IImmutableBrush Brush(string color) => new ImmutableSolidColorBrush(Color.Parse(color));
+    private static readonly IImmutableBrush Interior = Brush("#111416"), Text = Brush("#E5E7DE"), Muted = Brush("#A8ADA8"),
         Green = Brush("#58D46C"), Amber = Brush("#E3C83B"), Red = Brush("#F14C4C"),
         DarkGreen = Brush("#203A27"), DarkAmber = Brush("#413B22"), DarkRed = Brush("#422323");
-    private static readonly Pen Rim = new(Brush("#555D60"), 1), Tick = new(Muted, 1), Peak = new(Text, 2);
+    private static readonly ImmutablePen Rim = new(Brush("#555D60"), 1), Tick = new(Muted, 1), Peak = new(Text, 2);
+    private static readonly ImmutablePen WarningRim = new(Amber, 3), OverloadRim = new(Red, 3);
+    internal static ImmutablePen RimFor(LevelMeterStatus status) => status switch
+    {
+        LevelMeterStatus.Warning or LevelMeterStatus.BelowRange => WarningRim,
+        LevelMeterStatus.Overload or LevelMeterStatus.AboveRange => OverloadRim,
+        _ => Rim
+    };
+
     private bool Vertical => Orientation == Orientation.Vertical;
     private int _lastChannelCount;
     private int Count => Math.Max(1, Readings.Count);
+    internal const double HorizontalWidth = 340;
     private Size NaturalSize => Vertical ? new Size(152 * Count, 194) :
-        new Size(340, Count * (LevelMeterReadouts.ChannelHeight + LevelMeterReadouts.Gap) - LevelMeterReadouts.Gap);
+        new Size(HorizontalWidth, Count * (LevelMeterReadouts.ChannelHeight + LevelMeterReadouts.Gap) - LevelMeterReadouts.Gap);
     static LevelMeterDial()
     {
         AffectsRender<LevelMeterDial>(ReadingsProperty, MinimumProperty, MaximumProperty, WarningThresholdProperty, ErrorThresholdProperty, UnitProperty, DecimalPlacesProperty, OrientationProperty, MeterStyleProperty, SegmentCountProperty, ShowInactiveSegmentsProperty, ShowPeakProperty);
@@ -104,7 +114,7 @@ public sealed class LevelMeterDial : Control
         new Rect(r.X + r.Width * from, r.Y, r.Width * (to - from), r.Height);
     private void DrawBar(DrawingContext context, Rect outer, LevelMeterReading reading, LevelMeterScale range)
     {
-        context.DrawRectangle(Interior, Rim, outer);
+        context.DrawRectangle(Interior, RimFor(reading.Status), outer);
         var bar = new Rect(outer.X + 3, outer.Y + 3, outer.Width - 6, outer.Height - 6);
         if (reading.Fraction is not double fraction)
         {

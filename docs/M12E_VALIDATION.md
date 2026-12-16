@@ -1,5 +1,8 @@
 # M12E5 — Consolidamento OscilloscopeDisplay
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 ## Stato
 
 Il 14/12/2026 il comando `scripts\validate-m12e5.cmd` ha restituito codice 0 per la versione 1.2.0-dev.1. **1.670 test superati, 0 falliti, 0 ignorati.** Superati anche i controlli su pacchetto, simboli e consumer. Generate 47 catture del catalogo. Approvazione grafica da C3 e valutazione prestazionale ancora aperte.

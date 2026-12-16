@@ -1,5 +1,8 @@
 # M12C9 — Consolidamento dei contratti grafici
 
+> Comandi storici: i launcher specifici di lotto qui citati sono stati ritirati in CRT11 FIX1 C1. Per i test usare `scripts/validate.cmd` (gate completo) o `scripts/validate.cmd tests`; per le diagnostiche usare `scripts/run.cmd` con i flag documentati in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). I conteggi e le evidenze del lotto restano storici.
+
+
 > Registro storico della baseline indicata. Stato operativo corrente in [VALIDATION_STATUS.md](VALIDATION_STATUS.md); non ripetere un gate già confermato per il solo handoff.
 
 **Nota M12E5:** questo è il registro storico C9. Sulla baseline E5 usare `scripts\validate-m12e5.cmd`, che include C4–C8 e la cattura aggiornata; mantenere aperta questa matrice grafica. Il vecchio launcher C9 è vincolato ai 45 tag della baseline C9.

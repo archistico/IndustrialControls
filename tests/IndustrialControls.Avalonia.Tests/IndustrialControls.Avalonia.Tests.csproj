@@ -9,11 +9,13 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="xunit.v3.mtp-v2" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\IndustrialControls.Avalonia\IndustrialControls.Avalonia.csproj" />
+    <ProjectReference Include="..\..\src\IndustrialControls.Avalonia.Demo\IndustrialControls.Avalonia.Demo.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -32,10 +34,10 @@
     <None Include="..\..\src\IndustrialControls.Avalonia\Controls\IlluminatedPushButton.cs"
           Link="Assets\IlluminatedPushButton.cs"
           CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\..\scripts\validate.ps1"
+    <None Include="..\..\scripts\internal\validate.ps1"
           Link="Assets\validate.ps1"
           CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\..\scripts\validate-m9.ps1"
+    <None Include="..\..\scripts\internal\validate-development.ps1"
           Link="Assets\validate-m9.ps1"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\scripts\validate.cmd"
@@ -53,7 +55,7 @@
     <None Include="..\..\src\IndustrialControls.Avalonia\Controls\IndustrialRockerSwitch.cs"
           Link="Assets\IndustrialRockerSwitch.cs"
           CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\..\scripts\validate-package-consumer.ps1"
+    <None Include="..\..\scripts\internal\validate-package-consumer.ps1"
           Link="Assets\validate-package-consumer.ps1"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\README.md"
