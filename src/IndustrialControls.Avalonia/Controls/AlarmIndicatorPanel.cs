@@ -175,7 +175,7 @@ public sealed class AlarmIndicatorPanel : TemplatedControl
                 alarmId,
                 StringComparison.OrdinalIgnoreCase));
 
-        if (indicator is null)
+        if (indicator is null || indicator.HostSnapshot is not null)
         {
             return false;
         }
@@ -184,14 +184,18 @@ public sealed class AlarmIndicatorPanel : TemplatedControl
         return true;
     }
 
-    /// <summary>Acknowledges eligible alarms without clearing process conditions.</summary>
-    public int AcknowledgeAll()
+    /// <summary>Counts local acknowledgements and requests sent to the host.</summary>
+    public int AcknowledgeAll() => ApplyToCurrentIndicators(static indicator => indicator.Acknowledge());
+
+    private int ApplyToCurrentIndicators(Func<BacklitAlarmIndicator, bool> apply)
     {
         var count = 0;
-
-        foreach (var indicator in Indicators)
+        // A synchronous host callback can replace a later occurrence or remove a row.
+        var targets = Indicators.Select(i => (Indicator: i, Snapshot: i.HostSnapshot)).ToArray();
+        foreach (var (indicator, snapshot) in targets)
         {
-            if (indicator.Acknowledge())
+            if (_trackedIndicators.Contains(indicator) && ReferenceEquals(snapshot, indicator.HostSnapshot) &&
+                apply(indicator))
             {
                 count++;
             }
@@ -211,7 +215,7 @@ public sealed class AlarmIndicatorPanel : TemplatedControl
 
         foreach (var indicator in Indicators)
         {
-            if (!indicator.IsConditionActive)
+            if (indicator.HostSnapshot is not null || !indicator.IsConditionActive)
             {
                 continue;
             }
@@ -223,21 +227,8 @@ public sealed class AlarmIndicatorPanel : TemplatedControl
         return count;
     }
 
-    /// <summary>Resets eligible returned, acknowledged latched alarms; active conditions are not cleared.</summary>
-    public int ResetAll()
-    {
-        var count = 0;
-
-        foreach (var indicator in Indicators)
-        {
-            if (indicator.Reset())
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
+    /// <summary>Counts local resets and requests sent to the host. Active conditions are preserved.</summary>
+    public int ResetAll() => ApplyToCurrentIndicators(static indicator => indicator.Reset());
 
     private void OnIndicatorsCollectionChanged(
         object? sender,

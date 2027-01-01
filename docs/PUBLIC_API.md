@@ -11,6 +11,7 @@
 | `Title` | string, default `CRT-640 / INDUSTRIAL90` |
 | `Optics` | `CrtOptics` immutabile, default `CrtOptics.Fast()` (verde, scanline .40, resto 0); `Vignetted()` opzionale |
 | `InputEnabled` | false; abilita richieste host, non echo o comandi |
+| `ScrollbackEnabled` | true, abilita la navigazione locale dello storico con rotella e tastiera anche in sola lettura |
 | `ShowCursor` / `CursorBlink` | true / false |
 | `EnableAnimations` / `ReduceMotion` | false / false; clock condiviso; riduzione movimento conserva testo |
 | `IsPowered` | true; off ferma clock, rilascia risorse bitmap e conserva buffer |
@@ -21,7 +22,11 @@
 | `Typewrite(string)` / `CancelTyping()` | coda limitata a 4096 caratteri, semantica CRT09 invariata |
 | `InputRequested` / `CellRequested` | `Action<string>` / `Action<int,int>`; richieste, non scritture implicite |
 
-Le otto styled property sono OneWay per default. Il buffer è un modello pubblico separato, con `Write`, `WriteLine`, `MoveCursor`, `Clear`, `Reset`, capacità storia, snapshot immutabili e evento Changed sincrono post-commit. Tipi pubblici: `CrtTerminalBuffer`, `CrtBufferSnapshot`, `CrtBufferChangedEventArgs`, `CrtCell`, `CrtCellAttributes`, `CrtOptics`, `CrtPhosphor`. Renderer, face, clock e font rimangono interni. I buffer autonomi richiedono serializzazione da parte dell'owner; il buffer del controllo richiede il dispatcher UI (scritture e snapshot verificati prima dell'operazione). Il testo accessibile resta indipendente da fase e alimentazione; metadata generati a priorità Style preservano override host. Input richiede opt-in, attachment, visibilità effettiva, alimentazione e abilitazione; l'host resta responsabile di autorizzazione e modifica. Disabilitare input o controllo non altera le osservazioni.
+Con `ScrollbackEnabled` attivo e righe nello storico, la rotella sposta la vista di 3 righe e PagSu/PagGiù di 29. Fine torna alla vista corrente. Gli eventi che non spostano la vista restano disponibili al contenitore. Il terminale può ricevere il focus quando è disponibile lo storico oppure quando `InputEnabled` è attivo. Un valore locale o binding host di `Focusable` ha precedenza. La navigazione richiede alimentazione, visibilità effettiva, abilitazione e collegamento all'albero visivo.
+
+Disattivare `ScrollbackEnabled` conserva la posizione e lascia disponibile `ScrollTo`. Per tornare alla vista corrente da codice usare `ScrollTo(0)`. Testo, Invio, Backspace, richieste di cella ed Esc per annullare la digitazione richiedono `InputEnabled`.
+
+Le nove styled property sono OneWay per default. Il buffer è un modello pubblico separato, con `Write`, `WriteLine`, `MoveCursor`, `Clear`, `Reset`, capacità storia, snapshot immutabili e evento Changed sincrono post-commit. Tipi pubblici: `CrtTerminalBuffer`, `CrtBufferSnapshot`, `CrtBufferChangedEventArgs`, `CrtCell`, `CrtCellAttributes`, `CrtOptics`, `CrtPhosphor`. Renderer, face, clock e font rimangono interni. I buffer autonomi richiedono serializzazione da parte dell'owner; il buffer del controllo richiede il dispatcher UI (scritture e snapshot verificati prima dell'operazione). Il testo accessibile resta indipendente da fase e alimentazione; metadata generati a priorità Style preservano override host. Input richiede opt-in, attachment, visibilità effettiva, alimentazione e abilitazione; l'host resta responsabile di autorizzazione e modifica. Disabilitare input o controllo non altera le osservazioni.
 
 ```csharp
 var terminal = new CrtTerminal { Title = "NODE 04" };
@@ -31,7 +36,7 @@ terminal.Optics = CrtOptics.Vignetted(CrtPhosphor.Amber);
 
 ```xml
 <industrial:CrtTerminal Title="NODE 04" Optics="{Binding TerminalOptics}"
-                        InputEnabled="False" EnableAnimations="False" />
+                        InputEnabled="False" ScrollbackEnabled="True" EnableAnimations="False" />
 ```
 
 Il controllo non supporta parsing ANSI, shell, font host o rete. Non promette un backend GPU o una API TextPattern nativa; consumer CRT11 predisposto; FIX1 test e visivo OK riferiti, evidenza specifica consumer e UIA aperta. Vedere [piano CRT](CRT_TERMINAL_PLAN.md) e [registro](VALIDATION_STATUS.md).
@@ -211,6 +216,35 @@ M12F4C: the default DigitalGauge, LinearGauge and DeviationGauge templates rende
 
 ### AlarmAnnunciator
 
+#### Host-controlled alarms (M21A1–A2)
+
+`BacklitAlarmIndicator` and `AlarmAnnunciator` accept a one-way binding to
+`HostSnapshot` (nullable direct property). Apply updates on the UI thread.
+`TryApplySnapshot(AlarmSnapshot?)` reports whether the update was accepted.
+Assigning the property uses the same checks and silently ignores rejected updates.
+
+- Use a stable, nonblank, case-sensitive `AlarmId`. Increase the nonnegative
+  `OccurrenceId` for every new activation. Within an occurrence advance the
+  nonnegative `Revision` for every change, including permissions. Duplicate
+  or older updates and different alarm IDs are rejected. `OccurredAt` carries
+  the occurrence time and does not determine ordering.
+- The host supplies `Priority`, `Message`, `IsActive`, `HasLatchedAlarm`,
+  `IsAcknowledged`, `CanAcknowledge` and `CanReset`. Publish a cleared snapshot
+  to keep host ownership. Setting `HostSnapshot` to null restores local values,
+  bindings and autonomous memory and resets the ordering check. Disconnect
+  the previous feed before switching alarms or restarting the sequence.
+- ACK and reset require an enabled control, a subscriber to `ActionRequested`,
+  host permission and an eligible alarm state. Each successful call dispatches
+  one `AlarmActionRequest` with alarm ID, occurrence ID, revision and action.
+  The boolean result indicates dispatch. The host must validate the target,
+  authorize and deduplicate requests, and publish the resulting snapshot.
+  Rejection leaves the indicator unchanged. Updates emit no requests.
+- Local activation and clearing are ignored for host-owned alarms. Panel ACK
+  and reset totals include dispatched requests alongside autonomous transitions.
+  A bulk operation skips targets removed or updated during earlier callbacks.
+
+#### Autonomous alarms (default)
+
 Both alarm families keep a returned, unacknowledged alarm pending if latching
 is switched off after return. It clears on acknowledgement. A returned alarm
 that was already acknowledged clears when latching is switched off.
@@ -317,12 +351,21 @@ zero for an empty history. It is not a continuous-coverage metric.
 
 `allowNonFiniteDropouts` is batch-only opt-in for Bad/Unavailable payloads
 (NaN or infinity). Timestamp must always be finite. Legacy rejects all
-nonfinite values. MaximumGapSeconds breaks paths only for adjacent valid,
-visible samples with a strictly larger binary64 seconds interval. No synthetic
-interpolation or placeholder samples are inserted. Internal diagnostics
+nonfinite values. MaximumGapSeconds breaks paths between adjacent valid
+samples with a strictly larger binary64 seconds interval, including across
+the left edge. No synthetic samples are inserted. Internal diagnostics
 TemporalBreakCount counts timestamp regressions and configured gaps separately
 from QualityBreakCount. All acquisition calls are synchronous, UI-thread only;
 caller must not mutate supplied spans during the call. No thread-safe queue.
+
+#### Window boundaries for TrendChart and StripChartRecorder
+
+`bool SetSeriesInterpolation(string seriesName, TraceInterpolationMode mode)` returns false for an unknown series and throws `ArgumentOutOfRangeException` for an invalid mode. Read the setting via `SignalTraceSeries.InterpolationMode`. Changing it resets the scale hold.
+
+- `Linear` (default) clips a valid incoming segment at the left edge and ends at the last measurement. Autoscale continues to use in-window measurements.
+- `StepHold` draws horizontal plateaus and vertical changes between retained vertices. The final valid sample extends to the chart acquisition horizon unless its timestamp regressed behind a newer measurement. A configured gap caps that extension at sample time plus the limit. Autoscale includes a preceding value while its plateau intersects the window.
+
+Both modes check the original interval before clipping. A gap above the threshold or an invalid endpoint leaves the interval disconnected. The renderer never searches past a dropout. Cursor lookup, history and M4 diagnostics use original samples only. Segment counts exclude boundary extensions and extra step corners.
 
 M9I3 (candidate) adds:
 
@@ -379,6 +422,11 @@ false -> true -> null -> false. This intentionally aligns the old API's
 null -> true behavior and ignored IsThreeState with the existing click cycle.
 Unknown alone is not an interlock: the host may set IsInterlocked to prohibit
 operator requests while feedback is unknown. No new request/confirmation API.
+
+`IndustrialRockerSwitch` adds `IsFaulted` (bool, false), `FaultReason` (string,
+empty) and `ShowRedWhenOff` (bool, false). A fault prefixes `StatusText` and sets
+`:faulted`; it does not block requests. `ShowRedWhenOff` affects only the
+`compact` style class.
 
 ### Automation IDs
 

@@ -4,6 +4,35 @@
 
 Questa pagina raccoglie gli esempi di utilizzo e tutte le 47 catture reali del catalogo, aggiornate il 15/12/2026 dalla demo M12F4G2A e ricevute dall’utente. Il README ne presenta una selezione di 15. Il CommandConfirmButton è già nella demo M13C1; la sua nuova cattura è in attesa di acquisizione. Scope Lab mostra l’acquisizione temporizzata. Provenienza e verifiche in [DEMO_CATALOG.md](DEMO_CATALOG.md); le immagini non sostituiscono il collaudo funzionale, il confronto multi-DPI o l’accettazione grafica completa.
 
+## Lingua degli stati
+
+Imposta la lingua dell’interfaccia prima di creare i controlli. La libreria cerca le diciture in `ReadoutStrings.it.resx` per le culture italiane e usa il catalogo inglese come riserva. Distribuisci anche `it/IndustrialControls.Avalonia.resources.dll`, incluso nel pacchetto NuGet.
+
+```csharp
+using System.Globalization;
+
+CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("it-IT");
+var start = new IndustrialControls.Avalonia.Controls.IlluminatedPushButton
+{
+    Content = "START", IsInterlocked = true, InterlockReason = "Porta aperta"
+};
+// StatusText = "INTERBLOCCO — Porta aperta"
+```
+
+Il controllo conserva contenuto, titoli, motivi espliciti, unità e messaggi dell’host. La lingua delle risorse è indipendente da `CurrentCulture`. Le letture che prevedono un formato numerico invariante, ad esempio `RotaryKnob.FormattedValue`, conservano il punto decimale. Cambiare lingua non aggiorna automaticamente le viste esistenti. I testi di stato vengono ricalcolati al successivo aggiornamento del controllo e i motivi di interblocco predefiniti alla creazione. Ricrea la vista per applicare la nuova lingua a tutti i valori iniziali.
+
+| Dicitura | Significato |
+|---|---|
+| ATTIVO / ACK | Condizione attiva già riconosciuta |
+| RIENTR. NO ACK | Condizione rientrata, riconoscimento ancora richiesto |
+| PRONTO RESET | Allarme rientrato e riconosciuto, memoria da ripristinare |
+| NON DISP. | Stato o dato non disponibile |
+| BUONA, INCERTA, SCADENTE | Qualità del segnale |
+| SOTTO CAMPO, SOPRA CAMPO | Misura al di fuori dei limiti del campo |
+| INTERBLOCCO | Comando inibito per il motivo indicato |
+
+Il catalogo traduce le diciture generate da `ReadoutStrings`. Alcuni comandi dei template, descrizioni accessibili, testi disegnati e schermate demo sono ancora in inglese. L’[inventario](M12F4G_TEXT_INVENTORY.md) indica dove verificarli. Le matrici mantengono le diciture inglesi se la traduzione supera le celle disponibili o richiede glifi assenti.
+
 ## Anteprima del catalogo
 
 Scegli una famiglia nella prima riga della demo e un gruppo di esempi nella seconda.
@@ -29,6 +58,8 @@ I collegamenti portano allo screenshot e alla descrizione di ciascun controllo.
 ## Controlli disponibili
 
 ### IndustrialDiagram
+
+Per l’elemento selezionato, la descrizione accessibile include gravità, riconoscimento e messaggio solo se la gravità è diversa da `None`.
 
 ![Sinottico di impianto con flussi e dettagli del componente selezionato](../screenshot/controls/IndustrialDiagram.png)
 
@@ -178,6 +209,26 @@ Gli stati possono essere spenti, accesi o lampeggianti.
 
 #### IlluminatedPushButton
 
+Durante l’interblocco, la variante compatta mostra `StatusText` nel tooltip. Un valore locale di `ToolTip.Tip` impostato dall’host ha precedenza. Per i pannelli touch si può visualizzare `StatusText` in un campo di stato esterno.
+
+**Variante compatta · M19A3 anticipato, 17/12/2026.** Il modello standard resta quello storico. Usare `Classes="compact"` per il quadrato o `Classes="compact round"` per il cerchio. La ghiera R2 misura 56 DIP per lato di default, minimo 32. I valori espliciti restano invariati. Il bordo smussato e i tre rilievi scendono di 3 DIP insieme alla lente, coprendo il fianco del tasto. Ghiera e scritta restano fisse. La scritta esterna occupa spazio aggiuntivo. Evitare di vincolare l’intero controllo alle dimensioni della sola ghiera.
+
+```xml
+<industrial:IlluminatedPushButton x:Name="PumpButton"
+    Classes="compact round" Content="POMPA" LabelPosition="Right"
+    BezelSize="56" LampColor="Green" ActionMode="Toggle" />
+```
+
+```csharp
+PumpButton.LabelPosition = Avalonia.Controls.Dock.Left;
+```
+
+`LabelPosition` è una StyledProperty di tipo Dock. Top è il valore iniziale. Right, Bottom e Left spostano Content rispettivamente a destra, sotto e a sinistra. Si può usare anche `LabelPosition="{Binding LatoScritta}"` con una proprietà Dock notificata. Il lato non ruota le lettere. La scritta fa parte dell’area cliccabile. La variante compatta mostra la sola didascalia principale. Titolo, testo secondario e stato restano disponibili nei metadati di accessibilità.
+
+Con `IlluminateOnPress="True"` (default) la lente segnala la pressione consentita e la ritenuta in Toggle, oltre al segnale IsLampOn. Il rientro della calotta è indipendente dal segnale. Per rappresentare esclusivamente il feedback del processo usare `IlluminateOnPress="False"` e collegare IsLampOn all’host. Il feedback locale non implica conferma dell’impianto. Fault e Unavailable mantengono le indicazioni della lampada.
+
+Prova visiva nella demo alla voce COMPACT PUSH BUTTONS. Verificare le quattro posizioni, le due forme, la pressione momentanea e la ritenuta, la stabilità del testo, lo stato interbloccato e il focus da tastiera a 100% e 150%.
+
 [F4E](M12F4E_PUSHBUTTON_LENS.md): calotta illuminata e targhetta fissa; il PNG sottostante è storico e non attesta la nuova resa.
 
 ![Pulsanti luminosi momentanei e a ritenuta](../screenshot/controls/IlluminatedPushButton.png)
@@ -216,7 +267,7 @@ il cursore a mano.
 
 ![Alfabeto, cifre e simboli a matrice di punti](../screenshot/controls/LedMatrixDisplay.png)
 
-Display testuale statico con vero alfabeto matriciale 5×7: ogni LED è un cerchio vettoriale acceso o spento. Maiuscole, cifre, simboli ASCII e tecnici; `Font7x9` aggiunge una cornice di diodi spenti alla stessa matrice 5×7. Vedi [alfabeto Industrial90](LED_MATRIX_FONT.md).
+Display testuale con vero alfabeto matriciale 5×7: ogni LED è un cerchio vettoriale acceso o spento. Maiuscole, cifre, simboli ASCII e tecnici; `Font7x9` aggiunge una cornice di diodi spenti alla stessa matrice 5×7. Vedi [alfabeto Industrial90](LED_MATRIX_FONT.md).
 
 ```xml
 <industrial:LedMatrixDisplay
@@ -224,6 +275,8 @@ Display testuale statico con vero alfabeto matriciale 5×7: ogni LED è un cerch
     LedColor="Green"
     MatrixSize="Font5x7" />
 ```
+
+Il testo resta fermo se entra nella larghezza disponibile; altrimenti scorre su una sola riga, senza andare a capo. Lo stesso vale per le matrici integrate negli altri controlli, come `PidFaceplate`.
 
 #### LedMarqueeDisplay
 
@@ -344,12 +397,10 @@ Esempio standard
     IsAcknowledged="{Binding IsOilPressureAlarmAcknowledged}" />
 ```
 
-Priorità disponibili:
-
-- `Advisory`
-- `Caution`
-- `Warning`
-- `Critical`
+Le quattro priorità usano gli stessi colori negli annunciatori e nel
+[sinottico](PROCESS_DIAGRAM.md). `Advisory` è blu, `Caution` giallo,
+`Warning` ambra e `Critical` rosso. Nel sinottico anche il contorno
+del simbolo distingue la priorità.
 
 La proprietà `PriorityColor` espone il colore logico come valore `Color`,
 utilizzabile anche nei test senza accedere al brush grafico.
@@ -409,6 +460,30 @@ Se si disattiva `IsLatched` dopo il rientro, un allarme già riconosciuto
 si cancella subito. Un allarme ancora da riconoscere resta visibile fino
 all’ACK e si cancella senza richiedere un ulteriore reset.
 
+**Gestione da parte dell’host (M21A1–A2)**
+
+Per ripristinare un allarme già rientrato e ancora da riconoscere dopo una
+riconnessione, assegna direttamente l’istantanea ricevuta. L’esempio vale
+anche per `AlarmAnnunciator`.
+
+```csharp
+var returned = new AlarmSnapshot(
+    AlarmId: "STEAM_LOW", OccurrenceId: 42, Revision: 3,
+    OccurredAt: DateTimeOffset.Parse("2026-12-22T09:00:00+01:00"),
+    Priority: AlarmPriority.Warning, Message: "PRESSIONE BASSA",
+    IsActive: false, HasLatchedAlarm: true, IsAcknowledged: false,
+    CanAcknowledge: true, CanReset: false);
+indicator.HostSnapshot = returned;
+```
+
+Collega `ActionRequested` al gestore dell’host. Prima di applicare un ACK
+o un reset verifica ID, occorrenza, revisione e autorizzazioni. Pubblica
+una nuova revisione per confermare il risultato. Una risposta per
+l’occorrenza 42 sarà ignorata dopo l’arrivo della 43.
+Per spegnere la spia, invia lo stato senza attività né memoria.
+`HostSnapshot = null` riattiva invece la gestione autonoma.
+Vedi il [contratto pubblico](PUBLIC_API.md#alarmannunciator).
+
 #### AlarmIndicatorPanel
 
 ![Quadro di allarmi con sei segnalazioni](../screenshot/controls/AlarmIndicatorPanel.png)
@@ -444,8 +519,9 @@ AlarmPanel.ClearAllConditions();
 AlarmPanel.ResetAll();
 ```
 
-`AcknowledgeAll()` restituisce il numero di allarmi appena riconosciuti.
-Ripetere l’operazione senza nuovi allarmi restituisce zero.
+In modalità autonoma `AcknowledgeAll()` conta i nuovi riconoscimenti.
+Per gli indicatori gestiti dall’host, `AcknowledgeAll()` e `ResetAll()`
+contano le richieste inviate. La conferma arriva con l’istantanea successiva.
 
 Contatori osservabili disponibili:
 
@@ -684,6 +760,8 @@ SP confermato e PV indipendente facoltativo. Il display separato conserva
 
 #### RotaryKnob
 
+Con il mouse usare il solo tasto sinistro per diminuire o aumentare il valore.
+
 ![Manopola di regolazione del carico](../screenshot/controls/RotaryKnob.png)
 
 ```xml
@@ -701,6 +779,8 @@ SP confermato e PV indipendente facoltativo. Il display separato conserva
 ```
 
 #### SelectorSwitch
+
+Con il mouse usare il solo tasto sinistro. In `PositionLabels` ogni campo separato da `|` occupa una posizione, anche se vuoto. Ad esempio `LOWER||RAISE` lascia vuoto il centro. Le posizioni mancanti in coda conservano la numerazione di riserva.
 
 ![Selettore a tre posizioni](../screenshot/controls/SelectorSwitch.png)
 
@@ -750,6 +830,27 @@ Interruttore basculante.
     OnCaption="ON"
     OffCaption="OFF"
     IsChecked="{Binding IsCondensatePumpRunning}" />
+```
+
+Con `Classes="compact"` il bilanciere si illumina in base allo stato e non usa il display LED:
+
+| Stato | Luce | Simbolo centrale |
+|---|---|---|
+| Guasto (`IsFaulted`) | Rossa lampeggiante | `!` |
+| Sconosciuto (`IsChecked` null) | Gialla | Barra diagonale |
+| Interblocco | Gialla | Lucchetto |
+| ON | Verde | — |
+| OFF | Spenta, oppure rossa fissa con `ShowRedWhenOff="True"` | — |
+
+La tabella è in ordine di precedenza. `IsFaulted` e `FaultReason` arrivano dall'applicazione e non bloccano il comando: per bloccarlo usa `IsInterlocked`. Il motivo è nel tooltip e nella descrizione accessibile.
+
+```xml
+<industrial:IndustrialRockerSwitch Classes="compact"
+    Title="POMPA 1"
+    IsChecked="{Binding IsPumpRunning}"
+    IsFaulted="{Binding HasPumpFault}"
+    FaultReason="{Binding PumpFaultText}"
+    ShowRedWhenOff="True" />
 ```
 
 #### SpringReturnSwitch
@@ -862,6 +963,17 @@ var pressureSeries = ProcessTrend.AddSeries(
     "MPa",
     Colors.Blue);
 ```
+
+Per i segnali registrati solo a variazione, attivare il mantenimento per singola serie in `TrendChart` o `StripChartRecorder`.
+
+```csharp
+var valve = ProcessTrend.AddSeries("VALVE", "%", Colors.Orange);
+ProcessTrend.SetSeriesInterpolation(valve.Name, TraceInterpolationMode.StepHold);
+```
+
+Con campioni a 100, 200 e 219 s e finestra 160–220 s, il grafico mantiene il valore di 100 s fino a 200 s e quello di 219 s fino a 220 s. Il tempo avanza con le acquisizioni del grafico, anche di altre serie. Senza `MaximumGapSeconds` il mantenimento finale non scade. Impostare questa soglia sul grafico se il canale può perdere la comunicazione senza inviare una qualità non valida. La soglia vale per tutte le serie.
+
+La modalità predefinita `Linear` calcola il valore al bordo sinistro dai due campioni adiacenti e termina all'ultimo campione.
 
 Acquisizione consigliata ad alta frequenza:
 
@@ -1058,5 +1170,7 @@ Passive observation for Motor, Pump or Fan. Use one immutable snapshot for state
 See [public API](PUBLIC_API.md#equipmentindicator-m16b2-candidate). Live demo: **Diagnostics / Equipment**. Three independent host observations, eight external simulation buttons for the motor only. Capture the actual panel using `scripts\run.cmd --render-m16c1 artifacts/m16c1-live`; gallery registration and visual acceptance remain pending C2.
 
 ### CrtTerminal
+
+Per consultare lo storico in sola lettura, usa la rotella oppure seleziona il terminale e premi PagSu o PagGiù. Fine torna alla vista corrente. Il testo in arrivo lascia ancorata la pagina consultata finché rimane nel buffer. Imposta `ScrollbackEnabled="False"` per riservare la navigazione al codice dell’applicazione. Le richieste all’host rimangono disattivate per impostazione predefinita.
 
 Console testuale 80×30, con buffer autonomo, scrollback, bordi Unicode e fosforo configurabile. Nella demo **Diagnostics → CRT terminal**: scrittura locale, storico, palette, vignettatura e alimentazione; input avanzato nel laboratorio CRT09. Fast (scanline 40%) è il default. Cattura reale in attesa di verifica/import CRT11; nessuna immagine sostitutiva. [API](PUBLIC_API.md#crtterminal-m17-crt10).

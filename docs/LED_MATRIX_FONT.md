@@ -36,9 +36,9 @@ nessuna dipendenza aggiuntiva. Non è un file TTF/OTF.
   Le matrici integrate nei display numerici, nei PID, nelle manopole e negli indicatori di qualità
   usano uno spazio di circa 30 DIP per riga, con lo stesso passo. Le righe sovrapposte
   condividono la cornice e mantengono lo stesso passo. La distanza tra le griglie è al massimo
-  4 DIP, come il margine verticale interno. Le righe statiche lunghe vanno a capo.
-  Il renderer limita il testo a 200 celle e segnala con puntini il testo eccedente
-  quando l'altezza disponibile è insufficiente.
+  4 DIP, come il margine verticale interno. Ogni testo occupa una sola riga:
+  se supera la larghezza disponibile scorre automaticamente, senza mai andare a capo, anche nelle
+  matrici integrate. Se rientra nella finestra resta fermo.
 - Il marquee usa una finestra di 4–200 caratteri. Conta la spaziatura solo tra celle e
   avanza di un carattere per tick, senza rimisurare il layout quando la lunghezza resta costante.
 - Nome automation dal Text integrale; non sostituisce la verifica UIA reale.

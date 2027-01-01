@@ -243,7 +243,8 @@ Industrial90. È rigenerabile con `python -B tests/reference/check-accessibility
 | Operatore | 12 | Input solo attraverso autorizzazioni e contratto esistente |
 | Misti | 2 | CounterDisplay e PidFaceplate: root non focusabile, azioni figlie indipendenti |
 | Ispezione | 1 | IndustrialDiagram: navigazione distinta da editing |
-| Opt-in | 3 | StateTimeline, AnalysisChart, CrtTerminal: focus disabilitato di default, opt-in tramite navigazione/input |
+| Opt-in | 2 | StateTimeline e AnalysisChart richiedono l’attivazione della navigazione |
+| Focus condizionale | 1 | CrtTerminal riceve il focus con input abilitato oppure con storico disponibile e ScrollbackEnabled attivo. Il focus da solo non autorizza richieste all’host. |
 | Contenitori | 6 | Non assimilare i figli host a controlli passivi |
 | Supporto | 33 | Basi, face, dial e decorator: verificare esposizione effettiva, non aggiungere focus indiscriminato |
 

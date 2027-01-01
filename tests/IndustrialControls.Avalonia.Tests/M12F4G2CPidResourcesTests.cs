@@ -9,7 +9,7 @@ public sealed class M12F4G2CPidResourcesTests
 {
     [Theory]
     [InlineData("en-US")]
-    [InlineData("it-IT")]
+    [InlineData("es-ES")]
     [InlineData("de-DE")]
     public void NeutralResourcesPreserveTypedVocabulary(string cultureName)
     {

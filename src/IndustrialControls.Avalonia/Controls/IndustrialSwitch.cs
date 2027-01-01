@@ -66,7 +66,12 @@ public sealed class IndustrialSwitch : TemplatedControl
         IsEffectivelyEnabledProperty.Changed.AddClassHandler<IndustrialSwitch>((c, _) => c.Refresh());
     }
 
-    public IndustrialSwitch() { Focusable = true; Refresh(); }
+    public IndustrialSwitch()
+    {
+        Focusable = true;
+        ReadoutStrings.SetInterlockDefault(this, InterlockReasonProperty, "Operator.SwitchingNotPermitted");
+        Refresh();
+    }
 
     public string Title { get => GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public IndustrialSwitchKind Kind { get => GetValue(KindProperty); set => SetValue(KindProperty, value); }

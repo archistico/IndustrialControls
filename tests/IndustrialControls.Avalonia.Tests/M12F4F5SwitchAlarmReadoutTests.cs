@@ -223,19 +223,11 @@ public sealed class M12F4F5SwitchAlarmReadoutTests
         var rect = RectOf(dial, owner);
         Assert.True(rect.Width >= 7 * LedMatrixLayout.NominalPitch);
         Assert.True(rect.Left >= -.5 && rect.Right <= owner.Bounds.Width + .5 && rect.Top >= -.5 && rect.Bottom <= owner.Bounds.Height + .5);
-        // Verify actual arranged height accommodates the complete wrapped message at the real pitch.
+        // One row at the real pitch: a message wider than the window scrolls instead of wrapping.
         var capacity = LedMatrixLayout.CreateStandard(LedMatrixLayout.MaximumCells, dial.CharacterSpacing,
             dial.Bounds.Width, dial.Bounds.Height).Cells;
         Assert.True(capacity > 0);
-        var remaining = dial.Text.AsSpan().TrimEnd();
-        var rows = 1;
-        while (remaining.Length > capacity)
-        {
-            var end = remaining[..(capacity + 1)].LastIndexOf(' ');
-            if (end <= 0) end = capacity;
-            remaining = remaining[end..].TrimStart(); rows++;
-        }
-        Assert.True(dial.Bounds.Height + .5 >= 28.8 + (rows - 1) * LedMatrixDial.RowStep);
+        Assert.Equal(dial.Text.TrimEnd().Length > capacity, dial.IsScrolling);
     }
 
     private static Rect RectOf(Control child, Control owner) => new(child.TranslatePoint(default, owner)!.Value, child.Bounds.Size);

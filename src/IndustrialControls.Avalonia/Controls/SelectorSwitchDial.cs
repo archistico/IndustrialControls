@@ -11,6 +11,10 @@ namespace IndustrialControls.Avalonia.Controls;
 /// </summary>
 public sealed partial class SelectorSwitchDial : Control
 {
+    // An empty caption still occupies its physical switch position.
+    internal static string[] ParseLabels(string labels) =>
+        labels.Split('|', StringSplitOptions.TrimEntries);
+
     public static readonly StyledProperty<int> PositionCountProperty =
         AvaloniaProperty.Register<SelectorSwitchDial, int>(nameof(PositionCount), 3);
 
@@ -69,9 +73,7 @@ public sealed partial class SelectorSwitchDial : Control
 
         var count = Math.Clamp(PositionCount, 2, 5);
         var position = Math.Clamp(Position, 0, count - 1);
-        var labels = PositionLabels.Split(
-            '|',
-            StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        var labels = ParseLabels(PositionLabels);
 
         if (Name == "PART_HorizontalSelector")
         {

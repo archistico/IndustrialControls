@@ -1,4 +1,4 @@
-"""G3A: static audit of existing neutral captions and matrix masks; not a CLR test."""
+"""Check neutral and Italian resources, matrix masks and composed captions."""
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
@@ -41,19 +41,24 @@ def capacity(k):
 
 nodes = ET.parse(LIB / 'Resources/ReadoutStrings.resx').findall('data')
 values = {n.attrib['name']:n.findtext('value') for n in nodes}
-assert len(values) == len(nodes) == 216
-assert all(v and v.strip() for v in values.values())
-assert not list((LIB / 'Resources').glob('ReadoutStrings.*.resx'))
+assert len(values) == len(nodes) == 223
+localized = ET.parse(LIB / 'Resources/ReadoutStrings.it.resx').findall('data')
+italian = {n.attrib['name']:n.findtext('value') for n in localized}
+assert len(italian) == len(localized) and italian.keys() == values.keys()
+for key, value in values.items():
+    assert sorted(re.findall(r'\{[^}]+\}', value)) == sorted(re.findall(r'\{[^}]+\}', italian[key])), key
 compact = {k: capacity(k) for k in values if capacity(k) is not None}
-for k, n in compact.items():
-    assert fits(values[k], n), (k, values[k], n)
-phases = [v for k,v in values.items() if k.startswith('Permissive.Phase.')]
-states = [v for k,v in values.items() if k.startswith('Permissive.Summary.')]
-for p in phases:
-    for s in states: assert fits(p+' '+s,22)
-for k,v in values.items():
-    if k.startswith('Pid.Reading.') and k not in ('Pid.Reading.Uncertain','Pid.Reading.Overflow'):
-        assert fits(v+' / '+values['Pid.Reading.Uncertain'],25)
+for catalog in (values, italian):
+    assert all(v and v.strip() for v in catalog.values())
+    for k, n in compact.items():
+        assert fits(catalog[k], n), (k, catalog[k], n)
+    phases = [v for k,v in catalog.items() if k.startswith('Permissive.Phase.')]
+    states = [v for k,v in catalog.items() if k.startswith('Permissive.Summary.')]
+    for p in phases:
+        for s in states: assert fits(p+' '+s,22), (p, s)
+    for k,v in catalog.items():
+        if k.startswith('Pid.Reading.') and k not in ('Pid.Reading.Uncertain','Pid.Reading.Overflow'):
+            assert fits(v+' / '+catalog['Pid.Reading.Uncertain'],25)
 for a,b in [('mA','MA'),('mW','MW'),('m³/h','M³/H'),('kW','KW'),('µs','ms')]:
     assert list(map(glyph,a)) != list(map(glyph,b))
 for a,b in [('pA','PA'),('Pa','PA'),('Hz','HZ'),('μ','µ'),('−','-')]:

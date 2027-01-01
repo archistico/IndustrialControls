@@ -10,6 +10,62 @@ namespace IndustrialControls.Avalonia.Controls;
 /// </summary>
 public sealed class IlluminatedPushButton : Button
 {
+    /// <summary>Side of the caption in the compact template.</summary>
+    public static readonly StyledProperty<Dock> LabelPositionProperty =
+        AvaloniaProperty.Register<IlluminatedPushButton, Dock>(nameof(LabelPosition), Dock.Top,
+            validate: value => value is Dock.Top or Dock.Bottom or Dock.Left or Dock.Right);
+
+    /// <summary>Side of the compact caption. Defaults to Top.</summary>
+    public Dock LabelPosition
+    {
+        get => GetValue(LabelPositionProperty);
+        set => SetValue(LabelPositionProperty, value);
+    }
+
+    /// <summary>Outer size of the compact bezel in DIP, excluding the label.</summary>
+    public static readonly StyledProperty<double> BezelSizeProperty =
+        AvaloniaProperty.Register<IlluminatedPushButton, double>(nameof(BezelSize), 56d,
+            validate: value => double.IsFinite(value) && value >= 32);
+
+    /// <summary>Compact bezel size in DIP. Minimum 32, default 56.</summary>
+    public double BezelSize
+    {
+        get => GetValue(BezelSizeProperty);
+        set => SetValue(BezelSizeProperty, value);
+    }
+
+    /// <summary>Whether the compact lamp also follows the mechanical state.</summary>
+    public static readonly StyledProperty<bool> IlluminateOnPressProperty =
+        AvaloniaProperty.Register<IlluminatedPushButton, bool>(nameof(IlluminateOnPress), true);
+
+    /// <summary>Set false to display only the host lamp signal in compact mode.</summary>
+    public bool IlluminateOnPress
+    {
+        get => GetValue(IlluminateOnPressProperty);
+        set => SetValue(IlluminateOnPressProperty, value);
+    }
+
+    /// <summary>Visual input for the compact lamp. Never writes to the host.</summary>
+    public static readonly DirectProperty<IlluminatedPushButton, bool> CompactLightOnProperty =
+        AvaloniaProperty.RegisterDirect<IlluminatedPushButton, bool>(nameof(CompactLightOn), x => x.CompactLightOn);
+
+    private bool _compactLightOn;
+
+    /// <summary>Host feedback combined with optional local press and latch indication.</summary>
+    public bool CompactLightOn => _compactLightOn;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        var property = change.Property;
+        if (property == IsPressedProperty || property == CanInvokeProperty || property == IsLampOnProperty ||
+            property == IsLatchedProperty || property == ActionModeProperty || property == IlluminateOnPressProperty)
+        {
+            var down = (IsPressed && CanInvoke) || (ActionMode == IlluminatedPushButtonMode.Toggle && IsLatched);
+            SetAndRaise(CompactLightOnProperty, ref _compactLightOn, IsLampOn || (IlluminateOnPress && down));
+        }
+    }
+
     private static readonly IBrush AvailableStatusBrush =
         new ImmutableSolidColorBrush(Color.Parse("#A8ADA8"));
 
@@ -78,7 +134,7 @@ public sealed class IlluminatedPushButton : Button
 
     private bool _canInvoke = true;
     private string _statusText =
-        "COMMAND AVAILABLE";
+        ReadoutStrings.Text("Operator.CommandAvailable");
     private IBrush _statusBrush =
         AvailableStatusBrush;
 
@@ -109,6 +165,7 @@ public sealed class IlluminatedPushButton : Button
 
     public IlluminatedPushButton()
     {
+        ReadoutStrings.SetInterlockDefault(this, InterlockReasonProperty, "Operator.CommandNotPermitted");
         Focusable = true;
         RefreshInterlockState();
         RefreshMechanicalState();
@@ -233,9 +290,9 @@ public sealed class IlluminatedPushButton : Button
 
         StatusText = IsInterlocked
             ? string.Concat(
-                "INTERLOCK — ",
+                ReadoutStrings.Text("Operator.InterlockPrefix"),
                 InterlockReason)
-            : CanInvoke ? "COMMAND AVAILABLE" : "DISABLED";
+            : ReadoutStrings.Text(CanInvoke ? "Operator.CommandAvailable" : "Operator.Disabled");
 
         StatusBrush = !CanInvoke
             ? InterlockedStatusBrush
@@ -280,7 +337,7 @@ public sealed class IlluminatedPushButton : Button
     {
         var name = !string.IsNullOrWhiteSpace(Title) ? Title : Content as string;
         var mechanicalStatus = ActionMode == IlluminatedPushButtonMode.Toggle
-            ? IsLatched ? "; MECHANICAL LATCHED" : "; MECHANICAL RELEASED"
+            ? "; " + ReadoutStrings.Text(IsLatched ? "Operator.MechanicalLatched" : "Operator.MechanicalReleased")
             : string.Empty;
 
         IndustrialAutomationMetadata.Apply(

@@ -284,7 +284,7 @@ public sealed class M14A2KeySwitchModelTests
         for (var i = 0; i < states.Length; i++)
         {
             Assert.Equal(labels[i], ReadoutStrings.KeySwitch(states[i], CultureInfo.InvariantCulture));
-            Assert.Equal(labels[i], ReadoutStrings.KeySwitch(states[i], CultureInfo.GetCultureInfo("it-IT")));
+            Assert.Equal(labels[i], ReadoutStrings.KeySwitch(states[i], CultureInfo.GetCultureInfo("es-ES")));
             Assert.True(StatusReadoutPresentation.Fits(labels[i], 11));
             var layout = LedMatrixLayout.CreateStandard(labels[i].Length, 1, 278.4, 30);
             Assert.Equal(labels[i].Length, layout.Cells); Assert.False(layout.IsTruncated);

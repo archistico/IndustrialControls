@@ -1,5 +1,114 @@
 # Performance and memory
 
+## M12H1B4 · L04, grafici in finestra reale
+
+**FIX1 · 18/12/2026.** Dalla radice su Windows con SDK .NET 10, i comandi h1-charts, h1-series e validate reference usano la stessa funzione Find-ReferencePython. Scartano gli alias python di WindowsApps, verificano Python 3 e considerano anche py.exe e gli interpreti nei pacchetti Emscripten di .NET. La riga Python mostra il percorso selezionato. Il comando check carica il programma e mostra le opzioni quick, FHD e UHD senza compilare, aprire grafici o generare risultati.
+
+```bat
+.\scripts\run.cmd h1-charts check
+```
+
+Se check riesce, proseguire con quick. In caso di errore conservare l’output completo, incluso il percorso di Python. Il controllo reference su Windows include anche check.
+ Il comando h1 compila in Release e seleziona M12H1LiveProbeTests con un minimo di 23 esecuzioni. Il controllo reference comprende 17 script, inclusa la simulazione della raccolta L04.
+
+```bat
+.\scripts\validate.cmd h1
+.\scripts\validate.cmd reference
+.\scripts\run.cmd h1-charts quick
+```
+
+La prova quick apre in sequenza quattro finestre a schermo intero. Lasciarle in primo piano e attendere la chiusura automatica. Durata indicativa 4 minuti e 40 secondi più build e avvii. Verificare che ogni grafico sia visibile, che il trend avanzi e che non compaiano errori. Lo spostamento degli altri tre grafici è di appena 0,6 s su 50 s. Lo ZIP è salvato in `artifacts/h1/L04-quick-*.zip` anche in caso di errore intercettato. Conservare il file indicato dal comando. La chiusura anticipata invalida il tentativo.
+
+Per i confronti H1A scegliere la riga del profilo effettivamente disponibile, cambiando risoluzione e scala prima del relativo avvio. Il comando non cambia le impostazioni del monitor.
+
+```bat
+.\scripts\run.cmd h1-charts FHD
+.\scripts\run.cmd h1-charts UHD
+```
+
+FHD richiede 1920 × 1080 al 100%, UHD 3840 × 2160 al 200%. Entrambi richiedono un’area client di 1920 × 1080 DIP. Tre processi per variante, con 30 s prima di ciascuno, circa 20 minuti per profilo oltre a build e avvii. Le prove richiedono il monitor corrispondente e la conferma manuale di hardware, backend, carico e alimentazione. Per il gate cumulativo di sviluppo eseguire `.\scripts\validate.cmd`. La prova live resta separata.
+
+### Dati e verifica
+
+| Variante | Carico applicato a 10 Hz | Controllo finale |
+|---|---|---|
+| L04-trend | 600 campioni iniziali e 600 nuovi valori di 50 + 10 sin(k/10), passo temporale 100 ms | Buffer da 600 campioni fra 60,0 e 119,9 s, confronto integrale |
+| L04-strip | Dati R03 a un canale, prefisso di 50.001 campioni, poi 600 inserimenti con passo temporale 1 ms | 50.601 campioni da 0 a 50,600 s, confronto integrale |
+| L04-analysis | Dati R05, un canale con 100.000 campioni, finestra da 50 s spostata di 1 ms a ogni tick | Estremi 600.000 e 50.600.000 µs e quantità di campioni |
+| L04-timeline | Dati R04, un canale con 100.000 eventi, stessa finestra temporale | Stessi estremi e quantità di eventi |
+
+Il passo dei dati è distinto dalla frequenza di aggiornamento dell’interfaccia. StripChartRecorder termina la finestra all’ultimo campione acquisito, quindi L04-strip misura un inserimento con scorrimento. I due casi pan misurano il cambio di finestra su dati già presenti. Analisi a 960 × 640 DIP, altri grafici a 960 × 420 DIP. Il riscaldamento dura 10 s e lo stato viene ripristinato prima dei 600 blocchi. Il tempo sincrono di Apply esclude rendering differito, composizione e latenza di presentazione.
+
+Per isolare una variante usare ad esempio `.\scripts\run.cmd --h1-live L04-strip artifacts/h1/manual/strip-01` con cartella nuova. Il comando aggregato verifica digest, costanza dell’ambiente, assenza di blocchi saltati, ordine delle scadenze e p95 ricalcolato dal CSV. Lo ZIP include build.log, log per replica, manifest, CSV, summary.json, ranges.csv e status.txt. DIAGNOSTIC indica un passaggio rapido, OPEN una serie da qualificare e FAILED un’acquisizione interrotta o incoerente. Il test Python usa un ambiente temporaneo simulato senza attestare esecuzioni Windows.
+
+
+## M12H1B3 · Marquee e clock condiviso
+
+Le sonde della demo ascoltano DisplayText ed EffectiveOpacity. I controlli ricevono il tempo dal normale SharedDispatcherClock. Il timer di campionamento non fa avanzare i controlli. La libreria è invariata rispetto a H1B2.
+
+| Scenario | Varianti | Misura per istanza |
+|---|---|---|
+| L01 | L01-1, L01-10, L01-50 | Intervallo p95 tra due cambi di testo, posizioni saltate e aggiornamenti raster |
+| L02 veloce | L02-220-1, L02-220-10, L02-220-50 | Ritardo p95 rispetto alla fase da 220 ms e fasi perse |
+| L02 lento | L02-650-1, L02-650-10, L02-650-50 | Stesse misure con fase da 650 ms |
+
+Esempi da eseguire separatamente da radice. Ogni destinazione deve essere nuova o vuota.
+
+```bat
+scripts\run.cmd --h1-live L01-50 artifacts/h1/FHD/A/L01-50/1
+scripts\run.cmd --h1-live L02-220-50 artifacts/h1/FHD/A/L02-220-50/1
+scripts\run.cmd --h1-live L02-650-50 artifacts/h1/FHD/A/L02-650-50/1
+```
+
+Per ogni variante eseguire tre repliche indipendenti in Full HD al 100% e UHD al 200%, rispettando le pause di H1A. In totale 54 processi per la matrice L01/L02. Conservare il focus e attendere la chiusura automatica. Dopo 10 s di avvio, 60 s di acquisizione e almeno 5 s di osservazione del distacco, la demo salva le evidenze. CPU, GC, memoria e intervalli dei callback escludono la coda di osservazione. L’interruzione prima della fine non certifica la prova.
+
+- L01 usa la griglia da 360 × 96 DIP per posto, 12 celle fisse 7×9 a 180 ms, testo INDUSTRIAL90 0123456789 e zero spazi supplementari di pausa. Le 12 celle vuote iniziali fanno parte del ciclo di 35 posizioni distinte. La prima notifica non produce un intervallo. Il salto misura la discontinuità modulo 35 del testo, mentre un ritardo senza salto appare negli intervalli. Il contatore raster registra la differenza di Updates durante la misura, indipendente dal numero di notifiche.
+- L02 usa la fase del dispatcher al momento del pulse. Il ritardo include la consegna alla singola spia. La prima scadenza è il confine successivo all’origine e il limite dei 60 s è escluso. Le fasi perse sono il numero di confini attesi meno le variazioni di opacità osservate. Una fase persa è un risultato da analizzare. Il dato non misura la latenza del monitor.
+- events.csv conserva istanza, millisecondi, tick condivisi, posizione o fase, intervallo e ritardo ove applicabile. instances.csv riporta i p95 nearest-rank e i conteggi. Le celle vuote indicano dati non applicabili. Non aggregare indiscriminatamente le istanze.
+- driver.txt registra iscrizioni iniziali, periodo, origine, controllo in attività, stato dopo il distacco e a fine osservazione. La verifica richiede il ripristino del numero iniziale di iscrizioni e del driver atteso subito dopo il distacco e ai campionamenti successivi. Se il valore iniziale è zero, il driver deve essere fermo.
+- Il risultato resta OPEN anche dopo i controlli interni finché non sono verificati ambiente e profilo. INVALID segnala una prova incompleta o incoerente. Un CSV contiene eventi UI, senza alcuna attestazione di presentazione GPU.
+
+
+## M12H1B2 · Serie CRT e oscilloscopio, sonda metadati
+
+**17/12/2026.** Raccolta predisposta per Windows. Nessuna nuova misura reale nel pacchetto. Alla chiusura di H1B2 erano strumentati 14 scenari. H1B3 porta il totale a 16 su 20. I risultati M01–M03 precedenti restano diagnostici.
+
+### M04, M05 e R02
+
+Dalla radice del pacchetto estratto, con Python 3 rilevabile dal validatore, SDK .NET 10 e dipendenze disponibili, eseguire il comando seguente su banco controllato.
+
+```bat
+scripts\run.cmd h1-series
+```
+
+La serie apre una cartella UTC nuova sotto `artifacts/h1`, controlla i digest del manifest sorgente, salva dotnet --info e compila una volta per progetto in Release. Registra gli hash degli eseguibili managed e confronta le copie della libreria. Attende 30 secondi prima di ciascuno dei sei processi distinti. Le tre repliche CRT precedono le tre repliche dell’oscilloscopio, ciascuna delle quali produce sia M05 sia R02. Riservare almeno tre minuti per le sole pause. Non cambiare sorgenti o configurazione durante la serie.
+
+| Cartella per replica | Controlli | Righe del riepilogo finale |
+|---|---|---:|
+| M04 | 3 setup, 24 combinazioni, 8 metriche per combinazione, coerenza di iterazioni, memoria lookup e percentili | 195 |
+| M05-R02 | 6 casi di acquisizione singola e batch, tempo per campione e byte allocati | 12 |
+| M05-R02 | 27 raster per replica, tempi e byte allocati, 27 PNG verificati per struttura, CRC e dimensioni | 54 |
+
+Conservare tutta la directory con i log di compilazione ed esecuzione, codici di uscita, orari UTC, ambiente, input.sha256, file grezzi, ranges.csv e SHA256SUMS.txt. Il riepilogo aggiuntivo ha 261 righe, una per variante e metrica, con le tre repliche, minimo, mediana e massimo. Non aggregare i diversi DPI. I PNG richiedono anche l’ispezione visiva.
+
+- INCOMPLETE identifica una raccolta interrotta prima della chiusura. FAILED conserva l’errore e i file disponibili. Ripetere in una nuova serie dopo aver verificato i log.
+- OPEN indica una raccolta tecnicamente completa in attesa di qualificazione. Registrare a parte con l’ID di serie GPU, driver, RAM, backend, alimentazione, cultura e carichi concorrenti. Riesaminare il protocollo H1A prima di qualsiasi confronto. Una serie non qualificata non autorizza ottimizzazioni.
+- Il test Python usa processi simulati e file temporanei sintetici. Verifica sei invocazioni, tre repliche, riepilogo, manifest, protezione da sovrascrittura e rifiuto di sorgenti alterati, combinazioni mancanti o duplicate, NaN e immagini errate. Nessun valore sintetico entra nelle evidenze della demo.
+
+### L03 · Dieci DigitalGauge
+
+Eseguire ogni variante in una finestra in primo piano e usare una destinazione nuova per ogni replica. Esempio per la prima replica Full HD.
+
+```bat
+scripts\run.cmd --h1-live L03-default artifacts/h1/FHD/A/L03-default/1
+scripts\run.cmd --h1-live L03-override artifacts/h1/FHD/A/L03-override/1
+scripts\run.cmd --h1-live L03-stable artifacts/h1/FHD/A/L03-stable/1
+```
+
+Tre repliche per variante e profilo, con le pause e l’ambiente di H1A. Ripetere su UHD in directory separate. Griglia 5 × 2, 1.600 × 260 DIP, 10 s di avvio e 60 s di misura. Per 600 scadenze a 10 Hz vengono applicati valori precalcolati. Default e override attendono 6.000 cambiamenti effettivi. Override assegna nomi locali Host 0–9. Stable ripete 50 e attende zero cambiamenti dopo il riscaldamento. La validazione controlla il blocco finale, i nomi accessibili, la continuità, il focus e la geometria. Resta necessaria la verifica di ambiente e presentazione del protocollo live.
+
+In summary.json, p95_ui_alloc_bytes_batch misura il 95° percentile dei byte allocati sul thread UI durante la sola applicazione sincrona di un blocco di dieci valori. Il conteggio help_changes osserva anche aggiornamenti differiti. Le allocazioni differite, il rendering e la presentazione fisica non sono incluse nel costo sincrono. Tenere costante la presenza del client di accessibilità.
+
 ## M12H1B — Prima acquisizione locale, 16/12/2026
 
 Tre processi Release per scenario, nell’ordine M01, M02 e M03, con almeno 30 s tra processi. Eseguita direttamente la DLL già compilata dalla baseline con manifesto `982c48ab378eda957abdadfc34f54f5e3d8502a6721214b340291504c988694a`. CPU i5-13500, Windows 22631 x64, .NET 10.0.14, cultura it-IT. Sorgenti dei benchmark e binari misurati invariati durante la serie. Profilo energetico e carichi concorrenti non verificati, con attività di sviluppo durante la serie. Stato **INVALID per confronti**. Nessuna decisione H1C.

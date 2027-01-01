@@ -98,7 +98,7 @@ public sealed class StripChartRecorder : TimeSeriesControlBase
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == AutoScaleProperty || change.Property == MinimumProperty ||
+        if (change.Property == MaximumGapSecondsProperty || change.Property == AutoScaleProperty || change.Property == MinimumProperty ||
             change.Property == MaximumProperty || change.Property == TimeWindowSecondsProperty ||
             change.Property == AutoScaleHoldSecondsProperty)
             _rangeHold?.Reset();
@@ -121,7 +121,7 @@ public sealed class StripChartRecorder : TimeSeriesControlBase
         var end = LatestTimeSeconds;
         var start = end - TimeWindowSeconds;
         if (!double.IsFinite(start) || start >= end) return StripChartAxes.Normalize(Minimum, Maximum);
-        var target = StripChartAxes.WindowRange(TraceSeries, start, end, Minimum, Maximum);
+        var target = StripChartAxes.WindowRange(TraceSeries, start, end, Minimum, Maximum, out _, MaximumGapSeconds);
         return _rangeHold.Update(target, end, AutoScaleHoldSeconds);
     }
 
@@ -489,28 +489,20 @@ public sealed class StripChartRecorder : TimeSeriesControlBase
         double maximum,
         int columns, double? maximumGapSeconds)
     {
-        SignalSample previous = default;
-        Point previousPoint = default;
         StripChartDecimator.Walk(series.Samples, windowStart, windowEnd, columns,
             (sample, connect) =>
             {
+                if (connect) return;
                 var point = MapPoint(plot, sample, windowStart, timeSpan, minimum, maximum);
-                if (connect)
-                {
-                    context.DrawLine(
-                        previous.Quality == SignalQuality.Uncertain || sample.Quality == SignalQuality.Uncertain
-                            ? UncertainTracePen : series.TracePen,
-                        previousPoint, point);
-                }
-                else
-                {
-                    // A singleton between dropouts must still be visible.
-                    context.DrawEllipse(sample.Quality == SignalQuality.Uncertain
-                        ? UncertainTraceBrush : series.TraceBrush, null, point, 1, 1);
-                }
-                previous = sample;
-                previousPoint = point;
-            }, maximumGapSeconds);
+                context.DrawEllipse(sample.Quality == SignalQuality.Uncertain
+                    ? UncertainTraceBrush : series.TraceBrush, null, point, 1, 1);
+            }, maximumGapSeconds, mode: series.InterpolationMode, drawSegment: (a, b) =>
+            {
+                context.DrawLine(a.Quality == SignalQuality.Uncertain || b.Quality == SignalQuality.Uncertain
+                    ? UncertainTracePen : series.TracePen,
+                    MapPoint(plot, a, windowStart, timeSpan, minimum, maximum),
+                    MapPoint(plot, b, windowStart, timeSpan, minimum, maximum));
+            });
     }
 
     private static void AnalyzeSeries(IReadOnlyList<SignalSample> samples,

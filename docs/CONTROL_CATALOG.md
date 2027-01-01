@@ -56,7 +56,7 @@ M10_RESEARCH.md (backlog).
 
 ## LedMatrixDisplay
 
-Display testuale industriale statico a diodi circolari, alfabeto 5×7 originale esteso in M12C5 con m/k/n/s/h e ²/³/‰/€, colore LED, luminosità e spaziatura effettiva. La cella standard 7×9 a passo fisso di 3,2 DIP contiene il glifo 5×7 con bordo spento. Vedi LED_MATRIX_FONT.md.
+Display testuale industriale a riga singola, con scorrimento automatico dei testi più larghi della finestra, a diodi circolari, alfabeto 5×7 originale esteso in M12C5 con m/k/n/s/h e ²/³/‰/€, colore LED, luminosità e spaziatura effettiva. La cella standard 7×9 a passo fisso di 3,2 DIP contiene il glifo 5×7 con bordo spento. Vedi LED_MATRIX_FONT.md.
 
 ## LedMarqueeDisplay
 
@@ -142,7 +142,7 @@ Indicatore centralizzato di permissivi soddisfatti, stato consentito/interblocca
 
 ## IndustrialRockerSwitch
 
-Interruttore ON/OFF a bilanciere in stile pannello industriale, con simbologia `I / O`, stato bistabile e interlock.
+Interruttore ON/OFF a bilanciere in stile pannello industriale, con simbologia `I / O`, stato bistabile, interlock e guasto. Variante `compact` con bilanciere luminoso, senza display LED.
 
 
 ## TrendChart

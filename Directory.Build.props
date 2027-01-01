@@ -8,4 +8,12 @@
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
     <AnalysisLevel>latest</AnalysisLevel>
   </PropertyGroup>
+  <!-- Keep the output paths used by the validation and chart scripts. -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT' and '$(RuntimeIdentifier)' == '' and
+                            ('$(MSBuildProjectName)' == 'IndustrialControls.Avalonia.Demo' or
+                             '$(MSBuildProjectName)' == 'IndustrialControls.Avalonia.Tests' or
+                             '$(MSBuildProjectName)' == 'IndustrialControls.Avalonia.Benchmarks')">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+  </PropertyGroup>
 </Project>

@@ -3,6 +3,9 @@ using Avalonia.Media;
 
 namespace IndustrialControls.Avalonia.Controls;
 
+/// <summary>Line geometry between measurements and at the acquisition horizon.</summary>
+public enum TraceInterpolationMode { Linear, StepHold }
+
 /// <summary>
 /// Serie temporale identificata da nome, unità e colore.
 /// </summary>
@@ -29,6 +32,8 @@ public sealed class SignalTraceSeries
     public string Unit { get; }
 
     public Color Color { get; }
+
+    public TraceInterpolationMode InterpolationMode { get; internal set; }
 
     public bool IsVisible { get; internal set; } = true;
 

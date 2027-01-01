@@ -1,5 +1,65 @@
 # Changelog
 
+## IndustrialRockerSwitch · Compact illuminated style
+
+- Add the `compact` style class: a rocker lit green, yellow or red by state, without an LED display. OFF is unlit by default or steady red with `ShowRedWhenOff`. Add host-reported `IsFaulted` and `FaultReason` to both styles.
+
+## LED matrix · Single-row messages
+
+- Scroll long text on one row in LedMatrixDisplay and in every embedded LED matrix, including PidFaceplate, instead of wrapping it onto extra lines. Text that fits stays still.
+
+## L4 · Trend window boundaries
+
+- Clip the incoming line at the left edge in TrendChart and StripChartRecorder. Add per-series StepHold for signals recorded on change, with optional expiry via MaximumGapSeconds.
+
+## M20A1–A2 · Italian readouts
+
+- Ship Italian resources for 223 state and diagnostic keys with English fallback. Localize push button status, tooltip and mechanical state descriptions, and default interlock reasons across ten operator controls. Preserve host-provided labels and reasons.
+
+## M21A1–A2 · Host-controlled alarm indicators
+
+- Add optional versioned alarm snapshots and occurrence-specific ACK and reset requests to both alarm indicators. Preserve autonomous mode by default.
+- Skip replaced or removed targets during bulk ACK and reset. Ignore late responses for previous occurrences.
+
+## M19A3 R5 · Read-only CRT history
+
+- Enable local wheel and keyboard history navigation independently of host input. Set `ScrollbackEnabled` to false to reserve scrolling for application code. Leave wheel events available to the parent when the viewport cannot move.
+
+## M19A3 R4 · Alarm priorities
+
+- Align diagram alarm colors with both alarm indicators. Use a circle, square, diamond and double circle to distinguish priorities independently of color. Preserve fluid colors, acknowledgment symbols and blink behavior.
+
+## M19A3 R3 · Operator input and status
+
+- Ignore right, middle and mixed mouse presses on rotary knobs and selectors.
+- Preserve blank selector captions, including the center of a spring-return switch.
+- Omit cleared alarm details from diagram accessibility text.
+- Show the compact push button interlock reason in a tooltip while preserving local host overrides.
+
+## M12H1B4 FIX1 · Windows Python discovery
+
+- Share interpreter lookup between validation and both H1 runners. Add a no-build startup check and support isolated Python script imports.
+
+## M12H1B4 · Live chart diagnostics
+
+- Add four L04 workloads, targeted H1 validation, quick and replicated chart runs with verified evidence archives. Desktop and .NET runs pending.
+
+## M12H1B3 · Marquee and shared clock diagnostics
+
+- Add nine visible-window variants with per-instance timing, raster and phase counts, and a five-second detach observation. Production controls unchanged. Desktop measurements pending.
+
+## M12H1B2 · CRT and scope collection, L03 metadata probe
+
+- Add h1-series to the existing runner, synthetic integrity checks, and three live DigitalGauge variants. Windows acquisition and desktop validation remain open.
+
+## M19A3 R2 · Raised compact buttons
+
+- Increase default compact bezel to 56 DIP. Add three grip ribs, a bevel and 3 DIP cap travel over a stationary skirt. Keep explicit sizes and standard templates unchanged.
+
+## M19A3 · Compact IlluminatedPushButton
+
+- Add opt-in square and round bezels, four live caption positions, configurable local illumination and four demo examples. Keep the standard template and host feedback independent.
+
 ## Annunciator and PID layouts
 
 - Allow `compact lamp-left` to place the alarm lamp before the label. Align the three PID readout borders and use small lower-right units matching the active digit or matrix color.

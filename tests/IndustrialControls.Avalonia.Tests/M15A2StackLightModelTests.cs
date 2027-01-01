@@ -46,7 +46,7 @@ public sealed class M15A2StackLightModelTests
         Assert.Equal(mode, (int)module.Mode); Assert.Equal(quality, (int)module.Quality);
         Assert.Equal(status, module.Status.ToString()); Assert.Equal(marker, module.Marker.ToString());
         Assert.Equal(caption, ReadoutStrings.StackLight(module.Status, CultureInfo.InvariantCulture));
-        Assert.Equal(caption, ReadoutStrings.StackLight(module.Status, CultureInfo.GetCultureInfo("it-IT")));
+        Assert.Equal(caption, ReadoutStrings.StackLight(module.Status, CultureInfo.GetCultureInfo("es-ES")));
         Assert.Equal(lit, module.IsLit(false, false, false));
         Assert.Equal(lit, module.IsLit(false, true, true));
         Assert.Equal(lit, module.IsLit(true, true, true));

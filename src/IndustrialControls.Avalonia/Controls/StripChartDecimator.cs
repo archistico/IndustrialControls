@@ -7,6 +7,17 @@ namespace IndustrialControls.Avalonia.Controls;
 /// </summary>
 internal static class StripChartDecimator
 {
+    internal static bool Usable(SignalSample sample) =>
+        double.IsFinite(sample.TimestampSeconds) && double.IsFinite(sample.Value) &&
+        sample.Quality is SignalQuality.Good or SignalQuality.Uncertain;
+
+    internal static bool CanConnect(SignalSample a, SignalSample b, double? gap) =>
+        Usable(a) && Usable(b) && a.TimestampSeconds <= b.TimestampSeconds &&
+        (gap is null || b.TimestampSeconds - a.TimestampSeconds <= gap);
+
+    internal static double HoldEnd(SignalSample sample, double end, double? gap) =>
+        gap is { } limit ? Math.Min(end, sample.TimestampSeconds + limit) : end;
+
     internal static int ColumnCount(double plotWidth, double renderScaling = 1)
     {
         if (!double.IsFinite(plotWidth) || plotWidth <= 0)
@@ -25,7 +36,9 @@ internal static class StripChartDecimator
         IReadOnlyList<SignalSample> samples,
         double windowStart, double windowEnd, int columns,
         Action<SignalSample, bool>? visit = null, double? maximumGapSeconds = null,
-        Action<SignalSample>? visitQualityBreak = null)
+        Action<SignalSample>? visitQualityBreak = null,
+        TraceInterpolationMode mode = TraceInterpolationMode.Linear,
+        Action<SignalSample, SignalSample>? drawSegment = null)
     {
         var span = windowEnd - windowStart;
         if (!double.IsFinite(span) || span <= 0)
@@ -49,9 +62,39 @@ internal static class StripChartDecimator
         var connected = false;
         var previousTimestamp = double.NegativeInfinity;
 
+        SignalSample previous = default;
+        var latest = double.NegativeInfinity;
+
+        // Only geometry is clipped or extended. Visitors and M4 counts see source vertices.
+        void Draw(SignalSample a, SignalSample b)
+        {
+            if (mode == TraceInterpolationMode.StepHold)
+            {
+                var corner = a with { TimestampSeconds = b.TimestampSeconds };
+                if (a.TimestampSeconds < b.TimestampSeconds) drawSegment!(a, corner);
+                if (a.Value != b.Value) drawSegment!(corner, b);
+            }
+            else drawSegment!(a, b);
+        }
+
         void Emit(int index)
         {
             var sample = samples[index];
+            if (drawSegment != null)
+            {
+                if (connected) Draw(previous, sample);
+                else if (index > 0 && sample.TimestampSeconds > windowStart &&
+                         samples[index - 1].TimestampSeconds < windowStart &&
+                         CanConnect(samples[index - 1], sample, maximumGapSeconds))
+                {
+                    var before = samples[index - 1];
+                    var value = mode == TraceInterpolationMode.StepHold ? before.Value :
+                        TrendChart.InterpolateValue(before.Value, sample.Value,
+                            StripChartAxes.Fraction(windowStart, before.TimestampSeconds, sample.TimestampSeconds));
+                    Draw(new SignalSample(windowStart, value, before.Quality), sample);
+                }
+                previous = sample;
+            }
             selected++;
             if (connected) segments++;
             if (sample.Quality == SignalQuality.Uncertain) uncertain++;
@@ -85,6 +128,7 @@ internal static class StripChartDecimator
         {
             var sample = samples[index];
             var t = sample.TimestampSeconds;
+            if (mode == TraceInterpolationMode.StepHold && double.IsFinite(t)) latest = Math.Max(latest, t);
             if (!double.IsFinite(t) || t < windowStart || t > windowEnd)
             {
                 Flush();
@@ -136,6 +180,14 @@ internal static class StripChartDecimator
             last = index;
         }
         Flush();
+        if (mode == TraceInterpolationMode.StepHold && drawSegment != null && samples.Count > 0)
+        {
+            var tail = samples[^1];
+            var left = Math.Max(windowStart, tail.TimestampSeconds);
+            var right = HoldEnd(tail, windowEnd, maximumGapSeconds);
+            if (Usable(tail) && tail.TimestampSeconds == latest && right > left)
+                drawSegment(tail with { TimestampSeconds = left }, tail with { TimestampSeconds = right });
+        }
         return new StripChartRenderDiagnostics(samples.Count, visible, selected, segments, qualityBreaks, uncertain)
         { TemporalBreakCount = temporalGaps };
     }

@@ -87,7 +87,7 @@ public sealed class M12F4G1ReadoutResourcesTests
     }
 
     [Theory]
-    [InlineData("it-IT")]
+    [InlineData("es-ES")]
     [InlineData("fr-FR")]
     [InlineData("ja-JP")]
     public void UnshippedCulturesFallBackToEnglish(string name)

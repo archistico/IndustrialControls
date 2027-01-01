@@ -1,6 +1,22 @@
 # Roadmap
 
-**M12H1B in corso, 16/12/2026.** [Prime misure diagnostiche M01–M03 e strumenti L00/L08](PERFORMANCE.md). Minimi del validatore nella copia manuale di lavoro · 91 classi, 1.956 mirati e 2.860 cumulativi. I 2.850 PASS documentati precedono le ultime modifiche. Proseguire con M04–M05, R01–R05 e W01, aggiungere L01–L07 e acquisire sul banco controllato. H1C richiede risultati riproducibili.
+L4 · 22/12/2026. Corretto il bordo sinistro di TrendChart e StripChartRecorder. Aggiunta la modalità [StepHold per segnali registrati a variazione](CONTROL_GUIDE.md#trendchart). Build Release senza avvisi o errori e 2.948 test superati, inclusi 10 in TrendWindowBoundaryTests. Resta la verifica visiva sul display di destinazione.
+
+M20A1–A2 · 22/12/2026. L9 corretto. [Inventario](M12F4G_TEXT_INVENTORY.md) aggiornato e [catalogo italiano](CONTROL_GUIDE.md#lingua-degli-stati) con 223 chiavi. Build Release senza avvisi o errori, 2.938 test superati con base inglese e prove multilingue dedicate. Verificati 110 testi con capacità definita e presenza del satellite italiano nel pacchetto locale. Restano aperte la revisione visiva, le stringhe esterne al catalogo e la guida dimensionale M20B2.
+
+M21A1–A2 anticipati · 22/12/2026. L3 corretto nella libreria per BacklitAlarmIndicator e AlarmAnnunciator. [Istantanee e richieste](PUBLIC_API.md#alarmannunciator) disponibili anche con binding. Build Release senza avvisi o errori e 2.932 test superati su Windows, inclusi 8 in HostAlarmTests. Restano aperte la prova S2 nel simulatore e l’integrazione M21B–C.
+
+M19A3 R5 · 22/12/2026. Corretto L5. Il terminale CRT permette di consultare lo storico anche in sola lettura. Build Release senza avvisi o errori e 2.924 test superati su Windows, inclusi 5 in CrtScrollbackTests.
+
+M19A3 R4 · 22/12/2026. Corretto L6 con la tavolozza comune degli allarmi e quattro contorni nel sinottico. Build Release senza avvisi o errori e 2.919 test superati su Windows, inclusi 5 in AlarmPaletteTests. Resta da controllare la leggibilità dei simboli sul display di destinazione ai diversi livelli di zoom.
+
+M19A3 R3 · 22/12/2026. Corretti L1, L2, L7 e L8. Suite Release su Windows superata con 2.914 casi, inclusi 13 in OperatorAuditTests. Restano da verificare su dispositivo fisico il touch e la resa del tooltip. M12H1B rimane aperto.
+
+M12H1B4 FIX1 · 18/12/2026. L’utente riferisce 23 test H1 completati e 17/17 controlli Python superati su B4. Il comando quick si è fermato sull’alias Microsoft Store prima della raccolta. FIX1 condivide la ricerca di Python fra validazione e benchmark. Verifiche locali 17/17 e avvio Python isolato superati. Riprova Windows aperta con `.\scripts\run.cmd h1-charts check` e `.\scripts\run.cmd h1-charts quick`. [Dettagli](PERFORMANCE.md). Nessuna modifica C# o XAML. Minimi attesi 92 classi, 1.981 mirati e 2.885 cumulativi. Prossimo sviluppo L05.
+
+M19A3 R2 · 17/12/2026. Pulsanti compatti da 56 DIP con bordo smussato, tre rilievi e corsa di 3 DIP. Revisione da compilare e verificare visivamente. M12H1B rimane aperto. [Guida](CONTROL_GUIDE.md#illuminatedpushbutton). Otto casi CompactPushButtonTests predisposti.
+
+**M12H1B in corso, 16/12/2026.** [Prime misure diagnostiche M01–M03 e strumenti L00/L08](PERFORMANCE.md). Minimi storici M19A3 · 92 classi, 1.964 mirati e 2.868 cumulativi. I 2.850 PASS documentati precedono le ultime modifiche. Proseguire con M04–M05, R01–R05 e W01, aggiungere L05–L07 e acquisire sul banco controllato. H1C richiede risultati riproducibili.
 
 **CRT11 FIX1 — baseline di sviluppo validata dall’utente il 15/12/2026.** Test PASS e visivo OK riferiti; minimo cumulativo atteso 2.844, 89 classi / 1.940 mirati. Nessun nuovo totale numerico; gate completo documentato e H4 distinti. Esiti nel [registro corrente](VALIDATION_STATUS.md).
 

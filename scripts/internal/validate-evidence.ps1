@@ -5,32 +5,12 @@ param([switch] $MatrixOnly, [switch] $ReferenceOnly)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'file-sha256.ps1')
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-# Both the full and reference-only entry points use the same discovery and fail-fast path.
-# Python reference checks use assertions: ignore PYTHONOPTIMIZE and avoid bytecode outputs.
-function Find-ReferencePython {
-    $candidates = @(Get-Command python.exe,python3.exe,py.exe -CommandType Application -All -ErrorAction SilentlyContinue |
-        Select-Object -ExpandProperty Source)
-    # The .NET WebAssembly workload can supply Python even without a PATH entry.
-    $dotnet = Get-Command dotnet.exe -CommandType Application -ErrorAction SilentlyContinue
-    if ($dotnet) {
-        $packs = Join-Path (Split-Path $dotnet.Source) 'packs/Microsoft.NET.Runtime.Emscripten.*.Python.win-*/*/tools/python.exe'
-        $candidates += @(Get-ChildItem -Path $packs -File -ErrorAction SilentlyContinue |
-            Sort-Object FullName -Descending | Select-Object -ExpandProperty FullName)
-    }
-    foreach ($candidate in $candidates) {
-        if ($candidate -like "$env:LOCALAPPDATA\Microsoft\WindowsApps\python*.exe") { continue }
-        try {
-            $version = & $candidate -E -B -c 'import sys; print(sys.version_info.major)' 2>$null
-            if ($LASTEXITCODE -eq 0 -and $version -eq '3') { return $candidate }
-        } catch { continue }
-    }
-    throw 'Python 3 non trovato. Installa Python 3 e aggiungi python.exe o py.exe al PATH.'
-}
+. (Join-Path $PSScriptRoot 'find-python.ps1')
 function Invoke-ReferenceChecks([string] $Destination = '') {
     $python = Find-ReferencePython
     Write-Host "Python: $python"
     $checks = @(Get-ChildItem -LiteralPath (Join-Path $root 'tests/reference') -Filter 'check-*.py' -File | Sort-Object Name)
-    if ($checks.Count -lt 15) { throw 'Incomplete Python reference suite (minimum 15 checks).' }
+    if ($checks.Count -lt 17) { throw 'Incomplete Python reference suite (minimum 17 checks).' }
     if ($Destination) { New-Item -ItemType Directory -Path $Destination -Force | Out-Null }
     Push-Location $root
     try {
@@ -337,7 +317,7 @@ try {
         if ($line -match '^\s*(total|failed|succeeded|skipped):\s*(\d+)\s*$') { $summary[$Matches[1]] = [int]$Matches[2] }
     }
     foreach ($key in @('total','failed','succeeded','skipped')) { if (-not $summary.ContainsKey($key)) { throw "Missing MTP summary field: $key" } }
-    if ($summary.total -lt 2860 -or $summary.succeeded -ne $summary.total -or $summary.failed -ne 0 -or $summary.skipped -ne 0) { throw 'Incomplete or unsuccessful cumulative MTP summary.' }
+    if ($summary.total -lt 2885 -or $summary.succeeded -ne $summary.total -or $summary.failed -ne 0 -or $summary.skipped -ne 0) { throw 'Incomplete or unsuccessful cumulative MTP summary.' }
     # Canonical focused minima (not measured results). Update here as new classes are added.
     $expected = [ordered]@{
         M12F4CGaugeReadoutTests = 31
@@ -428,11 +408,12 @@ try {
         CRT09TerminalTests = 9
         CRT10PublicTerminalTests = 8
         CRT11CatalogTests = 3
+        CompactPushButtonTests = 8
         HorizontalSelectorTests = 8
-        M12H1LiveProbeTests = 6
+        M12H1LiveProbeTests = 23
         MatrixRenderingTests = 6
     }
-    if ( $expected.Count -ne 91 -or ($expected.Values | Measure-Object -Sum).Sum -ne 1956) { throw 'Unexpected M12H1B focused coverage baseline.' }
+    if ( $expected.Count -ne 92 -or ($expected.Values | Measure-Object -Sum).Sum -ne 1981) { throw 'Unexpected M12H1B focused coverage baseline.' }
     $results = foreach ($class in $expected.Keys) {
         $pattern = '^\s*passed IndustrialControls\.Avalonia\.Tests\.' + [regex]::Escape($class) + '\.'
         $count = @($log -match $pattern).Count

@@ -169,7 +169,7 @@ public sealed class TrendChart : TimeSeriesControlBase
         if (!AutoScale) return StripChartAxes.Normalize(Minimum, Maximum);
         var end = LatestTimeSeconds;
         var start = end - TimeWindowSeconds;
-        var target = StripChartAxes.WindowRange(TraceSeries, start, end, Minimum, Maximum, out var hasUsableSamples);
+        var target = StripChartAxes.WindowRange(TraceSeries, start, end, Minimum, Maximum, out var hasUsableSamples, MaximumGapSeconds);
         // An empty/invalid-only window is not a measurement; do not retain a stale measured range.
         if (!hasUsableSamples)
         {
@@ -182,7 +182,7 @@ public sealed class TrendChart : TimeSeriesControlBase
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == AutoScaleProperty || change.Property == MinimumProperty ||
+        if (change.Property == MaximumGapSecondsProperty || change.Property == AutoScaleProperty || change.Property == MinimumProperty ||
             change.Property == MaximumProperty || change.Property == TimeWindowSecondsProperty ||
             change.Property == AutoScaleHoldSecondsProperty || change.Property == MaxSamplesPerSeriesProperty)
             _rangeHold?.Reset();
@@ -354,10 +354,11 @@ public sealed class TrendChart : TimeSeriesControlBase
         SignalTraceSeries series, double windowStart, double windowEnd,
         double plotWidth, double renderScaling,
         Action<SignalSample, bool>? visit = null,
-        Action<SignalSample>? visitQualityBreak = null)
+        Action<SignalSample>? visitQualityBreak = null,
+        Action<SignalSample, SignalSample>? drawSegment = null)
         => StripChartDecimator.Walk(series.Samples, windowStart, windowEnd,
             StripChartDecimator.ColumnCount(plotWidth, renderScaling), visit,
-            MaximumGapSeconds, visitQualityBreak);
+            MaximumGapSeconds, visitQualityBreak, series.InterpolationMode, drawSegment);
 
     private void DrawSeries(
         DrawingContext context,
@@ -372,19 +373,10 @@ public sealed class TrendChart : TimeSeriesControlBase
         {
             if (!series.IsVisible) continue;
 
-            SignalSample previous = default;
-            Point previousPoint = default;
             WalkSeries(series, windowStart, windowEnd, plot.Width, renderScaling,
                 (sample, connect) =>
                 {
                     var point = MapPoint(plot, minimum, maximum, windowStart, windowEnd, sample);
-                    if (connect)
-                    {
-                        if (TryClipSegment(plot, minimum, maximum, previous, sample,
-                            previousPoint, point, out var from, out var to))
-                            context.DrawLine(previous.Quality == SignalQuality.Uncertain || sample.Quality == SignalQuality.Uncertain
-                                ? UncertainPen : series.TracePen, from, to);
-                    }
                     // Preserve visible singleton runs and uncertain-point indication.
                     // Continuous Good runs do not need a dot at every retained vertex.
                     var brush = sample.Quality == SignalQuality.Uncertain ? UncertainBrush : series.TraceBrush;
@@ -393,8 +385,6 @@ public sealed class TrendChart : TimeSeriesControlBase
                             sample.Quality == SignalQuality.Uncertain ? UncertainPen : series.TracePen);
                     else if (!connect || sample.Quality == SignalQuality.Uncertain)
                         DrawSamplePoint(context, point, brush);
-                    previous = sample;
-                    previousPoint = point;
                 },
                 sample =>
                 {
@@ -409,6 +399,14 @@ public sealed class TrendChart : TimeSeriesControlBase
                                 sample.Quality == SignalQuality.Bad ? BadPen : UnavailablePen);
                         else DrawSamplePoint(context, point, brush);
                     }
+                },
+                (a, b) =>
+                {
+                    if (TryClipSegment(plot, minimum, maximum, a, b,
+                        MapPoint(plot, minimum, maximum, windowStart, windowEnd, a),
+                        MapPoint(plot, minimum, maximum, windowStart, windowEnd, b), out var from, out var to))
+                        context.DrawLine(a.Quality == SignalQuality.Uncertain || b.Quality == SignalQuality.Uncertain
+                            ? UncertainPen : series.TracePen, from, to);
                 });
         }
     }

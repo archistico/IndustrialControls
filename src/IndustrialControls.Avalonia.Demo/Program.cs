@@ -17,8 +17,9 @@ internal static class Program
         {
             if (args is ["--h1-live", ..])
             {
-                if (args is not ["--h1-live", "L00" or "L08", _])
-                    throw new ArgumentException("Usage: --h1-live L00|L08 OUTPUT");
+                if (args.Length != 3 || (args[1] is not ("L00" or "L03-default" or "L03-override" or "L03-stable" or "L08")
+                    && !H1TimingProbe.Supports(args[1]) && !H1ChartProbe.Supports(args[1])))
+                    throw new ArgumentException("Usage: --h1-live L00|L01-COUNT|L02-PERIOD-COUNT|L03-default|L03-override|L03-stable|L04-trend|L04-strip|L04-analysis|L04-timeline|L08 OUTPUT");
                 LiveProbe = new H1LiveProbe(args[1], args[2]);
                 BuildAvaloniaApp().StartWithClassicDesktopLifetime([]);
                 Environment.ExitCode = LiveProbe.Completed ? 0 : 1;

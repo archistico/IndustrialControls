@@ -302,6 +302,66 @@
   </Style>
 </ControlTheme>
 
+<ControlTheme x:Key="Industrial90.CompactLens" TargetType="controls:IndustrialLamp">
+  <Setter Property="Template">
+    <ControlTemplate>
+      <Border Name="PART_CapMaterial" CornerRadius="{TemplateBinding CornerRadius}" Background="{TemplateBinding InactiveBrush}"
+              ClipToBounds="True">
+        <Grid>
+          <Border Name="PART_CapLight"  CornerRadius="{TemplateBinding CornerRadius}"
+                  Background="{TemplateBinding ActiveBrush}"
+                  Opacity="{TemplateBinding EffectiveOpacity, Converter={x:Static controls:ThemeConverters.PushButtonLightOpacity}}" />
+          <!-- Moulded bevel and grip travel with the cap. Status markers stay on top. -->
+          <Border CornerRadius="{TemplateBinding CornerRadius}" BorderThickness="2">
+            <Border.BorderBrush>
+              <LinearGradientBrush StartPoint="30%,0%" EndPoint="70%,100%">
+                <GradientStop Color="#99FFFFFF" Offset="0"/>
+                <GradientStop Color="#36FFFFFF" Offset="0.35"/>
+                <GradientStop Color="#35000000" Offset="0.65"/>
+                <GradientStop Color="#A0000000" Offset="1"/>
+              </LinearGradientBrush>
+            </Border.BorderBrush>
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#30FFFFFF" Offset="0"/>
+                <GradientStop Color="#06FFFFFF" Offset="0.48"/>
+                <GradientStop Color="#18000000" Offset="1"/>
+              </LinearGradientBrush>
+            </Border.Background>
+          </Border>
+          <Grid ColumnDefinitions="*,2*,*" IsHitTestVisible="False">
+            <StackPanel Name="PART_CompactGrip" Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+              <Border Height="2" CornerRadius="1" BorderThickness="0,1,0,0" BorderBrush="#80FFFFFF" Background="#97000000"/>
+              <Border Height="2" CornerRadius="1" BorderThickness="0,1,0,0" BorderBrush="#80FFFFFF" Background="#97000000"/>
+              <Border Height="2" CornerRadius="1" BorderThickness="0,1,0,0" BorderBrush="#80FFFFFF" Background="#97000000"/>
+            </StackPanel>
+          </Grid>
+          <Border Name="PART_FaultMarker" IsVisible="False" IsHitTestVisible="False"
+                  Width="18" Height="18" CornerRadius="2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Background="{DynamicResource Industrial90.RecessBrush}">
+            <Path Data="M 2,2 L 14,14 M 14,2 L 2,14" Width="12" Height="12"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Uniform" StrokeThickness="2"
+                  Stroke="{DynamicResource Industrial90.TextBrush}" />
+          </Border>
+          <Border Name="PART_UnavailableMarker" IsVisible="False" IsHitTestVisible="False"
+                  Width="18" Height="18" CornerRadius="2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Background="{DynamicResource Industrial90.RecessBrush}">
+            <Path Data="M 2,14 L 14,2" Width="12" Height="12"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Uniform" StrokeThickness="2"
+                  Stroke="{DynamicResource Industrial90.TextBrush}" />
+          </Border>
+        </Grid>
+      </Border>
+    </ControlTemplate>
+  </Setter>
+  <Style Selector="^:fault /template/ Border#PART_FaultMarker">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="^:unavailable /template/ Border#PART_UnavailableMarker">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+</ControlTheme>
+
 <ControlTheme x:Key="{x:Type controls:IlluminatedPushButton}" TargetType="controls:IlluminatedPushButton">
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Focusable" Value="True" />
@@ -362,6 +422,70 @@
         </Border>
       </ControlTemplate>
     </Setter>
+    <Style Selector="^.compact">
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <DockPanel Background="Transparent" LastChildFill="True">
+            <ContentPresenter Name="PART_CompactLabel"
+                DockPanel.Dock="{Binding LabelPosition, RelativeSource={RelativeSource TemplatedParent}}"
+                Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                HorizontalAlignment="Center" VerticalAlignment="Center" Margin="6"
+                FontSize="12" FontWeight="Bold" Foreground="{TemplateBinding CaptionForeground}" />
+            <Border Name="PART_CompactBezel" Width="{TemplateBinding BezelSize}" Height="{TemplateBinding BezelSize}"
+                HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="{TemplateBinding CornerRadius}"
+                BorderThickness="1" BorderBrush="#101214" Padding="3" BoxShadow="0 2 3 0 #80000000">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                  <GradientStop Color="#93999A" Offset="0"/>
+                  <GradientStop Color="#555B5E" Offset="0.24"/>
+                  <GradientStop Color="#313638" Offset="0.59"/>
+                  <GradientStop Color="#191C1E" Offset="0.86"/>
+                  <GradientStop Color="#45494B" Offset="1"/>
+                </LinearGradientBrush>
+              </Border.Background>
+              <Border Background="#101214" Padding="2" CornerRadius="{TemplateBinding CornerRadius}">
+                <Grid>
+                  <Border Name="PART_CompactSkirt" CornerRadius="{TemplateBinding CornerRadius}"
+                          Background="#292D30" BorderThickness="1" BorderBrush="#080A0B">
+                    <Border.RenderTransform><TranslateTransform Y="2"/></Border.RenderTransform>
+                  </Border>
+                  <Grid Name="PART_CompactTravel" IsHitTestVisible="False">
+                    <controls:IndustrialLamp Name="PART_CompactLens" Theme="{StaticResource Industrial90.CompactLens}"
+                        CornerRadius="{TemplateBinding CornerRadius}" IsHitTestVisible="False"
+                        IsOn="{TemplateBinding CompactLightOn}" LampColor="{TemplateBinding LampColor}"
+                        State="{TemplateBinding LampState}" ShowLabel="False" />
+                  </Grid>
+                </Grid>
+              </Border>
+            </Border>
+          </DockPanel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="^.compact:interlocked">
+      <Setter Property="ToolTip.Tip" Value="{Binding StatusText, RelativeSource={RelativeSource Self}}" />
+    </Style>
+    <Style Selector="^.compact.round">
+      <Setter Property="CornerRadius" Value="999" />
+    </Style>
+    <Style Selector="^.compact /template/ Grid#PART_CompactTravel">
+      <Setter Property="RenderTransform"><TranslateTransform Y="-1"/></Setter>
+    </Style>
+    <Style Selector="^.compact:latched /template/ Grid#PART_CompactTravel, ^.compact:pressed:not(:command-unavailable) /template/ Grid#PART_CompactTravel">
+      <Setter Property="RenderTransform"><TranslateTransform Y="2"/></Setter>
+    </Style>
+    <Style Selector="^.compact:interlocked /template/ Border#PART_CompactBezel">
+      <Setter Property="BorderBrush" Value="#F2DD4B" />
+    </Style>
+    <Style Selector="^.compact:disabled /template/ Border#PART_CompactBezel">
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
   </ControlTheme>
 
 <ControlTheme x:Key="{x:Type controls:LedMatrixDisplay}" TargetType="controls:LedMatrixDisplay">
@@ -1855,6 +1979,50 @@
   </Style>
   <Style Selector="^:interlocked /template/ controls|LedMatrixDial#PART_SwitchStatus">
     <Setter Property="LedBrush" Value="#F2DD4B" />
+  </Style>
+
+  <Style Selector="^:faulted /template/ TextBlock#InterlockStatusText">
+    <Setter Property="Foreground" Value="#F14C4C" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="^:faulted /template/ controls|LedMatrixDial#PART_SwitchStatus">
+    <Setter Property="LedBrush" Value="#F14C4C" />
+  </Style>
+
+  <Style Selector="^.compact">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" Padding="4">
+          <StackPanel Spacing="4">
+            <TextBlock Name="PART_CompactTitle" Text="{TemplateBinding Title}" MaxWidth="110"
+                       HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                       FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Industrial90.TextBrush}" />
+            <controls:CompactRockerDial Name="PART_CompactRocker" Width="60" Height="96" HorizontalAlignment="Center"
+                IsOn="{TemplateBinding IsOn}" IsIndeterminate="{TemplateBinding IsIndeterminate}"
+                IsInterlocked="{TemplateBinding IsInterlocked}" IsFaulted="{TemplateBinding IsFaulted}"
+                ShowRedWhenOff="{TemplateBinding ShowRedWhenOff}" IsHitTestVisible="False" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="^.compact:indeterminate">
+    <Setter Property="ToolTip.Tip" Value="{Binding StateText, RelativeSource={RelativeSource Self}}" />
+  </Style>
+  <Style Selector="^.compact:interlocked">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="ToolTip.Tip" Value="{Binding StatusText, RelativeSource={RelativeSource Self}}" />
+  </Style>
+  <Style Selector="^.compact:faulted">
+    <Setter Property="ToolTip.Tip" Value="{Binding StatusText, RelativeSource={RelativeSource Self}}" />
+  </Style>
+  <Style Selector="^.compact:disabled">
+    <Setter Property="Opacity" Value="0.55" />
   </Style>
 </ControlTheme>
 

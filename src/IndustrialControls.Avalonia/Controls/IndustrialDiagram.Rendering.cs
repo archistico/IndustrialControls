@@ -13,6 +13,7 @@ public sealed partial class IndustrialDiagram
     private static readonly IImmutableBrush SelectionBrush = Brush("#F2DC8B"), WaterBrush = Brush("#56BED7"), SteamBrush = Brush("#EDBD78");
     private static readonly IImmutableBrush GreenBrush = Brush("#73CDA9"), RedBrush = Brush("#F17C79"), PurpleBrush = Brush("#B4A1E4"), GreyBrush = Brush("#697D89");
     private static readonly ImmutablePen GridPen = new(GridBrush, 1), CardPen = new(BorderBrush, 1), SelectedPen = new(SelectionBrush, 2);
+    private static readonly ImmutablePen CriticalInnerRing = new(AlarmPalette.For(AlarmPriority.Critical), 1);
     private readonly Dictionary<(string Text, double Size, IBrush Brush, double Width, double Height), FormattedText> _textCache = new();
     private static IImmutableBrush Brush(string color) => new ImmutableSolidColorBrush(Color.Parse(color));
 
@@ -127,10 +128,29 @@ public sealed partial class IndustrialDiagram
     private static readonly IImmutableBrush BrushShadow = Brush("#090F14");
     private void DrawAlarm(DrawingContext context, DiagramElement element, Point center)
     {
-        if (element.AlarmSeverity == DiagramAlarmSeverity.None) return;
-        var color = element.AlarmSeverity == DiagramAlarmSeverity.Critical ? RedBrush : element.AlarmSeverity == DiagramAlarmSeverity.Advisory ? WaterBrush : SteamBrush;
+        var severity = element.AlarmSeverity;
+        if (AlarmPalette.For(severity) is not { } color) return;
         var flash = !IsAnimationEnabled || element.IsAlarmAcknowledged || AnimationTime % 1 < .65;
-        context.DrawEllipse(CanvasBrush, new Pen(color, 2), center, 8, 8);
+        var outline = new Pen(color, 2);
+        switch (severity)
+        {
+            case DiagramAlarmSeverity.Advisory:
+                context.DrawEllipse(CanvasBrush, outline, center, 8, 8);
+                break;
+            case DiagramAlarmSeverity.Caution:
+                context.DrawRectangle(CanvasBrush, outline, new Rect(center.X - 8, center.Y - 8, 16, 16));
+                break;
+            case DiagramAlarmSeverity.Critical:
+                context.DrawEllipse(CanvasBrush, outline, center, 9, 9);
+                context.DrawEllipse(null, CriticalInnerRing, center, 6.5, 6.5);
+                break;
+            default:
+                // Rotate only the warning outline, keeping the ACK glyph upright.
+                const double diagonal = 0.7071067811865476;
+                using (context.PushTransform(new Matrix(diagonal, diagonal, -diagonal, diagonal, center.X, center.Y)))
+                    context.DrawRectangle(CanvasBrush, outline, new Rect(-6.5, -6.5, 13, 13));
+                break;
+        }
         if (flash) context.DrawEllipse(color, null, center, 5, 5);
         DrawText(context, element.IsAlarmAcknowledged ? "✓" : "!", new Point(center.X - 3, center.Y - 7), 10, flash ? CanvasBrush : color, 12);
     }

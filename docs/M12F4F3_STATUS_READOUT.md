@@ -22,7 +22,7 @@ una riga di stato per canale. I controlli interattivi mantengono i comandi e le 
 Il launcher mirato include 40 classi e almeno 829 esecuzioni. Le istruzioni per generare
 le catture per pagina e per strumento sono nel [catalogo demo](DEMO_CATALOG.md).
 
-La resa ricevuta è il riferimento da proteggere. Il renderer usa slot da 30 DIP, passo 3,2 DIP e RowStep 31 DIP per testo a capo; non reintrodurre il margine da 80 DIP per ogni riga. I display autonomi mantengono 80 DIP minimi. `Font5x7` è coerced a `Font7x9`. Conservare il layout adattivo dei permissivi (`PermissiveDetailPanel`), le abbreviazioni e la disposizione per canale del LevelMeter. Nessuna cache geometrica R3 è stata reintrodotta.
+La resa ricevuta è il riferimento da proteggere. Il renderer usa una sola riga da 30 DIP, passo 3,2 DIP; i testi più larghi della finestra scorrono e non vanno a capo; non reintrodurre il margine da 80 DIP per ogni riga. I display autonomi mantengono 80 DIP minimi. `Font5x7` è coerced a `Font7x9`. Conservare il layout adattivo dei permissivi (`PermissiveDetailPanel`), le abbreviazioni e la disposizione per canale del LevelMeter. Nessuna cache geometrica R3 è stata reintrodotta.
 
 ## Contratto grafico storico R2
 

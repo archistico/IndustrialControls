@@ -108,6 +108,7 @@ public sealed partial class IndustrialSlider : Slider
 
     public IndustrialSlider()
     {
+        ReadoutStrings.SetInterlockDefault(this, InterlockReasonProperty, "Operator.CommandNotPermitted");
         RefreshState();
         InitializeOperatorInput();
     }

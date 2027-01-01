@@ -25,7 +25,7 @@ public sealed class M12F4G2AVesselResourcesTests
         foreach (var (state, text) in expected)
         {
             Assert.Equal(text, ReadoutStrings.Tank(state, CultureInfo.InvariantCulture));
-            Assert.Equal(text, ReadoutStrings.Tank(state, CultureInfo.GetCultureInfo("it-IT")));
+            Assert.Equal(text, ReadoutStrings.Tank(state, CultureInfo.GetCultureInfo("es-ES")));
             Assert.True(StatusReadoutPresentation.Fits(text, 14));
         }
     }

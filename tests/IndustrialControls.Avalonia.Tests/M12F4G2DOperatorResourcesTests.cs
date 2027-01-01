@@ -8,7 +8,7 @@ public sealed class M12F4G2DOperatorResourcesTests
 {
     [Theory]
     [InlineData("en-US")]
-    [InlineData("it-IT")]
+    [InlineData("es-ES")]
     [InlineData("de-DE")]
     public void SliderStatusUsesTypedStateAndNeutralFallback(string cultureName)
     {

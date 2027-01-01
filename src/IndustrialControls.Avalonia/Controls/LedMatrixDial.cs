@@ -28,16 +28,12 @@ public sealed class LedMatrixDial : Control
         AffectsMeasure<LedMatrixDial>(MatrixSizeProperty, CharacterSpacingProperty);
         TextProperty.Changed.AddClassHandler<LedMatrixDial>((dial, change) =>
         {
-            if (dial.ScrollCells > 0)
-            {
-                dial.ResetScroll();
-                return;
-            }
-            // Same-width values need no layout unless word wrapping can change.
-            var length = (change.NewValue as string)?.Length ?? 0;
-            if ((change.OldValue as string)?.Length != length ||
-                (dial.TemplatedParent is not LedMarqueeDisplay && length > dial._measuredCapacity))
-                dial.InvalidateMeasure();
+            var oldText = change.OldValue as string ?? string.Empty;
+            var text = change.NewValue as string ?? string.Empty;
+            // A live value inside a long message must not restart the scroll on every update.
+            dial.RefreshWindow(keepOffset: dial._loop.Length > 0 && DiffersOnlyInNumbers(oldText, text));
+            // Same-length values keep the same preferred width; fixed windows never change it.
+            if (dial.ScrollCells == 0 && oldText.Length != text.Length) dial.InvalidateMeasure();
         });
         AffectsRender<LedMatrixDial>(TextProperty, MatrixSizeProperty, CharacterSpacingProperty, LedBrushProperty, BrightnessProperty);
     }
@@ -50,12 +46,14 @@ public sealed class LedMatrixDial : Control
 
     private SharedControlTimer? _scrollTimer;
     private int _scrollCells;
+    private int _windowCells;
     private int _offset;
     private string _loop = string.Empty;
     internal string WindowText { get; private set; } = string.Empty;
     internal bool IsScrolling => _scrollTimer?.IsEnabled == true;
 
-    // Fixed single-line windows keep the complete status in Text for consumers.
+    // Optional fixed window. Zero fits the window to the arranged width.
+    // Text always keeps the complete message for consumers.
     internal int ScrollCells
     {
         get => _scrollCells;
@@ -63,17 +61,43 @@ public sealed class LedMatrixDial : Control
         {
             if (_scrollCells == value) return;
             _scrollCells = value;
-            ResetScroll();
+            _windowCells = value; // Zero is fitted by the next arrange, so hidden dials stay idle.
+            RefreshWindow(keepOffset: false);
             InvalidateMeasure();
         }
     }
 
-    private void ResetScroll()
+    private static bool DiffersOnlyInNumbers(ReadOnlySpan<char> first, ReadOnlySpan<char> second)
     {
-        _offset = 0;
+        const string number = "0123456789.,+-";
+        while (true)
+        {
+            first = first.TrimStart(number);
+            second = second.TrimStart(number);
+            if (first.IsEmpty || second.IsEmpty) return first.IsEmpty && second.IsEmpty;
+            if (first[0] != second[0]) return false;
+            first = first[1..];
+            second = second[1..];
+        }
+    }
+
+    private void FitWindow(double width)
+    {
+        // A marquee already supplies its own moving window.
+        var cells = ScrollCells > 0 ? ScrollCells : TemplatedParent is LedMarqueeDisplay ? 0 :
+            LedMatrixLayout.CreateStandard(LedMatrixLayout.MaximumCells, CharacterSpacing, width, RowHeight).Cells;
+        if (_windowCells == cells) return;
+        _windowCells = cells;
+        RefreshWindow(keepOffset: false);
+    }
+
+    private void RefreshWindow(bool keepOffset)
+    {
         var text = Text ?? string.Empty;
-        _loop = ScrollCells > 0 && text.Length > ScrollCells ? text + "   " : string.Empty;
-        WindowText = _loop.Length == 0 ? text : text[..ScrollCells];
+        var length = text.AsSpan().TrimEnd().Length;
+        _loop = _windowCells > 0 && length > _windowCells ? string.Concat(text.AsSpan(0, length), "   ") : string.Empty;
+        _offset = keepOffset && _offset < _loop.Length ? _offset : 0;
+        WindowText = _loop.Length == 0 ? text : WindowAt(_offset);
         if (_loop.Length > 0 && _scrollTimer is null)
         {
             _scrollTimer = new SharedControlTimer(Dispatcher) { Interval = TimeSpan.FromMilliseconds(200) };
@@ -98,9 +122,14 @@ public sealed class LedMatrixDial : Control
     {
         if (_loop.Length == 0) return;
         _offset = (_offset + 1) % _loop.Length;
-        var first = Math.Min(ScrollCells, _loop.Length - _offset);
-        WindowText = string.Concat(_loop.AsSpan(_offset, first), _loop.AsSpan(0, ScrollCells - first));
+        WindowText = WindowAt(_offset);
         InvalidateVisual();
+    }
+
+    private string WindowAt(int offset)
+    {
+        var first = Math.Min(_windowCells, _loop.Length - offset);
+        return string.Concat(_loop.AsSpan(offset, first), _loop.AsSpan(0, _windowCells - first));
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -111,74 +140,31 @@ public sealed class LedMatrixDial : Control
             : Math.Clamp(Text?.Length ?? 0, 1, LedMatrixLayout.MaximumCells);
         var columns = LedMatrixLayout.ContentColumns(cells, LedMatrixFont.Columns(MatrixSize), CharacterSpacing);
         var width = Math.Min(availableSize.Width, Math.Ceiling(columns * LedMatrixLayout.NominalPitch));
-        var lines = Lines(width).Length;
-        _measuredCapacity = _capacity;
-        return new Size(width, Math.Min(availableSize.Height, 30 + (lines - 1) * RowStep));
+        return new Size(width, Math.Min(availableSize.Height, RowHeight));
     }
 
-    // Match a 30 DIP slot and a 1 DIP gap, including wrapped static messages.
-    internal const double RowStep = 31;
-    private const double InkHeight = 9 * LedMatrixLayout.NominalPitch;
-    private string? _source;
-    private int _capacity;
-    private int _measuredCapacity;
-    private string[] _lines = [];
-
-    private string[] Lines(double width)
+    protected override Size ArrangeOverride(Size finalSize)
     {
-        if (ScrollCells > 0)
-        {
-            if (_lines.Length != 1) _lines = new string[1];
-            _lines[0] = WindowText;
-            _source = null;
-            return _lines;
-        }
-        var text = Text ?? string.Empty;
-        var capacity = LedMatrixLayout.CreateStandard(LedMatrixLayout.MaximumCells, CharacterSpacing, width, 30).Cells;
-        if (_source == text && _capacity == capacity) return _lines;
-        _source = text;
-        _capacity = capacity;
-        if (TemplatedParent is LedMarqueeDisplay || capacity == 0 || text.AsSpan().TrimEnd().Length <= capacity)
-        {
-            if (_lines.Length != 1) _lines = new string[1];
-            _lines[0] = text;
-            return _lines;
-        }
-
-        var remaining = text.AsSpan(0, Math.Min(text.Length, LedMatrixLayout.MaximumCells)).TrimEnd();
-        var result = new List<string>();
-        while (remaining.Length > capacity)
-        {
-            var end = remaining[..(capacity + 1)].LastIndexOf(' ');
-            if (end <= 0) end = capacity;
-            result.Add(remaining[..end].ToString());
-            remaining = remaining[end..].TrimStart();
-        }
-        if (!remaining.IsEmpty) result.Add(remaining.ToString());
-        return _lines = result.ToArray();
+        FitWindow(finalSize.Width);
+        return base.ArrangeOverride(finalSize);
     }
+
+    // Every message occupies one 30 DIP row; long text scrolls and never wraps.
+    private const double RowHeight = 30;
+    private const double InkHeight = 9 * LedMatrixLayout.NominalPitch;
 
     public override void Render(DrawingContext context)
     {
         base.Render(context);
-        var lines = Lines(Bounds.Width);
-        var rows = Math.Min(lines.Length, (int)Math.Floor((Bounds.Height + RowStep - InkHeight + 1e-9) / RowStep));
-        if (rows < 1) { ReleaseRaster(); return; }
-        var top = (Bounds.Height - (rows - 1) * RowStep - InkHeight) / 2;
+        var text = WindowText;
+        var layout = LedMatrixLayout.CreateStandard(text.AsSpan().TrimEnd().Length,
+            CharacterSpacing, Bounds.Width, Bounds.Height);
+        if (layout.Cells == 0) { ReleaseRaster(); return; }
+        var top = (Bounds.Height - InkHeight) / 2;
         using var clip = context.PushClip(new Rect(Bounds.Size));
-        for (var i = 0; i < rows; i++)
-        {
-            var text = lines[i];
-            var layout = LedMatrixLayout.CreateStandard(text.AsSpan().TrimEnd().Length,
-                CharacterSpacing, Bounds.Width, Bounds.Height);
-            if (layout.Cells == 0) { ReleaseRaster(); return; }
-            if (i == rows - 1 && (rows < lines.Length || Text?.Length > LedMatrixLayout.MaximumCells))
-                layout = layout with { IsTruncated = true };
-            if (rows == 1 && LedBrush is ISolidColorBrush solid && DrawRaster(context, text, layout, top, solid))
-                return;
-            ReleaseRaster();
-            DrawRow(context, text, layout, top + i * RowStep);
-        }
+        if (LedBrush is ISolidColorBrush solid && DrawRaster(context, text, layout, top, solid)) return;
+        ReleaseRaster();
+        DrawRow(context, text, layout, top);
     }
 
     private LedMatrixRaster? _raster;

@@ -90,7 +90,10 @@ public sealed class M12F4F3StatusReadoutTests
             Assert.Equal(indicator.DisplayReason, reasonDial.Text);
             Assert.True(reasonDial.IsEffectivelyVisible);
             Assert.False(reason.IsVisible);
-            Assert.True(reasonDial.Bounds.Height >= (indicator.DisplayReason.Length > 18 ? 61 : 30));
+            // A long reason keeps one row and scrolls.
+            Assert.Equal(30, reasonDial.Bounds.Height, 0);
+            var capacity = LedMatrixLayout.CreateStandard(LedMatrixLayout.MaximumCells, reasonDial.CharacterSpacing, reasonDial.Bounds.Width, 30).Cells;
+            Assert.Equal(indicator.DisplayReason.Length > capacity, reasonDial.IsScrolling);
         }
         else { Assert.True(reason.IsVisible); Assert.Equal(indicator.DisplayReason, reason.Text); }
     }, width: 650, height: 500);

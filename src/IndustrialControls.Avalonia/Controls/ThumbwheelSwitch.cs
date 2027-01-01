@@ -72,7 +72,12 @@ public sealed class ThumbwheelSwitch : TemplatedControl
         IsEffectivelyEnabledProperty.Changed.AddClassHandler<ThumbwheelSwitch>((c, _) => c.Reset());
     }
 
-    public ThumbwheelSwitch() { Focusable = true; Reset(); }
+    public ThumbwheelSwitch()
+    {
+        Focusable = true;
+        ReadoutStrings.SetInterlockDefault(this, InterlockReasonProperty, "Operator.EditingNotPermitted");
+        Reset();
+    }
 
     public string Title { get => GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public decimal Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }

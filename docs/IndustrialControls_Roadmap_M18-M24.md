@@ -48,7 +48,7 @@ Ordine consigliato M18 → M19 → M20 → M21 → M22 → M23 → M24. Avviare 
 |---|---|---|
 | M19A1 | I19 · Intestazione IndustrialPanel standard, compatta o assente. Gestire titolo accessibile e spazio residuo. | Senza intestazione spariscono anche riga e margine. Sostituire il Border della barra di prova. |
 | M19A2 | I02 · SegmentedSelector da 2 a 8 scelte. Definire selezione confermata, richiesta, interblocco e navigazione con frecce. | Provare 2, 5 e 8 opzioni, etichette lunghe, rifiuto host e aggiornamento esterno senza eco. Riprodurre le cinque velocità. |
-| M19A3 | I03 · Pulsante luminoso orizzontale. Valutare lente da 16 DIP e altezza del selettore di 28 DIP come ipotesi. | Pausa e ripresa seguono lo stato confermato. Un gesto produce una richiesta. Verificare pressione, rilascio, annullamento e focus. |
+| M19A3 | I03 · Modello compatto R2 da 56 DIP quadrato e rotondo implementato in anticipo con quattro posizioni della scritta. Collaudo Avalonia e configurazione per la barra aperti. | Pausa e ripresa seguono lo stato confermato. Un gesto produce una richiesta. Verificare pressione, rilascio, annullamento e focus. |
 | M19A4 | Comporre la barra completa e verificare la larghezza minima con scenario, velocità e pausa. | Usare la fascia alta 50 del rapporto dopo conversione in DIP. Se non entra, documentare il limite e prevedere una seconda riga prima di ridurre il testo. |
 | M19B1 | Adattare IndustrialToggleSwitch, famiglie Switch, SelectorSwitch e IndustrialSlider. Preservare il selettore rotativo da 2 a 5 posizioni. | Trascinamento, commit differito, Escape, limiti operatore e cambio interblocco durante il gesto. |
 | M19B2 | Adattare DigitalGauge, LinearGauge, RadialGauge e TankDisplay. Confrontare la cella radiale da circa 180 del rapporto. | Provare estremi, negativi, unità lunghe e segnale indisponibile. Annotare il minimo utilizzabile di ciascuna famiglia. |
@@ -71,6 +71,8 @@ Ordine consigliato M18 → M19 → M20 → M21 → M22 → M23 → M24. Avviare 
 Estendere il catalogo e la guida insieme a ogni controllo successivo. Valutare un provider sostituibile soltanto se emerge una necessità di personalizzazione a runtime che le risorse non coprono.
 
 ## M21 · Allarmi con stato condiviso
+
+**22/12/2026 · M21A1 e M21A2 implementati nella libreria.** Entrambi gli indicatori accettano `HostSnapshot` ed emettono `ActionRequested`. Verifiche automatiche in `HostAlarmTests`. La prova nel simulatore e il focus sulla riga della futura lista restano aperti.
 
 | Lotto | Intervento | Prova di uscita |
 |---|---|---|

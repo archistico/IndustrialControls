@@ -281,6 +281,19 @@
                   </WrapPanel>
                 </industrial:IndustrialPanel>
 
+                <industrial:IndustrialPanel MaxWidth="840" Header="COMPACT PUSH BUTTONS"
+                    Subtitle="56 DIP — RAISED / PRESSED — TOGGLE / MOMENTARY">
+                  <WrapPanel Orientation="Horizontal">
+                    <industrial:IlluminatedPushButton Classes="compact" Content="PUMP 1" ActionMode="Toggle" Margin="8"/>
+                    <industrial:IlluminatedPushButton Classes="compact" Content="PUMP 2" ActionMode="Toggle" IsLatched="True" Margin="8"/>
+                    <industrial:IlluminatedPushButton Classes="compact round" Content="FAN 1" LampColor="Red" ActionMode="Toggle" Margin="8"/>
+                    <industrial:IlluminatedPushButton Classes="compact round" Content="FAN 2" LampColor="Red" ActionMode="Toggle" IsLatched="True" Margin="8"/>
+                    <industrial:IlluminatedPushButton Classes="compact" Content="LOBBY" LabelPosition="Bottom" ActionMode="Toggle" Margin="8"/>
+                    <industrial:IlluminatedPushButton Classes="compact round" Content="STOP" LampColor="Red" LabelPosition="Left" Margin="8"/>
+                    <industrial:IlluminatedPushButton Classes="compact round" Content="START" LampColor="Green" LabelPosition="Right" ActionMode="Toggle" IsLatched="True" Margin="8"/>
+                  </WrapPanel>
+                </industrial:IndustrialPanel>
+
                 <industrial:IndustrialPanel MaxWidth="840" Header="MECHANICAL STATE / PROCESS LAMP"
                                             Subtitle="INITIAL STATES: LATCHED WITH LAMP OFF / RELEASED WITH LAMP ON">
                   <WrapPanel Orientation="Horizontal">
@@ -1136,11 +1149,31 @@
                   <industrial:IndustrialPanel Grid.Row="1"
                                               Tag="IndustrialRockerSwitch" Header="ROCKER SWITCH"
                                               Subtitle="ON / OFF">
-                    <industrial:IndustrialRockerSwitch x:Name="PumpSwitch"
-                                                       Title="CONDENSATE PUMP"
-                                                       OnCaption="ON"
-                                                       OffCaption="OFF"
-                                                       InterlockReason="PERMISSIVE MISSING" />
+                    <StackPanel Spacing="8">
+                      <industrial:IndustrialRockerSwitch x:Name="PumpSwitch"
+                                                         Title="CONDENSATE PUMP"
+                                                         OnCaption="ON"
+                                                         OffCaption="OFF"
+                                                         InterlockReason="PERMISSIVE MISSING" />
+                      <TextBlock Text="COMPACT — OFF UNLIT" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"
+                                 Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+                      <WrapPanel HorizontalAlignment="Center">
+                        <industrial:IndustrialRockerSwitch Classes="compact" Width="100" Title="ON" IsChecked="True" />
+                        <industrial:IndustrialRockerSwitch Classes="compact" Width="100" Title="OFF" />
+                        <industrial:IndustrialRockerSwitch Classes="compact" Width="100" Title="INTERLOCK" IsInterlocked="True" InterlockReason="PERMISSIVE MISSING" />
+                        <industrial:IndustrialRockerSwitch Classes="compact" Width="100" Title="UNKNOWN" IsChecked="{x:Null}" />
+                        <industrial:IndustrialRockerSwitch Classes="compact" Width="100" Title="FAULT" IsChecked="True" IsFaulted="True" FaultReason="MOTOR OVERLOAD" />
+                      </WrapPanel>
+                      <TextBlock Text="COMPACT — OFF RED" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"
+                                 Foreground="{DynamicResource Industrial90.MutedTextBrush}" />
+                      <WrapPanel HorizontalAlignment="Center">
+                        <industrial:IndustrialRockerSwitch Classes="compact" ShowRedWhenOff="True" Width="100" Title="ON" IsChecked="True" />
+                        <industrial:IndustrialRockerSwitch Classes="compact" ShowRedWhenOff="True" Width="100" Title="OFF" />
+                        <industrial:IndustrialRockerSwitch Classes="compact" ShowRedWhenOff="True" Width="100" Title="INTERLOCK" IsInterlocked="True" InterlockReason="PERMISSIVE MISSING" />
+                        <industrial:IndustrialRockerSwitch Classes="compact" ShowRedWhenOff="True" Width="100" Title="UNKNOWN" IsChecked="{x:Null}" />
+                        <industrial:IndustrialRockerSwitch Classes="compact" ShowRedWhenOff="True" Width="100" Title="FAULT" IsFaulted="True" FaultReason="MOTOR OVERLOAD" />
+                      </WrapPanel>
+                    </StackPanel>
                   </industrial:IndustrialPanel>
 
                   <industrial:IndustrialPanel Grid.Row="1" Grid.Column="1"

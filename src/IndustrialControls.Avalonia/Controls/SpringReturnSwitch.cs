@@ -97,6 +97,7 @@ public sealed class SpringReturnSwitch : TemplatedControl
 
     public SpringReturnSwitch()
     {
+        ReadoutStrings.SetInterlockDefault(this, InterlockReasonProperty, "Operator.MomentaryNotPermitted");
         Focusable = true;
         RefreshState();
     }

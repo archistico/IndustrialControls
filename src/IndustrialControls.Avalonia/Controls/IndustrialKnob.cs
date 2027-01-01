@@ -65,6 +65,7 @@ public sealed partial class IndustrialKnob : TemplatedControl
 
     public IndustrialKnob()
     {
+        ReadoutStrings.SetInterlockDefault(this, InterlockReasonProperty, "Operator.CommandNotPermitted");
         _inputInitialized = true;
         OnKnobContextChanged();
     }

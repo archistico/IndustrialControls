@@ -32,7 +32,7 @@ public sealed class M12F4G3AMatrixResourceAuditTests
 
     [Theory]
     [InlineData("en-US")]
-    [InlineData("it-IT")]
+    [InlineData("es-ES")]
     [InlineData("tr-TR")]
     [InlineData("ja-JP")]
     [InlineData("ar-SA")]
@@ -56,8 +56,33 @@ public sealed class M12F4G3AMatrixResourceAuditTests
             }
             count++;
         }
-        Assert.Equal(216, count);
+        Assert.Equal(224, count);
         Assert.Equal(110, bounded); // synchronized with static audit below
+    }
+
+    [Fact]
+    public void ItalianSatelliteMatchesAllKeysAndDisplayCapacities()
+    {
+        var manager = new ResourceManager("IndustrialControls.Avalonia.Resources.ReadoutStrings", typeof(ReadoutStrings).Assembly);
+        var neutral = manager.GetResourceSet(CultureInfo.InvariantCulture, true, false)!;
+        var italian = Assert.IsAssignableFrom<ResourceSet>(manager.GetResourceSet(CultureInfo.GetCultureInfo("it"), true, false));
+        var culture = CultureInfo.GetCultureInfo("it-IT");
+        Assert.Equal(neutral.Cast<DictionaryEntry>().Count(), italian.Cast<DictionaryEntry>().Count());
+        foreach (DictionaryEntry entry in neutral)
+        {
+            var key = (string)entry.Key;
+            var text = italian.GetString(key);
+            Assert.False(string.IsNullOrWhiteSpace(text), key);
+            var original = (string)entry.Value!;
+            Assert.Equal(original.StartsWith(' '), text.StartsWith(' '));
+            Assert.Equal(original.EndsWith(' '), text.EndsWith(' '));
+            Assert.Equal(text, ReadoutStrings.Text(key, culture));
+            if (Capacity(key) is int cells)
+            {
+                Assert.True(StatusReadoutPresentation.Fits(text, cells), $"{key} [{text}] exceeds {cells} cells or uses an unsupported glyph");
+                Assert.Equal(text, ReadoutStrings.Caption(key, cells, culture));
+            }
+        }
     }
 
     [Fact]

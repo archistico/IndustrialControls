@@ -114,6 +114,7 @@ public sealed class RotaryKnob : TemplatedControl
 
     public RotaryKnob()
     {
+        ReadoutStrings.SetInterlockDefault(this, InterlockReasonProperty, "Operator.CommandNotPermitted");
         Focusable = true;
         RefreshState();
     }
@@ -230,6 +231,10 @@ public sealed class RotaryKnob : TemplatedControl
     protected override void OnPointerPressed(
         PointerPressedEventArgs e)
     {
+        if (!e.Pointer.IsPrimary || !e.Properties.IsLeftButtonPressed ||
+            e.Properties.IsRightButtonPressed || e.Properties.IsMiddleButtonPressed)
+            return;
+
         if (IsInterlocked || !IsEffectivelyEnabled)
         {
             e.Handled = true;

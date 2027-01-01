@@ -194,7 +194,7 @@ public sealed class M16A2EquipmentModelTests
     [Fact]
     public void NeutralResourcesFitMatrixAndFallbackWithoutTranslation()
     {
-        foreach (var culture in new[] { CultureInfo.InvariantCulture, CultureInfo.GetCultureInfo("it-IT") })
+        foreach (var culture in new[] { CultureInfo.InvariantCulture, CultureInfo.GetCultureInfo("es-ES") })
         {
             foreach (var state in Enum.GetValues<EquipmentState>())
                 Assert.Equal(state.ToString().ToUpperInvariant(), ReadoutStrings.EquipmentState(state, culture));

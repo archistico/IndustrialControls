@@ -220,6 +220,19 @@ public abstract class TimeSeriesControlBase : Control
             quality);
     }
 
+    /// <summary>Choose StepHold for a channel recorded only on change.</summary>
+    public bool SetSeriesInterpolation(string seriesName, TraceInterpolationMode mode)
+    {
+        if (!Enum.IsDefined(mode))
+            throw new ArgumentOutOfRangeException(nameof(mode));
+        if (!_seriesByName.TryGetValue(seriesName, out var series)) return false;
+        if (series.InterpolationMode == mode) return true;
+        series.InterpolationMode = mode;
+        OnSeriesChanged();
+        InvalidateVisual();
+        return true;
+    }
+
     public bool SetSeriesVisibility(
         string seriesName,
         bool isVisible)

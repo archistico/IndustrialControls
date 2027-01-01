@@ -225,7 +225,9 @@ public sealed partial class IndustrialDiagram : Control
         IndustrialAutomationMetadata.Apply(this, "Process diagram", item is null
             ? "Arrow keys select equipment. Enter opens details. Home fits the diagram. Plus/minus zoom."
             : $"{item.Label}; {item.State}; {(item is DiagramNode n ? n.ValueText : item is DiagramConnection c ? c.ValueText : string.Empty)}; "
-                + $"{item.AlarmSeverity}; {(item.IsAlarmAcknowledged ? "ACK" : "UNACK")}; {item.AlarmText}; {item.Description}", "IndustrialDiagram");
+                + (item.AlarmSeverity == DiagramAlarmSeverity.None ? string.Empty
+                    : $"{item.AlarmSeverity}; {(item.IsAlarmAcknowledged ? "ACK" : "UNACK")}; {item.AlarmText}; ")
+                + item.Description, "IndustrialDiagram");
     }
     private void UpdateAnimation()
     {

@@ -100,6 +100,7 @@ public sealed class SelectorSwitch : TemplatedControl
         _flushAutomationMetadataCallback =
             static state => ((SelectorSwitch)state!).FlushAutomationMetadata();
 
+        ReadoutStrings.SetInterlockDefault(this, InterlockReasonProperty, "Operator.SelectionNotPermitted");
         RefreshLabelsAndState();
     }
 
@@ -246,6 +247,10 @@ public sealed class SelectorSwitch : TemplatedControl
     protected override void OnPointerPressed(
         PointerPressedEventArgs e)
     {
+        if (!e.Pointer.IsPrimary || !e.Properties.IsLeftButtonPressed ||
+            e.Properties.IsRightButtonPressed || e.Properties.IsMiddleButtonPressed)
+            return;
+
         if (IsInterlocked || !IsEffectivelyEnabled)
         {
             e.Handled = true;
@@ -254,7 +259,7 @@ public sealed class SelectorSwitch : TemplatedControl
 
         if (_slide is { } slide)
         {
-            if (_drag != null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed ||
+            if (_drag != null ||
                 slide.SlotAt(e.GetPosition(slide)) is not int slot) return;
             Focus();
             if (IsInterlocked || !IsEffectivelyEnabled || _slide != slide) return;
@@ -350,10 +355,7 @@ public sealed class SelectorSwitch : TemplatedControl
 
     private void RefreshLabelsAndState()
     {
-        _labels = PositionLabels.Split(
-            '|',
-            StringSplitOptions.TrimEntries |
-            StringSplitOptions.RemoveEmptyEntries);
+        _labels = SelectorSwitchDial.ParseLabels(PositionLabels);
 
         RefreshState(true);
     }

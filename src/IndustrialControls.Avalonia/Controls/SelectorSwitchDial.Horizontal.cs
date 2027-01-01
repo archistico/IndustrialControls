@@ -39,7 +39,7 @@ public sealed partial class SelectorSwitchDial
     {
         if (Name != "PART_HorizontalSelector") return base.MeasureOverride(availableSize);
         double cell = 48;
-        foreach (var label in PositionLabels.Split('|', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Take(PositionCount))
+        foreach (var label in ParseLabels(PositionLabels).Take(PositionCount))
             cell = Math.Max(cell, Math.Ceiling(Caption(label, Handle).Width) + 14);
         return new Size(cell * PositionCount, 60);
     }

@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 
 namespace IndustrialControls.Avalonia.Controls;
@@ -31,6 +32,15 @@ public sealed class IndustrialRockerSwitch : ToggleButton
         AvaloniaProperty.Register<IndustrialRockerSwitch, string>(
             nameof(InterlockReason),
             "SWITCHING NOT PERMITTED");
+
+    public static readonly StyledProperty<bool> IsFaultedProperty =
+        AvaloniaProperty.Register<IndustrialRockerSwitch, bool>(nameof(IsFaulted));
+
+    public static readonly StyledProperty<string> FaultReasonProperty =
+        AvaloniaProperty.Register<IndustrialRockerSwitch, string>(nameof(FaultReason), string.Empty);
+
+    public static readonly StyledProperty<bool> ShowRedWhenOffProperty =
+        AvaloniaProperty.Register<IndustrialRockerSwitch, bool>(nameof(ShowRedWhenOff));
 
     public static readonly DirectProperty<IndustrialRockerSwitch, bool> IsOnProperty =
         AvaloniaProperty.RegisterDirect<IndustrialRockerSwitch, bool>(
@@ -71,10 +81,15 @@ public sealed class IndustrialRockerSwitch : ToggleButton
             (control, _) => control.RefreshState());
         InterlockReasonProperty.Changed.AddClassHandler<IndustrialRockerSwitch>(
             (control, _) => control.RefreshState());
+        IsFaultedProperty.Changed.AddClassHandler<IndustrialRockerSwitch>(
+            (control, _) => control.RefreshState());
+        FaultReasonProperty.Changed.AddClassHandler<IndustrialRockerSwitch>(
+            (control, _) => control.RefreshState());
     }
 
     public IndustrialRockerSwitch()
     {
+        ReadoutStrings.SetInterlockDefault(this, InterlockReasonProperty, "Operator.SwitchingNotPermitted");
         Focusable = true;
         RefreshState();
     }
@@ -107,6 +122,26 @@ public sealed class IndustrialRockerSwitch : ToggleButton
     {
         get => GetValue(InterlockReasonProperty);
         set => SetValue(InterlockReasonProperty, value);
+    }
+
+    /// <summary>Host-reported equipment fault. It does not block commands: set IsInterlocked for that.</summary>
+    public bool IsFaulted
+    {
+        get => GetValue(IsFaultedProperty);
+        set => SetValue(IsFaultedProperty, value);
+    }
+
+    public string FaultReason
+    {
+        get => GetValue(FaultReasonProperty);
+        set => SetValue(FaultReasonProperty, value);
+    }
+
+    /// <summary>Compact style only: a known OFF state lights steady red instead of staying unlit.</summary>
+    public bool ShowRedWhenOff
+    {
+        get => GetValue(ShowRedWhenOffProperty);
+        set => SetValue(ShowRedWhenOffProperty, value);
     }
 
     public bool IsOn
@@ -172,6 +207,14 @@ public sealed class IndustrialRockerSwitch : ToggleButton
                 InterlockReason,
                 OperatorCommand.CanInvoke(this, IsInterlocked));
 
+        if (IsFaulted)
+        {
+            var fault = ReadoutStrings.Text("Operator.Fault");
+            if (!string.IsNullOrWhiteSpace(FaultReason)) fault += " — " + FaultReason;
+            // An interlock still explains why the switch does not respond.
+            state = state with { StatusText = IsInterlocked ? fault + " / " + state.StatusText : fault };
+        }
+
         IsOn = state.IsOn;
         IsIndeterminate = state.IsIndeterminate;
         StateText = state.StateText;
@@ -185,6 +228,8 @@ public sealed class IndustrialRockerSwitch : ToggleButton
         {
             PseudoClasses.Remove(":interlocked");
         }
+
+        PseudoClasses.Set(":faulted", IsFaulted);
 
         IndustrialAutomationMetadata.Apply(
             this,

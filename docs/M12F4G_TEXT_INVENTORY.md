@@ -1,10 +1,10 @@
-# M12F4G2E — Inventario testuale M0–M17
+# Inventario testuale della libreria · M20A1
 
-15/12/2026, baseline G2D. Lotto di inventario, non traduzione e non modifica del runtime. La [roadmap](ROADMAP.md) e il [registro](VALIDATION_STATUS.md) restano le fonti della sequenza e degli esiti. Riferimento risorse: [G1](M12F4G1_READOUT_RESOURCES.md).
+Aggiornamento del 22/12/2026. Il registro include le risorse italiane. Per il comportamento corrente e il glossario consultare la [guida](CONTROL_GUIDE.md#lingua-degli-stati). Le valutazioni G2E successive alla sezione sul perimetro documentano la revisione storica del 15/12/2026.
 
 ## Perimetro e riproducibilità
 
-Il [registro tabulare TSV](M12F4G_TEXT_INVENTORY.tsv) contiene 3.192 righe dati: 189 file di ambito, 216 chiavi RESX neutre e 2.787 righe sorgente candidate (C#/AXAML). Comprende la libreria completa, inclusi Diagrams, Controls/Crt e temi; esclude demo, test, benchmark e documentazione, che non sono superfici della libreria distribuita. Le righe tecniche e i commenti sono mantenuti deliberatamente per non nascondere candidati. Le categorie sono instradamenti di revisione, non conteggi di traduzioni. `source` e `line` identificano la riga (0 indica file o chiave RESX); `resource_key` identifica la risorsa. Il campo finale conserva il testo o la riga sorgente e, per le risorse, indica la capacità nota per famiglia o richiede verifica al consumer.
+Il [registro tabulare TSV](M12F4G_TEXT_INVENTORY.tsv) contiene 3.584 righe dati distribuite tra 194 file, 223 chiavi neutre, 223 traduzioni italiane e 2.944 righe candidate C# o AXAML. Copre la libreria inclusi Diagrams, Controls/Crt e temi. Demo, test, benchmark e documentazione restano esclusi. Le colonne `source` e `line` indicano il percorso e la riga, con zero per file e risorse. Le categorie indicano cosa verificare. Commenti, identificativi e stringhe tecniche sono inclusi. Per confrontare le lingue, affiancare le righe `neutral-resource` e `localized-resource` per `resource_key`.
 
 Il controllo indipendente `python tests/reference/check-localization-inventory.py` rigenera in memoria il registro e verifica la corrispondenza byte per byte; è incluso automaticamente in `scripts/validate.cmd reference`. Dopo una modifica, revisionare il diff e aggiornare esplicitamente con `--write`. Non introdurre Python come prerequisito del gate .NET Windows. La scansione è lessicale per righe con virgolette (e Value AXAML), non analisi Roslyn: non dimostra l'uso effettivo, non trova automaticamente ogni testo derivato da enum, concatenazioni, char, binding o proprietà host. Le decisioni semantiche sottostanti completano la scansione per famiglie; non dichiarano ogni singola stringa già traducibile o ogni percorso dinamico provato.
 

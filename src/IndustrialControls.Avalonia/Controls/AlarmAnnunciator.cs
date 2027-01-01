@@ -2,7 +2,6 @@ using System;
 using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
-using Avalonia.Media.Immutable;
 using Avalonia.VisualTree;
 
 namespace IndustrialControls.Avalonia.Controls;
@@ -12,41 +11,73 @@ namespace IndustrialControls.Avalonia.Controls;
 /// </summary>
 public sealed class AlarmAnnunciator : TemplatedControl
 {
-    private static readonly Color AdvisoryColor =
-        Industrial90Palette.Blue;
-    private static readonly Color CautionColor =
-        Industrial90Palette.Yellow;
-    private static readonly Color WarningColor =
-        Industrial90Palette.AlarmAmber;
-    private static readonly Color CriticalColor =
-        Industrial90Palette.Red;
+    public static readonly DirectProperty<AlarmAnnunciator, AlarmSnapshot?> HostSnapshotProperty =
+        AvaloniaProperty.RegisterDirect<AlarmAnnunciator, AlarmSnapshot?>(
+            nameof(HostSnapshot), c => c.HostSnapshot, (c, value) => c.HostSnapshot = value);
 
-    private static readonly IBrush AdvisoryBrush =
-        new ImmutableSolidColorBrush(AdvisoryColor);
-    private static readonly IBrush CautionBrush =
-        new ImmutableSolidColorBrush(CautionColor);
-    private static readonly IBrush WarningBrush =
-        new ImmutableSolidColorBrush(WarningColor);
-    private static readonly IBrush CriticalBrush =
-        new ImmutableSolidColorBrush(CriticalColor);
+    private AlarmSnapshot? _hostSnapshot;
+    private bool _projectingSnapshot;
+    private bool _localMemory;
+
+    public event Action<AlarmActionRequest>? ActionRequested;
+
+    /// <summary>Set to null to restore the autonomous control. Stale updates are ignored.</summary>
+    public AlarmSnapshot? HostSnapshot
+    {
+        get => _hostSnapshot;
+        set => TryApplySnapshot(value);
+    }
+
+    public bool TryApplySnapshot(AlarmSnapshot? snapshot)
+    {
+        Dispatcher.VerifyAccess();
+        var old = _hostSnapshot;
+        if (_projectingSnapshot || !AlarmHost.Accepts(old, snapshot)) return false;
+        if (old is null) _localMemory = HasLatchedAlarm;
+        _projectingSnapshot = true;
+        try
+        {
+            _hostSnapshot = snapshot;
+            // Project the snapshot without replacing independent local values or bindings.
+            CoerceValue(TextProperty);
+            CoerceValue(PriorityProperty);
+            CoerceValue(IsActiveProperty);
+            CoerceValue(IsAcknowledgedProperty);
+            HasLatchedAlarm = snapshot?.HasLatchedAlarm ?? _localMemory;
+        }
+        finally { _projectingSnapshot = false; }
+
+        if (snapshot is null && _previousIsActive != IsActive)
+            OnConditionChanged();
+        else if (snapshot is null)
+            OnAcknowledgementOrLatchingChanged();
+        else
+            RefreshOperationalState();
+        RaisePropertyChanged(HostSnapshotProperty, old, snapshot);
+        return true;
+    }
 
     public static readonly StyledProperty<string> TextProperty =
         AvaloniaProperty.Register<AlarmAnnunciator, string>(
             nameof(Text),
-            string.Empty);
+            string.Empty,
+            coerce: (owner, value) => ((AlarmAnnunciator)owner).HostSnapshot?.Message ?? value);
 
     public static readonly StyledProperty<AlarmPriority> PriorityProperty =
         AvaloniaProperty.Register<AlarmAnnunciator, AlarmPriority>(
             nameof(Priority),
-            AlarmPriority.Warning);
+            AlarmPriority.Warning,
+            coerce: (owner, value) => ((AlarmAnnunciator)owner).HostSnapshot?.Priority ?? value);
 
     public static readonly StyledProperty<bool> IsActiveProperty =
         AvaloniaProperty.Register<AlarmAnnunciator, bool>(
-            nameof(IsActive));
+            nameof(IsActive),
+            coerce: (owner, value) => ((AlarmAnnunciator)owner).HostSnapshot?.IsActive ?? value);
 
     public static readonly StyledProperty<bool> IsAcknowledgedProperty =
         AvaloniaProperty.Register<AlarmAnnunciator, bool>(
-            nameof(IsAcknowledged));
+            nameof(IsAcknowledged),
+            coerce: (owner, value) => ((AlarmAnnunciator)owner).HostSnapshot?.IsAcknowledged ?? value);
 
     public static readonly StyledProperty<bool> IsLatchedProperty =
         AvaloniaProperty.Register<AlarmAnnunciator, bool>(
@@ -96,8 +127,8 @@ public sealed class AlarmAnnunciator : TemplatedControl
     private bool _blinkPhase = true;
     private AlarmIndicatorVisualState _visualState =
         AlarmIndicatorVisualState.Clear;
-    private Color _priorityColor = WarningColor;
-    private IBrush _priorityBrush = WarningBrush;
+    private Color _priorityColor = AlarmPalette.For(AlarmPriority.Warning).Color;
+    private IBrush _priorityBrush = AlarmPalette.For(AlarmPriority.Warning);
     private double _lampOpacity = 0.16;
     private string _stateText = "CLEAR";
 
@@ -237,6 +268,7 @@ public sealed class AlarmAnnunciator : TemplatedControl
     /// <summary>Host/simulation operation: activates or rearms the alarm.</summary>
     public void Activate()
     {
+        if (HostSnapshot is not null) return;
         HasLatchedAlarm = true;
         IsAcknowledged = false;
 
@@ -254,6 +286,9 @@ public sealed class AlarmAnnunciator : TemplatedControl
 
     public bool TryAcknowledge()
     {
+        if (HostSnapshot is { } snapshot)
+            return IsEffectivelyEnabled && AlarmHost.Request(snapshot, AlarmAction.Acknowledge, ActionRequested);
+
         if (!AlarmStateMachine.CanAcknowledge(IsActive, HasLatchedAlarm, IsAcknowledged))
         {
             return false;
@@ -264,12 +299,18 @@ public sealed class AlarmAnnunciator : TemplatedControl
     }
 
     /// <summary>Host/simulation operation: reports the process condition returned; not operator reset.</summary>
-    public void Clear() => IsActive = false;
+    public void Clear()
+    {
+        if (HostSnapshot is null) IsActive = false;
+    }
 
     public void Reset() => TryReset();
 
     public bool TryReset()
     {
+        if (HostSnapshot is { } snapshot)
+            return IsEffectivelyEnabled && AlarmHost.Request(snapshot, AlarmAction.Reset, ActionRequested);
+
         if (!AlarmStateMachine.CanReset(IsActive, HasLatchedAlarm, IsAcknowledged))
         {
             return false;
@@ -283,6 +324,7 @@ public sealed class AlarmAnnunciator : TemplatedControl
 
     private void OnConditionChanged()
     {
+        if (_projectingSnapshot || HostSnapshot is not null) return;
         var isActive = IsActive;
 
         var transition = AlarmStateMachine.ConditionChanged(_previousIsActive, isActive, IsLatched);
@@ -311,27 +353,16 @@ public sealed class AlarmAnnunciator : TemplatedControl
 
     private void RefreshPriority()
     {
-        (PriorityColor, PriorityBrush) = Priority switch
-        {
-            AlarmPriority.Advisory => (
-                AdvisoryColor,
-                AdvisoryBrush),
-            AlarmPriority.Caution => (
-                CautionColor,
-                CautionBrush),
-            AlarmPriority.Critical => (
-                CriticalColor,
-                CriticalBrush),
-            _ => (
-                WarningColor,
-                WarningBrush)
-        };
+        var brush = AlarmPalette.For(Priority);
+        PriorityColor = brush.Color;
+        PriorityBrush = brush;
 
         RefreshAutomationMetadata();
     }
 
     private void OnAcknowledgementOrLatchingChanged()
     {
+        if (_projectingSnapshot || HostSnapshot is not null) return;
         // A returned alarm remains pending until ACK, even if latching is turned off.
         if (AlarmStateMachine.ShouldReleaseReturned(IsLatched, IsActive, HasLatchedAlarm, IsAcknowledged))
         {

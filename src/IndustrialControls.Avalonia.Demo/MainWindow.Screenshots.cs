@@ -114,17 +114,10 @@ public sealed partial class MainWindow
                 {
                     var cells = (int)Math.Floor((dial.Bounds.Width / 3.2 + dial.CharacterSpacing + 1e-9) / (7 + dial.CharacterSpacing));
                     var text = dial.Text.TrimEnd();
-                    var rest = text.AsSpan();
-                    var rows = 1;
-                    while (cells > 0 && rest.Length > cells)
-                    {
-                        var split = rest[..(cells + 1)].LastIndexOf(' ');
-                        rest = rest[(split > 0 ? split : cells)..].TrimStart();
-                        rows++;
-                    }
+                    const int rows = 1; // long messages scroll on one row
                     var origin = dial.TranslatePoint(default, page)!.Value;
-                    var ok = dial.MatrixSize == LedMatrixSize.Font7x9 && cells > 0 && text.Length <= 200 &&
-                        dial.Bounds.Height >= 28.8 + (rows - 1) * 31 && origin.X >= -1 && origin.Y >= -1 &&
+                    var ok = dial.MatrixSize == LedMatrixSize.Font7x9 && cells > 0 &&
+                        dial.Bounds.Height >= 28.8 && origin.X >= -1 && origin.Y >= -1 &&
                         origin.X + dial.Bounds.Width <= page.Bounds.Width + 1 && origin.Y + dial.Bounds.Height <= page.Bounds.Height + 1;
                     var part = dial.Name ?? dial.TemplatedParent?.GetType().Name;
                     report!.WriteLine(FormattableString.Invariant($"{title}\t{part}\t{dial.Bounds.Width:0.##}\t{dial.Bounds.Height:0.##}\t{cells}\t{rows}\t{(ok ? "OK" : "CHECK")}\t{text}"));

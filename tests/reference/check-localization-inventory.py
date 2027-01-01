@@ -62,7 +62,8 @@ def inventory():
                 key = node.attrib['name']
                 assert key not in seen, f'duplicate resource key: {key}'
                 seen.add(key)
-                rows.append((rel, 0, 'neutral-resource', key, (node.findtext('value') or '') + ' [cells: ' + capacity(key) + ']'))
+                kind = 'neutral-resource' if path == RESOURCE else 'localized-resource'
+                rows.append((rel, 0, kind, key, (node.findtext('value') or '') + ' [cells: ' + capacity(key) + ']'))
             continue
         for number, line in enumerate(path.read_text(encoding='utf-8-sig').splitlines(), 1):
             if '"' not in line and not (path.suffix == '.axaml' and 'Value=' in line):

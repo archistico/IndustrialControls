@@ -280,6 +280,7 @@
   <data name="Operator.CommandHeld" xml:space="preserve"><value>COMMAND HELD</value></data>
   <data name="Operator.CommitSuffix" xml:space="preserve"><value> · RELEASE TO COMMIT</value></data>
   <data name="Operator.Disabled" xml:space="preserve"><value>DISABLED</value></data>
+  <data name="Operator.Fault" xml:space="preserve"><value>FAULT</value></data>
   <data name="Operator.FeedbackOff" xml:space="preserve"><value>FEEDBACK OFF</value></data>
   <data name="Operator.FeedbackOn" xml:space="preserve"><value>FEEDBACK ON</value></data>
   <data name="Operator.GuardClosed" xml:space="preserve"><value>GUARD CLOSED</value></data>
@@ -320,4 +321,11 @@
   <data name="Slider.Feedback.Uncertain" xml:space="preserve"><value>FEEDBACK UNCERTAIN</value></data>
   <data name="Slider.PvPrefix" xml:space="preserve"><value>PV </value></data>
   <data name="Operator.RangePrefix" xml:space="preserve"><value>OPERATOR RANGE </value></data>
+  <data name="Operator.CommandNotPermitted" xml:space="preserve"><value>COMMAND NOT PERMITTED</value></data>
+  <data name="Operator.MechanicalLatched" xml:space="preserve"><value>MECHANICAL LATCHED</value></data>
+  <data name="Operator.MechanicalReleased" xml:space="preserve"><value>MECHANICAL RELEASED</value></data>
+  <data name="Operator.SwitchingNotPermitted" xml:space="preserve"><value>SWITCHING NOT PERMITTED</value></data>
+  <data name="Operator.SelectionNotPermitted" xml:space="preserve"><value>SELECTION NOT PERMITTED</value></data>
+  <data name="Operator.MomentaryNotPermitted" xml:space="preserve"><value>MOMENTARY COMMAND NOT PERMITTED</value></data>
+  <data name="Operator.EditingNotPermitted" xml:space="preserve"><value>EDITING NOT PERMITTED</value></data>
 </root>

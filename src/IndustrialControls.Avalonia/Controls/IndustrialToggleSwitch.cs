@@ -75,6 +75,7 @@ public sealed class IndustrialToggleSwitch : ToggleButton
 
     public IndustrialToggleSwitch()
     {
+        ReadoutStrings.SetInterlockDefault(this, InterlockReasonProperty, "Operator.SwitchingNotPermitted");
         Focusable = true;
         RefreshState();
     }

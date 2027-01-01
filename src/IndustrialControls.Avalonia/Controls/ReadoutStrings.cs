@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Resources;
+using Avalonia;
 
 namespace IndustrialControls.Avalonia.Controls;
 
@@ -27,6 +28,15 @@ internal static class ReadoutStrings
             ?? throw new InvalidOperationException("Missing neutral readout resource: " + key);
         var translated = Resources.GetString(key, culture ?? CultureInfo.CurrentUICulture);
         return string.IsNullOrWhiteSpace(translated) ? neutral : translated;
+    }
+
+    // Resolve per instance so the first control created cannot freeze the language.
+    // A local binding or explicit value, including the English default, takes precedence.
+    internal static void SetInterlockDefault(AvaloniaObject owner, StyledProperty<string> property, string key)
+    {
+        var reason = Text(key);
+        if (reason != owner.GetValue(property))
+            owner.SetValue(property, reason, global::Avalonia.Data.BindingPriority.Style);
     }
 
     internal static string Gauge(GaugeStatus state, CultureInfo? culture = null) =>

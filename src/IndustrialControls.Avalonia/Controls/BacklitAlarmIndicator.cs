@@ -12,6 +12,53 @@ namespace IndustrialControls.Avalonia.Controls;
 /// </summary>
 public sealed class BacklitAlarmIndicator : TemplatedControl
 {
+    public static readonly DirectProperty<BacklitAlarmIndicator, AlarmSnapshot?> HostSnapshotProperty =
+        AvaloniaProperty.RegisterDirect<BacklitAlarmIndicator, AlarmSnapshot?>(
+            nameof(HostSnapshot), c => c.HostSnapshot, (c, value) => c.HostSnapshot = value);
+
+    private AlarmSnapshot? _hostSnapshot;
+    private bool _projectingSnapshot;
+    private bool _localMemory;
+
+    public event Action<AlarmActionRequest>? ActionRequested;
+
+    /// <summary>Set to null to restore the autonomous control. Stale updates are ignored.</summary>
+    public AlarmSnapshot? HostSnapshot
+    {
+        get => _hostSnapshot;
+        set => TryApplySnapshot(value);
+    }
+
+    public bool TryApplySnapshot(AlarmSnapshot? snapshot)
+    {
+        Dispatcher.VerifyAccess();
+        var old = _hostSnapshot;
+        if (_projectingSnapshot || !AlarmHost.Accepts(old, snapshot)) return false;
+        if (old is null) _localMemory = HasLatchedAlarm;
+        _projectingSnapshot = true;
+        try
+        {
+            _hostSnapshot = snapshot;
+            // Project the snapshot without replacing independent local values or bindings.
+            CoerceValue(AlarmIdProperty);
+            CoerceValue(TextProperty);
+            CoerceValue(PriorityProperty);
+            CoerceValue(IsConditionActiveProperty);
+            CoerceValue(IsAcknowledgedProperty);
+            HasLatchedAlarm = snapshot?.HasLatchedAlarm ?? _localMemory;
+        }
+        finally { _projectingSnapshot = false; }
+
+        if (snapshot is null && _previousConditionActive != IsConditionActive)
+            OnConditionChanged();
+        else if (snapshot is null)
+            OnAcknowledgementOrLatchingChanged();
+        else
+            RefreshOperationalState();
+        RaisePropertyChanged(HostSnapshotProperty, old, snapshot);
+        return true;
+    }
+
     public static readonly StyledProperty<bool> IsCompactProperty =
         AvaloniaProperty.Register<BacklitAlarmIndicator, bool>(nameof(IsCompact), inherits: true);
 
@@ -25,12 +72,14 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
     public static readonly StyledProperty<string> AlarmIdProperty =
         AvaloniaProperty.Register<BacklitAlarmIndicator, string>(
             nameof(AlarmId),
-            string.Empty);
+            string.Empty,
+            coerce: (owner, value) => ((BacklitAlarmIndicator)owner).HostSnapshot?.AlarmId ?? value);
 
     public static readonly StyledProperty<string> TextProperty =
         AvaloniaProperty.Register<BacklitAlarmIndicator, string>(
             nameof(Text),
-            string.Empty);
+            string.Empty,
+            coerce: (owner, value) => ((BacklitAlarmIndicator)owner).HostSnapshot?.Message ?? value);
 
     public static readonly StyledProperty<string> SecondaryTextProperty =
         AvaloniaProperty.Register<BacklitAlarmIndicator, string>(
@@ -40,15 +89,18 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
     public static readonly StyledProperty<AlarmPriority> PriorityProperty =
         AvaloniaProperty.Register<BacklitAlarmIndicator, AlarmPriority>(
             nameof(Priority),
-            AlarmPriority.Warning);
+            AlarmPriority.Warning,
+            coerce: (owner, value) => ((BacklitAlarmIndicator)owner).HostSnapshot?.Priority ?? value);
 
     public static readonly StyledProperty<bool> IsConditionActiveProperty =
         AvaloniaProperty.Register<BacklitAlarmIndicator, bool>(
-            nameof(IsConditionActive));
+            nameof(IsConditionActive),
+            coerce: (owner, value) => ((BacklitAlarmIndicator)owner).HostSnapshot?.IsActive ?? value);
 
     public static readonly StyledProperty<bool> IsAcknowledgedProperty =
         AvaloniaProperty.Register<BacklitAlarmIndicator, bool>(
-            nameof(IsAcknowledged));
+            nameof(IsAcknowledged),
+            coerce: (owner, value) => ((BacklitAlarmIndicator)owner).HostSnapshot?.IsAcknowledged ?? value);
 
     public static readonly StyledProperty<bool> IsLatchedProperty =
         AvaloniaProperty.Register<BacklitAlarmIndicator, bool>(
@@ -112,9 +164,7 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
     private string _stateText = "CLEAR";
     private AlarmIndicatorVisualState _visualState =
         AlarmIndicatorVisualState.Clear;
-    private IBrush _displayBrush =
-        new SolidColorBrush(
-            Industrial90Palette.AlarmAmber);
+    private IBrush _displayBrush = new SolidColorBrush(AlarmPalette.For(AlarmPriority.Warning).Color);
     private IBrush _displayForegroundBrush =
         new SolidColorBrush(
             Color.Parse("#111315"));
@@ -286,11 +336,16 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
     }
 
     /// <summary>Host/simulation operation: sets the process condition active.</summary>
-    public void Activate() =>
-        IsConditionActive = true;
+    public void Activate()
+    {
+        if (HostSnapshot is null) IsConditionActive = true;
+    }
 
     public bool Acknowledge()
     {
+        if (HostSnapshot is { } snapshot)
+            return IsEffectivelyEnabled && AlarmHost.Request(snapshot, AlarmAction.Acknowledge, ActionRequested);
+
         if (!AlarmStateMachine.CanAcknowledge(IsConditionActive, HasLatchedAlarm, IsAcknowledged))
         {
             return false;
@@ -301,11 +356,16 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
     }
 
     /// <summary>Host/simulation operation: reports the process condition returned; not operator reset.</summary>
-    public void ClearCondition() =>
-        IsConditionActive = false;
+    public void ClearCondition()
+    {
+        if (HostSnapshot is null) IsConditionActive = false;
+    }
 
     public bool Reset()
     {
+        if (HostSnapshot is { } snapshot)
+            return IsEffectivelyEnabled && AlarmHost.Request(snapshot, AlarmAction.Reset, ActionRequested);
+
         if (!AlarmStateMachine.CanReset(IsConditionActive, HasLatchedAlarm, IsAcknowledged))
         {
             return false;
@@ -319,6 +379,7 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
 
     private void OnConditionChanged()
     {
+        if (_projectingSnapshot || HostSnapshot is not null) return;
         var isActive =
             IsConditionActive;
 
@@ -346,6 +407,7 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
 
     private void OnAcknowledgementOrLatchingChanged()
     {
+        if (_projectingSnapshot || HostSnapshot is not null) return;
         // A returned alarm remains pending until ACK, even if latching is turned off.
         if (AlarmStateMachine.ShouldReleaseReturned(IsLatched, IsConditionActive, HasLatchedAlarm, IsAcknowledged))
         {
@@ -403,21 +465,7 @@ public sealed class BacklitAlarmIndicator : TemplatedControl
 
     private void RefreshVisualAppearance()
     {
-        var activeColor = Priority switch
-        {
-            AlarmPriority.Advisory =>
-                Industrial90Palette.Blue,
-            AlarmPriority.Caution =>
-                Industrial90Palette.Yellow,
-            AlarmPriority.Critical =>
-                Industrial90Palette.Red,
-            _ =>
-                Industrial90Palette.AlarmAmber
-        };
-
-        DisplayBrush =
-            new SolidColorBrush(
-                activeColor);
+        DisplayBrush = new SolidColorBrush(AlarmPalette.For(Priority).Color);
 
         RefreshAppearance();
     }

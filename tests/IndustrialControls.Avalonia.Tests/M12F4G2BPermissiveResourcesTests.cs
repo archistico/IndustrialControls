@@ -20,7 +20,7 @@ public sealed class M12F4G2BPermissiveResourcesTests
         {
             var expected = (phase == PermissivePhase.Startup ? "START " : "RUN ") + captions[(int)state];
             Assert.Equal(expected, PermissiveReadoutPresentation.Summary(phase, state, culture));
-            Assert.Equal(expected, PermissiveReadoutPresentation.Summary(phase, state, CultureInfo.GetCultureInfo("it-IT")));
+            Assert.Equal(expected, PermissiveReadoutPresentation.Summary(phase, state, CultureInfo.GetCultureInfo("es-ES")));
             Assert.True(StatusReadoutPresentation.Fits(expected, 22));
         }
         foreach (var state in Enum.GetValues<PermissiveConditionState>())

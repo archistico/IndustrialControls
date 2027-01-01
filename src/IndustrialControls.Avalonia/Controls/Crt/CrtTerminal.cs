@@ -16,6 +16,8 @@ public sealed class CrtTerminal : Grid
         nameof(Optics), CrtOptics.Fast(), defaultBindingMode: BindingMode.OneWay);
     public static readonly StyledProperty<bool> InputEnabledProperty = AvaloniaProperty.Register<CrtTerminal, bool>(
         nameof(InputEnabled), false, defaultBindingMode: BindingMode.OneWay);
+    public static readonly StyledProperty<bool> ScrollbackEnabledProperty = AvaloniaProperty.Register<CrtTerminal, bool>(
+        nameof(ScrollbackEnabled), true, defaultBindingMode: BindingMode.OneWay);
     public static readonly StyledProperty<bool> ShowCursorProperty = AvaloniaProperty.Register<CrtTerminal, bool>(
         nameof(ShowCursor), true, defaultBindingMode: BindingMode.OneWay);
     public static readonly StyledProperty<bool> CursorBlinkProperty = AvaloniaProperty.Register<CrtTerminal, bool>(
@@ -30,6 +32,7 @@ public sealed class CrtTerminal : Grid
     public static readonly DirectProperty<CrtTerminal, int> OffsetProperty = AvaloniaProperty.RegisterDirect<CrtTerminal, int>(nameof(Offset), c => c.Offset);
 
     private readonly Queue<char> _pending = new();
+    private IDisposable? _focusDefault;
     private readonly List<Visual> _ancestors = new();
     private readonly SharedControlTimer _blink, _writer;
     private bool _initialized, _attached, _hasBlink, _refreshing, _refreshAgain;
@@ -52,7 +55,6 @@ public sealed class CrtTerminal : Grid
     internal CrtTerminal(SharedDispatcherClock? clock)
     {
         Buffer = new CrtTerminalBuffer(CrtTerminalBuffer.DefaultScrollbackCapacity, Dispatcher.VerifyAccess);
-        Focusable = false;
         Children.Add(Face);
         Background = global::Avalonia.Media.Brushes.Transparent;
         _blink = new SharedControlTimer(Dispatcher, true, clock) { Interval = TimeSpan.FromMilliseconds(550) };
@@ -83,12 +85,15 @@ public sealed class CrtTerminal : Grid
     private void BufferChanged(CrtBufferChangedEventArgs e)
     {
         if (_offset > 0) SetAndRaise(OffsetProperty, ref _offset, Math.Min(e.HistoryCount, _offset + e.RowsScrolled));
+        if ((e.PreviousHistoryCount == 0) != (e.HistoryCount == 0)) UpdateFocusDefault();
         Refresh();
     }
 
     public string Title { get => GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public CrtOptics Optics { get => GetValue(OpticsProperty); set => SetValue(OpticsProperty, value); }
     public bool InputEnabled { get => GetValue(InputEnabledProperty); set => SetValue(InputEnabledProperty, value); }
+    /// <summary>Allows local history navigation. Does not authorize host requests or restrict ScrollTo.</summary>
+    public bool ScrollbackEnabled { get => GetValue(ScrollbackEnabledProperty); set => SetValue(ScrollbackEnabledProperty, value); }
     public bool ShowCursor { get => GetValue(ShowCursorProperty); set => SetValue(ShowCursorProperty, value); }
     public bool CursorBlink { get => GetValue(CursorBlinkProperty); set => SetValue(CursorBlinkProperty, value); }
     public bool EnableAnimations { get => GetValue(EnableAnimationsProperty); set => SetValue(EnableAnimationsProperty, value); }
@@ -100,7 +105,7 @@ public sealed class CrtTerminal : Grid
         base.OnPropertyChanged(change);
         if (!_initialized) return;
         var property = change.Property;
-        if (property == InputEnabledProperty) SetCurrentValue(FocusableProperty, InputEnabled);
+        if (property == InputEnabledProperty || property == ScrollbackEnabledProperty) UpdateFocusDefault();
         else if (property == OpticsProperty) Face.SetOptics(Optics);
         else if (property == TitleProperty || property == IsPoweredProperty) Refresh();
         else if (property == ShowCursorProperty || property == CursorBlinkProperty ||
@@ -209,12 +214,35 @@ public sealed class CrtTerminal : Grid
         if (e.Property == IsVisibleProperty) Sync();
     }
 
-    private bool CanInteract => IsPowered && InputEnabled && IsEffectivelyEnabled && _attached &&
+    private bool HasScrollableHistory => ScrollbackEnabled && Buffer.HistoryCount > 0;
+
+    private void UpdateFocusDefault()
+    {
+        // Local values and bindings supplied by the host take precedence.
+        if (InputEnabled || HasScrollableHistory)
+            _focusDefault ??= SetValue(FocusableProperty, true, BindingPriority.Style);
+        else
+        {
+            _focusDefault?.Dispose();
+            _focusDefault = null;
+        }
+    }
+
+    private bool CanInteract => IsPowered && IsEffectivelyEnabled && _attached &&
         IsVisible && _ancestors.All(a => a.IsVisible);
+
+    private bool TryNavigate(int offset)
+    {
+        if (!HasScrollableHistory) return false;
+        var target = Math.Clamp(offset, 0, Buffer.HistoryCount);
+        if (target == _offset) return false;
+        ScrollTo(target);
+        return true;
+    }
 
     internal bool RequestInput(string text)
     {
-        if (!CanInteract || _offset != 0 || Pending != 0 || InputRequested is null ||
+        if (!InputEnabled || !CanInteract || _offset != 0 || Pending != 0 || InputRequested is null ||
             text.Length is 0 or > QueueLimit) return false;
         if (text is not ("\n" or "\b") && !text.All(CrtBorders.Supports)) return false;
         InputRequested(text);
@@ -231,32 +259,32 @@ public sealed class CrtTerminal : Grid
     {
         base.OnKeyDown(e);
         if (e.Handled || !CanInteract || e.KeyModifiers != KeyModifiers.None) return;
+        const int page = CrtTerminalBuffer.Rows - 1;
         switch (e.Key)
         {
-            case Key.PageUp: ScrollTo(_offset + 29); break;
-            case Key.PageDown: ScrollTo(_offset - 29); break;
-            case Key.End: ScrollTo(0); break;
-            case Key.Escape: CancelTyping(); break;
-            case Key.Enter: e.Handled = RequestInput("\n"); return;
-            case Key.Back: e.Handled = RequestInput("\b"); return;
-            default: return;
+            case Key.PageUp: e.Handled = TryNavigate(_offset + page); break;
+            case Key.PageDown: e.Handled = TryNavigate(_offset - page); break;
+            case Key.End: e.Handled = TryNavigate(0); break;
+            case Key.Escape when InputEnabled: CancelTyping(); e.Handled = true; break;
+            case Key.Enter: e.Handled = RequestInput("\n"); break;
+            case Key.Back: e.Handled = RequestInput("\b"); break;
         }
-        e.Handled = true;
     }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
         base.OnPointerWheelChanged(e);
         if (e.Handled || !CanInteract || !double.IsFinite(e.Delta.Y) || e.Delta.Y == 0) return;
-        ScrollTo(_offset + Math.Sign(e.Delta.Y) * 3);
-        e.Handled = true;
+        e.Handled = TryNavigate(_offset + Math.Sign(e.Delta.Y) * 3);
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (e.Handled || !CanInteract || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        if (e.Handled || !CanInteract || (!InputEnabled && !HasScrollableHistory) ||
+            !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
         Focus();
+        if (!InputEnabled || !CanInteract) return;
         var p = e.GetPosition(Face);
         if (_offset == 0 && Pending == 0 && HitCell(p) is { } cell)
             CellRequested?.Invoke(cell.Column, cell.Row);

@@ -133,6 +133,19 @@ invia i propri comandi e applica lo snapshot risultante. Un allarme nuovo
 lampeggia; un allarme riconosciuto mantiene l'indicatore fisso. Disabilitando
 l'animazione gli indicatori restano visibili.
 
+Il contorno indica la priorità anche durante la fase spenta del lampeggio.
+I colori coincidono con quelli di `AlarmAnnunciator` e `BacklitAlarmIndicator`.
+
+| Priorità | Colore | Contorno nel sinottico |
+|---|---|---|
+| Advisory | Blu `#57A8E8` | Cerchio |
+| Caution | Giallo `#F2DD4B` | Quadrato |
+| Warning | Ambra `#FFB238` | Rombo |
+| Critical | Rosso `#F14C4C` | Doppio cerchio |
+
+Il punto esclamativo indica un allarme da riconoscere e il segno di spunta
+un allarme riconosciuto. Con `None` il simbolo scompare.
+
 `ValueText`, `DetailText` e `Description` consentono di conservare qualità,
 provenienza, unità e motivazioni del consumer. Il controllo non sostituisce
 automaticamente un valore assente con zero e non deduce soglie dalle scale.

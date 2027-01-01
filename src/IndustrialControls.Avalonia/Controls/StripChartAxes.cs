@@ -35,7 +35,7 @@ internal static class StripChartAxes
     // whether the target represents measurements or merely the configured fallback.
     internal static (double Minimum, double Maximum) WindowRange(
         IReadOnlyList<SignalTraceSeries> series, double start, double end, double minimum, double maximum,
-        out bool hasUsableSamples)
+        out bool hasUsableSamples, double? maximumGapSeconds = null)
     {
         var low = double.PositiveInfinity;
         var high = double.NegativeInfinity;
@@ -43,11 +43,27 @@ internal static class StripChartAxes
         {
             if (!channel.IsVisible) continue;
             var samples = channel.Samples;
+            var step = channel.InterpolationMode == TraceInterpolationMode.StepHold;
+            var latest = double.NegativeInfinity;
             for (var index = 0; index < samples.Count; index++)
             {
                 var sample = samples[index];
-                if (sample.TimestampSeconds < start || sample.TimestampSeconds > end ||
-                    !double.IsFinite(sample.Value) || sample.Quality is not (SignalQuality.Good or SignalQuality.Uncertain)) continue;
+                var time = sample.TimestampSeconds;
+                if (step && double.IsFinite(time)) latest = Math.Max(latest, time);
+                if (time > end || !StripChartDecimator.Usable(sample)) continue;
+                if (time < start)
+                {
+                    // Include an older measurement only while it supplies a visible plateau.
+                    if (!step) continue;
+                    if (index + 1 < samples.Count)
+                    {
+                        var next = samples[index + 1];
+                        if (next.TimestampSeconds <= start || next.TimestampSeconds > end ||
+                            !StripChartDecimator.CanConnect(sample, next, maximumGapSeconds)) continue;
+                    }
+                    else if (time != latest || StripChartDecimator.HoldEnd(sample, end, maximumGapSeconds) <= start)
+                        continue;
+                }
                 low = Math.Min(low, sample.Value);
                 high = Math.Max(high, sample.Value);
             }

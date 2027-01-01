@@ -11,10 +11,10 @@ R04,raster,scripts\run.cmd --benchmark-state-timeline {out},3dpi*2counts*3modes,
 R05,raster,scripts\run.cmd --benchmark-analysis-chart {out},3dpi*2counts*4modes,3frames,20frames,3,mean_ms_render,existing
 W01,offscreen,scripts\run.cmd monitor,Fast+Vignette,10s,24x5s,3,cpu_core_pct,existing
 L00,live,scripts\run.cmd --h1-live L00 {out},empty,10s,60s,3,process_cpu_ms,existing
-L01,live,,marquee-1+10+50,10s,60s,3,p95_interval_ms,h1b
-L02,live,,clock-1+10+50,10s,60s,3,p95_lateness_ms,h1b
-L03,live,,metadata-default+override+stable,10s,60s,3,ui_alloc_bytes_batch,h1b
-L04,live,,trend+strip+analysis+timeline,10s,60s,3,p95_apply_ms,h1b
+L01,live,scripts\run.cmd --h1-live L01-{count} {out},1+10+50,10s,60s,3,p95_interval_ms,existing
+L02,live,scripts\run.cmd --h1-live L02-{period}-{count} {out},220+650x1+10+50,10s,60s,3,p95_lateness_ms,existing
+L03,live,scripts\run.cmd --h1-live L03-{variant} {out},default+override+stable,10s,60s,3,p95_ui_alloc_bytes_batch,existing
+L04,live,scripts\run.cmd --h1-live L04-{variant} {out},trend+strip+analysis+timeline,10s,60s,3,p95_apply_ms,existing
 L05,live,,scope-roll+hold,10s,60s,3,p95_apply_ms,h1b
 L06,live,,commands+equipment,10s,60s,3,p95_apply_ms,h1b
 L07,live,,crt-Fast+Vignette,10s,60s,3,p95_apply_ms,h1b
